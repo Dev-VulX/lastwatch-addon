@@ -44,7 +44,14 @@ profiles, stats and crafting list. Downloads come from this repository's release
 - **Rotating guild chat notes:** one note about once an hour at most: news, requirements, links to the website.
 - **Officer window:** add, edit, reorder and switch off messages in game. Officers' add-ons share the list with each other.
 - **Only one poster:** when several officers are online, their add-ons agree on one of them to post,
-  so nothing appears twice.
+  so nothing appears twice. Who posts follows a set order:
+  1. Dave (Terren Featherbrow, or any of his characters)
+  2. Laura
+  3. Ron (Mack Buzzard)
+  4. Everyone else, by guild rank, highest first. Ties go alphabetically by name, so every add-on picks the same person.
+- **Automatic hand-off:** the highest person in that order who is online takes over. If someone higher logs in,
+  they take over right away. If the poster logs off, the next person in line picks it up with no gap and no repeats.
+  The order is a setting in the officer window, listed by character so alts count for the right person.
 - **Needs someone online:** posting only happens while an officer with the add-on is logged in.
 - **Private pop-ups (option):** reminders can show privately to members who have the add-on instead of in guild chat.
 
