@@ -142,7 +142,7 @@ local function MakeWindow()
   local steps = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   steps:SetPoint("TOPLEFT", 22, -80); steps:SetPoint("RIGHT", -22, 0)
   steps:SetJustifyH("LEFT"); steps:SetSpacing(4)
-  steps:SetText("|cffd4af371.|r Click |cffd4af37Copy everything|r below.\n" ..
+  steps:SetText("|cffd4af371.|r Click |cffd4af37Copy|r below.\n" ..
     "|cffd4af372.|r Press |cffd4af37Ctrl+C|r (WoW only lets you do this part yourself).\n" ..
     "|cffd4af373.|r Paste it into the website upload with |cffd4af37Ctrl+V|r.")
 
@@ -166,15 +166,13 @@ local function MakeWindow()
   done:SetPoint("BOTTOM", 0, 74)
   f.done = done
 
-  local copy = U.Button(f, "Copy everything", 200, function()
+  local copy = U.Button(f, "Copy", 120, function()
     f.box:SetFocus()
     f.box:HighlightText()
     f.done:SetText("|cff40ff40Selected.|r Now press |cffd4af37Ctrl+C|r, then paste it into the website upload.")
   end)
-  copy:SetPoint("BOTTOMLEFT", 18, 20)
+  copy:SetPoint("BOTTOMRIGHT", -18, 20)
   copy.tip = "Selects the whole export. Then press Ctrl+C to copy it."
-  local closeB = U.Button(f, "Close", 120, function() f:Hide() end)
-  closeB:SetPoint("BOTTOMRIGHT", -18, 20)
   return f
 end
 
