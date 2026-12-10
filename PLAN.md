@@ -15,7 +15,12 @@ profiles, stats and crafting list. Downloads come from this repository's release
 ## For every member
 
 - **Profile data:** level, equipped gear and professions for the website's character sheet.
-- **Recipes known:** read when the profession window is opened, for the Crafters page.
+- **Everything you can make:** reads every recipe you know each time a profession window is opened
+  (Alchemy, Blacksmithing, Cooking, First Aid, Enchanting and the rest), and keeps the list for each character.
+- **Crafters page on the website:** built from everyone's lists. Search for an item ("Elixir of Water Breathing")
+  and see who can make it, or browse by profession and by person. Shows each crafter's skill level and when
+  their list was last updated. Links to Wowhead for the item's details.
+- **In game:** officers' and members' add-ons share the lists, so you can look up "who can make this?" without leaving the game.
 - **Stats** (counted from the day it's installed):
   - Kills: killing blows on players, honorable kills, mobs by type, critters
   - Deaths: to players, mobs, falling, drowning, lava
@@ -55,7 +60,7 @@ profiles, stats and crafting list. Downloads come from this repository's release
 - **Needs someone online:** posting only happens while an officer with the add-on is logged in.
 - **Private pop-ups (option):** reminders can show privately to members who have the add-on instead of in guild chat.
 
-## Officer suite (proposed, to go through with Dave)
+## Officer suite (all in, per Dave: recommended options unless noted in the decisions below)
 
 One officer window that makes running the guild easier. Officer data is shared between officers'
 add-ons, so nothing lives on one computer and nothing is lost if someone quits.
