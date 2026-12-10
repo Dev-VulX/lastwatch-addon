@@ -1,0 +1,197 @@
+-- Last Watch: the debugger.
+-- Always running, very light. It keeps:
+--   * every add-on error, with where it happened and how many times
+--   * a running log of what the add-on did (last 400 lines)
+--   * a check of which game features WoW Forever gives add-ons, including the ones later steps need
+-- All of it is saved in LastWatch.lua (WTF\Account\<account>\SavedVariables) whenever you log out or
+-- /reload, so the whole report can be sent as that one file. The Debug window shows it in game too.
+
+local ADDON, ns = ...
+local D = {}
+ns.DebugLog = D
+
+local MAX_LOG, MAX_ERRORS = 400, 60
+local function Store()
+  ns.db.debug = ns.db.debug or {}
+  local s = ns.db.debug
+  s.log = s.log or {}; s.errors = s.errors or {}
+  return s
+end
+
+local function Stamp() return date("%m-%d %H:%M:%S") end
+
+-- ns.Log("inspect", "asked for Eclaire's gear")
+function ns.Log(cat, ...)
+  if not ns.db then return end
+  local parts = {}
+  for i = 1, select("#", ...) do parts[#parts + 1] = tostring((select(i, ...))) end
+  local line = Stamp() .. " [" .. tostring(cat) .. "] " .. table.concat(parts, " ")
+  local log = Store().log
+  log[#log + 1] = line
+  if #log > MAX_LOG then table.remove(log, 1) end
+  if ns.db.settings and ns.db.settings.debug then DEFAULT_CHAT_FRAME:AddMessage("|cff888888LW " .. line .. "|r") end
+end
+
+-- Record an error once, counting repeats.
+function ns.LogError(where, err)
+  if not ns.db then return end
+  local text = tostring(err)
+  local errors = Store().errors
+  for _, e in ipairs(errors) do
+    if e.text == text then e.count = (e.count or 1) + 1; e.last = Stamp(); return end
+  end
+  errors[#errors + 1] = { where = tostring(where), text = text, first = Stamp(), last = Stamp(), count = 1,
+                          stack = debugstack and debugstack(3, 6, 0) or nil }
+  if #errors > MAX_ERRORS then table.remove(errors, 1) end
+  ns.Log("error", where, text)
+end
+
+-- Run fn safely; if it breaks, the error is recorded instead of lost.
+function ns.Safe(where, fn, ...)
+  local ok, a, b, c = pcall(fn, ...)
+  if not ok then ns.LogError(where, a); return nil end
+  return a, b, c
+end
+
+-- Catch errors from our files that slip past everything else (button clicks, game callbacks).
+do
+  local old = geterrorhandler and geterrorhandler()
+  if old and seterrorhandler then
+    seterrorhandler(function(msg, ...)
+      if type(msg) == "string" and msg:find("AddOns[/\\]LastWatch[/\\]") then pcall(ns.LogError, "uncaught", msg) end
+      return old(msg, ...)
+    end)
+  end
+end
+
+---------------------------------------------------------------------------
+-- What the game lets add-ons do. Checked at login and when you click Run checks.
+---------------------------------------------------------------------------
+local function Has(path)
+  local t = _G
+  for part in path:gmatch("[^%.]+") do
+    if type(t) ~= "table" then return false end
+    t = t[part]
+  end
+  return t ~= nil
+end
+
+-- Functions this step uses, and ones later steps (stats, announcements, raids, officer tools) will need.
+local FUNCTIONS = {
+  "C_Item.GetItemInfo", "GetItemInfo", "GetInventoryItemLink", "C_TradeSkillUI.GetAllRecipeIDs", "C_TradeSkillUI.GetRecipeInfo",
+  "C_TradeSkillUI.GetBaseProfessionInfo", "C_TradeSkillUI.GetChildProfessionInfo", "C_TradeSkillUI.OpenTradeSkill",
+  "C_TradeSkillUI.GetRecipeOutputItemData", "GetTradeSkillLine", "GetNumTradeSkills", "GetCraftInfo",
+  "GetProfessions", "GetProfessionInfo", "GetNumSkillLines", "NotifyInspect", "CanInspect", "ClearInspectPlayer",
+  "C_ChatInfo.SendAddonMessage", "C_ChatInfo.RegisterAddonMessagePrefix", "SendChatMessage", "C_ChatInfo.SendChatMessage",
+  "C_GuildInfo.GuildRoster", "C_GuildInfo.CanViewOfficerNote", "C_GuildInfo.CanEditOfficerNote", "C_GuildInfo.SetMOTD",
+  "GuildSetMOTD", "GetGuildRosterMOTD", "CanEditMOTD", "GuildRosterSetOfficerNote", "GuildRosterSetPublicNote",
+  "GuildInvite", "C_GuildInfo.Invite", "GuildPromote", "GuildDemote", "GuildUninvite", "C_GuildInfo.RemoveFromGuild",
+  "GetGuildRosterLastOnline", "GetGuildBankTransaction", "GetNumGuildBankTransactions", "GetGuildBankMoneyTransaction",
+  "C_Calendar.OpenCalendar", "C_Calendar.GetNumDayEvents", "C_Calendar.GetDayEvent", "C_DateAndTime.GetCurrentCalendarTime",
+  "CombatLogGetCurrentEventInfo", "C_CombatLog.GetCurrentEventInfo", "issecretvalue", "GetStatistic", "GetComparisonStatistic",
+  "UnitPosition", "C_Map.GetBestMapForUnit", "C_Map.GetPlayerMapPosition", "IsFlying", "UnitOnTaxi", "IsMounted", "IsSwimming",
+  "GetNumGroupMembers", "IsInRaid", "GetRaidRosterInfo", "C_PartyInfo.GetLootMethod", "GetLootMethod", "GetMasterLootCandidate",
+  "C_LootHistory.GetItem", "GetLootSlotLink", "IsInInstance", "GetInstanceInfo", "C_EncounterJournal.GetEncounterInfo",
+  "GetMoney", "GetPVPLifetimeStats", "GetQuestsCompleted", "C_QuestLog.GetAllCompletedQuestIDs", "RequestTimePlayed",
+  "CopyToClipboard", "C_AddOns.GetAddOnMetadata", "UnitGUID", "UnitIsInMyGuild", "CheckInteractDistance",
+}
+
+-- Events this step uses, and ones later steps will need. Some may be blocked for add-ons in WoW Forever.
+local EVENTS = {
+  "TRADE_SKILL_SHOW", "TRADE_SKILL_LIST_UPDATE", "INSPECT_READY", "GUILD_ROSTER_UPDATE", "CHAT_MSG_ADDON",
+  "GET_ITEM_INFO_RECEIVED", "PLAYER_EQUIPMENT_CHANGED", "SKILL_LINES_CHANGED",
+  "COMBAT_LOG_EVENT_UNFILTERED", "PLAYER_DEAD", "CHAT_MSG_COMBAT_HONOR_GAIN", "CHAT_MSG_LOOT", "CHAT_MSG_MONEY",
+  "QUEST_TURNED_IN", "TAXIMAP_OPENED", "PLAYER_CONTROL_LOST", "PLAYER_CONTROL_GAINED", "DUEL_FINISHED",
+  "ENCOUNTER_START", "ENCOUNTER_END", "BOSS_KILL", "LOOT_OPENED", "START_LOOT_ROLL", "GROUP_ROSTER_UPDATE",
+  "GUILD_MOTD", "CALENDAR_UPDATE_EVENT_LIST", "GUILDBANKLOG_UPDATE", "TRADE_ACCEPT_UPDATE", "TRADE_MONEY_CHANGED",
+  "CHAT_MSG_SYSTEM", "TIME_PLAYED_MSG", "UNIT_SPELLCAST_SUCCEEDED", "PLAYER_LEVEL_UP",
+}
+
+function D.RunChecks()
+  local r = { when = date("%Y-%m-%d %H:%M:%S"), version = ns.VERSION }
+  if GetBuildInfo then
+    local v, build, d, toc = GetBuildInfo()
+    r.game = tostring(v) .. " build " .. tostring(build) .. " (" .. tostring(d) .. ") interface " .. tostring(toc)
+  end
+  r.missing, r.present = {}, 0
+  for _, f in ipairs(FUNCTIONS) do
+    if Has(f) then r.present = r.present + 1 else r.missing[#r.missing + 1] = f end
+  end
+  r.blockedEvents = {}
+  local probe = CreateFrame("Frame")
+  for _, e in ipairs(EVENTS) do
+    local ok, err = pcall(probe.RegisterEvent, probe, e)
+    if not ok then r.blockedEvents[#r.blockedEvents + 1] = e .. ": " .. tostring(err) end
+  end
+  probe:UnregisterAllEvents()
+
+  -- A few live readings that tell us how WoW Forever behaves.
+  local facts = {}
+  local function Fact(label, fn) local ok, v = pcall(fn); facts[#facts + 1] = label .. " = " .. (ok and tostring(v) or ("error: " .. tostring(v))) end
+  Fact("UnitName(player)", function() return UnitName("player") end)
+  Fact("full name on roster", function() return ns.Me() end)
+  Fact("in guild / officer / can export", function() return tostring(IsInGuild()) .. " / " .. tostring(ns.IsOfficer()) .. " / " .. tostring(ns.CanExport()) end)
+  Fact("roster size", function() return GetNumGuildMembers() end)
+  Fact("roster row 1 field 17 (id)", function() local t = { GetGuildRosterInfo(1) }; return type(t[17]) .. ":" .. tostring(t[17]) end)
+  Fact("roster row 1 field 11 (class)", function() local t = { GetGuildRosterInfo(1) }; return tostring(t[11]) end)
+  Fact("UnitGUID(player)", function() return UnitGUID("player") end)
+  Fact("professions", function()
+    local out = {}
+    if GetProfessions then for _, i in ipairs({ GetProfessions() }) do local n, _, s, m = GetProfessionInfo(i); out[#out + 1] = tostring(n) .. " " .. tostring(s) .. "/" .. tostring(m) end end
+    return table.concat(out, ", ")
+  end)
+  Fact("UnitPosition(player)", function() local y, x, z, map = UnitPosition("player"); return tostring(x) .. "," .. tostring(y) .. " map " .. tostring(map) end)
+  Fact("issecretvalue exists", function() return issecretvalue ~= nil end)
+  Fact("guild MOTD readable", function() return GetGuildRosterMOTD and (GetGuildRosterMOTD() ~= nil) end)
+  Fact("can edit MOTD", function() return CanEditMOTD and CanEditMOTD() end)
+  Fact("in instance", function() return IsInInstance() end)
+  r.facts = facts
+  Store().checks = r
+  ns.Log("checks", r.present .. "/" .. #FUNCTIONS .. " functions present, " .. #r.missing .. " missing, " .. #r.blockedEvents .. " events blocked")
+  return r
+end
+
+---------------------------------------------------------------------------
+-- The report (shown in the Debug window, and the same as what's in the saved file)
+---------------------------------------------------------------------------
+function D.Report()
+  local s = Store()
+  local r = s.checks or D.RunChecks()
+  local out = {}
+  local function Add(t) out[#out + 1] = t end
+  Add("LAST WATCH DEBUG REPORT  ·  add-on " .. ns.VERSION .. "  ·  " .. date("%Y-%m-%d %H:%M:%S"))
+  Add("Game: " .. tostring(r.game))
+  Add("")
+  Add("ERRORS (" .. #s.errors .. ")")
+  if #s.errors == 0 then Add("  none") end
+  for _, e in ipairs(s.errors) do
+    Add("  " .. e.last .. "  x" .. e.count .. "  [" .. e.where .. "] " .. e.text)
+    if e.stack then Add("    " .. e.stack:gsub("\n", "\n    ")) end
+  end
+  Add("")
+  Add("GAME CHECKS (" .. tostring(r.when) .. ")")
+  Add("  functions present: " .. r.present .. "; missing: " .. (#r.missing > 0 and table.concat(r.missing, ", ") or "none"))
+  Add("  events blocked: " .. (#r.blockedEvents > 0 and table.concat(r.blockedEvents, "; ") or "none"))
+  for _, f in ipairs(r.facts or {}) do Add("  " .. f) end
+  Add("")
+  Add("PROFESSION WINDOWS")
+  local any = false
+  for k, n in pairs(ns.Profile.scanNote or {}) do any = true; Add("  " .. k .. ": " .. tostring(n.text or "read fine")) end
+  if not any then Add("  none opened since login") end
+  Add("")
+  Add("RECENT ACTIVITY (newest last)")
+  local from = math.max(1, #s.log - 150)
+  for i = from, #s.log do Add("  " .. s.log[i]) end
+  return table.concat(out, "\n")
+end
+
+function D.Clear()
+  local s = Store()
+  s.log, s.errors = {}, {}
+  ns.Log("debug", "cleared")
+end
+
+ns.OnReady(function()
+  ns.Log("login", "version", ns.VERSION, "character", UnitName("player"))
+  ns.After(8, function() ns.Safe("checks", D.RunChecks) end)
+end)

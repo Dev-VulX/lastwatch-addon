@@ -147,7 +147,10 @@ end
 -- What happened the last time each profession window was read, shown on the My character tab,
 -- so a problem says what went wrong instead of failing quietly.
 P.scanNote = {}
-local function ScanNote(prof, text) P.scanNote[prof or "?"] = { t = time(), text = text } end
+local function ScanNote(prof, text)
+  P.scanNote[prof or "?"] = { t = time(), text = text }
+  ns.Log("recipes", tostring(prof) .. ": " .. (text or "read fine"))
+end
 
 -- "Classic Alchemy", "Alchemy (Forever)" and the like all count as Alchemy.
 local function ProfName(n)
@@ -166,6 +169,8 @@ local function ScanModern()
   end
   local base = T.GetBaseProfessionInfo and T.GetBaseProfessionInfo()
   local child = T.GetChildProfessionInfo and T.GetChildProfessionInfo()
+  ns.Log("recipes", "window open: base=" .. tostring(base and base.professionName) .. "/" .. tostring(base and base.parentProfessionName) ..
+    " child=" .. tostring(child and child.professionName) .. "/" .. tostring(child and child.parentProfessionName))
   local rawName = (base and (base.professionName or base.parentProfessionName)) or (child and (child.parentProfessionName or child.professionName))
   local name = ProfName(base and base.professionName) or ProfName(base and base.parentProfessionName)
             or ProfName(child and child.parentProfessionName) or ProfName(child and child.professionName)
@@ -190,6 +195,7 @@ local function ScanModern()
       count = count + 1
     end
   end
+  ns.Log("recipes", name .. ": " .. #ids .. " recipe ids from the game, " .. count .. " learned")
   if count > 0 then
     Store(name, skill, max, recipes)
     ScanNote(name, nil)

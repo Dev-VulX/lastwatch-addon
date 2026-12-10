@@ -62,7 +62,7 @@ local function Pump()
     table.insert(queue, 1, item)
     pausedUntil = GetTime() + 2 * item.tries
   else
-    ns.Debug("gave up sending a message to", item.target or item.channel)
+    ns.Log("comm", "gave up sending to " .. tostring(item.target or item.channel) .. " after 6 tries (" .. tostring(result) .. ")")
   end
 end
 
@@ -105,8 +105,8 @@ end
 ns.OnReady(function()
   if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then C_ChatInfo.RegisterAddonMessagePrefix(PREFIX)
   elseif RegisterAddonMessagePrefix then RegisterAddonMessagePrefix(PREFIX) end
-  C_Timer.NewTicker(GAP, Pump)
-  C_Timer.NewTicker(30, Sweep)
+  C_Timer.NewTicker(GAP, ns.Guard("send queue", Pump))
+  C_Timer.NewTicker(30, ns.Guard("sweep", Sweep))
 end)
 
 ns.On("CHAT_MSG_ADDON", Receive)

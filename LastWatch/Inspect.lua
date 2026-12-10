@@ -16,6 +16,7 @@ local pending                  -- { unit, guid, name, started }
 I.status = {}
 local function Note(name, text)
   if name then I.status[name] = { t = GetTime(), text = text } end
+  ns.Log("inspect", tostring(name) .. ": " .. tostring(text))
   if ns.RefreshWindow then ns.RefreshWindow() end
 end
 function I.StatusFor(name)
@@ -121,7 +122,7 @@ local function Save(unit, name)
     gear = gear, gearInfo = info, profs = {}, t = time(), source = "inspect", inspectedBy = ns.Me(),
   }
   I.status[name] = nil
-  ns.Debug("saved gear for", name, "by inspecting")
+  ns.Log("inspect", "saved " .. count .. " items for " .. name)
   if ns.RefreshWindow then ns.RefreshWindow() end
   return true
 end

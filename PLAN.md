@@ -208,6 +208,16 @@ the add-on does the prep and the officer confirms.
 - **Raid readiness:** each raider sees their own checklist; officers see everyone's.
 - **Join and leave log:** officers only.
 
+## Debugger (Dec 10, always on)
+
+- Records every add-on error (where, how often, the code path), a running log of what the add-on did
+  (last 400 lines), and a check of which game features WoW Forever lets add-ons use, including the ones later
+  steps need (combat log, message of the day, calendar, guild bank, loot, map position and so on).
+- **Debug** button at the top of the Last Watch window; it turns red-dotted when there's an error.
+- Everything is saved in LastWatch.lua at logout or /reload, so the report can be sent as that one file.
+- Every new feature logs its key steps and reports its own failures, so problems can be found from one report
+  instead of another round of installing test versions.
+
 ## Build steps
 
 Built one step at a time; each step is tested in game before the next one starts.

@@ -204,5 +204,6 @@ ns.On("PLAYER_LOGOUT", function()
   if ok and text then
     ns.db.upload = text
     ns.db.uploadSaved = time()
+    ns.Log("upload", "saved website data at logout, " .. #text .. " bytes")
   end
 end)

@@ -20,7 +20,7 @@ function ns.Print(...)
 end
 
 function ns.Debug(...)
-  if ns.db and ns.db.settings.debug then ns.Print("|cff888888[debug]|r", ...) end
+  if ns.Log then ns.Log("note", ...) end
 end
 
 ---------------------------------------------------------------------------
@@ -67,8 +67,9 @@ function ns.LearnFullName()
       end
     end
   end
-  if not found or matches ~= 1 then return end
+  if not found or matches ~= 1 then if ns.Log then ns.Log("name", "couldn't match " .. tostring(first) .. " on the roster (" .. matches .. " matches)") end return end
   fullName = found
+  if ns.Log then ns.Log("name", "full name is " .. found) end
   if found ~= first then
     for i = 1, #renameHooks do pcall(renameHooks[i], first, found) end
   end
@@ -109,20 +110,23 @@ frame:SetScript("OnEvent", function(_, event, ...)
   if not list then return end
   for i = 1, #list do
     local ok, err = pcall(list[i], ...)
-    if not ok then ns.Debug(event, err) end
+    if not ok and ns.LogError then ns.LogError(event, err) end
   end
 end)
 
 ---------------------------------------------------------------------------
 -- Timers
 ---------------------------------------------------------------------------
-function ns.After(seconds, fn) C_Timer.After(seconds, fn) end
+-- Timers run safely: an error is recorded by the debugger instead of being lost.
+local function Guard(where, fn) return function(...) if ns.Safe then return ns.Safe(where, fn, ...) end return fn(...) end end
+ns.Guard = Guard
+function ns.After(seconds, fn) C_Timer.After(seconds, Guard("timer", fn)) end
 
 -- Run fn once, `delay` seconds after the last call for this key.
 local pending = {}
 function ns.Debounce(key, delay, fn)
   if pending[key] then pending[key]:Cancel() end
-  pending[key] = C_Timer.NewTimer(delay, function() pending[key] = nil; fn() end)
+  pending[key] = C_Timer.NewTimer(delay, Guard(key, function() pending[key] = nil; fn() end))
 end
 
 ---------------------------------------------------------------------------
@@ -157,7 +161,7 @@ end)
 ns.On("PLAYER_LOGIN", function()
   for i = 1, #readyList do
     local ok, err = pcall(readyList[i])
-    if not ok then ns.Print("|cffff5555error while starting:|r", err) end
+    if not ok then if ns.LogError then ns.LogError("startup", err) end ns.Print("|cffff5555error while starting:|r", err, "(see Debug in the Last Watch window)") end
   end
 end)
 
@@ -234,5 +238,5 @@ SlashCmdList.LASTWATCH = function(msg)
     return
   end
   local fn = commands[word]
-  if fn then fn(rest) else Help() end
+  if fn then ns.Safe("command " .. word, fn, rest) else Help() end
 end

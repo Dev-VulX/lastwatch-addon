@@ -100,7 +100,7 @@ local function BroadcastMine()
   if not IsInGuild() then return end
   lastBroadcast = GetTime()
   C.Send("D", MyPayload(), "GUILD")
-  ns.Debug("sent your character data to the guild")
+  ns.Log("sync", "sent your character data to the guild")
 end
 
 function Y.MineChanged()
@@ -122,7 +122,7 @@ C.On("D", function(sender, payload, channel)
   if old and old.source ~= "inspect" and (old.t or 0) > r.t then return end
   r.seen = time()
   ns.db.members[sender] = r
-  ns.Debug("got character data from", sender)
+  ns.Log("sync", "got character data from " .. sender .. " (" .. channel .. ", " .. #payload .. " bytes)")
   if ns.RefreshWindow then ns.RefreshWindow() end
 end)
 

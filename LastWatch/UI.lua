@@ -414,6 +414,13 @@ local function MakeWindow()
   sub:SetText("Guild add-on  ·  version " .. ns.VERSION)
   local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
   close:SetPoint("TOPRIGHT", -6, -6)
+  local dbg = Button(f, "Debug", 76, function() U.ShowDebug() end)
+  dbg:SetPoint("TOPRIGHT", -40, -14)
+  dbg.tip = "What the add-on has been doing, any errors, and what the game allows. Send this to Claude when something's wrong."
+  dbg.alert = dbg:CreateTexture(nil, "OVERLAY")
+  dbg.alert:SetSize(10, 10); dbg.alert:SetPoint("TOPRIGHT", -3, -3)
+  dbg.alert:SetColorTexture(0.9, 0.2, 0.2, 1)
+  f.dbg = dbg
 
   -- Tabs
   f.tabs, f.pages = {}, {}
@@ -645,6 +652,8 @@ function U.Refresh()
   win.status:SetText(users .. (users == 1 and " member has" or " members have") .. " the add-on")
   if ns.CanExport() then win.exportButton:Show() else win.exportButton:Hide() end
   win.mmCheck:SetChecked(not ns.db.settings.hideMinimap)
+  local errs = ns.db.debug and ns.db.debug.errors
+  if errs and #errs > 0 then win.dbg.alert:Show() else win.dbg.alert:Hide() end
 end
 ns.RefreshWindow = function() ns.Debounce("refresh", 0.5, U.Refresh) end
 ns.On("GUILD_ROSTER_UPDATE", function() ns.RefreshWindow() end)
@@ -725,3 +734,85 @@ ns.OnReady(function()
   U.UpdateMinimapButton()
   ns.Print("loaded. Click the shield by your minimap to open it.")
 end)
+
+---------------------------------------------------------------------------
+-- Debug window: the full report, plus how to send it
+---------------------------------------------------------------------------
+local dwin
+
+local function MakeDebug()
+  local f = CreateFrame("Frame", "LastWatchDebugFrame", UIParent, BT)
+  f:SetSize(680, 540)
+  f:SetPoint("CENTER")
+  f:SetFrameStrata("DIALOG")
+  f:SetToplevel(true)
+  Skin(f, NAVY, GOLDC, 16)
+  f:SetMovable(true); f:EnableMouse(true); f:RegisterForDrag("LeftButton")
+  f:SetScript("OnDragStart", f.StartMoving); f:SetScript("OnDragStop", f.StopMovingOrSizing)
+  f:SetClampedToScreen(true)
+  tinsert(UISpecialFrames, "LastWatchDebugFrame")
+
+  local crest = f:CreateTexture(nil, "ARTWORK")
+  crest:SetTexture("Interface\\Icons\\INV_Shield_06")
+  crest:SetSize(40, 40); crest:SetPoint("TOPLEFT", 18, -14)
+  if crest.SetTexCoord then crest:SetTexCoord(0.07, 0.93, 0.07, 0.93) end
+  local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
+  title:SetPoint("TOPLEFT", crest, "TOPRIGHT", 12, -2)
+  title:SetTextColor(GOLDC[1], GOLDC[2], GOLDC[3])
+  title:SetText("Debug report")
+  local sub = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+  sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 1, -4)
+  f.sub = sub
+  local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
+  close:SetPoint("TOPRIGHT", -6, -6)
+  Divider(f, -68)
+
+  local how = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+  how:SetPoint("TOPLEFT", 22, -80); how:SetPoint("RIGHT", -22, 0)
+  how:SetJustifyH("LEFT"); how:SetSpacing(3)
+  how:SetText("|cffd4af37To send this to Claude:|r type |cffd4af37/reload|r, then attach this file to the chat:\n" ..
+    "|cffffffffWorld of Warcraft\\_forever_\\WTF\\Account\\<your account>\\SavedVariables\\LastWatch.lua|r\n" ..
+    "The whole report is saved in it. Or click Select all, press Ctrl+C, and paste it.")
+
+  local panel = CreateFrame("Frame", nil, f, BT)
+  panel:SetPoint("TOPLEFT", 18, -140); panel:SetPoint("BOTTOMRIGHT", -18, 60)
+  Skin(panel, { 0, 0, 0, 0.55 }, GOLDC, 12)
+  local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
+  scroll:SetPoint("TOPLEFT", 10, -10); scroll:SetPoint("BOTTOMRIGHT", -30, 10)
+  local box = CreateFrame("EditBox", nil, scroll)
+  box:SetMultiLine(true); box:SetAutoFocus(false); box:SetMaxLetters(0)
+  box:SetFontObject(ChatFontSmall or ChatFontNormal)
+  box:SetWidth(600)
+  box:SetTextColor(0.85, 0.85, 0.85)
+  box:SetScript("OnEscapePressed", function() f:Hide() end)
+  box:SetScript("OnTextChanged", function(self, user) if user then self:SetText(f.text or "") end end)
+  scroll:SetScrollChild(box)
+  f.box = box
+
+  local function Fill()
+    f.text = ns.DebugLog.Report()
+    local errs = (ns.db.debug and ns.db.debug.errors) or {}
+    f.sub:SetText("version " .. ns.VERSION .. "  ·  " .. (#errs == 0 and "no errors" or ("|cffff6060" .. #errs .. (#errs == 1 and " error" or " errors") .. "|r")))
+    f.box:SetText(f.text)
+  end
+  f.Fill = Fill
+
+  local run = Button(f, "Run checks again", 160, function() ns.Safe("checks", ns.DebugLog.RunChecks); Fill() end)
+  run:SetPoint("BOTTOMLEFT", 18, 18)
+  run.tip = "Checks again which game features add-ons can use right now."
+  local clear = Button(f, "Clear", 90, function() ns.DebugLog.Clear(); Fill(); U.Refresh() end)
+  clear:SetPoint("LEFT", run, "RIGHT", 8, 0)
+  clear.tip = "Empties the error list and activity log, so the next report only shows what happens from now on."
+  local sel = Button(f, "Select all", 120, function() f.box:SetFocus(); f.box:HighlightText() end)
+  sel:SetPoint("BOTTOMRIGHT", -18, 18)
+  sel.tip = "Selects the whole report. Then press Ctrl+C to copy it."
+  return f
+end
+
+function U.ShowDebug()
+  dwin = dwin or MakeDebug()
+  dwin.Fill()
+  dwin:Show()
+end
+
+ns.Command("debugreport", "open the debug report", U.ShowDebug)
