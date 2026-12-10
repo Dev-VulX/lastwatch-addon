@@ -49,13 +49,20 @@ function ns.LearnFullName()
   local guid = UnitGUID and UnitGUID("player")
   local level, classFile = UnitLevel("player"), select(2, UnitClass("player"))
   local found, matches = nil, 0
-  for i = 1, (GetNumGuildMembers() or 0) do
-    local info = { GetGuildRosterInfo(i) }
-    local name = ns.Short(info[1])
-    if name then
-      if guid and info[17] then
-        if info[17] == guid then found, matches = name, 1; break end
-      elseif (name == first or name:sub(1, #first + 1) == first .. " ") and info[11] == classFile and info[4] == level then
+  local n = GetNumGuildMembers() or 0
+  -- First try the character's unique ID, if the roster gives one.
+  if guid then
+    for i = 1, n do
+      local info = { GetGuildRosterInfo(i) }
+      if info[17] == guid and info[1] then found, matches = ns.Short(info[1]), 1; break end
+    end
+  end
+  -- Otherwise match the first name, class and level.
+  if not found then
+    for i = 1, n do
+      local name, _, _, rLevel, _, _, _, _, _, _, rClass = GetGuildRosterInfo(i)
+      name = ns.Short(name)
+      if name and (name == first or name:sub(1, #first + 1) == first .. " ") and rClass == classFile and rLevel == level then
         found, matches = name, matches + 1
       end
     end
