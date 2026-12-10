@@ -437,21 +437,21 @@ local function MakeWindow()
 
   -- Tab 2: Members
   local p2 = f.pages[2]
-  local find = SearchBox(p2, 190, "Find a member", function(text) memberFilter = (text or ""):lower(); U.Refresh() end)
+  local find = SearchBox(p2, 214, "Find a member", function(text) memberFilter = (text or ""):lower(); U.Refresh() end)
   find:SetPoint("TOPLEFT", 20, -6)
   f.memberFind = find
   local listPanel = Panel(p2)
-  listPanel:SetPoint("TOPLEFT", 18, -44); listPanel:SetPoint("BOTTOMLEFT", 18, 6); listPanel:SetWidth(194)
+  listPanel:SetPoint("TOPLEFT", 18, -44); listPanel:SetPoint("BOTTOMLEFT", 18, 6); listPanel:SetWidth(218)
   local listScroll = CreateFrame("ScrollFrame", nil, listPanel, "UIPanelScrollFrameTemplate")
   listScroll:SetPoint("TOPLEFT", 6, -8); listScroll:SetPoint("BOTTOMRIGHT", -28, 8)
   local listHolder = CreateFrame("Frame", nil, listScroll)
-  listHolder:SetSize(160, 100)
+  listHolder:SetSize(180, 100)
   listScroll:SetScrollChild(listHolder)
   f.listHolder, f.memberRows = listHolder, {}
 
   local detail = Panel(p2)
   detail:SetPoint("TOPLEFT", listPanel, "TOPRIGHT", 8, 0); detail:SetPoint("BOTTOMRIGHT", -18, 6)
-  local s2, h2, t2 = ScrollText(detail, 300)
+  local s2, h2, t2 = ScrollText(detail, 280)
   s2:SetPoint("TOPLEFT", 12, -10); s2:SetPoint("BOTTOMRIGHT", -30, 10)
   f.detail, f.detailHolder, f.gearRows = t2, h2, {}
   local legend = p2:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
@@ -512,10 +512,16 @@ local function MemberRow(i)
   local rows = win.memberRows
   if rows[i] then return rows[i] end
   local r = CreateFrame("Button", nil, win.listHolder)
-  r:SetSize(160, 20)
+  r:SetSize(180, 20)
   r:SetPoint("TOPLEFT", 0, -(i - 1) * 20)
+  -- Level on the right in its own column; the name always stays on one line (cut short with ... if needed).
+  r.level = r:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+  r.level:SetPoint("RIGHT", -4, 0); r.level:SetWidth(24); r.level:SetJustifyH("RIGHT")
   r.text = r:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-  r.text:SetPoint("LEFT", 6, 0); r.text:SetPoint("RIGHT", -4, 0); r.text:SetJustifyH("LEFT")
+  r.text:SetPoint("LEFT", 6, 0); r.text:SetPoint("RIGHT", r.level, "LEFT", -4, 0); r.text:SetJustifyH("LEFT")
+  r.text:SetHeight(20)
+  if r.text.SetWordWrap then r.text:SetWordWrap(false) end
+  if r.text.SetMaxLines then r.text:SetMaxLines(1) end
   local hl = r:CreateTexture(nil, "HIGHLIGHT")
   hl:SetAllPoints(); hl:SetColorTexture(GOLDC[1], GOLDC[2], GOLDC[3], 0.18)
   r.sel = r:CreateTexture(nil, "BACKGROUND")
@@ -530,7 +536,7 @@ local function GearRow(i)
   local rows = win.gearRows
   if rows[i] then return rows[i] end
   local r = CreateFrame("Button", nil, win.detailHolder)
-  r:SetSize(296, 18)
+  r:SetSize(276, 18)
   r.slot = r:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
   r.slot:SetPoint("LEFT", 2, 0); r.slot:SetWidth(70); r.slot:SetJustifyH("LEFT")
   r.text = r:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -567,7 +573,8 @@ local function RefreshMembers()
     local row = MemberRow(i)
     row.name = m.name
     local dot = m.online and "|cff40ff40•|r " or "|cff555555•|r "
-    row.text:SetText(dot .. ClassColor(m.class) .. m.name .. "|r" .. GREY .. "  " .. (m.level or "") .. "|r")
+    row.text:SetText(dot .. ClassColor(m.class) .. m.name .. "|r")
+    row.level:SetText(m.level or "")
     if m.name == selectedMember then row.sel:Show(); current = m else row.sel:Hide() end
     row:Show()
   end
