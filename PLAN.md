@@ -69,6 +69,10 @@ profiles, stats and crafting list. Downloads come from this repository's release
   - Someone who just logged in gets a few minutes to settle in before a message goes out for them.
   - Officers' add-ons share the memory, so it doesn't reset when a different officer is the one posting.
   - Officers can set the limits (how many times is "seen enough", the shortest and longest wait) in the officer window.
+  - **Hard timer, no matter what (Dave, Dec 10):** a fixed minimum wait between messages that nothing can override,
+    not the smart timing, not a room full of people who haven't seen it. Rotating notes: at least 1 hour apart.
+    Any two automatic posts of any kind (notes, reminders, welcomes, shout-outs, thank-yous): at least 5 minutes apart;
+    anything that comes up sooner waits its turn. Dave can change both timers in the officer window.
 - **Officer window:** add, edit, reorder and switch off messages in game. Officers' add-ons share the list with each other.
 - **Only one poster:** when several officers are online, their add-ons agree on one of them to post,
   so nothing appears twice. Who posts follows a set order:
