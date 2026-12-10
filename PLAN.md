@@ -126,6 +126,28 @@ the add-on does the prep and the officer confirms.
 - All of it rides along in the one officer export, so the website's roster, profiles, events and
   Officers' Quarters stay in step with the game.
 
+## Officer suite decisions (Dec 10, 2026)
+
+- **Inactivity:** members show on the inactive list after 30 days without logging in. Flag only; nobody is moved or removed automatically.
+- **Trials:** 2 weeks. Officers get a reminder when a recruit's trial is up for review.
+- **Rank helper** (suggests only; an officer always decides), following the Ranks page:
+  - Recruit to Sentinel: trial finished (2 weeks). Officers may choose Watchman instead for social members.
+  - Sentinel to Vanguard: level 60, at least 30 days in the guild, and at half or more of raid or PvP nights over the last 4 weeks.
+  - Corporal and up: officers decide together; the helper only shows attendance and time in the guild.
+- **Officer notes and warnings:** visible to all officers (Captains and up). Never shown to the member.
+- **Shout-outs** (same casual, human style as the welcomes, only while the person is online):
+  guild anniversaries and hitting level 60.
+- **Welcome kit:** one short whisper a minute after the guild chat welcome: website, Discord, handbook, raid times.
+- **Donations and guild bank:**
+  - Until the guild bank is bought (100 gold), the add-on records gold and materials traded to officers for the guild.
+  - A guild bank fund counts toward the 100 gold; progress shows on the website and in the message of the day rotation.
+  - Once the bank exists, deposits are read from the guild bank's own log.
+  - Donors get a casual thank-you in guild chat while online, and their names (no amounts) on a thank-you list on the website.
+- **Officer digest:** a small window at login, only when something needs attention, easy to close.
+- **Play-time chart:** officers only.
+- **Raid readiness:** each raider sees their own checklist; officers see everyone's.
+- **Join and leave log:** officers only.
+
 ## Releases
 
 - Each finished version is published as a GitHub release with a zip file.
