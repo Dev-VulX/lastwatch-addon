@@ -183,6 +183,11 @@ the add-on does the prep and the officer confirms.
     After that it stays quiet. Officers can change how many get cheered.
   - Counted from the game's own loot notices ("You receive loot: ..."), never from anyone's chat. In raids the
     officer's add-on also sees who looted what, so members without the add-on are counted there too.
+  - **Fully epicked out (Dave, Dec 10):** one big celebration the moment someone's last slot turns epic
+    ("Mack is officially epicked out! every slot purple"). Counts every armor, jewelry and weapon slot
+    (a two-hander covers the off hand). Shirt and tabard don't count. The ranged/relic slot counts for hunters only,
+    since other classes rarely find an epic one. Celebrated once per character, never again.
+    Needs the member's own add-on, since only it can see what they're wearing.
   - Every epic is still recorded for the website (who, what, when, where), feeding profiles and raid loot history.
 - **Welcome kit:** one short whisper a minute after the guild chat welcome: website, Discord, handbook, raid times.
 - **Donations and guild bank:**
