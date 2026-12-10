@@ -50,13 +50,16 @@ profiles, stats and crafting list. Downloads come from this repository's release
 - **Officer window:** add, edit, reorder and switch off messages in game. Officers' add-ons share the list with each other.
 - **Only one poster:** when several officers are online, their add-ons agree on one of them to post,
   so nothing appears twice. Who posts follows a set order:
-  1. Dave (Terren Featherbrow, or any of his characters)
+  1. Dave
   2. Laura
-  3. Ron (Mack Buzzard)
+  3. Ron
   4. Everyone else, by guild rank, highest first. Ties go alphabetically by name, so every add-on picks the same person.
 - **Automatic hand-off:** the highest person in that order who is online takes over. If someone higher logs in,
   they take over right away. If the poster logs off, the next person in line picks it up with no gap and no repeats.
-  The order is a setting in the officer window, listed by character so alts count for the right person.
+  The order is not built into the add-on. Dave manages it, with each person's characters grouped together so
+  alts count for the right person, either in the add-on's officer window or in Officers' Quarters on the website.
+  Changes made in game ride along in the officer export to the website. Changes made on the website come back
+  to the game as a short settings code you copy from the website and paste into the officer window.
 - **Needs someone online:** posting only happens while an officer with the add-on is logged in.
 - **Private pop-ups (option):** reminders can show privately to members who have the add-on instead of in guild chat.
 
@@ -137,7 +140,8 @@ the add-on does the prep and the officer confirms.
 - **Trials:** 2 weeks. Officers get a reminder when a recruit's trial is up for review.
 - **Rank helper** (suggests only; an officer always decides), following the Ranks page:
   - Recruit to Sentinel: trial finished (2 weeks). Officers may choose Watchman instead for social members.
-  - Sentinel to Vanguard: level 60, at least 30 days in the guild, and at half or more of raid or PvP nights over the last 4 weeks.
+  - Sentinel to Vanguard: automatically recommended once a member is level 60 and has been in the guild 30 days.
+    Level 60 is required no matter how long they've been in the guild. Attendance is shown alongside, but isn't required.
   - Corporal and up: officers decide together; the helper only shows attendance and time in the guild.
 - **Officer notes and warnings:** visible to all officers (Captains and up). Never shown to the member.
 - **Shout-outs** (same casual, human style as the welcomes, only while the person is online):
