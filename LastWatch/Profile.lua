@@ -59,17 +59,31 @@ function P.UpdateBasics()
   r.level = UnitLevel("player")
   r.addon = ns.VERSION
   r.main = P.MainFor(r.name)
-  local gear = {}
+  local gear, info = {}, {}
   for slot = 1, 19 do
     local link = GetInventoryItemLink("player", slot)
     local id = ItemId(link)
     if id then
       local enchant = tonumber(link:match("item:%d+:(%d+)")) or 0
       gear[slot] = enchant > 0 and (id .. ":" .. enchant) or tostring(id)
+      -- Name, quality and item level straight from the game, for the website's character sheet.
+      local name, _, quality, ilvl = GetItemInfo(link)
+      if name then
+        info[slot] = { n = ns.Clean(name), q = quality, l = ilvl }
+      else
+        P.waitingForItems = true   -- the game is still loading it; we update again when it arrives
+      end
     end
   end
-  r.gear = gear
+  r.gear, r.gearInfo = gear, info
 end
+
+ns.On("GET_ITEM_INFO_RECEIVED", function()
+  if P.waitingForItems then
+    P.waitingForItems = false
+    ns.Debounce("gearinfo", 2, P.UpdateAll)
+  end
+end)
 
 ---------------------------------------------------------------------------
 -- Profession skill levels (works without opening any window)

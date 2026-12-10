@@ -77,7 +77,9 @@ local function Characters(inGuild)
         local g = r.gear and r.gear[slot]
         if g then
           local id, enchant = g:match("^(%d+):?(%d*)$")
-          gear[#gear + 1] = { slot = SLOT_NAMES[slot], item = tonumber(id), enchant = tonumber(enchant) }
+          local gi = r.gearInfo and r.gearInfo[slot]
+          gear[#gear + 1] = { slot = SLOT_NAMES[slot], item = tonumber(id), enchant = tonumber(enchant),
+                              name = gi and gi.n, quality = gi and gi.q, ilvl = gi and gi.l }
         end
       end
       list[#list + 1] = { name = name, class = r.className, race = r.race, level = r.level, altOf = r.main,

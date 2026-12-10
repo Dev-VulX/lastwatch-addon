@@ -41,6 +41,10 @@ profiles, stats and crafting list. Downloads come from this repository's release
   - PvP: honorable kills (lifetime, from the game), duels won and lost
   - Also: time played, quests completed, gold looted, potions drunk, fish caught, flight paths taken,
     hearthstone uses, jumps, times resurrected, dungeon clears
+- **Character sheets on the website (Dec 10):** click a name on the Roster page for a sheet laid out like the
+  in-game character panel: gear in its slots (names, quality colors and item levels from the add-on; icons and
+  tooltips from Wowhead's WoW Forever database), professions with skill bars, main and alts. Stats join the sheet
+  once they're tracked. Dave shares everything on his own sheet, stats included.
 - **Stat sync:** members' stats quietly sync to any officer online at the same time, so nobody uploads anything.
 - **Raid standing:** see your own attendance and loot points in game.
 

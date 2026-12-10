@@ -58,6 +58,14 @@ local function CleanRecord(sender, r)
       if Num(slot, 1, 19) and type(item) == "string" and item:match("^%d+:?%d*$") then out.gear[slot] = item end
     end
   end
+  out.gearInfo = {}
+  if type(r.gearInfo) == "table" then
+    for slot, g in pairs(r.gearInfo) do
+      if Num(slot, 1, 19) and out.gear[slot] and type(g) == "table" and type(g.n) == "string" then
+        out.gearInfo[slot] = { n = Str(g.n, 80), q = Num(g.q, 0, 8), l = Num(g.l, 0, 1000) }
+      end
+    end
+  end
   if type(r.profs) == "table" then
     for pname, p in pairs(r.profs) do
       if ns.Profile.PROFESSIONS[pname] and type(p) == "table" then
