@@ -144,6 +144,18 @@ local function Store(profName, skill, max, recipes)
   return added
 end
 
+-- What happened the last time each profession window was read, shown on the My character tab,
+-- so a problem says what went wrong instead of failing quietly.
+P.scanNote = {}
+local function ScanNote(prof, text) P.scanNote[prof or "?"] = { t = time(), text = text } end
+
+-- "Classic Alchemy", "Alchemy (Forever)" and the like all count as Alchemy.
+local function ProfName(n)
+  if not n then return nil end
+  if PROFESSIONS[n] then return n end
+  for k in pairs(PROFESSIONS) do if n:find(k, 1, true) then return k end end
+end
+
 -- Newer game client (C_TradeSkillUI)
 local function ScanModern()
   local T = C_TradeSkillUI
@@ -154,13 +166,15 @@ local function ScanModern()
   end
   local base = T.GetBaseProfessionInfo and T.GetBaseProfessionInfo()
   local child = T.GetChildProfessionInfo and T.GetChildProfessionInfo()
-  local name = base and (base.professionName or base.parentProfessionName)
-  if (not name or not PROFESSIONS[name]) and child then name = child.parentProfessionName or child.professionName end
-  if not name then return true end
+  local rawName = (base and (base.professionName or base.parentProfessionName)) or (child and (child.parentProfessionName or child.professionName))
+  local name = ProfName(base and base.professionName) or ProfName(base and base.parentProfessionName)
+            or ProfName(child and child.parentProfessionName) or ProfName(child and child.professionName)
+  if not name then ScanNote(rawName, "The game didn't say which profession this window is (it said \"" .. tostring(rawName) .. "\")."); return true end
   local skill = (child and child.skillLevel and child.skillLevel > 0 and child.skillLevel) or (base and base.skillLevel)
   local max = (child and child.maxSkillLevel and child.maxSkillLevel > 0 and child.maxSkillLevel) or (base and base.maxSkillLevel)
   local recipes, count = {}, 0
-  for _, id in ipairs(T.GetAllRecipeIDs() or {}) do
+  local ids = T.GetAllRecipeIDs() or {}
+  for _, id in ipairs(ids) do
     local info = T.GetRecipeInfo(id)
     if info and info.learned and info.name then
       local item = 0
@@ -176,7 +190,14 @@ local function ScanModern()
       count = count + 1
     end
   end
-  if count > 0 then Store(name, skill, max, recipes) end
+  if count > 0 then
+    Store(name, skill, max, recipes)
+    ScanNote(name, nil)
+  elseif #ids == 0 then
+    ScanNote(name, "The window opened, but the game hadn't loaded the recipe list yet. Close it and open it again.")
+  else
+    ScanNote(name, "The game listed " .. #ids .. " recipes but marked none as learned.")
+  end
   return true
 end
 
@@ -184,8 +205,9 @@ end
 local function ScanClassic()
   if not (GetNumTradeSkills and GetTradeSkillInfo and GetTradeSkillLine) then return false end
   if IsTradeSkillLinked and IsTradeSkillLinked() then return true end
-  local name, skill, max = GetTradeSkillLine()
-  if not name or name == "UNKNOWN" then return true end
+  local raw, skill, max = GetTradeSkillLine()
+  local name = ProfName(raw)
+  if not name then ScanNote(raw, "The game didn't say which profession this window is."); return true end
   local recipes, count = {}, 0
   for i = 1, GetNumTradeSkills() do
     local rName, kind = GetTradeSkillInfo(i)
@@ -194,7 +216,8 @@ local function ScanClassic()
       count = count + 1
     end
   end
-  if count > 0 then Store(name, skill, max, recipes) end
+  if count > 0 then Store(name, skill, max, recipes); ScanNote(name, nil)
+  else ScanNote(name, "The window was open but showed no recipes. Clear any search or filter in it and open it again.") end
   return true
 end
 
@@ -216,13 +239,17 @@ local function ScanCraft()
 end
 
 function P.ScanTradeSkill()
-  if not ScanModern() then ScanClassic() end
+  local ok, err = pcall(function() if not ScanModern() then ScanClassic() end end)
+  if not ok then ScanNote("_error", "Add-on error while reading a profession window: " .. tostring(err)) end
   P.Touch()
+  if ns.RefreshWindow then ns.RefreshWindow() end
 end
 
 function P.ScanCraft()
-  ScanCraft()
+  local ok, err = pcall(ScanCraft)
+  if not ok then ScanNote("_error", "Add-on error while reading the Enchanting window: " .. tostring(err)) end
   P.Touch()
+  if ns.RefreshWindow then ns.RefreshWindow() end
 end
 
 ---------------------------------------------------------------------------

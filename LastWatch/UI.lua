@@ -106,8 +106,13 @@ local function MineText()
     local detail = gathering and "" or (p.scanned and ("  " .. n .. (n == 1 and " recipe" or " recipes")) or "  |cffff8040open its window once|r")
     if not gathering and not p.scanned then unopened = true end
     lines[#lines + 1] = pname .. " " .. (p.skill or "?") .. (p.max and ("/" .. p.max) or "") .. GREY .. detail .. "|r"
+    local note = ns.Profile.scanNote and ns.Profile.scanNote[pname]
+    if note and note.text then lines[#lines + 1] = "    |cffffd100" .. note.text .. "|r" end
   end
   if unopened then lines[#lines + 1] = GREY .. "Open each profession window once so the guild can see your recipes.|r" end
+  for k, note in pairs(ns.Profile.scanNote or {}) do
+    if note.text and not (r.profs or {})[k] then lines[#lines + 1] = "|cffffd100" .. note.text .. "|r" end
+  end
   return table.concat(lines, "\n")
 end
 
