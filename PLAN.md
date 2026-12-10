@@ -73,7 +73,14 @@ the add-on does the prep and the officer confirms.
 
 ### Recruiting and new members
 - **Applicants and trials:** track invite dates and trial periods; remind officers when a trial is due for review.
-- **Welcome kit:** greets new members in guild chat and whispers them the website, Discord, handbook and raid times.
+- **New member welcome (decided):**
+  - The add-on notices new names on the roster and marks them "not welcomed yet."
+  - The welcome comes from whoever is posting announcements (same order: Dave, Laura, Ron, then by rank).
+  - Only members who are online get welcomed. Offline new members wait until they first log in.
+  - One to three online: welcomed by name ("Hey, I see we've got some new members. Welcome, Pip and Vael!").
+  - More than three: no names ("Hey, I see we've got some new members. Welcome to Last Watch!").
+  - Everyone is welcomed exactly once; officers' add-ons share the list so nobody is welcomed twice.
+- **Welcome kit:** whispers new members the website, Discord, handbook and raid times.
 - **Join anniversaries:** a guild chat shout-out on each member's guild anniversary.
 
 ### Raids and events
