@@ -301,7 +301,13 @@ local function MemberText(m)
   if #alts > 0 then lines[#lines + 1] = "Alts: " .. table.concat(alts, ", ") end
   lines[#lines + 1] = " "
   if not r then
-    lines[#lines + 1] = GREY .. "Doesn't have the Last Watch add-on yet (or hasn't been online with you since getting it), so there's no profession or gear info.|r"
+    lines[#lines + 1] = GREY .. "Doesn't have the Last Watch add-on yet. Their gear is saved automatically the next time you're close enough to inspect them (in a group, targeted, or nearby).|r"
+    return table.concat(lines, "\n")
+  end
+  if r.source == "inspect" then
+    lines[#lines + 1] = GREY .. "Doesn't have the Last Watch add-on yet, so no professions. Gear from inspecting them " .. Ago(r.t) .. ".|r"
+    lines[#lines + 1] = " "
+    lines[#lines + 1] = GOLD .. "Gear|r" .. GREY .. "   (hover for details)|r"
     return table.concat(lines, "\n")
   end
   lines[#lines + 1] = GOLD .. "Professions|r"

@@ -118,7 +118,8 @@ C.On("D", function(sender, payload, channel)
   local r = CleanRecord(sender, S.Decode(payload))
   if not r then return end
   local old = ns.db.members[sender]
-  if old and (old.t or 0) > r.t then return end
+  -- Their own add-on always beats gear we saw by inspecting them.
+  if old and old.source ~= "inspect" and (old.t or 0) > r.t then return end
   r.seen = time()
   ns.db.members[sender] = r
   ns.Debug("got character data from", sender)
@@ -136,7 +137,8 @@ C.On("H", function(sender, payload)
   local stamp = tonumber(payload) or 0
   local old = ns.db.members[sender]
   if old then old.seen = time() end
-  if stamp > 0 and (not old or (old.t or 0) < stamp) then
+  local have = (old and old.source ~= "inspect") and (old.t or 0) or 0
+  if stamp > 0 and have < stamp then
     if lastAsked[sender] and GetTime() - lastAsked[sender] < 60 then return end
     lastAsked[sender] = GetTime()
     C.Send("R", "", "WHISPER", sender)

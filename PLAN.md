@@ -45,6 +45,10 @@ profiles, stats and crafting list. Downloads come from this repository's release
   in-game character panel: gear in its slots (names, quality colors and item levels from the add-on; icons and
   tooltips from Wowhead's WoW Forever database), professions with skill bars, main and alts. Stats join the sheet
   once they're tracked. Dave shares everything on his own sheet, stats included.
+- **Inspecting members without the add-on (Dec 10):** when one is close enough to inspect (group, target, mouse-over,
+  or nearby name plate), the add-on quietly inspects them and saves their gear with the date and who saw it.
+  Out of combat only, never while you're inspecting someone yourself, at most once every 6 hours per person.
+  Their own add-on always takes over once they install it. Professions can't be seen by inspecting.
 - **Stat sync:** members' stats quietly sync to any officer online at the same time, so nobody uploads anything.
 - **Raid standing:** see your own attendance and loot points in game.
 
