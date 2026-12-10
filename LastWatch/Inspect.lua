@@ -14,7 +14,10 @@ local pending                  -- { unit, guid, name, started }
 
 -- What happened the last time we tried each person, shown on their Members page.
 I.status = {}
-local function Note(name, text) if name then I.status[name] = { t = GetTime(), text = text } end end
+local function Note(name, text)
+  if name then I.status[name] = { t = GetTime(), text = text } end
+  if ns.RefreshWindow then ns.RefreshWindow() end
+end
 function I.StatusFor(name)
   local st = I.status[name] or I.status[(name or ""):match("^(%S+)") or ""]
   if st and GetTime() - st.t < 600 then return st.text end
@@ -70,8 +73,7 @@ end
 function I.Look()
   if not IsInGuild() or Busy() then return end
   if pending then
-    if GetTime() - pending.started < 5 then return end
-    Note(pending.name, "Asked the game for their gear, but it didn't answer. They may be too far away. Trying again shortly.")
+    if GetTime() - pending.started < 6 then return end
     pending = nil
   end
   for _, unit in ipairs(UNITS) do
@@ -81,11 +83,19 @@ function I.Look()
       pending = { unit = unit, guid = UnitGUID(unit), name = name, started = GetTime() }
       Note(name, "Asking the game for their gear...")
       NotifyInspect(unit)
+      I.StartChecks(pending)
       return
     end
   end
 end
 
+-- Find whichever unit token points at this person right now (target, party1, a name plate...).
+local function UnitFor(guid, hint)
+  if hint and UnitGUID(hint) == guid then return hint end
+  for _, u in ipairs(UNITS) do if UnitExists(u) and UnitGUID(u) == guid then return u end end
+end
+
+-- Read their gear if the game has sent it. Returns true once saved.
 local function Save(unit, name)
   local className, classFile = UnitClass(unit)
   local gear, info = {}, {}
@@ -101,33 +111,48 @@ local function Save(unit, name)
       if iname then info[slot] = { n = ns.Clean(iname), q = quality, l = ilvl } end
     end
   end
-  if count == 0 then Note(name, "The game answered but sent no gear. Trying again shortly."); return end
+  if count == 0 then return false end
   local old = ns.db.members[name]
-  if old and old.addon then return end
+  if old and old.addon then return true end
   ns.db.members[name] = {
     name = name, class = classFile, className = className, race = (UnitRace(unit)), level = UnitLevel(unit),
     gear = gear, gearInfo = info, profs = {}, t = time(), source = "inspect", inspectedBy = ns.Me(),
   }
-  Note(name, nil)
   I.status[name] = nil
   ns.Debug("saved gear for", name, "by inspecting")
   if ns.RefreshWindow then ns.RefreshWindow() end
+  return true
+end
+
+local function LetGo()
+  -- Let go of the inspect only if you didn't open someone's inspect window yourself meanwhile.
+  if ClearInspectPlayer and not (InspectFrame and InspectFrame.IsShown and InspectFrame:IsShown()) then ClearInspectPlayer() end
+end
+
+-- After asking, keep checking for a few seconds: some game versions never send the
+-- "ready" signal, but the gear still shows up.
+local function Check(p, final)
+  if pending ~= p then return end
+  local unit = UnitFor(p.guid, p.unit)
+  if unit and Save(unit, p.name) then pending = nil; LetGo(); return end
+  if final then
+    pending = nil
+    LetGo()
+    if not unit then Note(p.name, "They moved out of reach before their gear arrived. Trying again in 30 seconds.")
+    elseif p.ready then Note(p.name, "The game answered but sent no gear. Trying again in 30 seconds.")
+    else Note(p.name, "Asked the game for their gear, but nothing came back. Trying again in 30 seconds.") end
+  end
+end
+
+I.StartChecks = function(p)
+  for _, t in ipairs({ 0.5, 1, 1.5, 2.5, 3.5 }) do ns.After(t, function() Check(p) end) end
+  ns.After(5, function() Check(p, true) end)
 end
 
 ns.On("INSPECT_READY", function(guid)
   if not pending or (guid and guid ~= pending.guid) then return end
-  local p = pending
-  pending = nil
-  if UnitGUID(p.unit) == p.guid then
-    Save(p.unit, p.name)
-    if not (ns.db.members[p.name] and ns.db.members[p.name].source == "inspect" and time() - ns.db.members[p.name].t < 5) then
-      ns.After(1, function() if UnitGUID(p.unit) == p.guid then Save(p.unit, p.name) end end)
-    end
-  else
-    Note(p.name, "They moved out of reach before the game answered. Trying again shortly.")
-  end
-  -- Let go of the inspect only if you didn't open someone's inspect window yourself meanwhile.
-  if ClearInspectPlayer and not (InspectFrame and InspectFrame.IsShown and InspectFrame:IsShown()) then ClearInspectPlayer() end
+  pending.ready = true
+  Check(pending)
 end)
 
 ns.OnReady(function()
@@ -136,3 +161,10 @@ end)
 ns.On("PLAYER_TARGET_CHANGED", function() ns.Debounce("inspect", 1, I.Look) end)
 ns.On("UPDATE_MOUSEOVER_UNIT", function() ns.Debounce("inspect", 1, I.Look) end)
 ns.On("GROUP_ROSTER_UPDATE", function() ns.Debounce("inspect", 2, I.Look) end)
+
+-- If we inspected someone before learning our own full name, fix the "seen by" name.
+ns.OnRename(function(old, new)
+  for _, r in pairs(ns.db.members) do
+    if r.inspectedBy == old then r.inspectedBy = new end
+  end
+end)
