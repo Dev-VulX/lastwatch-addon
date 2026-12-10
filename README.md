@@ -9,14 +9,15 @@ The Last Watch guild add-on for World of Warcraft: Forever.
 3. Start WoW and make sure **Last Watch** is ticked on the AddOns screen.
 4. In game, open each of your profession windows once so your recipes are saved.
 
-## Commands
+## Using it
 
-- `/lw` opens the window: who can make this, your character, and officer tools
-- `/lw craft water breathing` asks who in the guild can make something
-- `/lw scan` re-reads your level, gear and professions
-- `/lw main` makes the character you're on your main (your other characters become its alts)
-- `/lw sync` shares your data and catches up with everyone online
-- `/lw export` (officers) the website export
-- `/lw version`
+Click the shield by your minimap (or the game's add-on button) to open the Last Watch window. Everything is in there:
+
+- **Who can make this?** Type what you need, or pick a profession from the drop-down.
+- **Your character:** your professions and recipes, and a **Main character** drop-down that marks your other characters as alts.
+- **Update my character**, **Share with guild**, and for officers **Website export**.
+- **Minimap button** tick box to hide or show the shield. Drag the shield to move it around the minimap.
+
+Typed commands still work for anyone who likes them: `/lw`, `/lw craft <item>`, `/lw main`, `/lw sync`, `/lw export`.
 
 See [PLAN.md](PLAN.md) for everything planned.

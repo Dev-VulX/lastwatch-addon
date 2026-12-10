@@ -5,6 +5,7 @@
 ## Version: 1.0.0
 ## SavedVariables: LastWatchDB
 ## IconTexture: Interface\Icons\INV_Shield_06
+## AddonCompartmentFunc: LastWatch_OnAddonCompartmentClick
 
 Core.lua
 Serialize.lua
