@@ -395,7 +395,9 @@ local mmButton
 local function PlaceButton()
   local a = math.rad(ns.db.settings.minimapAngle or 210)
   mmButton:ClearAllPoints()
-  mmButton:SetPoint("CENTER", Minimap, "CENTER", math.cos(a) * 80, math.sin(a) * 80)
+  -- Sit on the minimap's rim, whatever size the minimap is.
+  local r = ((Minimap:GetWidth() or 140) / 2) + 10
+  mmButton:SetPoint("CENTER", Minimap, "CENTER", math.cos(a) * r, math.sin(a) * r)
 end
 
 local function MakeMinimapButton()
