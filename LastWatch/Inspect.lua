@@ -19,7 +19,7 @@ local function Note(name, text)
   if ns.RefreshWindow then ns.RefreshWindow() end
 end
 function I.StatusFor(name)
-  local st = I.status[name] or I.status[(name or ""):match("^(%S+)") or ""]
+  local st = I.status[name] or I.status[(name or ""):match("^(%S+)") or ""] or I.status._error
   if st and GetTime() - st.t < 600 then return st.text end
 end
 
@@ -73,7 +73,8 @@ end
 function I.Look()
   if not IsInGuild() or Busy() then return end
   if pending then
-    if GetTime() - pending.started < 6 then return end
+    if GetTime() - pending.started < 7 then return end
+    Note(pending.name, "Asked the game for their gear, but the add-on never heard back. Trying again in 30 seconds.")
     pending = nil
   end
   for _, unit in ipairs(UNITS) do
@@ -82,8 +83,9 @@ function I.Look()
       tried[name] = GetTime()
       pending = { unit = unit, guid = UnitGUID(unit), name = name, started = GetTime() }
       Note(name, "Asking the game for their gear...")
-      NotifyInspect(unit)
       I.StartChecks(pending)
+      local ok, err = pcall(NotifyInspect, unit)
+      if not ok then Note(name, "The game refused the inspect request (" .. tostring(err) .. ").") end
       return
     end
   end
@@ -145,9 +147,25 @@ local function Check(p, final)
 end
 
 I.StartChecks = function(p)
-  for _, t in ipairs({ 0.5, 1, 1.5, 2.5, 3.5 }) do ns.After(t, function() Check(p) end) end
-  ns.After(5, function() Check(p, true) end)
+  local function Run(final)
+    local ok, err = pcall(Check, p, final)
+    if not ok then
+      if pending == p then pending = nil end
+      Note(p.name, "Add-on error while reading their gear: " .. tostring(err))
+    end
+  end
+  for _, t in ipairs({ 0.5, 1, 1.5, 2.5, 3.5 }) do ns.After(t, function() Run(false) end) end
+  ns.After(5, function() Run(true) end)
 end
+
+-- If the game blocks add-ons from inspecting, say so instead of failing quietly.
+local function Blocked(addon, fn)
+  if pending and (addon == "LastWatch" or addon == nil) and (not fn or tostring(fn):find("Inspect")) then
+    Note(pending.name, "The game blocked the add-on from inspecting (" .. tostring(fn or "?") .. ").")
+  end
+end
+ns.On("ADDON_ACTION_BLOCKED", Blocked)
+ns.On("ADDON_ACTION_FORBIDDEN", Blocked)
 
 ns.On("INSPECT_READY", function(guid)
   if not pending or (guid and guid ~= pending.guid) then return end
@@ -156,11 +174,14 @@ ns.On("INSPECT_READY", function(guid)
 end)
 
 ns.OnReady(function()
-  C_Timer.NewTicker(6, I.Look)
+  C_Timer.NewTicker(6, function()
+    local ok, err = pcall(I.Look)
+    if not ok then I.status._error = { t = GetTime(), text = "Add-on error while looking for people to inspect: " .. tostring(err) } end
+  end)
 end)
-ns.On("PLAYER_TARGET_CHANGED", function() ns.Debounce("inspect", 1, I.Look) end)
-ns.On("UPDATE_MOUSEOVER_UNIT", function() ns.Debounce("inspect", 1, I.Look) end)
-ns.On("GROUP_ROSTER_UPDATE", function() ns.Debounce("inspect", 2, I.Look) end)
+ns.On("PLAYER_TARGET_CHANGED", function() ns.Debounce("inspect", 1, function() pcall(I.Look) end) end)
+ns.On("UPDATE_MOUSEOVER_UNIT", function() ns.Debounce("inspect", 1, function() pcall(I.Look) end) end)
+ns.On("GROUP_ROSTER_UPDATE", function() ns.Debounce("inspect", 2, function() pcall(I.Look) end) end)
 
 -- If we inspected someone before learning our own full name, fix the "seen by" name.
 ns.OnRename(function(old, new)
