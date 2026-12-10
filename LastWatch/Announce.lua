@@ -1,0 +1,553 @@
+-- Last Watch: guild announcements.
+--   * Rotating message of the day (for ranks allowed to set it)
+--   * Calendar reminders ("Raid tonight at 6:00 PM, invites at 5:45")
+--   * Rotating guild chat notes with smart timing and hard timers
+--   * Welcomes and shout-outs (level 60, first and second epics, fully epicked out, guild anniversaries),
+--     on time and bundled, never queued behind the timers
+-- Only one add-on posts: the highest person in the posting order who is online with the add-on.
+-- Officers' add-ons share the messages, settings, order and "who has seen what".
+
+local _, ns = ...
+local A = {}
+ns.Announce = A
+
+local OFFICER_RANKS = 1     -- rank index 0 (Watch Commander) and 1 (Captain) can change the shared settings
+
+---------------------------------------------------------------------------
+-- Shared settings (synced between officers by revision number)
+---------------------------------------------------------------------------
+local DEFAULTS = {
+  rev = 0,
+  messages = {
+    { id = 1, kind = "note", on = true, text = "Last Watch is recruiting all classes! Friends welcome. Details at lastwatch.gg" },
+    { id = 2, kind = "note", on = true, text = "Need something crafted? Search the Crafters page on lastwatch.gg, or open the Last Watch add-on." },
+    { id = 3, kind = "note", on = true, text = "Get the Last Watch add-on at lastwatch.gg/addon: crafters, stats, character cards and more." },
+    { id = 4, kind = "motd", on = true, text = "Welcome to Last Watch! Raids and events start at 6 PM Eastern. lastwatch.gg" },
+    { id = 5, kind = "motd", on = true, text = "Last Watch is recruiting! Tell your friends. lastwatch.gg" },
+  },
+  nextId = 6,
+  -- Posting order: each entry is one person and their characters, highest first.
+  order = {
+    { who = "Dave", chars = { "Teren Featherbrow", "Regon Chamberlyn" } },
+    { who = "Laura", chars = { "Eclaire Fizzgigg" } },
+    { who = "Ron", chars = { "Mack Buzzard" } },
+  },
+  set = {
+    noteGapMin = 60,        -- rotating notes at least this far apart (hard timer)
+    anyGapMin = 5,          -- announcements at least this far from any other add-on post (hard timer)
+    seenEnough = 5,         -- after this many times, someone has "seen it enough"
+    maxWaitHours = 24,      -- when everyone online has seen it enough, wait this long before repeating it
+    settleMin = 3,          -- someone who just logged in gets this long before a message goes out for them
+    motdHours = 4,          -- message of the day changes this often
+    notes = true, motd = true, calendar = true, welcomes = true, shoutouts = true, privateNotes = false,
+  },
+}
+
+local function Copy(t) if type(t) ~= "table" then return t end local o = {} for k, v in pairs(t) do o[k] = Copy(v) end return o end
+
+local function DB()
+  local a = ns.db.announce
+  if not a then a = Copy(DEFAULTS); ns.db.announce = a end
+  a.set = a.set or {}
+  for k, v in pairs(DEFAULTS.set) do if a.set[k] == nil then a.set[k] = v end end
+  a.messages = a.messages or Copy(DEFAULTS.messages)
+  a.order = a.order or Copy(DEFAULTS.order)
+  a.nextId = a.nextId or 100
+  return a
+end
+A.DB = DB
+
+-- What this add-on remembers locally (also shared, see below).
+local function Mem()
+  ns.db.announceMem = ns.db.announceMem or {}
+  local m = ns.db.announceMem
+  m.seen = m.seen or {}          -- name -> { [msgId] = times }
+  m.lastPost = m.lastPost or {}  -- msgId -> time
+  m.known = m.known or nil       -- names already on the roster (nil until the first look)
+  m.welcomed = m.welcomed or {}
+  m.cheered = m.cheered or {}    -- "name:epic1" etc -> time
+  m.firstSeen = m.firstSeen or {}
+  m.reminded = m.reminded or {}  -- calendar reminder keys
+  m.lastAny = m.lastAny or 0
+  m.lastNote = m.lastNote or 0
+  m.lastMotd = m.lastMotd or 0
+  m.motdIndex = m.motdIndex or 0
+  return m
+end
+
+---------------------------------------------------------------------------
+-- The roster, with who's online and since when
+---------------------------------------------------------------------------
+local roster, onlineSince = {}, {}
+local function ReadRoster()
+  if not IsInGuild() then return end
+  local fresh = {}
+  for i = 1, (GetNumGuildMembers() or 0) do
+    local name, rankName, rankIndex, level, _, _, _, _, online, _, class = GetGuildRosterInfo(i)
+    name = ns.Short(name)
+    if name then
+      fresh[name] = { rank = rankName, rankIndex = rankIndex, level = level, online = online and true or false, class = class }
+      if online and not onlineSince[name] then onlineSince[name] = GetTime() end
+      if not online then onlineSince[name] = nil end
+      local old = roster[name]
+      if old and online and old.level and level and old.level < 60 and level >= 60 then A.QueueCheer(name, "sixty") end
+    end
+  end
+  roster = fresh
+  local m = Mem()
+  local today = date("%Y-%m-%d")
+  if m.known == nil then
+    -- First time: everyone already here counts as welcomed.
+    m.known = {}
+    for name in pairs(fresh) do m.known[name] = true; m.welcomed[name] = true; m.firstSeen[name] = m.firstSeen[name] or today end
+    ns.Log("announce", "first roster look: current members marked as already welcomed")
+  else
+    for name in pairs(fresh) do
+      if not m.known[name] then m.known[name] = true; m.firstSeen[name] = today; ns.Log("announce", "new member: " .. name) end
+    end
+  end
+end
+A.Roster = function() return roster end
+
+local function OfficerRank(name) local r = roster[name]; return r and r.rankIndex and r.rankIndex <= OFFICER_RANKS end
+A.IsOfficerName = OfficerRank
+
+---------------------------------------------------------------------------
+-- Who posts: the highest person in the order who is online with the add-on
+---------------------------------------------------------------------------
+local present = {}   -- name -> time we last heard from their add-on
+
+local function Priority(name)
+  local order = DB().order
+  for i, p in ipairs(order) do
+    for _, c in ipairs(p.chars or {}) do if c == name then return i, p.who end end
+  end
+  local r = roster[name]
+  return #order + 1 + (r and r.rankIndex or 99), nil
+end
+
+function A.Poster()
+  local best, bestP
+  local now = GetTime()
+  local function Consider(name)
+    if not OfficerRank(name) then return end
+    local p = Priority(name)
+    if not best or p < bestP or (p == bestP and name < best) then best, bestP = name, p end
+  end
+  Consider(ns.Me())
+  for name, t in pairs(present) do
+    if now - t < 150 and roster[name] and roster[name].online then Consider(name) end
+  end
+  return best
+end
+function A.AmPoster() return A.Poster() == ns.Me() end
+
+---------------------------------------------------------------------------
+-- Posting
+---------------------------------------------------------------------------
+local function Chat(text)
+  if C_ChatInfo and C_ChatInfo.SendChatMessage then return pcall(C_ChatInfo.SendChatMessage, text, "GUILD") end
+  return pcall(SendChatMessage, text, "GUILD")
+end
+
+-- Tell the other officers' add-ons what was posted, so seen counts and timers stay in step.
+local function Shout(kind, id, names)
+  ns.Comm.Send("X", kind .. ":" .. tostring(id or 0) .. ":" .. table.concat(names or {}, ","), "GUILD")
+end
+
+local function CountSeen(msgId)
+  local m = Mem()
+  for name, r in pairs(roster) do
+    if r.online then
+      m.seen[name] = m.seen[name] or {}
+      m.seen[name][msgId] = (m.seen[name][msgId] or 0) + 1
+    end
+  end
+end
+
+function A.Post(text, kind, msgId, names)
+  local m = Mem()
+  local ok, err = Chat(text)
+  ns.Log("announce", (ok and "posted " or "FAILED to post ") .. kind .. ": " .. text .. (ok and "" or (" (" .. tostring(err) .. ")")))
+  if not ok then return false end
+  m.lastAny = time()
+  if kind == "note" then m.lastNote = time(); m.lastPost[msgId] = time(); CountSeen(msgId) end
+  Shout(kind, msgId, names)
+  return true
+end
+
+-- Members with the add-on can get notes as a private pop-up instead of guild chat.
+local toast
+local function ShowToast(text)
+  if not toast then
+    local U = ns.UI
+    toast = CreateFrame("Frame", nil, UIParent, U.BT)
+    toast:SetSize(460, 64); toast:SetPoint("TOP", 0, -140); toast:SetFrameStrata("HIGH")
+    U.Skin(toast, U.NAVY, U.GOLDC, 14)
+    toast.text = toast:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    toast.text:SetPoint("TOPLEFT", 14, -10); toast.text:SetPoint("BOTTOMRIGHT", -14, 10)
+    toast:EnableMouse(true); toast:SetScript("OnMouseUp", function(self) self:Hide() end)
+  end
+  toast.text:SetText("|cffd4af37Last Watch:|r " .. text)
+  toast:Show()
+  ns.After(10, function() toast:Hide() end)
+end
+ns.Comm.On("N", function(sender, text) if OfficerRank(sender) and type(text) == "string" then ShowToast(ns.Clean(text):sub(1, 250)) end end)
+
+---------------------------------------------------------------------------
+-- Rotating notes with smart timing
+---------------------------------------------------------------------------
+local function OnlineSettled()
+  local list, settle = {}, DB().set.settleMin * 60
+  for name, r in pairs(roster) do
+    if r.online and onlineSince[name] and GetTime() - onlineSince[name] >= settle then list[#list + 1] = name end
+  end
+  return list
+end
+
+-- How long this note should wait since it was last posted, given who's online right now.
+function A.WaitFor(msg)
+  local set, m = DB().set, Mem()
+  local people = OnlineSettled()
+  if #people == 0 then return nil, 0 end
+  local fresh = 0
+  for _, name in ipairs(people) do
+    local n = (m.seen[name] and m.seen[name][msg.id]) or 0
+    if n < set.seenEnough then fresh = fresh + 1 end
+  end
+  if fresh == 0 then return set.maxWaitHours * 3600, 0 end
+  -- More people who haven't seen it enough -> repeat sooner, but never sooner than the hard note timer.
+  local share = fresh / #people
+  local wait = set.maxWaitHours * 3600 * (1 - share)
+  return math.max(set.noteGapMin * 60, wait), fresh
+end
+
+local function TryNote()
+  local set, m = DB().set, Mem()
+  if not set.notes then return end
+  local now = time()
+  if now - m.lastNote < set.noteGapMin * 60 or now - m.lastAny < set.anyGapMin * 60 then return end
+  local best, bestFresh
+  for _, msg in ipairs(DB().messages) do
+    if msg.on and msg.kind == "note" and msg.text and msg.text ~= "" then
+      local wait, fresh = A.WaitFor(msg)
+      if wait and now - (m.lastPost[msg.id] or 0) >= wait and fresh > 0 then
+        if not best or fresh > bestFresh or (fresh == bestFresh and (m.lastPost[msg.id] or 0) < (m.lastPost[best.id] or 0)) then best, bestFresh = msg, fresh end
+      end
+    end
+  end
+  if not best then return end
+  if set.privateNotes then
+    ns.Comm.Send("N", best.text, "GUILD")
+    m.lastAny, m.lastNote, m.lastPost[best.id] = now, now, now
+    CountSeen(best.id); Shout("note", best.id)
+    ShowToast(best.text)
+    ns.Log("announce", "sent private note: " .. best.text)
+  else
+    A.Post(best.text, "note", best.id)
+  end
+end
+
+---------------------------------------------------------------------------
+-- Message of the day
+---------------------------------------------------------------------------
+local function CanSetMotd() return (CanEditMOTD and CanEditMOTD()) and true or false end
+local function SetMotd(text)
+  if C_GuildInfo and C_GuildInfo.SetMOTD then return pcall(C_GuildInfo.SetMOTD, text) end
+  if GuildSetMOTD then return pcall(GuildSetMOTD, text) end
+  return false, "no way to set it"
+end
+
+local function TryMotd()
+  local set, m = DB().set, Mem()
+  if not set.motd or not CanSetMotd() then return end
+  if time() - m.lastMotd < set.motdHours * 3600 then return end
+  local list = {}
+  for _, msg in ipairs(DB().messages) do if msg.on and msg.kind == "motd" and msg.text ~= "" then list[#list + 1] = msg end end
+  if #list == 0 then return end
+  m.motdIndex = (m.motdIndex % #list) + 1
+  local text = list[m.motdIndex].text:sub(1, 128)
+  local ok, err = SetMotd(text)
+  ns.Log("announce", (ok and "set message of the day: " or "FAILED to set message of the day: ") .. text .. (ok and "" or (" (" .. tostring(err) .. ")")))
+  m.lastMotd = time()
+  Shout("motd", list[m.motdIndex].id)
+end
+
+---------------------------------------------------------------------------
+-- Calendar reminders
+---------------------------------------------------------------------------
+local function TimeText(h, mi)
+  local ap = h >= 12 and "PM" or "AM"
+  local h12 = h % 12; if h12 == 0 then h12 = 12 end
+  return h12 .. ":" .. string.format("%02d", mi) .. " " .. ap
+end
+
+local function TryCalendar()
+  local set, m = DB().set, Mem()
+  if not set.calendar or not (C_Calendar and C_Calendar.GetNumDayEvents and C_DateAndTime and C_DateAndTime.GetCurrentCalendarTime) then return end
+  if time() - m.lastAny < set.anyGapMin * 60 then return end
+  local now = C_DateAndTime.GetCurrentCalendarTime()
+  local nowMin = now.hour * 60 + now.minute
+  local days = (C_Calendar.GetMonthInfo and C_Calendar.GetMonthInfo(0) or {}).numDays or 31
+  local function Events(offset, day)
+    local out = {}
+    for i = 1, (C_Calendar.GetNumDayEvents(offset, day) or 0) do
+      local e = C_Calendar.GetDayEvent(offset, day, i)
+      if e and e.title and (e.calendarType == "GUILD_EVENT" or e.calendarType == "GUILD_ANNOUNCEMENT") and e.startTime then out[#out + 1] = e end
+    end
+    return out
+  end
+  -- Tonight: three hours ahead and half an hour ahead.
+  for _, e in ipairs(Events(0, now.monthDay)) do
+    local start = e.startTime.hour * 60 + e.startTime.minute
+    local left = start - nowMin
+    local key = (now.year .. now.month .. now.monthDay .. e.title .. start):gsub("[,:]", "")
+    local when = TimeText(e.startTime.hour, e.startTime.minute)
+    local inv = start - 15
+    if left > 0 and left <= 30 and not m.reminded[key .. "soon"] then
+      m.reminded[key .. "soon"] = true; m.reminded[key .. "today"] = true
+      A.Post(e.title .. " starts at " .. when .. ", invites going out at " .. TimeText(math.floor(inv / 60), inv % 60) .. ". See you there!", "calendar", 0, { key .. "soon", key .. "today" })
+      return
+    elseif left > 30 and left <= 180 and not m.reminded[key .. "today"] then
+      m.reminded[key .. "today"] = true
+      A.Post(e.title .. " tonight at " .. when .. ", invites at " .. TimeText(math.floor(inv / 60), inv % 60) .. ". Sign up on Discord or the calendar.", "calendar", 0, { key .. "today" })
+      return
+    end
+  end
+  -- Tomorrow: once, in the afternoon or evening the day before.
+  if now.hour >= 12 then
+    local offset, day = 0, now.monthDay + 1
+    if day > days then offset, day = 1, 1 end
+    for _, e in ipairs(Events(offset, day)) do
+      local key = ("tomorrow" .. offset .. day .. e.title):gsub("[,:]", "")
+      if not m.reminded[key] then
+        m.reminded[key] = true
+        A.Post(e.title .. " tomorrow at " .. TimeText(e.startTime.hour, e.startTime.minute) .. ". Don't forget!", "calendar", 0, { key })
+        return
+      end
+    end
+  end
+end
+
+---------------------------------------------------------------------------
+-- Welcomes and shout-outs: on time, bundled, never twice
+---------------------------------------------------------------------------
+local WELCOME_NAMES = {
+  "hey {names}, welcome in! holler if you need anything", "welcome to the family {names} :)", "{names}! glad you found us",
+  "oh hey, new faces. welcome {names}", "welcome aboard {names}, grab a seat by the fire", "{names} welcome! don't be shy in here",
+  "hey hey, welcome {names}! good to have you", "welcome {names}! ask us anything, we don't bite (much)", "glad you're here {names}",
+  "{names}, welcome! we're a chatty bunch, jump in", "welcome in {names}, you picked a good one ;)", "look who's here. welcome {names}!",
+}
+local WELCOME_MANY = {
+  "hey, I see we've got some new members. welcome!", "lots of new faces tonight. welcome everybody!", "welcome to all our new folks, say hi in here",
+  "hey new people! glad you're here", "big welcome to everyone who just joined :)", "whole bunch of new names on the roster. welcome all!",
+  "welcome everyone, don't be strangers", "the guild's growing! welcome in, all of you", "hi new friends, holler if you need anything",
+}
+local CHEERS = {
+  sixty = { "DING 60! huge grats {names}!", "{names} just hit 60! welcome to the top", "grats on 60 {names}, the real game starts now ;)" },
+  epic1 = { "grats on your first epic {names}! purple looks good on you", "first epic for {names}! nice", "{names} got their first epic, grats!!" },
+  epic2 = { "epic number two for {names}, grats!", "another epic for {names}! you're on a roll", "grats {names}, two purples now" },
+  fullepic = { "{names} is officially epicked out! every slot purple. massive grats", "fully epic! {names} is decked out in purple, grats!!" },
+  anniversary = { "happy guild anniversary {names}! a whole year with us", "it's been a year since {names} joined. thanks for sticking with us!" },
+}
+local lastLine = {}
+
+local function Names(list)
+  local firsts = {}
+  for i, n in ipairs(list) do firsts[i] = n:match("^(%S+)") or n end
+  if #firsts == 1 then return firsts[1] end
+  if #firsts == 2 then return firsts[1] .. " and " .. firsts[2] end
+  return table.concat(firsts, ", ", 1, #firsts - 1) .. " and " .. firsts[#firsts]
+end
+
+local function Pick(pool, key)
+  local i
+  repeat i = math.random(#pool) until #pool < 2 or i ~= lastLine[key]
+  lastLine[key] = i
+  return pool[i]
+end
+
+local pending = {}   -- kind -> { names..., started }
+function A.QueueCheer(name, kind)
+  local set, m = DB().set, Mem()
+  if kind ~= "welcome" and not set.shoutouts then return end
+  if kind == "welcome" and not set.welcomes then return end
+  local key = name .. ":" .. kind
+  if m.cheered[key] then return end
+  pending[kind] = pending[kind] or { names = {}, started = GetTime() }
+  for _, n in ipairs(pending[kind].names) do if n == name then return end end
+  table.insert(pending[kind].names, name)
+  ns.Log("announce", "queued " .. kind .. " for " .. name)
+end
+
+local function FlushCheers()
+  local m = Mem()
+  for kind, p in pairs(pending) do
+    if GetTime() - p.started >= 90 then   -- wait a minute and a half to collect anyone else
+      pending[kind] = nil
+      local online = {}
+      for _, n in ipairs(p.names) do if roster[n] and roster[n].online then online[#online + 1] = n end end
+      if #online > 0 then
+        local line
+        if kind == "welcome" then
+          line = #online > 3 and Pick(WELCOME_MANY, "many") or Pick(WELCOME_NAMES, "welcome"):gsub("{names}", Names(online))
+        else
+          line = Pick(CHEERS[kind], kind):gsub("{names}", Names(online))
+        end
+        if A.Post(line, kind, 0, online) then
+          for _, n in ipairs(online) do m.cheered[n .. ":" .. kind] = time(); if kind == "welcome" then m.welcomed[n] = true end end
+          if kind == "welcome" then
+            ns.After(60, function()
+              for _, n in ipairs(online) do
+                local ok = pcall(SendChatMessage, "Welcome to Last Watch! Website: lastwatch.gg · Discord link and handbook are there. Raids and events start 6 PM Eastern.", "WHISPER", nil, n)
+                ns.Log("announce", (ok and "whispered welcome kit to " or "couldn't whisper ") .. n)
+              end
+            end)
+          end
+        end
+      end
+    end
+  end
+end
+
+-- New members waiting for a welcome (only once they're online).
+local function CheckWelcomes()
+  local m = Mem()
+  for name, r in pairs(roster) do
+    if r.online and not m.welcomed[name] and onlineSince[name] and GetTime() - onlineSince[name] > 20 then A.QueueCheer(name, "welcome") end
+  end
+  -- Guild anniversaries: a year since the add-on first saw them on the roster.
+  local md = date("%m-%d")
+  for name, day in pairs(m.firstSeen) do
+    if roster[name] and roster[name].online and day:sub(6) == md and day:sub(1, 4) ~= date("%Y") then
+      local key = name .. ":anniversary" .. date("%Y")
+      if not m.cheered[key] then m.cheered[key] = time(); A.QueueCheer(name, "anniversary"); m.cheered[name .. ":anniversary"] = nil end
+    end
+  end
+end
+
+-- Epic cheers come from members' add-on data as it arrives.
+function A.CheckEpics(name, r)
+  local s = r and r.stats
+  if not s or s.epicBase == nil then return end
+  local count = (s.epicBase or 0) + (s.epicWins or 0)
+  local m = Mem()
+  m.epicSeen = m.epicSeen or {}
+  local before = m.epicSeen[name]
+  m.epicSeen[name] = count
+  if before and count > before and (s.epicWins or 0) > 0 then
+    if count == 1 then A.QueueCheer(name, "epic1") elseif count == 2 then A.QueueCheer(name, "epic2") end
+  end
+  if s.fullEpic and not m.cheered[name .. ":fullepic"] and time() - s.fullEpic < 86400 then A.QueueCheer(name, "fullepic") end
+end
+
+---------------------------------------------------------------------------
+-- Sharing between officers
+--   P  "I'm here" (every minute)
+--   X  "I just posted kind:id"
+--   S  the shared settings (messages, order, timers), newest revision wins
+---------------------------------------------------------------------------
+ns.Comm.On("P", function(sender) present[sender] = GetTime() end)
+ns.Comm.On("X", function(sender, payload)
+  if not OfficerRank(sender) then return end
+  local kind, id, names = tostring(payload):match("^(%a+):(%d+):?(.*)$")
+  if not kind then return end
+  local m = Mem()
+  m.lastAny = time()
+  -- Another officer already cheered these people: never do it twice.
+  for n in tostring(names or ""):gmatch("[^,]+") do
+    if kind == "calendar" then m.reminded[n] = true end
+    m.cheered[n .. ":" .. kind] = time()
+    if kind == "welcome" then m.welcomed[n] = true end
+    if pending[kind] then
+      for i = #pending[kind].names, 1, -1 do if pending[kind].names[i] == n then table.remove(pending[kind].names, i) end end
+    end
+  end
+  if kind == "note" then m.lastNote = time(); m.lastPost[tonumber(id)] = time(); CountSeen(tonumber(id)) end
+  if kind == "motd" then m.lastMotd = time() end
+end)
+
+function A.Changed()
+  local a = DB()
+  a.rev = (a.rev or 0) + 1
+  a.by = ns.Me()
+  local copy = { rev = a.rev, by = a.by, messages = a.messages, order = a.order, set = a.set, nextId = a.nextId }
+  ns.Comm.Send("S", ns.Serialize.Encode(copy), "GUILD")
+  ns.Log("announce", "shared settings revision " .. a.rev)
+end
+
+ns.Comm.On("S", function(sender, payload)
+  if not OfficerRank(sender) then return end
+  local t = ns.Serialize.Decode(payload)
+  if type(t) ~= "table" or type(t.rev) ~= "number" or type(t.messages) ~= "table" then return end
+  local a = DB()
+  if t.rev <= (a.rev or 0) then return end
+  local msgs = {}
+  for _, msg in ipairs(t.messages) do
+    if type(msg) == "table" and type(msg.text) == "string" and type(msg.id) == "number" then
+      msgs[#msgs + 1] = { id = msg.id, kind = (msg.kind == "motd") and "motd" or "note", on = msg.on and true or false, text = ns.Clean(msg.text):sub(1, 250) }
+    end
+  end
+  local order = {}
+  for _, p in ipairs(type(t.order) == "table" and t.order or {}) do
+    if type(p) == "table" and type(p.chars) == "table" then
+      local chars = {}
+      for _, c in ipairs(p.chars) do if type(c) == "string" then chars[#chars + 1] = ns.Clean(c):sub(1, 64) end end
+      order[#order + 1] = { who = type(p.who) == "string" and ns.Clean(p.who):sub(1, 30) or nil, chars = chars }
+    end
+  end
+  a.messages, a.order, a.rev, a.by = msgs, order, t.rev, sender
+  if type(t.nextId) == "number" then a.nextId = math.max(a.nextId or 0, t.nextId) end
+  if type(t.set) == "table" then
+    for k, v in pairs(DEFAULTS.set) do if type(t.set[k]) == type(v) then a.set[k] = t.set[k] end end
+  end
+  ns.Log("announce", "got settings revision " .. t.rev .. " from " .. sender)
+  if ns.RefreshWindow then ns.RefreshWindow() end
+end)
+
+-- Ask for the latest settings after logging in (the answer is an S from whoever has a newer one).
+ns.Comm.On("Q", function(sender, payload)
+  if not ns.IsOfficer() then return end
+  local theirs = tonumber(payload) or 0
+  if (DB().rev or 0) > theirs then
+    ns.After(math.random() * 5, function()
+      local a = DB()
+      ns.Comm.Send("S", ns.Serialize.Encode({ rev = a.rev, by = a.by, messages = a.messages, order = a.order, set = a.set, nextId = a.nextId }), "WHISPER", sender)
+    end)
+  end
+end)
+
+---------------------------------------------------------------------------
+-- The loop
+---------------------------------------------------------------------------
+local readyAt
+local function Tick()
+  if not IsInGuild() or not ns.IsOfficer() then return end
+  -- After logging in, listen for a minute and a half first, so we know which other officers are on.
+  if not readyAt or GetTime() < readyAt then return end
+  if not A.AmPoster() then return end
+  if InCombatLockdown() then return end
+  ns.Safe("own epics", function() A.CheckEpics(ns.Me(), ns.Profile.Mine()) end)
+  ns.Safe("cheers", FlushCheers)
+  ns.Safe("welcomes", CheckWelcomes)
+  ns.Safe("calendar", TryCalendar)
+  ns.Safe("motd", TryMotd)
+  ns.Safe("notes", TryNote)
+end
+
+ns.On("GUILD_ROSTER_UPDATE", function() ns.Debounce("announce roster", 1, ReadRoster) end)
+
+ns.OnReady(function()
+  DB(); Mem()
+  readyAt = GetTime() + 90
+  C_Timer.NewTicker(60, ns.Guard("roster refresh", function() ns.RequestRoster() end))
+  C_Timer.NewTicker(60, ns.Guard("presence", function() if ns.IsOfficer() and IsInGuild() then ns.Comm.Send("P", "", "GUILD") end end))
+  C_Timer.NewTicker(15, ns.Guard("announce", Tick))
+  ns.After(20, function()
+    if IsInGuild() then
+      if ns.IsOfficer() then ns.Comm.Send("P", "", "GUILD") end
+      ns.Comm.Send("Q", tostring(DB().rev or 0), "GUILD")
+    end
+    if C_Calendar and C_Calendar.OpenCalendar then pcall(C_Calendar.OpenCalendar) end
+  end)
+end)

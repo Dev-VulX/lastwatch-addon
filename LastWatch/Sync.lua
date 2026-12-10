@@ -72,6 +72,7 @@ local function CleanRecord(sender, r)
     for k, v in pairs(r.stats) do
       if type(k) == "string" and #k <= 20 then
         if type(v) == "number" and v >= 0 and v < 1e12 then st[k] = v
+        elseif type(v) == "string" and k == "lastEpic" then st[k] = ns.Clean(v:sub(1, 80))
         elseif type(v) == "table" and k == "snaps" then
           local list = {}
           for i = 1, math.min(#v, 120) do
@@ -151,6 +152,7 @@ C.On("D", function(sender, payload, channel)
   if old and old.source ~= "inspect" and (old.t or 0) > r.t then return end
   r.seen = time()
   ns.db.members[sender] = r
+  if ns.Announce then ns.Safe("epic check", ns.Announce.CheckEpics, sender, r) end
   ns.Log("sync", "got character data from " .. sender .. " (" .. channel .. ", " .. #payload .. " bytes)")
   if ns.RefreshWindow then ns.RefreshWindow() end
 end)

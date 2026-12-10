@@ -193,7 +193,7 @@ local function Button(parent, label, width, onClick)
 end
 
 -- Shared with the other windows (like the website export) so everything looks the same.
-U.Skin, U.Button, U.Divider, U.BT = Skin, Button, Divider, BT
+U.Skin, U.Button, U.Divider, U.BT, U.Heading = Skin, Button, Divider, BT, Heading
 U.NAVY, U.PANEL, U.GOLDC = NAVY, PANEL, GOLDC
 
 -- A drop-down: a button showing the current choice; click it for the list.
@@ -243,6 +243,8 @@ local function Dropdown(parent, width, getOptions, onPick)
   b.list = list
   return b
 end
+
+U.Dropdown = Dropdown
 
 ---------------------------------------------------------------------------
 -- Guild members: the roster plus whatever their add-ons have shared
@@ -440,10 +442,10 @@ local function MakeWindow()
 
   -- Tabs
   f.tabs, f.pages = {}, {}
-  local tabNames = { "Find a crafter", "Members", "My character" }
+  local tabNames = { "Find a crafter", "Members", "My character", "Officers" }
   for i, label in ipairs(tabNames) do
-    local t = Button(f, label, 168, function() currentTab = i; U.Refresh() end)
-    t:SetPoint("TOPLEFT", 18 + (i - 1) * 176, -70)
+    local t = Button(f, label, 130, function() currentTab = i; U.Refresh() end)
+    t:SetPoint("TOPLEFT", 18 + (i - 1) * 136, -70)
     t.sel = t:CreateTexture(nil, "BACKGROUND", nil, 1)
     t.sel:SetColorTexture(GOLDC[1], GOLDC[2], GOLDC[3], 0.25)
     t.sel:SetPoint("TOPLEFT", 3, -3); t.sel:SetPoint("BOTTOMRIGHT", -3, 3)
@@ -521,6 +523,9 @@ local function MakeWindow()
   local s3, h3, t3 = ScrollText(panel3, 500)
   s3:SetPoint("TOPLEFT", 12, -10); s3:SetPoint("BOTTOMRIGHT", -30, 10)
   f.mine, f.mineHolder = t3, h3
+
+  -- Tab 4: Officers (announcements); built in OfficerUI.lua
+  if U.BuildOfficerPage then U.BuildOfficerPage(f.pages[4]) end
 
   -- Bottom bar
   Divider(f, -546)
@@ -651,6 +656,8 @@ end
 
 function U.Refresh()
   if not win or not win:IsShown() then return end
+  local officer = ns.IsOfficer()
+  if officer then win.tabs[4]:Show() else win.tabs[4]:Hide(); if currentTab == 4 then currentTab = 1 end end
   for i, page in ipairs(win.pages) do
     if i == currentTab then page:Show(); win.tabs[i].sel:Show() else page:Hide(); win.tabs[i].sel:Hide() end
   end
@@ -660,6 +667,8 @@ function U.Refresh()
     win.holder:SetHeight(math.max(100, win.results:GetStringHeight() + 8))
   elseif currentTab == 2 then
     RefreshMembers()
+  elseif currentTab == 4 then
+    if U.RefreshOfficer then U.RefreshOfficer() end
   else
     win.mine:SetText(MineText())
     win.mineHolder:SetHeight(math.max(100, win.mine:GetStringHeight() + 8))

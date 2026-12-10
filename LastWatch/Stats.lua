@@ -433,3 +433,96 @@ function St.Format(c, v)
   if c.decimals then return string.format("%." .. c.decimals .. "f", v) end
   return tostring(math.floor(v + 0.5))
 end
+
+---------------------------------------------------------------------------
+-- Epics: what you already owned when you installed, epics you win after that,
+-- and the day every slot turns purple. Announcements use these for the cheers.
+---------------------------------------------------------------------------
+local NON_GEAR = { [""] = true, INVTYPE_BAG = true, INVTYPE_QUIVER = true, INVTYPE_AMMO = true, INVTYPE_NON_EQUIP = true,
+                   INVTYPE_NON_EQUIP_IGNORE = true, INVTYPE_BODY = true, INVTYPE_TABARD = true }
+
+local function GearInfo(item)
+  local equipLoc
+  if C_Item and C_Item.GetItemInfoInstant then equipLoc = select(4, C_Item.GetItemInfoInstant(item))
+  elseif GetItemInfoInstant then equipLoc = select(4, GetItemInfoInstant(item)) end
+  local _, quality = ns.ItemInfo(item)
+  return quality, equipLoc
+end
+local function IsEpicGear(item)
+  local q, loc = GearInfo(item)
+  return q and q >= 4 and loc and not NON_GEAR[loc]
+end
+
+local function CountOwnedEpics()
+  local n = 0
+  for slot = 1, 19 do local link = GetInventoryItemLink("player", slot); if link and IsEpicGear(link) then n = n + 1 end end
+  if C_Container and C_Container.GetContainerNumSlots then
+    for bag = 0, 4 do
+      for slot = 1, (C_Container.GetContainerNumSlots(bag) or 0) do
+        local i = C_Container.GetContainerItemInfo(bag, slot)
+        if i and i.hyperlink and IsEpicGear(i.hyperlink) then n = n + 1 end
+      end
+    end
+  end
+  return n
+end
+
+-- Every armor, jewelry and weapon slot purple. A two-hander covers the off hand; ranged counts for hunters only.
+local REQUIRED = { 1, 2, 3, 15, 5, 9, 10, 6, 7, 8, 11, 12, 13, 14, 16, 17 }
+local function FullyEpic()
+  local _, class = UnitClass("player")
+  local main = GetInventoryItemLink("player", 16)
+  local twoHand = main and select(2, GearInfo(main)) == "INVTYPE_2HWEAPON"
+  for _, slot in ipairs(REQUIRED) do
+    if not (slot == 17 and twoHand) then
+      local link = GetInventoryItemLink("player", slot)
+      if not link then return false end
+      local q = GearInfo(link)
+      if not q then return nil end          -- not loaded yet; check again later
+      if q < 4 then return false end
+    end
+  end
+  if class == "HUNTER" then
+    local link = GetInventoryItemLink("player", 18)
+    local q = link and GearInfo(link)
+    if not q or q < 4 then return false end
+  end
+  return true
+end
+
+local function CheckFullEpic()
+  local s = S()
+  if s.fullEpic then return end
+  if FullyEpic() then
+    s.fullEpic = time(); St.dirty = true
+    ns.Log("stats", "fully epicked out!")
+    ns.Profile.Mine().t = time(); if ns.Sync then ns.Sync.MineChanged() end
+  end
+end
+
+ns.OnReady(function()
+  ns.After(30, function()
+    local s = S()
+    if s.epicBase == nil then s.epicBase = CountOwnedEpics(); s.epicWins = s.epicWins or 0; ns.Log("stats", "epics owned at install: " .. s.epicBase) end
+    CheckFullEpic()
+  end)
+end)
+ns.On("PLAYER_EQUIPMENT_CHANGED", function() ns.Debounce("fullepic", 4, CheckFullEpic) end)
+
+local LOOT_SELF, LOOT_SELF_MULTI = Pattern(LOOT_ITEM_SELF), Pattern(LOOT_ITEM_SELF_MULTIPLE)
+ns.On("CHAT_MSG_LOOT", function(msg)
+  if type(msg) ~= "string" then return end
+  local link = (LOOT_SELF and msg:match(LOOT_SELF)) or (LOOT_SELF_MULTI and msg:match(LOOT_SELF_MULTI))
+  if not link then return end
+  ns.After(1, function()   -- give the game a moment to load the item's details
+    if IsEpicGear(link) then
+      local s = S()
+      s.epicWins = (s.epicWins or 0) + 1
+      s.lastEpic = ns.Clean((ns.ItemInfo(link)))
+      s.lastEpicAt = time()
+      ns.Log("stats", "won an epic: " .. tostring(s.lastEpic))
+      St.dirty = true
+      ns.Profile.Mine().t = time(); if ns.Sync then ns.Sync.MineChanged() end
+    end
+  end)
+end)

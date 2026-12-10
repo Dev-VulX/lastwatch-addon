@@ -224,7 +224,7 @@ Built one step at a time; each step is tested in game before the next one starts
 
 1. **1.0 Foundation:** character, gear and professions; every recipe known; sharing between members' add-ons;
    "who can make this?" in game; the officer website export. *(done, tested in game Dec 10)*
-2. **1.1 Stats:** kills, deaths, miles traveled and the rest of the stats list. *(built, waiting for Dave's in-game test)*
+2. **1.1 Stats:** kills, deaths, miles traveled and the rest of the stats list. *(built, Dave testing)*
    - Every stat has its own source and a backup when the game blocks one (combat log, map position); the
      debugger records which sources work.
    - **Compare by hours with the add-on (Dave, Dec 10):** the add-on counts hours played with it installed and saves
@@ -232,7 +232,15 @@ Built one step at a time; each step is tested in game before the next one starts
      you and another member side by side after the same number of hours, with a slider, or both right now.
      Only counts since install, so it's fair; the game only gives lifetime totals for honorable kills, quests,
      time played and level.
-3. **1.2 Guild announcements:** message of the day rotation, calendar reminders, welcomes and shout-outs, the posting order.
+3. **1.2 Guild announcements:** message of the day rotation, calendar reminders, welcomes and shout-outs, the posting order. *(built, waiting for Dave's in-game test)*
+   - Officers tab in the window: messages (add, edit, switch on/off, reorder, note or message of the day), switches,
+     timers, and the posting order (only the guild leader edits the order). Shared with officers' add-ons by revision.
+   - Poster: highest in the order among officers online with the add-on; listens 90 seconds after login before
+     posting; hand-off within about 2 minutes when the poster leaves. Every post is announced to the other
+     officers' add-ons so cheers, reminders and seen counts are never repeated.
+   - Epic cheers use each member's own add-on data (epics owned at install, epics won since, fully epicked out).
+   - Guild anniversaries count from the day the add-on first saw someone on the roster (the game doesn't give join dates).
+   - Not yet: setting the posting order from the website's Officers' Quarters (planned with the officer suite).
 4. **1.3 Raids:** attendance, bosses, loot and EP/GP standings (bringing over the rules worked out earlier).
 5. **1.4 Officer suite:** roster manager, trials, rank helper, donations, officer digest.
 
