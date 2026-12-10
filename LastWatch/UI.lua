@@ -302,6 +302,8 @@ local function MemberText(m)
   lines[#lines + 1] = " "
   if not r then
     lines[#lines + 1] = GREY .. "Doesn't have the Last Watch add-on yet. Their gear is saved automatically the next time you're close enough to inspect them (in a group, targeted, or nearby).|r"
+    local st = ns.Inspect and ns.Inspect.StatusFor(m.name)
+    if st then lines[#lines + 1] = " "; lines[#lines + 1] = "|cffffd100" .. st .. "|r" end
     return table.concat(lines, "\n")
   end
   if r.source == "inspect" then
