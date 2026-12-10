@@ -32,8 +32,39 @@ function ns.Short(name)
   return (name:match("^([^%-]+)")) or name
 end
 
+-- WoW Forever characters can have a surname ("Teren Featherbrow"). The game's UnitName gives
+-- only the first part, but the guild roster and add-on messages use the full name, so we learn
+-- ours from the roster and use that everywhere.
+local fullName
 function ns.Me()
-  return ns.Short(UnitName("player"))
+  return fullName or ns.Short(UnitName("player"))
+end
+
+local renameHooks = {}
+function ns.OnRename(fn) table.insert(renameHooks, fn) end
+
+function ns.LearnFullName()
+  if fullName or not IsInGuild() then return end
+  local first = ns.Short(UnitName("player"))
+  local guid = UnitGUID and UnitGUID("player")
+  local level, classFile = UnitLevel("player"), select(2, UnitClass("player"))
+  local found, matches = nil, 0
+  for i = 1, (GetNumGuildMembers() or 0) do
+    local info = { GetGuildRosterInfo(i) }
+    local name = ns.Short(info[1])
+    if name then
+      if guid and info[17] then
+        if info[17] == guid then found, matches = name, 1; break end
+      elseif (name == first or name:sub(1, #first + 1) == first .. " ") and info[11] == classFile and info[4] == level then
+        found, matches = name, matches + 1
+      end
+    end
+  end
+  if not found or matches ~= 1 then return end
+  fullName = found
+  if found ~= first then
+    for i = 1, #renameHooks do pcall(renameHooks[i], first, found) end
+  end
 end
 
 -- Strings we store or send never contain "|" (the chat escape character).

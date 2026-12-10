@@ -273,7 +273,14 @@ function P.SetMain(name)
 end
 
 ns.Command("main", "make this character your main (or /lw main Name)", function(text)
-  local name = (text and text ~= "") and (text:sub(1, 1):upper() .. text:sub(2):lower()) or ns.Me()
+  local name = ns.Me()
+  if text and text ~= "" then
+    name = nil
+    for _, n in ipairs(P.MyCharacters()) do
+      if n:lower() == text:lower() or n:lower():sub(1, #text + 1) == text:lower() .. " " then name = n end
+    end
+    name = name or text
+  end
   if P.SetMain(name) then
     local alts = {}
     for _, n in ipairs(P.MyCharacters()) do if n ~= name then alts[#alts + 1] = n end end
@@ -282,6 +289,32 @@ ns.Command("main", "make this character your main (or /lw main Name)", function(
   else
     ns.Print("I only know characters you've logged into with the add-on, in the guild. Log " .. name .. " in once first.")
   end
+end)
+
+-- Once we know our full name, move what was saved under the first name alone.
+ns.OnRename(function(old, new)
+  local m = ns.db.members
+  if m[old] then
+    m[new] = m[old]; m[old] = nil
+    m[new].name = new
+  end
+  local acct = ns.db.account
+  if acct then
+    if acct.chars and acct.chars[old] ~= nil then acct.chars[new] = acct.chars[old]; acct.chars[old] = nil end
+    if acct.main == old then acct.main = new end
+    if acct.officers and acct.officers[old] then acct.officers[new] = true; acct.officers[old] = nil end
+  end
+  lastSignature = ""   -- name changed: count it as a change so the guild gets the right name
+  ns.Debug("full name is", new)
+end)
+
+ns.On("GUILD_ROSTER_UPDATE", function()
+  if ns.LearnFullName then
+    local before = ns.Me()
+    ns.LearnFullName()
+    if ns.Me() ~= before then NoteThisCharacter(); P.UpdateAll() end
+  end
+  if ns.CanExport then ns.CanExport() end   -- remembers whether this character is an officer
 end)
 
 function P.UpdateAll()
