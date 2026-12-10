@@ -11,12 +11,16 @@ The Last Watch guild add-on for World of Warcraft: Forever.
 
 ## Using it
 
-Click the shield by your minimap (or the game's add-on button) to open the Last Watch window. Everything is in there:
+Click the shield by your minimap (or the game's add-on button) to open the Last Watch window. It has three tabs:
 
-- **Who can make this?** Type what you need, or pick a profession from the drop-down.
-- **Your character:** your professions and recipes, and a **Main character** drop-down that marks your other characters as alts.
-- **Update my character**, **Share with guild**, and for officers **Website export**.
-- **Minimap button** tick box to hide or show the shield. Drag the shield to move it around the minimap.
+- **Find a crafter:** type what you need, or pick a profession from the drop-down.
+- **Members:** everyone in the guild. Click a name to see their level, rank, main or alts, professions and gear
+  (hover an item for its tooltip). Members without the add-on show their roster info.
+- **My character:** your professions and recipes, **Update my character**, and a **Main character** drop-down
+  that marks your other characters as alts.
+
+Along the bottom: **Share with guild**, **Website export** (officers, on any of their characters) and a
+**Minimap button** tick box. Drag the shield to move it around the minimap.
 
 Typed commands still work for anyone who likes them: `/lw`, `/lw craft <item>`, `/lw main`, `/lw sync`, `/lw export`.
 

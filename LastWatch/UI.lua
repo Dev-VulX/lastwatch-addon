@@ -226,13 +226,147 @@ local function Dropdown(parent, width, getOptions, onPick)
 end
 
 ---------------------------------------------------------------------------
--- The window
+-- Guild members: the roster plus whatever their add-ons have shared
 ---------------------------------------------------------------------------
-local profFilter   -- nil = all professions
+local SLOT_LABELS = {
+  [1] = "Head", [2] = "Neck", [3] = "Shoulder", [15] = "Back", [5] = "Chest", [4] = "Shirt", [19] = "Tabard",
+  [9] = "Wrist", [10] = "Hands", [6] = "Waist", [7] = "Legs", [8] = "Feet", [11] = "Ring", [12] = "Ring",
+  [13] = "Trinket", [14] = "Trinket", [16] = "Main hand", [17] = "Off hand", [18] = "Ranged",
+}
+local SLOT_ORDER = { 1, 2, 3, 15, 5, 9, 10, 6, 7, 8, 11, 12, 13, 14, 16, 17, 18 }
+
+local function ClassColor(classFile)
+  local c = classFile and RAID_CLASS_COLORS and RAID_CLASS_COLORS[classFile]
+  if c then return string.format("|cff%02x%02x%02x", c.r * 255, c.g * 255, c.b * 255) end
+  return "|cffffffff"
+end
+
+function U.Roster()
+  local list = {}
+  if not IsInGuild() then return list end
+  for i = 1, (GetNumGuildMembers() or 0) do
+    local name, rank, rankIndex, level, classDisplay, zone, _, _, online, _, classFile = GetGuildRosterInfo(i)
+    if name then
+      local short = ns.Short(name)
+      local days
+      if not online and GetGuildRosterLastOnline then
+        local y, m, d = GetGuildRosterLastOnline(i)
+        if y then days = y * 365 + m * 30 + d end
+      end
+      list[#list + 1] = { name = short, rank = rank, rankIndex = rankIndex, level = level, className = classDisplay,
+                          class = classFile, online = online, zone = zone, days = days, data = ns.db.members[short] }
+    end
+  end
+  table.sort(list, function(a, b)
+    if (a.online and 1 or 0) ~= (b.online and 1 or 0) then return a.online end
+    if a.rankIndex ~= b.rankIndex then return a.rankIndex < b.rankIndex end
+    return a.name < b.name
+  end)
+  return list
+end
+
+local function AltsOf(main)
+  local alts = {}
+  for name, r in pairs(ns.db.members) do
+    if r.main == main and ns.Sync.InGuild(name) then alts[#alts + 1] = name end
+  end
+  table.sort(alts)
+  return alts
+end
+
+local function Ago(t)
+  if not t then return "never" end
+  local d = time() - t
+  if d < 3600 then return "just now" end
+  if d < 86400 then return math.floor(d / 3600) .. " hours ago" end
+  local days = math.floor(d / 86400)
+  return days == 1 and "yesterday" or (days .. " days ago")
+end
+
+-- The text for one member's page (everything but the gear list).
+local function MemberText(m)
+  local r = m.data
+  local lines = {}
+  lines[#lines + 1] = ClassColor(m.class or (r and r.class)) .. m.name .. "|r"
+  lines[#lines + 1] = "Level " .. (m.level or (r and r.level) or "?") .. " " .. ((r and r.race) and (r.race .. " ") or "") ..
+    (m.className or (r and r.className) or "")
+  lines[#lines + 1] = GREY .. (m.rank or "") .. "  ·  " ..
+    (m.online and ("|cff40ff40online|r" .. GREY .. (m.zone and (" in " .. m.zone) or "")) or ("last on " .. (m.days == 0 and "today" or m.days == 1 and "yesterday" or ((m.days or "?") .. " days ago")))) .. "|r"
+  if r and r.main then lines[#lines + 1] = "Alt of " .. GOLD .. r.main .. "|r" end
+  local alts = AltsOf(m.name)
+  if #alts > 0 then lines[#lines + 1] = "Alts: " .. table.concat(alts, ", ") end
+  lines[#lines + 1] = " "
+  if not r then
+    lines[#lines + 1] = GREY .. "Doesn't have the Last Watch add-on yet (or hasn't been online with you since getting it), so there's no profession or gear info.|r"
+    return table.concat(lines, "\n")
+  end
+  lines[#lines + 1] = GOLD .. "Professions|r"
+  local names = {}
+  for pname in pairs(r.profs or {}) do names[#names + 1] = pname end
+  table.sort(names)
+  if #names == 0 then lines[#lines + 1] = GREY .. "None yet|r" end
+  for _, pname in ipairs(names) do
+    local p = r.profs[pname]
+    local n = 0
+    for _ in pairs(p.recipes or {}) do n = n + 1 end
+    lines[#lines + 1] = pname .. "  " .. (p.skill or "?") .. (p.max and ("/" .. p.max) or "") ..
+      (n > 0 and (GREY .. "   " .. n .. (n == 1 and " recipe" or " recipes") .. "|r") or "")
+  end
+  lines[#lines + 1] = " "
+  lines[#lines + 1] = GOLD .. "Gear|r" .. GREY .. "   (hover for details)  ·  updated " .. Ago(r.t) .. "|r"
+  return table.concat(lines, "\n")
+end
+
+---------------------------------------------------------------------------
+-- The window: three tabs (Find a crafter, Members, My character)
+---------------------------------------------------------------------------
+local profFilter        -- nil = all professions
+local currentTab = 1
+local selectedMember
+local memberFilter = ""
+
+local function SearchBox(parent, width, hintText, onChange)
+  local box = CreateFrame("EditBox", nil, parent, BT)
+  box:SetSize(width, 28)
+  Skin(box, { 0, 0, 0, 0.6 }, GOLDC, 12)
+  box:SetFontObject(ChatFontNormal)
+  box:SetTextInsets(10, 10, 0, 0)
+  box:SetAutoFocus(false)
+  local hint = box:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+  hint:SetPoint("LEFT", 10, 0)
+  hint:SetText(hintText)
+  local function Hint() if box:GetText() == "" and not box:HasFocus() then hint:Show() else hint:Hide() end end
+  box:SetScript("OnEditFocusGained", Hint)
+  box:SetScript("OnEditFocusLost", Hint)
+  box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+  box:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+  box:SetScript("OnTextChanged", function(self) Hint(); onChange(self:GetText()) end)
+  box.Hint = Hint
+  return box
+end
+
+local function ScrollText(parent, width)
+  local scroll = CreateFrame("ScrollFrame", nil, parent, "UIPanelScrollFrameTemplate")
+  local holder = CreateFrame("Frame", nil, scroll)
+  holder:SetSize(width, 100)
+  local text = holder:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+  text:SetPoint("TOPLEFT", 2, -2)
+  text:SetWidth(width - 4)
+  text:SetJustifyH("LEFT"); text:SetJustifyV("TOP")
+  text:SetSpacing(3)
+  scroll:SetScrollChild(holder)
+  return scroll, holder, text
+end
+
+local function Panel(parent)
+  local p = CreateFrame("Frame", nil, parent, BT)
+  Skin(p, PANEL, GOLDC, 12)
+  return p
+end
 
 local function MakeWindow()
   local f = CreateFrame("Frame", "LastWatchFrame", UIParent, BT)
-  f:SetSize(540, 600)
+  f:SetSize(580, 620)
   f:SetFrameStrata("HIGH")
   f:SetToplevel(true)
   Skin(f, NAVY, GOLDC, 16)
@@ -263,92 +397,99 @@ local function MakeWindow()
   sub:SetText("Guild add-on  ·  version " .. ns.VERSION)
   local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
   close:SetPoint("TOPRIGHT", -6, -6)
-  Divider(f, -68)
 
-  -- Who can make this?
-  Heading(f, "Who can make this?", 20, -82)
-  local search = CreateFrame("EditBox", nil, f, BT)
-  search:SetSize(300, 28)
-  search:SetPoint("TOPLEFT", 20, -108)
-  Skin(search, { 0, 0, 0, 0.6 }, GOLDC, 12)
-  search:SetFontObject(ChatFontNormal)
-  search:SetTextInsets(10, 10, 0, 0)
-  search:SetAutoFocus(false)
-  local hint = search:CreateFontString(nil, "OVERLAY", "GameFontDisable")
-  hint:SetPoint("LEFT", 10, 0)
-  hint:SetText("Search, like \"water breathing\"")
-  local function Hint() if search:GetText() == "" and not search:HasFocus() then hint:Show() else hint:Hide() end end
-  search:SetScript("OnEditFocusGained", Hint)
-  search:SetScript("OnEditFocusLost", Hint)
-  search:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
-  search:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
-  search:SetScript("OnTextChanged", function() Hint(); U.Refresh() end)
+  -- Tabs
+  f.tabs, f.pages = {}, {}
+  local tabNames = { "Find a crafter", "Members", "My character" }
+  for i, label in ipairs(tabNames) do
+    local t = Button(f, label, 168, function() currentTab = i; U.Refresh() end)
+    t:SetPoint("TOPLEFT", 18 + (i - 1) * 176, -70)
+    t.sel = t:CreateTexture(nil, "BACKGROUND", nil, 1)
+    t.sel:SetColorTexture(GOLDC[1], GOLDC[2], GOLDC[3], 0.25)
+    t.sel:SetPoint("TOPLEFT", 3, -3); t.sel:SetPoint("BOTTOMRIGHT", -3, 3)
+    f.tabs[i] = t
+    local page = CreateFrame("Frame", nil, f)
+    page:SetPoint("TOPLEFT", 0, -104); page:SetPoint("BOTTOMRIGHT", 0, 80)
+    f.pages[i] = page
+  end
+
+  -- Tab 1: Find a crafter
+  local p1 = f.pages[1]
+  local search = SearchBox(p1, 330, "What do you need made?", function() U.Refresh() end)
+  search:SetPoint("TOPLEFT", 20, -6)
   f.search = search
-
-  local profDrop = Dropdown(f, 190, function()
+  local profDrop = Dropdown(p1, 196, function()
     local opts = { { label = "All professions", value = false, current = not profFilter } }
     for _, p in ipairs(U.KnownProfessions()) do opts[#opts + 1] = { label = p, value = p, current = profFilter == p } end
     return opts
   end, function(v) profFilter = v or nil; U.Refresh() end)
   profDrop:SetPoint("LEFT", search, "RIGHT", 12, 0)
   f.profDrop = profDrop
+  local panel1 = Panel(p1)
+  panel1:SetPoint("TOPLEFT", 18, -44); panel1:SetPoint("BOTTOMRIGHT", -18, 6)
+  local s1, h1, t1 = ScrollText(panel1, 500)
+  s1:SetPoint("TOPLEFT", 10, -10); s1:SetPoint("BOTTOMRIGHT", -30, 10)
+  f.results, f.holder = t1, h1
 
-  local panel = CreateFrame("Frame", nil, f, BT)
-  panel:SetPoint("TOPLEFT", 18, -146); panel:SetPoint("TOPRIGHT", -18, -146)
-  panel:SetHeight(210)
-  Skin(panel, PANEL, { GOLDC[1], GOLDC[2], GOLDC[3] }, 12)
-  local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
-  scroll:SetPoint("TOPLEFT", 10, -10); scroll:SetPoint("BOTTOMRIGHT", -30, 10)
-  local holder = CreateFrame("Frame", nil, scroll)
-  holder:SetSize(450, 190)
-  local results = holder:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-  results:SetPoint("TOPLEFT", 2, -2)
-  results:SetWidth(446)
-  results:SetJustifyH("LEFT"); results:SetJustifyV("TOP")
-  results:SetSpacing(3)
-  scroll:SetScrollChild(holder)
-  f.results, f.holder, f.scroll = results, holder, scroll
-  Divider(f, -372)
+  -- Tab 2: Members
+  local p2 = f.pages[2]
+  local find = SearchBox(p2, 190, "Find a member", function(text) memberFilter = (text or ""):lower(); U.Refresh() end)
+  find:SetPoint("TOPLEFT", 20, -6)
+  f.memberFind = find
+  local listPanel = Panel(p2)
+  listPanel:SetPoint("TOPLEFT", 18, -44); listPanel:SetPoint("BOTTOMLEFT", 18, 6); listPanel:SetWidth(194)
+  local listScroll = CreateFrame("ScrollFrame", nil, listPanel, "UIPanelScrollFrameTemplate")
+  listScroll:SetPoint("TOPLEFT", 6, -8); listScroll:SetPoint("BOTTOMRIGHT", -28, 8)
+  local listHolder = CreateFrame("Frame", nil, listScroll)
+  listHolder:SetSize(160, 100)
+  listScroll:SetScrollChild(listHolder)
+  f.listHolder, f.memberRows = listHolder, {}
 
-  -- Your character
-  Heading(f, "Your character", 20, -386)
-  local mainLabel = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-  local mainDrop = Dropdown(f, 170, function()
+  local detail = Panel(p2)
+  detail:SetPoint("TOPLEFT", listPanel, "TOPRIGHT", 8, 0); detail:SetPoint("BOTTOMRIGHT", -18, 6)
+  local s2, h2, t2 = ScrollText(detail, 300)
+  s2:SetPoint("TOPLEFT", 12, -10); s2:SetPoint("BOTTOMRIGHT", -30, 10)
+  f.detail, f.detailHolder, f.gearRows = t2, h2, {}
+  local legend = p2:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+  legend:SetPoint("LEFT", find, "RIGHT", 14, 0)
+  legend:SetText("Green = online now. Members without the add-on show roster info only.")
+  legend:SetWidth(320); legend:SetJustifyH("LEFT")
+
+  -- Tab 3: My character
+  local p3 = f.pages[3]
+  local mainLabel = p3:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+  local mainDrop = Dropdown(p3, 180, function()
     local main = ns.Profile.Main()
     local opts = {}
     for _, n in ipairs(ns.Profile.MyCharacters()) do opts[#opts + 1] = { label = n, value = n, current = n == main } end
     return opts
   end, function(v) ns.Profile.SetMain(v); U.Refresh() end)
-  mainDrop:SetPoint("TOPRIGHT", -20, -382)
+  mainDrop:SetPoint("TOPRIGHT", -20, -6)
   mainDrop.tip = "Your other characters in the guild are marked as alts of this one."
   mainLabel:SetPoint("RIGHT", mainDrop, "LEFT", -8, 0)
   mainLabel:SetText("Main character")
   f.mainDrop, f.mainLabel = mainDrop, mainLabel
-
-  local mine = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-  mine:SetPoint("TOPLEFT", 22, -416)
-  mine:SetPoint("RIGHT", -22, 0)
-  mine:SetJustifyH("LEFT"); mine:SetJustifyV("TOP")
-  mine:SetSpacing(3)
-  f.mine = mine
-
-  -- Bottom
-  Divider(f, -540)
-  local update = Button(f, "Update my character", 160, function() ns.Profile.UpdateAll(); U.Refresh() end)
-  update:SetPoint("BOTTOMLEFT", 18, 16)
+  local update = Button(p3, "Update my character", 170, function() ns.Profile.UpdateAll(); U.Refresh() end)
+  update:SetPoint("TOPLEFT", 20, -6)
   update.tip = "Re-reads your level, gear and professions. Open a profession window to update its recipes."
-  local share = Button(f, "Share with guild", 140, function() SlashCmdList.LASTWATCH("sync"); U.Refresh() end)
-  share:SetPoint("LEFT", update, "RIGHT", 8, 0)
+  local panel3 = Panel(p3)
+  panel3:SetPoint("TOPLEFT", 18, -44); panel3:SetPoint("BOTTOMRIGHT", -18, 6)
+  local s3, h3, t3 = ScrollText(panel3, 500)
+  s3:SetPoint("TOPLEFT", 12, -10); s3:SetPoint("BOTTOMRIGHT", -30, 10)
+  f.mine, f.mineHolder = t3, h3
+
+  -- Bottom bar
+  Divider(f, -546)
+  local status = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+  status:SetPoint("BOTTOMLEFT", 20, 50)
+  f.status = status
+  local share = Button(f, "Share with guild", 150, function() SlashCmdList.LASTWATCH("sync"); U.Refresh() end)
+  share:SetPoint("BOTTOMLEFT", 18, 16)
   share.tip = "Sends your data to everyone online with the add-on and picks up theirs."
   local export = Button(f, "Website export", 150, function() ns.Export.Show() end)
   export:SetPoint("BOTTOMRIGHT", -18, 16)
   export.tip = "Officers: everything the website needs, ready to copy."
   f.exportButton = export
-
-  local status = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-  status:SetPoint("BOTTOMLEFT", 20, 50)
-  f.status = status
-
   local mm = CreateFrame("CheckButton", nil, f, "UICheckButtonTemplate")
   mm:SetSize(22, 22)
   mm:SetPoint("BOTTOMRIGHT", -112, 45)
@@ -358,22 +499,123 @@ local function MakeWindow()
   mm:SetScript("OnClick", function(self) ns.db.settings.hideMinimap = not self:GetChecked(); U.UpdateMinimapButton() end)
   f.mmCheck = mm
 
-  f:SetScript("OnShow", function() Hint(); U.Refresh() end)
+  f:SetScript("OnShow", function() search.Hint(); find.Hint(); ns.RequestRoster(); U.Refresh() end)
   return f
+end
+
+-- One clickable name in the member list.
+local function MemberRow(i)
+  local rows = win.memberRows
+  if rows[i] then return rows[i] end
+  local r = CreateFrame("Button", nil, win.listHolder)
+  r:SetSize(160, 20)
+  r:SetPoint("TOPLEFT", 0, -(i - 1) * 20)
+  r.text = r:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+  r.text:SetPoint("LEFT", 6, 0); r.text:SetPoint("RIGHT", -4, 0); r.text:SetJustifyH("LEFT")
+  local hl = r:CreateTexture(nil, "HIGHLIGHT")
+  hl:SetAllPoints(); hl:SetColorTexture(GOLDC[1], GOLDC[2], GOLDC[3], 0.18)
+  r.sel = r:CreateTexture(nil, "BACKGROUND")
+  r.sel:SetAllPoints(); r.sel:SetColorTexture(GOLDC[1], GOLDC[2], GOLDC[3], 0.30)
+  r:SetScript("OnClick", function(self) selectedMember = self.name; U.Refresh() end)
+  rows[i] = r
+  return r
+end
+
+-- One gear line in a member's page; hover shows the game's own item tooltip.
+local function GearRow(i)
+  local rows = win.gearRows
+  if rows[i] then return rows[i] end
+  local r = CreateFrame("Button", nil, win.detailHolder)
+  r:SetSize(296, 18)
+  r.slot = r:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+  r.slot:SetPoint("LEFT", 2, 0); r.slot:SetWidth(70); r.slot:SetJustifyH("LEFT")
+  r.text = r:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  r.text:SetPoint("LEFT", 74, 0); r.text:SetPoint("RIGHT", -2, 0); r.text:SetJustifyH("LEFT")
+  r:SetScript("OnEnter", function(self)
+    if not self.item then return end
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    GameTooltip:SetHyperlink("item:" .. self.item)
+    GameTooltip:Show()
+  end)
+  r:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  rows[i] = r
+  return r
+end
+
+local function ItemText(itemString)
+  local id = tonumber(itemString:match("^(%d+)"))
+  local name, _, quality = nil, nil, nil
+  if GetItemInfo then name, _, quality = GetItemInfo(id) end
+  if not name then return "Item " .. id .. GREY .. " (hover to load)|r" end
+  local color = ITEM_QUALITY_COLORS and quality and ITEM_QUALITY_COLORS[quality]
+  return (color and color.hex or "|cffffffff") .. name .. "|r"
+end
+
+local function RefreshMembers()
+  local roster = U.Roster()
+  local shown = {}
+  for _, m in ipairs(roster) do
+    if memberFilter == "" or m.name:lower():find(memberFilter, 1, true) then shown[#shown + 1] = m end
+  end
+  if not selectedMember and shown[1] then selectedMember = shown[1].name end
+  local current
+  for i, m in ipairs(shown) do
+    local row = MemberRow(i)
+    row.name = m.name
+    local dot = m.online and "|cff40ff40•|r " or "|cff555555•|r "
+    row.text:SetText(dot .. ClassColor(m.class) .. m.name .. "|r" .. GREY .. "  " .. (m.level or "") .. "|r")
+    if m.name == selectedMember then row.sel:Show(); current = m else row.sel:Hide() end
+    row:Show()
+  end
+  for i = #shown + 1, #win.memberRows do win.memberRows[i]:Hide() end
+  win.listHolder:SetHeight(math.max(100, #shown * 20))
+
+  for _, r in ipairs(win.gearRows) do r:Hide() end
+  if not current then
+    win.detail:SetText(#roster == 0 and (GREY .. "The guild roster is still loading. Give it a moment.|r") or (GREY .. "No one by that name.|r"))
+    win.detailHolder:SetHeight(100)
+    return
+  end
+  win.detail:SetText(MemberText(current))
+  local top = win.detail:GetStringHeight() + 8
+  local n = 0
+  local gear = current.data and current.data.gear
+  if gear then
+    for _, slot in ipairs(SLOT_ORDER) do
+      if gear[slot] then
+        n = n + 1
+        local r = GearRow(n)
+        r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -top - (n - 1) * 18)
+        r.slot:SetText(SLOT_LABELS[slot])
+        r.text:SetText(ItemText(gear[slot]))
+        r.item = gear[slot]
+        r:Show()
+      end
+    end
+  end
+  win.detailHolder:SetHeight(top + n * 18 + 8)
 end
 
 function U.Refresh()
   if not win or not win:IsShown() then return end
-  win.profDrop.label:SetText(profFilter or "All professions")
-  win.results:SetText(ResultsText(win.search:GetText(), profFilter))
-  win.holder:SetHeight(math.max(190, win.results:GetStringHeight() + 8))
-  win.mine:SetText(MineText())
-  local chars = ns.Profile.MyCharacters()
-  if #chars > 1 then
-    win.mainDrop.label:SetText((ns.Profile.Main()))
-    win.mainDrop:Show(); win.mainLabel:Show()
+  for i, page in ipairs(win.pages) do
+    if i == currentTab then page:Show(); win.tabs[i].sel:Show() else page:Hide(); win.tabs[i].sel:Hide() end
+  end
+  if currentTab == 1 then
+    win.profDrop.label:SetText(profFilter or "All professions")
+    win.results:SetText(ResultsText(win.search:GetText(), profFilter))
+    win.holder:SetHeight(math.max(100, win.results:GetStringHeight() + 8))
+  elseif currentTab == 2 then
+    RefreshMembers()
   else
-    win.mainDrop:Hide(); win.mainLabel:Hide()
+    win.mine:SetText(MineText())
+    win.mineHolder:SetHeight(math.max(100, win.mine:GetStringHeight() + 8))
+    if #ns.Profile.MyCharacters() > 1 then
+      win.mainDrop.label:SetText((ns.Profile.Main()))
+      win.mainDrop:Show(); win.mainLabel:Show()
+    else
+      win.mainDrop:Hide(); win.mainLabel:Hide()
+    end
   end
   local users = CountUsers()
   win.status:SetText(users .. (users == 1 and " member has" or " members have") .. " the add-on")
@@ -381,6 +623,8 @@ function U.Refresh()
   win.mmCheck:SetChecked(not ns.db.settings.hideMinimap)
 end
 ns.RefreshWindow = function() ns.Debounce("refresh", 0.5, U.Refresh) end
+ns.On("GUILD_ROSTER_UPDATE", function() ns.RefreshWindow() end)
+ns.On("GET_ITEM_INFO_RECEIVED", function() if currentTab == 2 then ns.RefreshWindow() end end)
 
 function ns.ToggleWindow()
   win = win or MakeWindow()
