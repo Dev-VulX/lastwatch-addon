@@ -683,7 +683,7 @@ local function MakeMinimapButton()
   local b = CreateFrame("Button", "LastWatchMinimapButton", Minimap)
   b:SetSize(31, 31)
   b:SetFrameStrata("MEDIUM"); b:SetFrameLevel(8)
-  b:RegisterForClicks("AnyUp"); b:RegisterForDrag("LeftButton")
+  b:RegisterForDrag("LeftButton")
   local icon = b:CreateTexture(nil, "BACKGROUND")
   icon:SetTexture("Interface\\Icons\\INV_Shield_06")
   icon:SetSize(20, 20); icon:SetPoint("TOPLEFT", 7, -5)
@@ -691,8 +691,17 @@ local function MakeMinimapButton()
   border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
   border:SetSize(53, 53); border:SetPoint("TOPLEFT")
   b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
-  b:SetScript("OnClick", function() ns.ToggleWindow() end)
+  -- Any mouse button opens it, every time. We use the plain mouse-up instead of the game's click
+  -- handling, which can end up listening to only one button depending on the game's settings.
+  b:SetScript("OnMouseUp", function(self, button)
+    if self.dragged == true then self.dragged = false; ns.Log("minimap", "drag finished"); return end
+    if not self:IsMouseOver() then return end
+    local was = LastWatchFrame and LastWatchFrame:IsShown()
+    ns.ToggleWindow()
+    ns.Log("minimap", tostring(button) .. " click: window was " .. (was and "open" or "closed") .. ", now " .. ((LastWatchFrame and LastWatchFrame:IsShown()) and "open" or "closed"))
+  end)
   b:SetScript("OnDragStart", function(self)
+    self.dragged = true
     self:SetScript("OnUpdate", function()
       local mx, my = Minimap:GetCenter()
       local px, py = GetCursorPosition()
