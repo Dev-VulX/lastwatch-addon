@@ -177,6 +177,10 @@ local function Button(parent, label, width, onClick)
   return b
 end
 
+-- Shared with the other windows (like the website export) so everything looks the same.
+U.Skin, U.Button, U.Divider, U.BT = Skin, Button, Divider, BT
+U.NAVY, U.PANEL, U.GOLDC = NAVY, PANEL, GOLDC
+
 -- A drop-down: a button showing the current choice; click it for the list.
 local openList
 local function Dropdown(parent, width, getOptions, onPick)

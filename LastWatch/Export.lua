@@ -103,36 +103,76 @@ function E.Build()
 end
 
 ---------------------------------------------------------------------------
--- The export window: text to copy
+-- The export window: same navy and gold look as the main window
 ---------------------------------------------------------------------------
 local win
 
 local function MakeWindow()
-  local f = CreateFrame("Frame", "LastWatchExportFrame", UIParent, "BasicFrameTemplateWithInset")
-  f:SetSize(620, 460)
+  local U = ns.UI
+  local GOLDC = U.GOLDC
+  local f = CreateFrame("Frame", "LastWatchExportFrame", UIParent, U.BT)
+  f:SetSize(600, 500)
   f:SetPoint("CENTER")
   f:SetFrameStrata("DIALOG")
+  f:SetToplevel(true)
+  U.Skin(f, U.NAVY, GOLDC, 16)
   f:SetMovable(true); f:EnableMouse(true); f:RegisterForDrag("LeftButton")
   f:SetScript("OnDragStart", f.StartMoving); f:SetScript("OnDragStop", f.StopMovingOrSizing)
   f:SetClampedToScreen(true)
-  if f.TitleText then f.TitleText:SetText("Last Watch: website export") end
   tinsert(UISpecialFrames, "LastWatchExportFrame")
 
-  local help = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-  help:SetPoint("TOPLEFT", 16, -34); help:SetPoint("TOPRIGHT", -16, -34)
-  help:SetJustifyH("LEFT")
-  f.help = help
+  local crest = f:CreateTexture(nil, "ARTWORK")
+  crest:SetTexture("Interface\\Icons\\INV_Shield_06")
+  crest:SetSize(40, 40); crest:SetPoint("TOPLEFT", 18, -14)
+  if crest.SetTexCoord then crest:SetTexCoord(0.07, 0.93, 0.07, 0.93) end
+  local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
+  title:SetPoint("TOPLEFT", crest, "TOPRIGHT", 12, -2)
+  title:SetTextColor(GOLDC[1], GOLDC[2], GOLDC[3])
+  title:SetText("Website export")
+  local sub = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+  sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 1, -4)
+  f.sub = sub
+  local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
+  close:SetPoint("TOPRIGHT", -6, -6)
+  U.Divider(f, -68)
 
-  local scroll = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
-  scroll:SetPoint("TOPLEFT", 16, -78); scroll:SetPoint("BOTTOMRIGHT", -34, 16)
+  -- Three simple steps
+  local steps = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+  steps:SetPoint("TOPLEFT", 22, -80); steps:SetPoint("RIGHT", -22, 0)
+  steps:SetJustifyH("LEFT"); steps:SetSpacing(4)
+  steps:SetText("|cffd4af371.|r Click |cffd4af37Copy everything|r below.\n" ..
+    "|cffd4af372.|r Press |cffd4af37Ctrl+C|r (WoW only lets you do this part yourself).\n" ..
+    "|cffd4af373.|r Paste it into the website upload with |cffd4af37Ctrl+V|r.")
+
+  local panel = CreateFrame("Frame", nil, f, U.BT)
+  panel:SetPoint("TOPLEFT", 18, -146); panel:SetPoint("BOTTOMRIGHT", -18, 64)
+  U.Skin(panel, { 0, 0, 0, 0.55 }, GOLDC, 12)
+  local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
+  scroll:SetPoint("TOPLEFT", 10, -10); scroll:SetPoint("BOTTOMRIGHT", -30, 10)
   local box = CreateFrame("EditBox", nil, scroll)
   box:SetMultiLine(true); box:SetAutoFocus(false); box:SetMaxLetters(0)
   box:SetFontObject(ChatFontSmall or ChatFontNormal)
-  box:SetWidth(560)
+  box:SetWidth(520)
+  box:SetTextColor(0.85, 0.85, 0.85)
   box:SetScript("OnEscapePressed", function() f:Hide() end)
+  -- Read-only: typing puts the text back the way it was.
   box:SetScript("OnTextChanged", function(self, user) if user then self:SetText(f.text or ""); self:HighlightText() end end)
   scroll:SetScrollChild(box)
   f.box = box
+
+  local done = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+  done:SetPoint("BOTTOM", 0, 74)
+  f.done = done
+
+  local copy = U.Button(f, "Copy everything", 200, function()
+    f.box:SetFocus()
+    f.box:HighlightText()
+    f.done:SetText("|cff40ff40Selected.|r Now press |cffd4af37Ctrl+C|r, then paste it into the website upload.")
+  end)
+  copy:SetPoint("BOTTOMLEFT", 18, 20)
+  copy.tip = "Selects the whole export. Then press Ctrl+C to copy it."
+  local closeB = U.Button(f, "Close", 120, function() f:Hide() end)
+  closeB:SetPoint("BOTTOMRIGHT", -18, 20)
   return f
 end
 
@@ -143,8 +183,8 @@ function E.Show()
     local text, total, withAddon = E.Build()
     win = win or MakeWindow()
     win.text = text
-    win.help:SetText(total .. " members, " .. withAddon .. " with the add-on. Press |cffffd100Ctrl+C|r to copy everything, " ..
-      "then paste it into the website upload (or send it to Claude).")
+    win.sub:SetText(total .. " members  ·  " .. withAddon .. " with the add-on  ·  " .. string.format("%.0f", #text / 1024) .. " KB")
+    win.done:SetText("")
     win.box:SetText(text)
     win:Show()
     win.box:SetFocus()
