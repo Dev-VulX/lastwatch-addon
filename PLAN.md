@@ -23,6 +23,10 @@ profiles, stats and crafting list. Downloads come from this repository's release
 - **Export format for the Crafters page:** the officer export writes `data/crafters.json` on the website:
   `{ updated, crafters: [ { name, class, picture, professions: [ { name, skill, max, recipes: [...], notes } ] } ] }`.
   The page shows each crafter's character picture with their Discord picture, skill bars, and every recipe.
+- **Only what we can make:** the add-on keeps track of recipes guild members actually know. There's no master list
+  of every recipe in the game. If a search on the website finds nothing, the answer is simply "we don't have that one."
+- **On the website:** professions are collapsible; tapping a crafter under a profession opens a window with
+  everything they can make in it. Alts are marked with their main, and a profession can be flagged "still open."
 - **In game:** officers' and members' add-ons share the lists, so you can look up "who can make this?" without leaving the game.
 - **Stats** (counted from the day it's installed):
   - Kills: killing blows on players, honorable kills, mobs by type, critters
