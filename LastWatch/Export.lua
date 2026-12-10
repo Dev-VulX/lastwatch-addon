@@ -32,7 +32,7 @@ local function Roster()
       list[#list + 1] = {
         name = short, rank = rankName, rankIndex = rankIndex, level = level, class = classDisplay,
         online = online and true or false, lastSeenDays = online and 0 or DaysSince(i),
-        addon = known and known.addon or nil,
+        addon = known and known.addon or nil, altOf = known and known.main or nil,
       }
     end
   end
@@ -61,7 +61,7 @@ local function Crafters(inGuild)
                               items = next(items) and items or nil, updated = Date(p.scanned) }
       end
       table.sort(profs, function(a, b) return a.name < b.name end)
-      list[#list + 1] = { name = name, class = r.className, professions = profs }
+      list[#list + 1] = { name = name, class = r.className, altOf = r.main, professions = profs }
     end
   end
   table.sort(list, function(a, b) return a.name < b.name end)
@@ -80,7 +80,7 @@ local function Characters(inGuild)
           gear[#gear + 1] = { slot = SLOT_NAMES[slot], item = tonumber(id), enchant = tonumber(enchant) }
         end
       end
-      list[#list + 1] = { name = name, class = r.className, race = r.race, level = r.level,
+      list[#list + 1] = { name = name, class = r.className, race = r.race, level = r.level, altOf = r.main,
                           gear = gear, addon = r.addon, updated = Date(r.t) }
     end
   end

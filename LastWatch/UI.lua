@@ -76,6 +76,14 @@ end)
 local function MineText()
   local r = ns.Profile.Mine()
   local lines = { GOLD .. r.name .. "|r, level " .. (r.level or "?") .. " " .. (r.race or "") .. " " .. (r.className or "") }
+  local chars = ns.Profile.MyCharacters()
+  if #chars > 1 then
+    local main, picked = ns.Profile.Main()
+    local alts = {}
+    for _, n in ipairs(chars) do if n ~= main then alts[#alts + 1] = n end end
+    lines[#lines + 1] = "Main: " .. main .. (picked and "" or (GREY .. " (your highest level; /lw main to change)|r")) ..
+      GREY .. "   Alts: " .. table.concat(alts, ", ") .. "|r"
+  end
   local names = {}
   for pname in pairs(r.profs or {}) do names[#names + 1] = pname end
   table.sort(names)

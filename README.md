@@ -14,6 +14,7 @@ The Last Watch guild add-on for World of Warcraft: Forever.
 - `/lw` opens the window: who can make this, your character, and officer tools
 - `/lw craft water breathing` asks who in the guild can make something
 - `/lw scan` re-reads your level, gear and professions
+- `/lw main` makes the character you're on your main (your other characters become its alts)
 - `/lw sync` shares your data and catches up with everyone online
 - `/lw export` (officers) the website export
 - `/lw version`

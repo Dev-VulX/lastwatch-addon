@@ -58,6 +58,7 @@ function P.UpdateBasics()
   r.class, r.className, r.race = classFile, className, raceName
   r.level = UnitLevel("player")
   r.addon = ns.VERSION
+  r.main = P.MainFor(r.name)
   local gear = {}
   for slot = 1, 19 do
     local link = GetInventoryItemLink("player", slot)
@@ -210,6 +211,79 @@ function P.ScanCraft()
   P.Touch()
 end
 
+---------------------------------------------------------------------------
+-- Mains and alts
+-- Saved data is shared by every character on your WoW account, so the add-on
+-- knows which characters are yours. You only pick which one is your main.
+---------------------------------------------------------------------------
+local function AccountChars()
+  ns.db.account = ns.db.account or { chars = {} }
+  ns.db.account.chars = ns.db.account.chars or {}
+  return ns.db.account
+end
+
+local function NoteThisCharacter()
+  local acct = AccountChars()
+  local guild = ns.GuildName()
+  if guild then acct.chars[ns.Me()] = guild
+  elseif IsInGuild() then acct.chars[ns.Me()] = acct.chars[ns.Me()] or true   -- guild name not loaded yet
+  else acct.chars[ns.Me()] = nil end
+end
+
+-- Your characters in Last Watch on this account, highest level first.
+function P.MyCharacters()
+  local acct, list = AccountChars(), {}
+  local guild = ns.GuildName()
+  for name, g in pairs(acct.chars) do
+    if g == true or not guild or g == guild then list[#list + 1] = name end
+  end
+  table.sort(list, function(a, b)
+    local la = ns.db.members[a] and ns.db.members[a].level or 0
+    local lb = ns.db.members[b] and ns.db.members[b].level or 0
+    if la ~= lb then return la > lb end
+    return a < b
+  end)
+  return list
+end
+
+-- Who's the main: the one you picked, or else your highest level character.
+function P.Main()
+  local acct = AccountChars()
+  if acct.main and acct.chars[acct.main] then return acct.main, true end
+  local list = P.MyCharacters()
+  return list[1], false
+end
+
+-- The main this character belongs to, or nil if it is the main (or your only character).
+function P.MainFor(name)
+  local list = P.MyCharacters()
+  if #list < 2 then return nil end
+  local main = P.Main()
+  if not main or main == name then return nil end
+  return main
+end
+
+function P.SetMain(name)
+  local acct = AccountChars()
+  if not acct.chars[name] then return false end
+  acct.main = name
+  P.UpdateAll()
+  if ns.RefreshWindow then ns.RefreshWindow() end
+  return true
+end
+
+ns.Command("main", "make this character your main (or /lw main Name)", function(text)
+  local name = (text and text ~= "") and (text:sub(1, 1):upper() .. text:sub(2):lower()) or ns.Me()
+  if P.SetMain(name) then
+    local alts = {}
+    for _, n in ipairs(P.MyCharacters()) do if n ~= name then alts[#alts + 1] = n end end
+    ns.Print(name .. " is your main." .. (#alts > 0 and (" Alts: " .. table.concat(alts, ", ") .. ".") or ""))
+    ns.Print("Your other characters update the next time you log them in.")
+  else
+    ns.Print("I only know characters you've logged into with the add-on, in the guild. Log " .. name .. " in once first.")
+  end
+end)
+
 function P.UpdateAll()
   P.UpdateBasics()
   P.UpdateSkills()
@@ -219,9 +293,12 @@ end
 ---------------------------------------------------------------------------
 -- Events
 ---------------------------------------------------------------------------
+ns.On("PLAYER_GUILD_UPDATE", function() NoteThisCharacter(); ns.Debounce("gear", 3, P.UpdateAll) end)
+
 ns.OnReady(function()
+  NoteThisCharacter()
   P.UpdateBasics(); P.UpdateSkills(); P.Touch()   -- quiet first look
-  ns.After(5, P.UpdateAll)                          -- the game fills some of this in late
+  ns.After(5, function() NoteThisCharacter(); P.UpdateAll() end)                          -- the game fills some of this in late
 end)
 
 ns.On("PLAYER_LEVEL_UP", function() ns.After(1, P.UpdateAll) end)

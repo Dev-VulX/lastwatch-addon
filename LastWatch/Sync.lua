@@ -48,7 +48,7 @@ local function CleanRecord(sender, r)
   local out = {
     name = sender,
     class = Str(r.class, 20), className = Str(r.className, 30), race = Str(r.race, 30),
-    level = Num(r.level, 1, 100), addon = Str(r.addon, 20),
+    level = Num(r.level, 1, 100), addon = Str(r.addon, 20), main = Str(r.main, 40),
     t = Num(r.t, 0, 4102444800) or 0,
     gear = {}, profs = {},
   }

@@ -26,7 +26,12 @@ profiles, stats and crafting list. Downloads come from this repository's release
 - **Only what we can make:** the add-on keeps track of recipes guild members actually know. There's no master list
   of every recipe in the game. If a search on the website finds nothing, the answer is simply "we don't have that one."
 - **On the website:** professions are collapsible; tapping a crafter under a profession opens a window with
-  everything they can make in it. Alts are marked with their main, and a profession can be flagged "still open."
+  everything they can make in it. Alts are marked with their main. Every crafter of a profession is shown;
+  there is no "still open" flag.
+- **Mains and alts (automatic):** the add-on's saved data is shared by every character on a WoW account, so it
+  knows which characters belong to the same player. Your highest level character counts as your main until you
+  pick one with `/lw main` (or `/lw main Name`). Alts carry "alt of <main>" in the export, so the website marks
+  them by itself; nothing about alts is typed into the website by hand.
 - **In game:** officers' and members' add-ons share the lists, so you can look up "who can make this?" without leaving the game.
 - **Stats** (counted from the day it's installed):
   - Kills: killing blows on players, honorable kills, mobs by type, critters
@@ -79,7 +84,7 @@ the add-on does the prep and the officer confirms.
 
 ### Roster
 - **Roster manager:** search and filter by rank, class, level, last online, profession, main or alt.
-- **Alt linking:** ties alts to their main (stored in officer notes), so points, attendance and stats follow the person.
+- **Alt linking:** comes from the add-on (see Mains and alts above), so points, attendance and stats follow the person. Officers can correct a link if needed.
 - **Join and leave log:** who joined, left, was promoted or removed, and when. Feeds the website.
 - **Inactivity list:** anyone not seen for a set number of days, with one-click follow-up.
 - **Rank helper:** checks your rank rules (time in guild, attendance, level) and suggests who's ready to move up.
