@@ -59,6 +59,16 @@ profiles, stats and crafting list. Downloads come from this repository's release
 - **Calendar reminders:** reads the in-game guild calendar and posts reminders in guild chat, for example
   "Raid tonight at 6 PM Eastern, invites at 5:45" a few hours ahead, and "Dungeon night tomorrow."
 - **Rotating guild chat notes:** one note about once an hour at most: news, requirements, links to the website.
+- **Smart timing (Dave, Dec 10):** the add-on watches who's online and decides how often each message goes out.
+  - Keeps a memory of each member: when they came online, how long they've been on, and how many times each
+    message was posted while they were online ("seen" means they were online for it; the game can't tell if
+    someone actually read it).
+  - Before posting, it checks who's online right now. If nearly everyone online has already seen that message
+    several times, it holds back, down to once every 24 hours at most. If several people online haven't seen it,
+    it posts it sooner.
+  - Someone who just logged in gets a few minutes to settle in before a message goes out for them.
+  - Officers' add-ons share the memory, so it doesn't reset when a different officer is the one posting.
+  - Officers can set the limits (how many times is "seen enough", the shortest and longest wait) in the officer window.
 - **Officer window:** add, edit, reorder and switch off messages in game. Officers' add-ons share the list with each other.
 - **Only one poster:** when several officers are online, their add-ons agree on one of them to post,
   so nothing appears twice. Who posts follows a set order:
