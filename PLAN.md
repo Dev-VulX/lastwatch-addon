@@ -8,7 +8,7 @@ profiles, stats and crafting list. Downloads come from this repository's release
 ## Ground rules
 
 - Add-ons can't go online. Everything reaches the website through an officer's export.
-- Shares only with Last Watch members. Never reads chat or whispers.
+- Shares only with Last Watch members. Never reads chat or whispers (the game's own loot notices aren't chat).
 - Light on performance. Nothing that slows the game down.
 - Forever restricts some add-on features inside dungeons and raids. Test everything there.
 
@@ -71,8 +71,11 @@ profiles, stats and crafting list. Downloads come from this repository's release
   - Officers can set the limits (how many times is "seen enough", the shortest and longest wait) in the officer window.
   - **Hard timer, no matter what (Dave, Dec 10):** a fixed minimum wait between messages that nothing can override,
     not the smart timing, not a room full of people who haven't seen it. Rotating notes: at least 1 hour apart.
-    Any two automatic posts of any kind (notes, reminders, welcomes, shout-outs, thank-yous): at least 5 minutes apart;
-    anything that comes up sooner waits its turn. Dave can change both timers in the officer window.
+    Announcements (rotating notes, calendar reminders, donation thank-yous) never go out within 5 minutes of anything
+    else the add-on posted; if one is due, it waits. Dave can change both timers in the officer window.
+  - **Welcomes and shout-outs are on time, not queued:** they answer someone being there, so they never wait behind
+    the timer. Instead they're bundled: after the first new arrival (or level 60, anniversary, epic) the add-on waits
+    a minute or two to collect anyone else, then sends one line for all of them. Nobody is welcomed late or twice.
 - **Officer window:** add, edit, reorder and switch off messages in game. Officers' add-ons share the list with each other.
 - **Only one poster:** when several officers are online, their add-ons agree on one of them to post,
   so nothing appears twice. Who posts follows a set order:
@@ -171,7 +174,16 @@ the add-on does the prep and the officer confirms.
   - Corporal and up: officers decide together; the helper only shows attendance and time in the guild.
 - **Officer notes and warnings:** visible to all officers (Captains and up). Never shown to the member.
 - **Shout-outs** (same casual, human style as the welcomes, only while the person is online):
-  guild anniversaries and hitting level 60.
+  guild anniversaries, hitting level 60, and early epics (below).
+- **Epic loot (Dave, Dec 10):** the add-on keeps track of who wins epics, and is smart about cheering.
+  - Each member's add-on counts the epics they already own (worn and in bags) the first time it runs, so someone
+    who is already "epicked out" never gets a "first epic!" cheer.
+  - Only gear counts: weapons, armor, rings, trinkets and the like. Mounts, recipes, quest items and bags don't.
+  - Their **first and second** epic get a congratulations in guild chat ("grats on your first epic, Pip!").
+    After that it stays quiet. Officers can change how many get cheered.
+  - Counted from the game's own loot notices ("You receive loot: ..."), never from anyone's chat. In raids the
+    officer's add-on also sees who looted what, so members without the add-on are counted there too.
+  - Every epic is still recorded for the website (who, what, when, where), feeding profiles and raid loot history.
 - **Welcome kit:** one short whisper a minute after the guild chat welcome: website, Discord, handbook, raid times.
 - **Donations and guild bank:**
   - Until the guild bank is bought (100 gold), the add-on records gold and materials traded to officers for the guild.
