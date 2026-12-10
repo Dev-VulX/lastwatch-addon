@@ -55,6 +55,44 @@ profiles, stats and crafting list. Downloads come from this repository's release
 - **Needs someone online:** posting only happens while an officer with the add-on is logged in.
 - **Private pop-ups (option):** reminders can show privately to members who have the add-on instead of in guild chat.
 
+## Officer suite (proposed, to go through with Dave)
+
+One officer window that makes running the guild easier. Officer data is shared between officers'
+add-ons, so nothing lives on one computer and nothing is lost if someone quits.
+Some actions (inviting, promoting, removing) may need an officer's click because of Blizzard's rules;
+the add-on does the prep and the officer confirms.
+
+### Roster
+- **Roster manager:** search and filter by rank, class, level, last online, profession, main or alt.
+- **Alt linking:** ties alts to their main (stored in officer notes), so points, attendance and stats follow the person.
+- **Join and leave log:** who joined, left, was promoted or removed, and when. Feeds the website.
+- **Inactivity list:** anyone not seen for a set number of days, with one-click follow-up.
+- **Rank helper:** checks your rank rules (time in guild, attendance, level) and suggests who's ready to move up.
+- **Officer notes and warnings:** a private, shared log per player ("warned about loot drama, Dec 10").
+- **Add-on check:** who has the add-on and which version, with a nudge for anyone out of date.
+
+### Recruiting and new members
+- **Applicants and trials:** track invite dates and trial periods; remind officers when a trial is due for review.
+- **Welcome kit:** greets new members in guild chat and whispers them the website, Discord, handbook and raid times.
+- **Join anniversaries:** a guild chat shout-out on each member's guild anniversary.
+
+### Raids and events
+- **Sign-ups and group builder:** balances tanks, healers and damage; tracks the bench (bench still earns points).
+- **Raid readiness:** attunements (like the Drakefire Amulet for Onyxia), consumables and resistance gear, reported by members' add-ons.
+- **Running late:** notices given in game count the same as the website button.
+- **Play-time chart:** when the guild is most often online, to help pick event times. Officers only.
+
+### Guild treasury
+- **Donations ledger:** records materials and gold given to the guild through trades, for raid consumables and crafting.
+
+### Officer reminders
+- A daily officer digest when you log in: trials due, inactive members, people ready to promote,
+  out-of-date add-ons, and a message of the day that hasn't changed in a while.
+
+### Website sync
+- All of it rides along in the one officer export, so the website's roster, profiles, events and
+  Officers' Quarters stay in step with the game.
+
 ## Releases
 
 - Each finished version is published as a GitHub release with a zip file.
