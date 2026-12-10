@@ -139,6 +139,22 @@ function ns.IsOfficer()
   return rankIndex ~= nil and rankIndex <= 1
 end
 
+-- Officers can export from any of their characters, alts included.
+-- The add-on remembers which of your characters are officers (Captains and up).
+function ns.CanExport()
+  ns.db.account = ns.db.account or { chars = {} }
+  local acct = ns.db.account
+  acct.officers = acct.officers or {}
+  local me = ns.Me()
+  if ns.IsOfficer() then acct.officers[me] = true; return true end
+  acct.officers[me] = nil
+  if not IsInGuild() then return false end
+  for name in pairs(acct.officers) do
+    if acct.chars and acct.chars[name] then return true end
+  end
+  return false
+end
+
 ---------------------------------------------------------------------------
 -- Slash commands
 ---------------------------------------------------------------------------

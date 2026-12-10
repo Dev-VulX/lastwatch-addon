@@ -377,7 +377,7 @@ function U.Refresh()
   end
   local users = CountUsers()
   win.status:SetText(users .. (users == 1 and " member has" or " members have") .. " the add-on")
-  if ns.IsOfficer() then win.exportButton:Show() else win.exportButton:Hide() end
+  if ns.CanExport() then win.exportButton:Show() else win.exportButton:Hide() end
   win.mmCheck:SetChecked(not ns.db.settings.hideMinimap)
 end
 ns.RefreshWindow = function() ns.Debounce("refresh", 0.5, U.Refresh) end

@@ -137,7 +137,7 @@ local function MakeWindow()
 end
 
 function E.Show()
-  if not ns.IsOfficer() then ns.Print("the website export is for officers."); return end
+  if not ns.CanExport() then ns.Print("the website export is for officers."); return end
   ns.RequestRoster()
   ns.After(1.5, function()
     local text, total, withAddon = E.Build()
