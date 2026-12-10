@@ -80,6 +80,32 @@ the add-on does the prep and the officer confirms.
   - One to three online: welcomed by name ("Hey, I see we've got some new members. Welcome, Pip and Vael!").
   - More than three: no names ("Hey, I see we've got some new members. Welcome to Last Watch!").
   - Everyone is welcomed exactly once; officers' add-ons share the list so nobody is welcomed twice.
+  - Must read like a person typed it: short, casual, varied. Picked at random from the lists below,
+    never the same line twice in a row, with a short random delay so it doesn't fire the instant they log in.
+    Officers can add their own lines in the officer window.
+  - With names ({names} becomes "Pip", "Pip and Vael" or "Pip, Vael and Nix"):
+    - hey {names}, welcome in! holler if you need anything
+    - welcome to the family {names} :)
+    - {names}! glad you found us
+    - oh hey, new faces. welcome {names}
+    - welcome aboard {names}, grab a seat by the fire
+    - {names} welcome! don't be shy in here
+    - hey hey, welcome {names}! good to have you
+    - welcome {names}! ask us anything, we don't bite (much)
+    - glad you're here {names}
+    - {names}, welcome! we're a chatty bunch, jump in
+    - welcome in {names}, you picked a good one ;)
+    - look who's here. welcome {names}!
+  - Without names (more than three online):
+    - hey, I see we've got some new members. welcome!
+    - lots of new faces tonight. welcome everybody!
+    - welcome to all our new folks, say hi in here
+    - hey new people! glad you're here
+    - big welcome to everyone who just joined :)
+    - whole bunch of new names on the roster. welcome all!
+    - welcome everyone, don't be strangers
+    - the guild's growing! welcome in, all of you
+    - hi new friends, holler if you need anything
 - **Welcome kit:** whispers new members the website, Discord, handbook and raid times.
 - **Join anniversaries:** a guild chat shout-out on each member's guild anniversary.
 
