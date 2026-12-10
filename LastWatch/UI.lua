@@ -560,10 +560,10 @@ local function GearRow(i)
   return r
 end
 
-local function ItemText(itemString)
+local function ItemText(itemString, saved)
   local id = tonumber(itemString:match("^(%d+)"))
-  local name, _, quality = nil, nil, nil
-  if GetItemInfo then name, _, quality = GetItemInfo(id) end
+  local name, quality = ns.ItemInfo(id)
+  if not name and saved then name, quality = saved.n, saved.q end
   if not name then return "Item " .. id .. GREY .. " (hover to load)|r" end
   local color = ITEM_QUALITY_COLORS and quality and ITEM_QUALITY_COLORS[quality]
   return (color and color.hex or "|cffffffff") .. name .. "|r"
@@ -606,7 +606,7 @@ local function RefreshMembers()
         local r = GearRow(n)
         r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -top - (n - 1) * 18)
         r.slot:SetText(SLOT_LABELS[slot])
-        r.text:SetText(ItemText(gear[slot]))
+        r.text:SetText(ItemText(gear[slot], current.data.gearInfo and current.data.gearInfo[slot]))
         r.item = gear[slot]
         r:Show()
       end

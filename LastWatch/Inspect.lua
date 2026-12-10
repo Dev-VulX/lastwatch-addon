@@ -109,7 +109,7 @@ local function Save(unit, name)
       count = count + 1
       local enchant = tonumber(link:match("item:%d+:(%d+)")) or 0
       gear[slot] = enchant > 0 and (id .. ":" .. enchant) or tostring(id)
-      local iname, _, quality, ilvl = GetItemInfo(link)
+      local iname, quality, ilvl = ns.ItemInfo(link)
       if iname then info[slot] = { n = ns.Clean(iname), q = quality, l = ilvl } end
     end
   end

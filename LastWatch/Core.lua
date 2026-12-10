@@ -80,6 +80,14 @@ function ns.Clean(s)
   return (s:gsub("|", ""))
 end
 
+-- Item name, quality and level. WoW Forever has C_Item.GetItemInfo; older games have GetItemInfo.
+function ns.ItemInfo(item)
+  local fn = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+  if not fn or not item then return nil end
+  local ok, name, _, quality, ilvl = pcall(fn, item)
+  if ok then return name, quality, ilvl end
+end
+
 ---------------------------------------------------------------------------
 -- Events
 ---------------------------------------------------------------------------

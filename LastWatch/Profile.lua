@@ -67,7 +67,7 @@ function P.UpdateBasics()
       local enchant = tonumber(link:match("item:%d+:(%d+)")) or 0
       gear[slot] = enchant > 0 and (id .. ":" .. enchant) or tostring(id)
       -- Name, quality and item level straight from the game, for the website's character sheet.
-      local name, _, quality, ilvl = GetItemInfo(link)
+      local name, quality, ilvl = ns.ItemInfo(link)
       if name then
         info[slot] = { n = ns.Clean(name), q = quality, l = ilvl }
       else
