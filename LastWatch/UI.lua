@@ -640,7 +640,9 @@ local function PlaceButton()
   local a = math.rad(ns.db.settings.minimapAngle or 210)
   mmButton:ClearAllPoints()
   -- Sit on the minimap's rim, whatever size the minimap is.
-  local r = ((Minimap:GetWidth() or 140) / 2) + 10
+  local w = Minimap:GetWidth() or 0
+  if w < 100 then w = 140 end
+  local r = (w / 2) + 14
   mmButton:SetPoint("CENTER", Minimap, "CENTER", math.cos(a) * r, math.sin(a) * r)
 end
 
@@ -682,7 +684,12 @@ function U.UpdateMinimapButton()
     if mmButton then mmButton:Hide() end
     return
   end
-  mmButton = mmButton or MakeMinimapButton()
+  if not mmButton then
+    mmButton = MakeMinimapButton()
+    -- The minimap can change size after login (or in Edit Mode); stay on its rim.
+    if Minimap.HookScript then Minimap:HookScript("OnSizeChanged", function() if mmButton:IsShown() then PlaceButton() end end) end
+    ns.After(3, PlaceButton)
+  end
   PlaceButton()
   mmButton:Show()
 end
