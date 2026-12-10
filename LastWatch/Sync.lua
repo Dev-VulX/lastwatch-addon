@@ -1,0 +1,163 @@
+-- Last Watch: sharing character data between guild members' add-ons.
+--   D  a character's data (sent to the guild when it changes, or to one person who asked)
+--   W  "who's got what?"  -- sent once after logging in
+--   H  "my data is from <time>"  -- the answer to W
+--   R  "please send me your data"
+-- Members only ever send their own character. Nothing from chat or whispers is read.
+
+local _, ns = ...
+local Y = {}
+ns.Sync = Y
+
+local S, C = ns.Serialize, ns.Comm
+local MIN_BROADCAST_GAP = 120   -- seconds between guild-wide sends of your own data
+local lastBroadcast = 0
+local lastAnswered = {}         -- who we've sent our data to, and when
+local lastAsked = {}            -- who we've asked for data, and when
+local guildies = {}             -- names currently on the guild roster
+
+---------------------------------------------------------------------------
+-- Guild roster cache
+---------------------------------------------------------------------------
+local function ReadRoster()
+  if not IsInGuild() then return end
+  local n = GetNumGuildMembers()
+  if not n or n == 0 then return end
+  local fresh = {}
+  for i = 1, n do
+    local name = GetGuildRosterInfo(i)
+    if name then fresh[ns.Short(name)] = true end
+  end
+  guildies = fresh
+end
+ns.On("GUILD_ROSTER_UPDATE", function() ns.Debounce("roster", 1, ReadRoster) end)
+
+function Y.InGuild(name)
+  if not next(guildies) then return true end   -- roster not loaded yet; guild channel is guild-only anyway
+  return guildies[name] == true
+end
+
+---------------------------------------------------------------------------
+-- Checking what comes in
+---------------------------------------------------------------------------
+local function Str(v, max) if type(v) == "string" then return ns.Clean(v:sub(1, max)) end end
+local function Num(v, lo, hi) if type(v) == "number" and v >= lo and v <= hi then return math.floor(v) end end
+
+local function CleanRecord(sender, r)
+  if type(r) ~= "table" then return nil end
+  local out = {
+    name = sender,
+    class = Str(r.class, 20), className = Str(r.className, 30), race = Str(r.race, 30),
+    level = Num(r.level, 1, 100), addon = Str(r.addon, 20),
+    t = Num(r.t, 0, 4102444800) or 0,
+    gear = {}, profs = {},
+  }
+  if not out.level or not out.class then return nil end
+  if type(r.gear) == "table" then
+    for slot, item in pairs(r.gear) do
+      if Num(slot, 1, 19) and type(item) == "string" and item:match("^%d+:?%d*$") then out.gear[slot] = item end
+    end
+  end
+  if type(r.profs) == "table" then
+    for pname, p in pairs(r.profs) do
+      if ns.Profile.PROFESSIONS[pname] and type(p) == "table" then
+        local q = { skill = Num(p.skill, 0, 1000), max = Num(p.max, 0, 1000), scanned = Num(p.scanned, 0, 4102444800), recipes = {} }
+        local count = 0
+        if type(p.recipes) == "table" then
+          for rname, item in pairs(p.recipes) do
+            if count >= 1000 then break end
+            if type(rname) == "string" and #rname <= 80 and type(item) == "number" then
+              q.recipes[ns.Clean(rname)] = math.floor(item); count = count + 1
+            end
+          end
+        end
+        out.profs[pname] = q
+      end
+    end
+  end
+  return out
+end
+
+---------------------------------------------------------------------------
+-- Sending
+---------------------------------------------------------------------------
+local function MyPayload()
+  local r = ns.Profile.Mine()
+  local copy = {}
+  for k, v in pairs(r) do if k ~= "seen" and k ~= "via" then copy[k] = v end end
+  return S.Encode(copy)
+end
+
+local function BroadcastMine()
+  if not IsInGuild() then return end
+  lastBroadcast = GetTime()
+  C.Send("D", MyPayload(), "GUILD")
+  ns.Debug("sent your character data to the guild")
+end
+
+function Y.MineChanged()
+  ns.Debounce("broadcast", 20, function()
+    local wait = MIN_BROADCAST_GAP - (GetTime() - lastBroadcast)
+    if wait > 0 then ns.Debounce("broadcast", wait, BroadcastMine) else BroadcastMine() end
+  end)
+end
+
+---------------------------------------------------------------------------
+-- Receiving
+---------------------------------------------------------------------------
+C.On("D", function(sender, payload, channel)
+  if channel ~= "GUILD" and not Y.InGuild(sender) then return end
+  local r = CleanRecord(sender, S.Decode(payload))
+  if not r then return end
+  local old = ns.db.members[sender]
+  if old and (old.t or 0) > r.t then return end
+  r.seen = time()
+  ns.db.members[sender] = r
+  ns.Debug("got character data from", sender)
+  if ns.RefreshWindow then ns.RefreshWindow() end
+end)
+
+C.On("W", function(sender)
+  if not Y.InGuild(sender) then return end
+  local stamp = ns.Profile.Mine().t or 0
+  ns.After(1 + math.random() * 7, function() C.Send("H", tostring(stamp), "WHISPER", sender) end)
+end)
+
+C.On("H", function(sender, payload)
+  if not Y.InGuild(sender) then return end
+  local stamp = tonumber(payload) or 0
+  local old = ns.db.members[sender]
+  if old then old.seen = time() end
+  if stamp > 0 and (not old or (old.t or 0) < stamp) then
+    if lastAsked[sender] and GetTime() - lastAsked[sender] < 60 then return end
+    lastAsked[sender] = GetTime()
+    C.Send("R", "", "WHISPER", sender)
+  end
+end)
+
+C.On("R", function(sender)
+  if not Y.InGuild(sender) then return end
+  if lastAnswered[sender] and GetTime() - lastAnswered[sender] < 60 then return end
+  lastAnswered[sender] = GetTime()
+  C.Send("D", MyPayload(), "WHISPER", sender)
+end)
+
+---------------------------------------------------------------------------
+-- After logging in: share ours, then catch up on everyone else's
+---------------------------------------------------------------------------
+ns.OnReady(function()
+  ns.RequestRoster()
+  ns.After(15 + math.random() * 10, function()
+    if not IsInGuild() then return end
+    BroadcastMine()
+    C.Send("W", "", "GUILD")
+  end)
+end)
+
+ns.Command("sync", "share your data and catch up with everyone online", function()
+  if not IsInGuild() then ns.Print("you're not in a guild."); return end
+  lastBroadcast = 0
+  BroadcastMine()
+  C.Send("W", "", "GUILD")
+  ns.Print("sharing your data and asking everyone online for theirs. This takes a minute.")
+end)

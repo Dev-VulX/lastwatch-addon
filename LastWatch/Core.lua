@@ -1,0 +1,176 @@
+-- Last Watch: core. Saved data, events, timers, slash commands and small helpers.
+
+local ADDON, ns = ...
+_G.LastWatch = ns
+
+local function Meta(field)
+  if C_AddOns and C_AddOns.GetAddOnMetadata then return C_AddOns.GetAddOnMetadata(ADDON, field) end
+  if GetAddOnMetadata then return GetAddOnMetadata(ADDON, field) end
+end
+ns.VERSION = Meta("Version") or "?"
+
+---------------------------------------------------------------------------
+-- Printing
+---------------------------------------------------------------------------
+local TAG = "|cffd4af37Last Watch:|r "
+function ns.Print(...)
+  local parts = {}
+  for i = 1, select("#", ...) do parts[#parts + 1] = tostring((select(i, ...))) end
+  DEFAULT_CHAT_FRAME:AddMessage(TAG .. table.concat(parts, " "))
+end
+
+function ns.Debug(...)
+  if ns.db and ns.db.settings.debug then ns.Print("|cff888888[debug]|r", ...) end
+end
+
+---------------------------------------------------------------------------
+-- Names
+---------------------------------------------------------------------------
+-- "Terren-RealmName" -> "Terren". Everyone in Last Watch is on one realm.
+function ns.Short(name)
+  if not name then return nil end
+  return (name:match("^([^%-]+)")) or name
+end
+
+function ns.Me()
+  return ns.Short(UnitName("player"))
+end
+
+-- Strings we store or send never contain "|" (the chat escape character).
+function ns.Clean(s)
+  if type(s) ~= "string" then return s end
+  return (s:gsub("|", ""))
+end
+
+---------------------------------------------------------------------------
+-- Events
+---------------------------------------------------------------------------
+local frame = CreateFrame("Frame")
+local handlers = {}
+ns.frame = frame
+
+function ns.On(event, fn)
+  if not handlers[event] then
+    handlers[event] = {}
+    local ok = pcall(frame.RegisterEvent, frame, event)
+    if not ok then ns.Debug("event not available:", event) end
+  end
+  table.insert(handlers[event], fn)
+end
+
+frame:SetScript("OnEvent", function(_, event, ...)
+  local list = handlers[event]
+  if not list then return end
+  for i = 1, #list do
+    local ok, err = pcall(list[i], ...)
+    if not ok then ns.Debug(event, err) end
+  end
+end)
+
+---------------------------------------------------------------------------
+-- Timers
+---------------------------------------------------------------------------
+function ns.After(seconds, fn) C_Timer.After(seconds, fn) end
+
+-- Run fn once, `delay` seconds after the last call for this key.
+local pending = {}
+function ns.Debounce(key, delay, fn)
+  if pending[key] then pending[key]:Cancel() end
+  pending[key] = C_Timer.NewTimer(delay, function() pending[key] = nil; fn() end)
+end
+
+---------------------------------------------------------------------------
+-- Saved data
+---------------------------------------------------------------------------
+local DEFAULTS = {
+  members = {},   -- everything we know about guild members' characters, by name
+  settings = { debug = false },
+  windowPos = nil,
+}
+
+local function Fill(t, d)
+  for k, v in pairs(d) do
+    if t[k] == nil then
+      if type(v) == "table" then t[k] = {}; Fill(t[k], v) else t[k] = v end
+    elseif type(v) == "table" and type(t[k]) == "table" then
+      Fill(t[k], v)
+    end
+  end
+end
+
+local readyList = {}
+function ns.OnReady(fn) table.insert(readyList, fn) end
+
+ns.On("ADDON_LOADED", function(name)
+  if name ~= ADDON then return end
+  LastWatchDB = LastWatchDB or {}
+  Fill(LastWatchDB, DEFAULTS)
+  ns.db = LastWatchDB
+end)
+
+ns.On("PLAYER_LOGIN", function()
+  for i = 1, #readyList do
+    local ok, err = pcall(readyList[i])
+    if not ok then ns.Print("|cffff5555error while starting:|r", err) end
+  end
+end)
+
+---------------------------------------------------------------------------
+-- Guild helpers
+---------------------------------------------------------------------------
+function ns.InGuild() return IsInGuild() and true or false end
+
+function ns.GuildName()
+  local g = GetGuildInfo("player")
+  return g
+end
+
+function ns.RequestRoster()
+  if C_GuildInfo and C_GuildInfo.GuildRoster then C_GuildInfo.GuildRoster()
+  elseif GuildRoster then GuildRoster() end
+end
+
+-- Officers are anyone who can read officer notes (Captains and up).
+function ns.IsOfficer()
+  if not IsInGuild() then return false end
+  if C_GuildInfo and C_GuildInfo.CanViewOfficerNote then return C_GuildInfo.CanViewOfficerNote() and true or false end
+  if CanViewOfficerNote then return CanViewOfficerNote() and true or false end
+  local _, _, rankIndex = GetGuildInfo("player")
+  return rankIndex ~= nil and rankIndex <= 1
+end
+
+---------------------------------------------------------------------------
+-- Slash commands
+---------------------------------------------------------------------------
+local commands, helpLines = {}, {}
+function ns.Command(word, help, fn)
+  commands[word] = fn
+  if help then table.insert(helpLines, "/lw " .. word .. " - " .. help) end
+end
+
+local function Help()
+  ns.Print("version " .. ns.VERSION)
+  DEFAULT_CHAT_FRAME:AddMessage("  /lw - open the Last Watch window")
+  for i = 1, #helpLines do DEFAULT_CHAT_FRAME:AddMessage("  " .. helpLines[i]) end
+end
+
+ns.Command("help", nil, Help)
+ns.Command("version", "which version you have", function() ns.Print("version " .. ns.VERSION) end)
+ns.Command("debug", "switch debug messages on or off", function()
+  ns.db.settings.debug = not ns.db.settings.debug
+  ns.Print("debug messages " .. (ns.db.settings.debug and "on" or "off"))
+end)
+
+SLASH_LASTWATCH1 = "/lw"
+SLASH_LASTWATCH2 = "/lastwatch"
+SlashCmdList.LASTWATCH = function(msg)
+  msg = (msg or ""):gsub("^%s+", ""):gsub("%s+$", "")
+  local word, rest = msg:match("^(%S+)%s*(.*)$")
+  word = word and word:lower()
+  if not word then
+    if ns.ToggleWindow then ns.ToggleWindow() else Help() end
+    return
+  end
+  local fn = commands[word]
+  if fn then fn(rest) else Help() end
+end

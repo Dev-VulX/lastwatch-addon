@@ -164,6 +164,17 @@ the add-on does the prep and the officer confirms.
 - **Raid readiness:** each raider sees their own checklist; officers see everyone's.
 - **Join and leave log:** officers only.
 
+## Build steps
+
+Built one step at a time; each step is tested in game before the next one starts.
+
+1. **1.0 Foundation:** character, gear and professions; every recipe known; sharing between members' add-ons;
+   "who can make this?" in game; the officer website export. *(built, waiting for Dave's in-game test)*
+2. **1.1 Stats:** kills, deaths, miles traveled and the rest of the stats list.
+3. **1.2 Guild announcements:** message of the day rotation, calendar reminders, welcomes and shout-outs, the posting order.
+4. **1.3 Raids:** attendance, bosses, loot and EP/GP standings (bringing over the rules worked out earlier).
+5. **1.4 Officer suite:** roster manager, trials, rank helper, donations, officer digest.
+
 ## Releases
 
 - Each finished version is published as a GitHub release with a zip file.
