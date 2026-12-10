@@ -22,6 +22,8 @@ Click the shield by your minimap (or the game's add-on button) to open the Last 
 Along the bottom: **Share with guild**, **Website export** (officers, on any of their characters) and a
 **Minimap button** tick box. Drag the shield to move it around the minimap.
 
+**Updating the website:** log out or type `/reload`, then use **Upload add-on file** in the Member Hall on lastwatch.gg. No copying or pasting.
+
 Typed commands still work for anyone who likes them: `/lw`, `/lw craft <item>`, `/lw main`, `/lw sync`, `/lw export`.
 
 See [PLAN.md](PLAN.md) for everything planned.

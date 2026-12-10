@@ -500,7 +500,7 @@ local function MakeWindow()
   share.tip = "Sends your data to everyone online with the add-on and picks up theirs."
   local export = Button(f, "Website export", 150, function() ns.Export.Show() end)
   export:SetPoint("BOTTOMRIGHT", -18, 16)
-  export.tip = "Officers: everything the website needs, ready to copy."
+  export.tip = "Officers: everything the website needs. Easier: log out or /reload, then use Upload add-on file in the Member Hall on lastwatch.gg."
   f.exportButton = export
   local mm = CreateFrame("CheckButton", nil, f, "UICheckButtonTemplate")
   mm:SetSize(22, 22)

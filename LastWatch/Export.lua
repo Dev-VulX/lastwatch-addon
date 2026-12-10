@@ -100,6 +100,7 @@ function E.Build()
   local data = {
     addon = "Last Watch", version = ns.VERSION, guild = ns.GuildName(),
     exportedBy = ns.Me(), exported = Date(time()), updated = date("%Y-%m-%d"),
+    mine = J.Array(ns.Profile.MyCharacters()),   -- the uploader's own characters, for the website upload
     members = roster, crafters = Crafters(inGuild), characters = Characters(inGuild),
   }
   return J.Encode(data), #roster, withAddon
@@ -194,3 +195,14 @@ function E.Show()
 end
 
 ns.Command("export", "officers: the website export", E.Show)
+
+-- Every time you log out or /reload, the game saves the add-on's data to a file on your computer.
+-- We put a ready-made copy of the export in it, so the website upload can read the file directly.
+ns.On("PLAYER_LOGOUT", function()
+  if not IsInGuild() then return end
+  local ok, text = pcall(E.Build)
+  if ok and text then
+    ns.db.upload = text
+    ns.db.uploadSaved = time()
+  end
+end)
