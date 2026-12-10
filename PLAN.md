@@ -20,6 +20,9 @@ profiles, stats and crafting list. Downloads come from this repository's release
 - **Crafters page on the website:** built from everyone's lists. Search for an item ("Elixir of Water Breathing")
   and see who can make it, or browse by profession and by person. Shows each crafter's skill level and when
   their list was last updated. Links to Wowhead for the item's details.
+- **Export format for the Crafters page:** the officer export writes `data/crafters.json` on the website:
+  `{ updated, crafters: [ { name, class, picture, professions: [ { name, skill, max, recipes: [...], notes } ] } ] }`.
+  The page shows each crafter's character picture with their Discord picture, skill bars, and every recipe.
 - **In game:** officers' and members' add-ons share the lists, so you can look up "who can make this?" without leaving the game.
 - **Stats** (counted from the day it's installed):
   - Kills: killing blows on players, honorable kills, mobs by type, critters
