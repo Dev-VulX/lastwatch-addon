@@ -14,7 +14,7 @@ The Last Watch guild add-on for World of Warcraft: Forever.
 Click the shield by your minimap (or the game's add-on button) to open the Last Watch window. It has three tabs:
 
 - **Find a crafter:** type what you need, or pick a profession from the drop-down.
-- **Members:** everyone in the guild. Click a name to see their level, rank, main or alts, professions and gear
+- **Members:** everyone in the guild, with **Compare with me** to see your stats side by side at the same hours played. Click a name to see their level, rank, main or alts, professions and gear
   (hover an item for its tooltip). Members without the add-on show their roster info.
 - **My character:** your professions and recipes, **Update my character**, and a **Main character** drop-down
   that marks your other characters as alts.

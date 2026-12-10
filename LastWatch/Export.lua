@@ -84,7 +84,9 @@ local function Characters(inGuild)
       end
       list[#list + 1] = { name = name, class = r.className, race = r.race, level = r.level, altOf = r.main,
                           gear = gear, addon = r.addon, updated = Date(r.t),
-                          source = r.source == "inspect" and "inspect" or nil, inspectedBy = r.inspectedBy }
+                          source = r.source == "inspect" and "inspect" or nil, inspectedBy = r.inspectedBy,
+                          stats = (r.stats and ns.Stats) and J.Array(ns.Stats.Rows(r.stats)) or nil,
+                          statsSince = r.stats and Date(r.stats.since) or nil }
     end
   end
   table.sort(list, function(a, b) return a.name < b.name end)

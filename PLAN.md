@@ -223,8 +223,15 @@ the add-on does the prep and the officer confirms.
 Built one step at a time; each step is tested in game before the next one starts.
 
 1. **1.0 Foundation:** character, gear and professions; every recipe known; sharing between members' add-ons;
-   "who can make this?" in game; the officer website export. *(built, waiting for Dave's in-game test)*
-2. **1.1 Stats:** kills, deaths, miles traveled and the rest of the stats list.
+   "who can make this?" in game; the officer website export. *(done, tested in game Dec 10)*
+2. **1.1 Stats:** kills, deaths, miles traveled and the rest of the stats list. *(built, waiting for Dave's in-game test)*
+   - Every stat has its own source and a backup when the game blocks one (combat log, map position); the
+     debugger records which sources work.
+   - **Compare by hours with the add-on (Dave, Dec 10):** the add-on counts hours played with it installed and saves
+     snapshots (every hour for the first day, then every 5, then every 25). The Compare window (Members tab) shows
+     you and another member side by side after the same number of hours, with a slider, or both right now.
+     Only counts since install, so it's fair; the game only gives lifetime totals for honorable kills, quests,
+     time played and level.
 3. **1.2 Guild announcements:** message of the day rotation, calendar reminders, welcomes and shout-outs, the posting order.
 4. **1.3 Raids:** attendance, bosses, loot and EP/GP standings (bringing over the rules worked out earlier).
 5. **1.4 Officer suite:** roster manager, trials, rank helper, donations, officer digest.

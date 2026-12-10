@@ -110,6 +110,16 @@ local function MineText()
     if note and note.text then lines[#lines + 1] = "    |cffffd100" .. note.text .. "|r" end
   end
   if unopened then lines[#lines + 1] = GREY .. "Open each profession window once so the guild can see your recipes.|r" end
+  local rows = ns.Stats and ns.Stats.Rows(r.stats) or {}
+  if #rows > 0 then
+    lines[#lines + 1] = " "
+    lines[#lines + 1] = GOLD .. "Stats|r" .. GREY .. "   counted since " .. date("%b %d", r.stats.since or time()) .. "|r"
+    local group
+    for _, row in ipairs(rows) do
+      if row.group ~= group then group = row.group; lines[#lines + 1] = GREY .. group .. "|r" end
+      lines[#lines + 1] = "   " .. row.label .. ": |cffffffff" .. row.value .. "|r"
+    end
+  end
   for k, note in pairs(ns.Profile.scanNote or {}) do
     if note.text and not (r.profs or {})[k] then lines[#lines + 1] = "|cffffd100" .. note.text .. "|r" end
   end
@@ -329,6 +339,12 @@ local function MemberText(m)
     lines[#lines + 1] = pname .. "  " .. (p.skill or "?") .. (p.max and ("/" .. p.max) or "") ..
       (n > 0 and (GREY .. "   " .. n .. (n == 1 and " recipe" or " recipes") .. "|r") or "")
   end
+  local srows = ns.Stats and ns.Stats.Rows(r.stats) or {}
+  if #srows > 0 then
+    lines[#lines + 1] = " "
+    lines[#lines + 1] = GOLD .. "Stats|r"
+    for _, row in ipairs(srows) do lines[#lines + 1] = row.label .. ": " .. row.value end
+  end
   lines[#lines + 1] = " "
   lines[#lines + 1] = GOLD .. "Gear|r" .. GREY .. "   (hover for details)  ·  updated " .. Ago(r.t) .. "|r"
   return table.concat(lines, "\n")
@@ -474,10 +490,14 @@ local function MakeWindow()
   local s2, h2, t2 = ScrollText(detail, 280)
   s2:SetPoint("TOPLEFT", 12, -10); s2:SetPoint("BOTTOMRIGHT", -30, 10)
   f.detail, f.detailHolder, f.gearRows = t2, h2, {}
+  local cmp = Button(p2, "Compare with me", 150, function() if selectedMember then U.ShowCompare(selectedMember) end end)
+  cmp:SetPoint("TOPRIGHT", -20, -8)
+  cmp.tip = "Side by side: what you and they had done after the same number of hours with the add-on."
+  f.compareButton = cmp
   local legend = p2:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
   legend:SetPoint("LEFT", find, "RIGHT", 14, 0)
   legend:SetText("Green = online now. Members without the add-on show roster info only.")
-  legend:SetWidth(320); legend:SetJustifyH("LEFT")
+  legend:SetWidth(170); legend:SetJustifyH("LEFT")
 
   -- Tab 3: My character
   local p3 = f.pages[3]
@@ -608,6 +628,8 @@ local function RefreshMembers()
     return
   end
   win.detail:SetText(MemberText(current))
+  local theirs = current.data and current.data.stats and current.data.stats.addonPlayed
+  if theirs and current.name ~= ns.Me() then win.compareButton:Show() else win.compareButton:Hide() end
   local top = win.detail:GetStringHeight() + 8
   local n = 0
   local gear = current.data and current.data.gear
@@ -825,3 +847,135 @@ function U.ShowDebug()
 end
 
 ns.Command("debugreport", "open the debug report", U.ShowDebug)
+
+---------------------------------------------------------------------------
+-- Compare window: you and another member, after the same hours with the add-on
+---------------------------------------------------------------------------
+local cwin
+
+local function MakeCompare()
+  local f = CreateFrame("Frame", "LastWatchCompareFrame", UIParent, BT)
+  f:SetSize(560, 560)
+  f:SetPoint("CENTER")
+  f:SetFrameStrata("DIALOG")
+  f:SetToplevel(true)
+  Skin(f, NAVY, GOLDC, 16)
+  f:SetMovable(true); f:EnableMouse(true); f:RegisterForDrag("LeftButton")
+  f:SetScript("OnDragStart", f.StartMoving); f:SetScript("OnDragStop", f.StopMovingOrSizing)
+  f:SetClampedToScreen(true)
+  tinsert(UISpecialFrames, "LastWatchCompareFrame")
+  local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
+  title:SetPoint("TOPLEFT", 22, -16)
+  title:SetTextColor(GOLDC[1], GOLDC[2], GOLDC[3])
+  title:SetText("Compare")
+  local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
+  close:SetPoint("TOPRIGHT", -6, -6)
+  local sub = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+  sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6); sub:SetPoint("RIGHT", -22, 0); sub:SetJustifyH("LEFT")
+  f.sub = sub
+  Divider(f, -76)
+
+  -- The hours slider
+  local label = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+  label:SetPoint("TOPLEFT", 22, -90)
+  f.label = label
+  local slider = CreateFrame("Slider", nil, f, BT)
+  slider:SetOrientation("HORIZONTAL")
+  slider:SetSize(370, 18)
+  slider:SetPoint("TOPLEFT", 22, -120)
+  Skin(slider, { 0, 0, 0, 0.6 }, GOLDC, 10)
+  slider:SetThumbTexture("Interface\\Buttons\\UI-SliderBar-Button-Horizontal")
+  slider:SetValueStep(0.5)
+  if slider.SetObeyStepOnDrag then slider:SetObeyStepOnDrag(true) end
+  slider:EnableMouseWheel(true)
+  slider:SetScript("OnMouseWheel", function(self, d) self:SetValue(self:GetValue() + d * 0.5) end)
+  slider:SetScript("OnValueChanged", function(_, v) f.hours = v; f.now = false; U.FillCompare() end)
+  f.slider = slider
+  local nowB = Button(f, "Right now", 110, function() f.now = true; U.FillCompare() end)
+  nowB:SetPoint("LEFT", slider, "RIGHT", 16, 0)
+  nowB.tip = "Compare where you each are today, however long you've each had the add-on."
+  f.min = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall"); f.min:SetPoint("TOPLEFT", slider, "BOTTOMLEFT", 0, -2)
+  f.max = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall"); f.max:SetPoint("TOPRIGHT", slider, "BOTTOMRIGHT", 0, -2)
+
+  -- The table
+  local panel = CreateFrame("Frame", nil, f, BT)
+  panel:SetPoint("TOPLEFT", 18, -160); panel:SetPoint("BOTTOMRIGHT", -18, 18)
+  Skin(panel, PANEL, GOLDC, 12)
+  local function Col(x, w, justify, font)
+    local fs = panel:CreateFontString(nil, "OVERLAY", font or "GameFontNormal")
+    fs:SetPoint("TOPLEFT", x, -12); fs:SetWidth(w); fs:SetJustifyH(justify)
+    return fs
+  end
+  f.h1, f.h2 = Col(250, 120, "RIGHT"), Col(380, 120, "RIGHT")
+  f.rows = {}
+  for i, c in ipairs(ns.Stats.COMPARE) do
+    local y = -14 - i * 24
+    local name = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    name:SetPoint("TOPLEFT", 16, y); name:SetWidth(230); name:SetJustifyH("LEFT"); name:SetText(c.label)
+    local a = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    a:SetPoint("TOPLEFT", 250, y); a:SetWidth(120); a:SetJustifyH("RIGHT")
+    local b = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    b:SetPoint("TOPLEFT", 380, y); b:SetWidth(120); b:SetJustifyH("RIGHT")
+    if i % 2 == 0 then
+      local bg = panel:CreateTexture(nil, "BACKGROUND")
+      bg:SetColorTexture(1, 1, 1, 0.04); bg:SetPoint("TOPLEFT", 8, y + 4); bg:SetPoint("RIGHT", -8, 0); bg:SetHeight(22)
+    end
+    f.rows[i] = { a = a, b = b }
+  end
+  f.note = panel:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+  f.note:SetPoint("BOTTOMLEFT", 16, 12); f.note:SetPoint("RIGHT", -16, 0); f.note:SetJustifyH("LEFT")
+  return f
+end
+
+local function HoursText(h)
+  if h < 1 then return math.floor(h * 60 + 0.5) .. " min" end
+  return string.format(h % 1 == 0 and "%d" or "%.1f", h) .. (h == 1 and " hour" or " hours")
+end
+
+function U.FillCompare()
+  local f = cwin
+  if not f or not f.other then return end
+  local mine, theirs = ns.Profile.Mine(), ns.db.members[f.other] or {}
+  local S2 = ns.Stats
+  local myH, theirH = S2.Hours(mine), S2.Hours(theirs)
+  local a, b, aReached, bReached
+  if f.now then
+    a, b = S2.Now(mine), S2.Now(theirs)
+    f.label:SetText("Right now  " .. GREY .. "(you " .. HoursText(myH) .. ", " .. f.other:match("^(%S+)") .. " " .. HoursText(theirH) .. ")|r")
+  else
+    local h = f.hours or 1
+    a, aReached = S2.At(mine, h)
+    b, bReached = S2.At(theirs, h)
+    f.label:SetText("After " .. HoursText(h) .. " with the add-on")
+  end
+  f.h1:SetText("You"); f.h2:SetText(f.other:match("^(%S+)"))
+  for i, c in ipairs(S2.COMPARE) do
+    local va, vb = a[c.key] or 0, b[c.key] or 0
+    local ta, tb = S2.Format(c, va), S2.Format(c, vb)
+    if va > vb then ta = GOLD .. ta .. "|r" elseif vb > va then tb = GOLD .. tb .. "|r" end
+    f.rows[i].a:SetText(ta); f.rows[i].b:SetText(tb)
+  end
+  local notes = {}
+  if not f.now and aReached == false then notes[#notes + 1] = "You've only played " .. HoursText(myH) .. " with the add-on, so yours shows where you are now." end
+  if not f.now and bReached == false then notes[#notes + 1] = f.other:match("^(%S+)") .. " has only played " .. HoursText(theirH) .. " with the add-on, so theirs shows where they are now." end
+  notes[#notes + 1] = "Counted from the day each of you installed the add-on. Gold means ahead."
+  f.note:SetText(table.concat(notes, "\n"))
+end
+
+function U.ShowCompare(name)
+  cwin = cwin or MakeCompare()
+  cwin.other = name
+  local myH = ns.Stats.Hours(ns.Profile.Mine())
+  local theirH = ns.Stats.Hours(ns.db.members[name] or {})
+  local top = math.max(1, math.ceil(math.max(myH, theirH) * 2) / 2)
+  cwin.sub:SetText("You (" .. ns.Me() .. ") and " .. name .. ", by hours played with the Last Watch add-on")
+  cwin.slider:SetMinMaxValues(0.5, top)
+  cwin.min:SetText("30 min"); cwin.max:SetText(HoursText(top))
+  cwin.now = false
+  cwin.hours = math.max(0.5, math.min(myH, theirH, top))
+  cwin.hours = math.floor(cwin.hours * 2) / 2
+  if cwin.hours < 0.5 then cwin.hours = 0.5 end
+  cwin.slider:SetValue(cwin.hours)
+  U.FillCompare()
+  cwin:Show()
+end

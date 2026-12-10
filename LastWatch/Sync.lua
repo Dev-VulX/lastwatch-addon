@@ -66,6 +66,35 @@ local function CleanRecord(sender, r)
       end
     end
   end
+  -- Stats: plain numbers, plus three small tables of numbers.
+  if type(r.stats) == "table" then
+    local st = {}
+    for k, v in pairs(r.stats) do
+      if type(k) == "string" and #k <= 20 then
+        if type(v) == "number" and v >= 0 and v < 1e12 then st[k] = v
+        elseif type(v) == "table" and k == "snaps" then
+          local list = {}
+          for i = 1, math.min(#v, 120) do
+            local sn = v[i]
+            if type(sn) == "table" and type(sn.h) == "number" and type(sn.v) == "table" then
+              local vals = {}
+              for k2, v2 in pairs(sn.v) do if type(k2) == "string" and #k2 <= 20 and type(v2) == "number" then vals[k2] = v2 end end
+              list[#list + 1] = { h = sn.h, v = vals }
+            end
+          end
+          st.snaps = list
+        elseif type(v) == "table" and (k == "mobTypes" or k == "deaths" or k == "miles") then
+          local sub, n = {}, 0
+          for k2, v2 in pairs(v) do
+            if n >= 30 then break end
+            if type(k2) == "string" and #k2 <= 30 and type(v2) == "number" and v2 >= 0 and v2 < 1e12 then sub[ns.Clean(k2)] = v2; n = n + 1 end
+          end
+          st[k] = sub
+        end
+      end
+    end
+    out.stats = st
+  end
   if type(r.profs) == "table" then
     for pname, p in pairs(r.profs) do
       if ns.Profile.PROFESSIONS[pname] and type(p) == "table" then

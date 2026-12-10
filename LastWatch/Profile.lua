@@ -31,7 +31,7 @@ end
 local function Signature(r)
   local copy = {}
   for k, v in pairs(r) do
-    if k ~= "t" and k ~= "seen" and k ~= "addon" and k ~= "via" then copy[k] = v end
+    if k ~= "t" and k ~= "seen" and k ~= "addon" and k ~= "via" and k ~= "stats" then copy[k] = v end
   end
   return ns.Serialize.Encode(copy)
 end
