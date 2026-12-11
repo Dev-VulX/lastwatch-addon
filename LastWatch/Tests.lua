@@ -51,7 +51,7 @@ T.LIST = {
   -- The website
   { id = "autosave", group = "The website", title = "Website copy kept fresh", how = "Just play. Every 5 minutes and when the roster changes, the website copy is saved.", changed = "1.5.2",
     seen = { "^%[upload%] .*saved website copy" }, err = { "upload" } },
-  { id = "exportfile", group = "The website", title = "Export to file", how = "Click Export to file. The game reloads and the file is ready.", changed = "1.5.3",
+  { id = "exportfile", group = "The website", title = "Export to file", how = "Click Export to file. The game reloads and the file is ready.", changed = "1.5.11",
     seen = { "^%[upload%] save button: saved website copy" } },
   { id = "exportwin", group = "The website", title = "Website export window", how = "Click Website export. The text is already selected; Ctrl+C copies it.", changed = "1.5.4" },
   { id = "upload", group = "The website", title = "Upload on the website", how = "On lastwatch.gg, Member Hall > Upload add-on file, pick LastWatch.lua. Roster and Crafters update.", changed = "1.5.3" },
@@ -77,7 +77,7 @@ T.LIST = {
   -- Announcements (officers)
   { id = "notetest", group = "Announcements", title = "Test button", how = "Officers tab: click Test. A note goes to guild chat every 5 seconds until you stop it.", changed = "1.5.9", officer = true,
     seen = { "^%[announce%] TEST posted" } },
-  { id = "notes", group = "Announcements", title = "Rotating notes", how = "Leave it running. A note goes to guild chat about once an hour at most.", changed = "1.2.0", officer = true,
+  { id = "notes", group = "Announcements", title = "Rotating notes", how = "Leave it running. A note goes to guild chat about once an hour at most.", changed = "1.5.11", officer = true,
     seen = { "^%[announce%] posted note" }, err = { "notes" } },
   { id = "motd", group = "Announcements", title = "Message of the day", how = "Officers tab: click Set it. The guild message of the day changes.", changed = "1.5.6", officer = true,
     seen = { "^%[announce%] set message of the day" }, err = { "motd" } },

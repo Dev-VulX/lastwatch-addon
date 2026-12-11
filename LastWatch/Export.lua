@@ -244,6 +244,11 @@ local function SaveUpload(why)
   end
   local ok, text, count = pcall(E.Build)
   if ok and text then
+    -- The game reports a roster change every minute even when nothing changed. Only save (and log)
+    -- when the data really changed; the export time stamp alone doesn't count.
+    local sig = text:gsub('"exported": *"[^"]*"', "")
+    if why == "roster changed" and sig == E.lastSig then return true end
+    E.lastSig = sig
     ns.db.upload = text
     ns.db.uploadSaved = time()
     ns.db.uploadError = nil

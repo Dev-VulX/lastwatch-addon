@@ -266,7 +266,9 @@ local function TryNote()
   for _, msg in ipairs(DB().messages) do
     if msg.on and msg.kind == "note" and msg.text and msg.text ~= "" then
       local wait, fresh = A.WaitFor(msg)
-      if wait and now - (m.lastPost[msg.id] or 0) >= wait and fresh > 0 then
+      -- Post when it's been long enough. If everyone online has already seen it plenty, it still goes out
+      -- once the long wait has passed (it used to stay silent forever in that case).
+      if wait and now - (m.lastPost[msg.id] or 0) >= wait then
         if not best or fresh > bestFresh or (fresh == bestFresh and (m.lastPost[msg.id] or 0) < (m.lastPost[best.id] or 0)) then best, bestFresh = msg, fresh end
       end
     end
