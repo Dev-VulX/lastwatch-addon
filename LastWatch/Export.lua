@@ -185,9 +185,9 @@ local function MakeWindow()
   local steps = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   steps:SetPoint("TOPLEFT", 22, -80); steps:SetPoint("RIGHT", -22, 0)
   steps:SetJustifyH("LEFT"); steps:SetSpacing(4)
-  steps:SetText("|cffd4af371.|r Click |cffd4af37Copy|r below.\n" ..
-    "|cffd4af372.|r Press |cffd4af37Ctrl+C|r (WoW only lets you do this part yourself).\n" ..
-    "|cffd4af373.|r Paste it into the website upload with |cffd4af37Ctrl+V|r.")
+  steps:SetText("Everything below is already selected.\n" ..
+    "|cffd4af371.|r Press |cffd4af37Ctrl+C|r to copy it.\n" ..
+    "|cffd4af372.|r On lastwatch.gg, open |cffd4af37Upload add-on file|r in the Member Hall and paste it with |cffd4af37Ctrl+V|r.")
 
   local panel = CreateFrame("Frame", nil, f, U.BT)
   panel:SetPoint("TOPLEFT", 18, -146); panel:SetPoint("BOTTOMRIGHT", -18, 64)
@@ -202,20 +202,16 @@ local function MakeWindow()
   box:SetScript("OnEscapePressed", function() f:Hide() end)
   -- Read-only: typing puts the text back the way it was.
   box:SetScript("OnTextChanged", function(self, user) if user then self:SetText(f.text or ""); self:HighlightText() end end)
+  -- Clicking in the box keeps everything selected, ready for Ctrl+C.
+  box:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
+  box:SetScript("OnMouseUp", function(self) self:HighlightText() end)
   scroll:SetScrollChild(box)
   f.box = box
 
   local done = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-  done:SetPoint("BOTTOM", 0, 74)
+  done:SetPoint("BOTTOM", 0, 30)
   f.done = done
 
-  local copy = U.Button(f, "Copy", 120, function()
-    f.box:SetFocus()
-    f.box:HighlightText()
-    f.done:SetText("|cff40ff40Selected.|r Now press |cffd4af37Ctrl+C|r, then paste it into the website upload.")
-  end)
-  copy:SetPoint("BOTTOMRIGHT", -18, 20)
-  copy.tip = "Selects the whole export. Then press Ctrl+C to copy it."
   return f
 end
 
@@ -227,7 +223,7 @@ function E.Show()
     win = win or MakeWindow()
     win.text = text
     win.sub:SetText(total .. " members  ·  " .. withAddon .. " with the add-on  ·  " .. string.format("%.0f", #text / 1024) .. " KB")
-    win.done:SetText("")
+    win.done:SetText("|cff40ff40Selected.|r Press |cffd4af37Ctrl+C|r now.")
     win.box:SetText(text)
     win:Show()
     win.box:SetFocus()

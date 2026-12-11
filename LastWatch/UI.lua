@@ -538,7 +538,7 @@ local function MakeWindow()
   share.tip = "Sends your data to everyone online with the add-on and picks up theirs."
   local export = Button(f, "Website export", 150, function() ns.Export.Show() end)
   export:SetPoint("BOTTOMRIGHT", -18, 16)
-  export.tip = "Officers: everything the website needs. Easier: log out or /reload, then use Upload add-on file in the Member Hall on lastwatch.gg."
+  export.tip = "Officers: the website data as text to copy and paste. Easier: click Export to file, then upload LastWatch.lua in the Member Hall on lastwatch.gg."
   f.exportButton = export
   -- One click: save the website copy and reload, so LastWatch.lua is ready to upload right away.
   local save = Button(f, "Export to file", 150, function()
