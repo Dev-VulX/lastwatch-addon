@@ -240,11 +240,11 @@ local function RefreshRanks()
   end
   List("Trials up for review", s.trials, "No trials due.", function(it)
     return { { "Reviewed", function() O().MarkReviewed(it.m.name) end, "Marks the trial as reviewed and adds an officer note." },
-             { "Promote", function() O().Promote(it.m.name, true) end, "Moves them up one rank (to Sentinel). Use the guild window for Watchman." } }
+             { "Promote", function() O().Promote(it.m.name, true) end, "Opens the game's guild window: right-click them and choose Promote (Sentinel), or set Watchman there." } }
   end, "Recruits who've been here " .. O().TRIAL_DAYS .. " days. Sentinel for raiders, Watchman for social members.")
   for _, it in ipairs(s.trials) do it.why = it.days .. " days in the guild" end
   List("Ready for Vanguard", s.vanguard, "Nobody right now. Vanguard needs level 60 and 30 days in the guild.", function(it)
-    return { { "Promote", function() O().Promote(it.m.name, true) end, "Moves them up one rank." } }
+    return { { "Promote", function() O().Promote(it.m.name, true) end, "Opens the game's guild window: right-click them and choose Promote." } }
   end)
   for _, it in ipairs(s.inactive) do it.why = it.days .. " days away" .. (it.m.rank and (", " .. it.m.rank) or "") end
   List("Away " .. O().INACTIVE_DAYS .. "+ days", s.inactive, "Nobody has been away that long.", function(it)
@@ -381,7 +381,9 @@ local function MakeCard()
     if O().SetJoined(cardName, self:GetText()) then U.ShowOfficerCard(cardName) else ns.Print("use the form 2026-12-10.") end
   end)
   f.up = U.Button(f, "Promote", 84, function() O().Promote(cardName, true) end)
+  f.up.tip = "Opens the game's guild window. Right-click them there and choose Promote (the game only allows rank changes there)."
   f.down = U.Button(f, "Demote", 84, function() O().Promote(cardName, false) end)
+  f.down.tip = "Opens the game's guild window. Right-click them there and choose Demote (the game only allows rank changes there)."
   f.notesHead = U.Heading(f, "Officer notes", 16, 0)
   local scroll = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
   f.notesScroll = scroll

@@ -145,14 +145,16 @@ function O.MarkReviewed(name)
   O.AddNote(name, "Trial reviewed.")
 end
 
--- Promote or demote one step. The game may need the officer's click (this runs from a button).
+-- Promote or demote one step. WoW Forever keeps rank changes for Blizzard's own guild window
+-- (even a click on an add-on button is refused), so this opens that window and says what to click.
 function O.Promote(name, up)
-  local f = up and (C_GuildInfo and C_GuildInfo.Promote or GuildPromote) or (C_GuildInfo and C_GuildInfo.Demote or GuildDemote)
-  if not f then ns.Print("the game doesn't let add-ons change ranks here. Use the guild window."); return end
-  local ok, err = pcall(f, name)
-  ns.Log("officer", (up and "promote " or "demote ") .. name .. (ok and "" or (" failed: " .. tostring(err))))
-  if not ok then ns.Print("couldn't change " .. name .. "'s rank (" .. tostring(err) .. "). Use the guild window.") end
-  ns.After(2, ns.RequestRoster)
+  local word = up and "Promote" or "Demote"
+  ns.Log("officer", "rank change for " .. name .. ": opened the guild window (" .. word .. ")")
+  if not (CommunitiesFrame and CommunitiesFrame:IsShown()) and not (GuildFrame and GuildFrame:IsShown()) then
+    if ToggleGuildFrame then pcall(ToggleGuildFrame) end
+  end
+  ns.Print("ranks can only be changed in the game's guild window. Right-click |cffd4af37" .. ns.Short(name) .. "|r on the roster and choose |cffd4af37" .. word .. "|r.")
+  ns.After(5, ns.RequestRoster)
 end
 
 ---------------------------------------------------------------------------
