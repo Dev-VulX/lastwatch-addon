@@ -110,6 +110,24 @@ local function CleanRecord(sender, r)
             end
           end
         end
+        -- Materials per recipe.
+        if type(p.mats) == "table" then
+          q.mats = {}
+          local mc = 0
+          for rname, m in pairs(p.mats) do
+            if mc >= 1000 then break end
+            if q.recipes[rname] and type(m) == "table" and type(m.r) == "table" then
+              local list = {}
+              for i = 1, math.min(10, #m.r) do
+                local x = m.r[i]
+                if type(x) == "table" and Num(x.n, 1, 1000) then
+                  list[#list + 1] = { id = Num(x.id, 1, 99999999), n = Num(x.n, 1, 1000), nm = Str(x.nm, 80) }
+                end
+              end
+              if #list > 0 then q.mats[rname] = { y = Num(m.y, 1, 100) or 1, r = list }; mc = mc + 1 end
+            end
+          end
+        end
         out.profs[pname] = q
       end
     end

@@ -51,14 +51,23 @@ local function Crafters(inGuild)
     if inGuild[name] and r.profs and next(r.profs) then
       local profs = J.Array()
       for pname, p in pairs(r.profs) do
-        local recipes, items = J.Array(), {}
+        local recipes, items, mats = J.Array(), {}, {}
         for rname, item in pairs(p.recipes or {}) do
           recipes[#recipes + 1] = rname
           if item and item > 0 then items[rname] = item end
+          local m = p.mats and p.mats[rname]
+          if m and m.r and #m.r > 0 then
+            local list = J.Array()
+            for _, x in ipairs(m.r) do
+              local nm = x.nm or (x.id and ns.ItemInfo(x.id)) or nil
+              list[#list + 1] = { id = x.id, n = x.n, name = nm and ns.Clean(nm) or nil }
+            end
+            mats[rname] = { makes = m.y or 1, mats = list }
+          end
         end
         table.sort(recipes)
         profs[#profs + 1] = { name = pname, skill = p.skill, max = p.max, recipes = recipes,
-                              items = next(items) and items or nil, updated = Date(p.scanned) }
+                              items = next(items) and items or nil, mats = next(mats) and mats or nil, updated = Date(p.scanned) }
       end
       table.sort(profs, function(a, b) return a.name < b.name end)
       list[#list + 1] = { name = name, class = r.className, altOf = r.main, professions = profs }

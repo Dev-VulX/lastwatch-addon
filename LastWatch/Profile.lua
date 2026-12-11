@@ -135,11 +135,22 @@ end
 ---------------------------------------------------------------------------
 -- Recipes: read from the open profession window
 ---------------------------------------------------------------------------
-local function Store(profName, skill, max, recipes)
+-- Materials for one recipe: { y = how many one craft makes, r = { {id, n = count, nm = name}, ... } }
+local function Mat(list, id, count, name)
+  if not count or count <= 0 then return end
+  if not name and id then name = ns.ItemInfo(id) end
+  list[#list + 1] = { id = id, n = count, nm = name and ns.Clean(name) or nil }
+end
+
+local function Store(profName, skill, max, recipes, mats)
   if not profName or not PROFESSIONS[profName] then return end
   local profs = P.Mine().profs
   local p = profs[profName] or { recipes = {} }
   p.recipes = p.recipes or {}
+  if mats then
+    p.mats = p.mats or {}
+    for rname, m in pairs(mats) do if m.r and #m.r > 0 then p.mats[rname] = m end end
+  end
   if skill and skill > 0 then p.skill = skill end
   if max and max > 0 then p.max = max end
   local added = 0
@@ -185,7 +196,7 @@ local function ScanModern()
   if not name then ScanNote(rawName, "The game didn't say which profession this window is (it said \"" .. tostring(rawName) .. "\")."); return true end
   local skill = (child and child.skillLevel and child.skillLevel > 0 and child.skillLevel) or (base and base.skillLevel)
   local max = (child and child.maxSkillLevel and child.maxSkillLevel > 0 and child.maxSkillLevel) or (base and base.maxSkillLevel)
-  local recipes, count = {}, 0
+  local recipes, mats, count = {}, {}, 0
   local ids = T.GetAllRecipeIDs() or {}
   for _, id in ipairs(ids) do
     local info = T.GetRecipeInfo(id)
@@ -201,11 +212,24 @@ local function ScanModern()
       end
       recipes[ns.Clean(info.name)] = item
       count = count + 1
+      -- What it takes to make it.
+      if T.GetRecipeSchematic then
+        local ok, sc = pcall(T.GetRecipeSchematic, id, false)
+        if ok and type(sc) == "table" then
+          local m = { y = (sc.quantityMin and sc.quantityMin > 0) and sc.quantityMin or 1, r = {} }
+          for _, slot in ipairs(sc.reagentSlotSchematics or {}) do
+            local basic = slot.required or slot.reagentType == 1 or (Enum and Enum.CraftingReagentType and slot.reagentType == Enum.CraftingReagentType.Basic)
+            local first = slot.reagents and slot.reagents[1]
+            if basic and first and first.itemID then Mat(m.r, first.itemID, slot.quantityRequired) end
+          end
+          mats[ns.Clean(info.name)] = m
+        end
+      end
     end
   end
   ns.Log("recipes", name .. ": " .. #ids .. " recipe ids from the game, " .. count .. " learned")
   if count > 0 then
-    Store(name, skill, max, recipes)
+    Store(name, skill, max, recipes, mats)
     ScanNote(name, nil)
   elseif #ids == 0 then
     ScanNote(name, "The window opened, but the game hadn't loaded the recipe list yet. Close it and open it again.")
@@ -222,15 +246,24 @@ local function ScanClassic()
   local raw, skill, max = GetTradeSkillLine()
   local name = ProfName(raw)
   if not name then ScanNote(raw, "The game didn't say which profession this window is."); return true end
-  local recipes, count = {}, 0
+  local recipes, mats, count = {}, {}, 0
   for i = 1, GetNumTradeSkills() do
     local rName, kind = GetTradeSkillInfo(i)
     if rName and kind ~= "header" and kind ~= "subheader" then
       recipes[ns.Clean(rName)] = (GetTradeSkillItemLink and ItemId(GetTradeSkillItemLink(i))) or 0
       count = count + 1
+      if GetTradeSkillNumReagents and GetTradeSkillReagentInfo then
+        local m = { y = 1, r = {} }
+        if GetTradeSkillNumMade then local lo = GetTradeSkillNumMade(i); if lo and lo > 0 then m.y = lo end end
+        for j = 1, (GetTradeSkillNumReagents(i) or 0) do
+          local rn, _, need = GetTradeSkillReagentInfo(i, j)
+          Mat(m.r, GetTradeSkillReagentItemLink and ItemId(GetTradeSkillReagentItemLink(i, j)), need, rn)
+        end
+        mats[ns.Clean(rName)] = m
+      end
     end
   end
-  if count > 0 then Store(name, skill, max, recipes); ScanNote(name, nil)
+  if count > 0 then Store(name, skill, max, recipes, mats); ScanNote(name, nil)
   else ScanNote(name, "The window was open but showed no recipes. Clear any search or filter in it and open it again.") end
   return true
 end
@@ -241,15 +274,23 @@ local function ScanCraft()
   local name, skill, max
   if GetCraftDisplaySkillLine then name, skill, max = GetCraftDisplaySkillLine() end
   if not name or not PROFESSIONS[name] then return end   -- skips Beast Training
-  local recipes, count = {}, 0
+  local recipes, mats, count = {}, {}, 0
   for i = 1, GetNumCrafts() do
     local rName, _, kind = GetCraftInfo(i)
     if rName and kind ~= "header" then
       recipes[ns.Clean(rName)] = (GetCraftItemLink and ItemId(GetCraftItemLink(i))) or 0
       count = count + 1
+      if GetCraftNumReagents and GetCraftReagentInfo then
+        local m = { y = 1, r = {} }
+        for j = 1, (GetCraftNumReagents(i) or 0) do
+          local rn, _, need = GetCraftReagentInfo(i, j)
+          Mat(m.r, GetCraftReagentItemLink and ItemId(GetCraftReagentItemLink(i, j)), need, rn)
+        end
+        mats[ns.Clean(rName)] = m
+      end
     end
   end
-  if count > 0 then Store(name, skill, max, recipes) end
+  if count > 0 then Store(name, skill, max, recipes, mats) end
 end
 
 function P.ScanTradeSkill()
