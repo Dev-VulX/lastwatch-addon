@@ -150,10 +150,15 @@ end
 function O.Promote(name, up)
   local word = up and "Promote" or "Demote"
   ns.Log("officer", "rank change for " .. name .. ": opened the guild window (" .. word .. ")")
+  -- Get our windows out of the way so the guild window is on top.
+  for _, n in ipairs({ "LastWatchOfficerCard", "LastWatchFrame" }) do
+    local w = _G[n]
+    if w and w:IsShown() then w:Hide() end
+  end
   if not (CommunitiesFrame and CommunitiesFrame:IsShown()) and not (GuildFrame and GuildFrame:IsShown()) then
     if ToggleGuildFrame then pcall(ToggleGuildFrame) end
   end
-  ns.Print("ranks can only be changed in the game's guild window. Right-click |cffd4af37" .. ns.Short(name) .. "|r on the roster and choose |cffd4af37" .. word .. "|r.")
+  ns.Print("ranks can only be changed in the game's guild window. Right-click |cffd4af37" .. ns.Short(name) .. "|r on the roster and choose |cffd4af37" .. word .. "|r. (The Last Watch window is closed so you can see it; reopen it from the minimap shield.)")
   ns.After(5, ns.RequestRoster)
 end
 
