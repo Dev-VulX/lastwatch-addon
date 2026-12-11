@@ -238,13 +238,31 @@ end
 ns.Command("export", "officers: the website export", E.Show)
 
 -- Every time you log out or /reload, the game saves the add-on's data to a file on your computer.
--- We put a ready-made copy of the export in it, so the website upload can read the file directly.
-ns.On("PLAYER_LOGOUT", function()
-  if not IsInGuild() then return end
-  local ok, text = pcall(E.Build)
+-- We keep a ready-made copy of the export in it, so the website upload can read the file directly.
+-- The copy is refreshed while you play (the game can drop guild info during logout), and again at logout
+-- only if the guild roster is still readable then.
+local function SaveUpload(why)
+  if not IsInGuild() or (GetNumGuildMembers() or 0) == 0 then
+    ns.Log("upload", why .. ": guild roster not readable, kept the copy from earlier")
+    return false
+  end
+  local ok, text, count = pcall(E.Build)
   if ok and text then
     ns.db.upload = text
     ns.db.uploadSaved = time()
-    ns.Log("upload", "saved website data at logout, " .. #text .. " bytes")
+    ns.db.uploadError = nil
+    ns.Log("upload", why .. ": saved website copy, " .. #text .. " bytes, " .. tostring(count) .. " members")
+    return true
   end
+  ns.db.uploadError = tostring(text)
+  if ns.LogError then ns.LogError("upload", text) end
+  return false
+end
+E.SaveUpload = SaveUpload
+
+ns.OnReady(function()
+  ns.After(20, function() SaveUpload("after login") end)
+  if C_Timer and C_Timer.NewTicker then C_Timer.NewTicker(300, ns.Guard("upload", function() SaveUpload("every 5 minutes") end)) end
 end)
+ns.On("GUILD_ROSTER_UPDATE", function() ns.Debounce("uploadCopy", 15, function() SaveUpload("roster changed") end) end)
+ns.On("PLAYER_LOGOUT", function() SaveUpload("logout") end)
