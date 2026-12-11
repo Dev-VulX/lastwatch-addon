@@ -19,7 +19,8 @@ jobs:
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           zip -qr LastWatch.zip LastWatch -x '*.DS_Store'
           # WowUp picks the zip whose name ends in the game version, so Forever gets its own copy.
-          cp LastWatch.zip LastWatch-forever.zip
+          # WowUp also shows the file name as the version, so the version goes in the name or it never sees updates.
+          cp LastWatch.zip "LastWatch-$VERSION-forever.zip"
           unzip -l LastWatch.zip | head -5
       - name: Publish the release
         env:
@@ -27,7 +28,7 @@ jobs:
         run: |
           TAG="v$VERSION"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" LastWatch.zip LastWatch-forever.zip --clobber
+            gh release upload "$TAG" LastWatch.zip "LastWatch-$VERSION-forever.zip" --clobber
           else
-            gh release create "$TAG" LastWatch.zip LastWatch-forever.zip --title "Last Watch $VERSION" --notes "Unzip straight into World of Warcraft\\_forever_\\Interface\\AddOns." --latest
+            gh release create "$TAG" LastWatch.zip "LastWatch-$VERSION-forever.zip" --title "Last Watch $VERSION" --notes "Unzip straight into World of Warcraft\\_forever_\\Interface\\AddOns." --latest
           fi
