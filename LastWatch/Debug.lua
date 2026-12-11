@@ -195,3 +195,17 @@ ns.OnReady(function()
   ns.Log("login", "version", ns.VERSION, "character", UnitName("player"))
   ns.After(8, function() ns.Safe("checks", D.RunChecks) end)
 end)
+
+-- When the game blocks this add-on from something only Blizzard's own code may do, record which function,
+-- with the last few things the add-on did, so the report says exactly what to fix.
+local function Blocked(event, addon, fn)
+  if addon ~= ADDON and addon ~= nil then return end
+  local recent = {}
+  local log = Store().log
+  for i = math.max(1, #log - 8), #log do recent[#recent + 1] = log[i] end
+  ns.LogError("blocked by the game (" .. event .. ")", "the game blocked " .. tostring(fn or "?") .. "\nlast steps:\n" .. table.concat(recent, "\n"))
+end
+local bf = CreateFrame("Frame")
+bf:RegisterEvent("ADDON_ACTION_BLOCKED")
+bf:RegisterEvent("ADDON_ACTION_FORBIDDEN")
+bf:SetScript("OnEvent", function(_, event, addon, fn) pcall(Blocked, event, addon, fn) end)

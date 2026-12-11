@@ -159,24 +159,18 @@ function St.Refresh()
   if done then s.quests = done end
 end
 
--- Time played, without the game printing it in your chat.
-local askingPlayed = false
+-- Time played, without the game printing it in your chat. The chat windows stop listening for the
+-- answer for a few seconds. We never replace any of the game's own functions (that "taints" the game's
+-- code and gets add-ons blocked).
 local function AskPlayed()
   if not RequestTimePlayed then return end
-  local hushed = false
-  if ChatFrameUtil and ChatFrameUtil.DisplayTimePlayed then
-    local orig = ChatFrameUtil.DisplayTimePlayed
-    ChatFrameUtil.DisplayTimePlayed = function(...) if askingPlayed then return end return orig(...) end
-    hushed = true
-  elseif ChatFrame_DisplayTimePlayed then
-    local orig = ChatFrame_DisplayTimePlayed
-    ChatFrame_DisplayTimePlayed = function(...) if askingPlayed then return end return orig(...) end
-    hushed = true
+  local muted = {}
+  for i = 1, (NUM_CHAT_WINDOWS or 10) do
+    local f = _G["ChatFrame" .. i]
+    if f and f.IsEventRegistered and f:IsEventRegistered("TIME_PLAYED_MSG") then f:UnregisterEvent("TIME_PLAYED_MSG"); muted[#muted + 1] = f end
   end
-  if not hushed then Source("time played", false, "can't keep it out of chat"); return end
-  askingPlayed = true
   RequestTimePlayed()
-  ns.After(5, function() askingPlayed = false end)
+  ns.After(5, function() for _, f in ipairs(muted) do f:RegisterEvent("TIME_PLAYED_MSG") end end)
 end
 
 ---------------------------------------------------------------------------
@@ -324,6 +318,9 @@ function St.Rows(s)
   R("Life", "Times resurrected", s.rezzes)
   R("Life", "Dungeon bosses", s.dungeonBosses)
   R("Life", "Raid bosses", s.raidBosses)
+  R("Loot", "Epics won", s.epicWins)
+  R("Loot", "Latest epic", s.lastEpic)
+  R("Loot", "Fully epicked out", s.fullEpic and date("%b %d, %Y", s.fullEpic) or nil)
   return rows
 end
 
