@@ -213,7 +213,10 @@ local function RosterChanged()
     if not c.joined[n] then
       c.joined[n] = time()
       -- Joined after the cutoff: late, without notice unless an officer marks it "warned".
-      if c.cutoffDone and not c.onTime[n] and not c.status[n] then c.status[n] = "late" end
+      if c.cutoffDone and not c.onTime[n] and not c.status[n] then
+        local told = DB().lateNotes and DB().lateNotes[n] == date("%Y-%m-%d")
+        c.status[n] = told and "warned" or "late"
+      end
     end
     c.left[n] = nil
   end
@@ -570,6 +573,24 @@ ns.Comm.On("E", function(sender, payload)
   if type(t.killedEver) == "table" then for k, v in pairs(t.killedEver) do if type(k) == "string" and v then d.killedEver[k] = true end end end
   if type(t.specs) == "table" then for k, v in pairs(t.specs) do if type(k) == "string" and R.SPEC_LABEL[v] then d.specs[k] = v end end end
   ns.Log("raid", "got standings revision " .. t.rev .. " from " .. sender)
+  if ns.RefreshWindow then ns.RefreshWindow() end
+end)
+
+-- "I'll be late tonight" from a member's Raid tab. Counts the same as the website's running-late button.
+function R.TellLate()
+  ns.db.lateSent = date("%Y-%m-%d")
+  ns.Comm.Send("T", date("%Y-%m-%d"), "GUILD")
+  ns.Log("raid", "told officers I'll be late")
+  if ns.RefreshWindow then ns.RefreshWindow() end
+end
+ns.Comm.On("T", function(sender, payload)
+  if type(payload) ~= "string" or payload ~= date("%Y-%m-%d") then return end
+  local d = DB()
+  d.lateNotes = d.lateNotes or {}
+  d.lateNotes[sender] = payload
+  local c = d.current
+  if c and c.status[sender] == "late" then c.status[sender] = "warned" end
+  ns.Log("raid", sender .. " says they'll be late tonight")
   if ns.RefreshWindow then ns.RefreshWindow() end
 end)
 

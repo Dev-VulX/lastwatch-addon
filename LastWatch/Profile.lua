@@ -59,6 +59,14 @@ function P.UpdateBasics()
   r.level = UnitLevel("player")
   r.addon = ns.VERSION
   r.main = P.MainFor(r.name)
+  -- Raid readiness: Onyxia attunement (Drakefire Amulet) and fire resistance.
+  local function Count(id)
+    local f = (C_Item and C_Item.GetItemCount) or GetItemCount
+    local ok, n = pcall(f, id, true)
+    return ok and n or 0
+  end
+  local okR, _, fr = pcall(UnitResistance, "player", 2)
+  r.ready = { ony = Count(16309) > 0, fr = (okR and tonumber(fr)) or nil }
   local gear, info = {}, {}
   for slot = 1, 19 do
     local link = GetInventoryItemLink("player", slot)

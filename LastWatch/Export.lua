@@ -105,6 +105,17 @@ function E.Build()
     mine = J.Array(ns.Profile.MyCharacters()),   -- the uploader's own characters, for the website upload
     members = roster, crafters = Crafters(inGuild), characters = Characters(inGuild),
   }
+  -- Guild bank fund, donor names (no amounts) and the join and leave log, for the website.
+  if ns.Officer and ns.IsOfficer() then
+    local od = ns.Officer.DB()
+    local donors, seen = {}, {}
+    for _, x in ipairs(od.donations) do if not x.gone and not seen[x.from] then seen[x.from] = true; donors[#donors + 1] = x.from end end
+    local log = {}
+    for i = math.max(1, #od.log - 100), #od.log do local e = od.log[i]; log[#log + 1] = { date = Date(e.at), kind = e.kind, name = e.name, rank = e.to } end
+    data.bank = { fund = ns.Officer.BankFund(), goal = ns.Officer.BANK_GOAL, bought = od.bankBought and true or false }
+    data.donors = J.Array(donors)
+    data.joinLog = J.Array(log)
+  end
   -- Raid points and past raids (officers' copy), for the website's standings page later.
   if ns.Raid and ns.IsOfficer() then
     local d = ns.Raid.DB()

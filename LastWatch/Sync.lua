@@ -58,6 +58,7 @@ local function CleanRecord(sender, r)
       if Num(slot, 1, 19) and type(item) == "string" and item:match("^%d+:?%d*$") then out.gear[slot] = item end
     end
   end
+  if type(r.ready) == "table" then out.ready = { ony = r.ready.ony == true, fr = Num(r.ready.fr, 0, 1000) } end
   out.gearInfo = {}
   if type(r.gearInfo) == "table" then
     for slot, g in pairs(r.gearInfo) do

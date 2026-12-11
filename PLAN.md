@@ -249,7 +249,17 @@ Built one step at a time; each step is tested in game before the next one starts
    - Weekly 10% decay on Tuesdays (GP floor 100). Standings shared with officers (newest revision wins, never over a raid in progress) and a summary to everyone, so raiders see their own points.
    - Adjustments with reasons, change log, past raids; standings and raids in the website export.
    - If the game hides raid chat in combat, the Raid tab says so and bids can be added by hand.
-5. **1.4 Officer suite:** roster manager, trials, rank helper, donations, officer digest.
+5. **1.4 Officer suite:** *(built, Dave testing)* in the Officers tab, with sections Roster, Ranks & trials, Donations, Activity and Announcements.
+   - Roster manager: search, rank, class, away 30+ days, mains only, no add-on; sort by rank, name, level or last online; add-on version in red when old.
+   - Member card for officers: time in the guild (join date editable, since the game doesn't tell add-ons), trial status, raids in the last 4 weeks, alt of, add-on version, raid readiness (Drakefire Amulet, fire resistance), promote and demote buttons, officer notes (Captains and up only).
+   - Ranks & trials: trials up for review (14 days), ready for Vanguard (60 + 30 days, attendance shown), away 30+ days (flag only), older add-ons with a whisper nudge.
+   - Join, leave, promote and demote log from roster changes.
+   - Donations: after a trade from a guild member, the officer is asked "for the guild?"; guild bank fund toward 100g, bank-bought switch, thank-you in guild chat (names only), thank-you list.
+   - Play-time chart: average online by hour, sampled every 10 minutes while an officer is on.
+   - Daily digest at login, only when something needs attention.
+   - Officer data goes only to Captains and up, by whisper; members' add-ons never receive it. Notes never go in the export.
+   - Members: "I'll be late tonight" button on the Raid tab (counts as late with notice).
+   - Not yet: sign-ups and group builder (the game calendar covers sign-ups for now), guild bank log (no bank yet), website pages for standings, donors and the bank fund (the data is already in the export).
 
 ## Releases
 

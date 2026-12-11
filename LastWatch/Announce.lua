@@ -349,6 +349,7 @@ local CHEERS = {
   epic2 = { "epic number two for {names}, grats!", "another epic for {names}! you're on a roll", "grats {names}, two purples now" },
   fullepic = { "{names} is officially epicked out! every slot purple. massive grats", "fully epic! {names} is decked out in purple, grats!!" },
   anniversary = { "happy guild anniversary {names}! a whole year with us", "it's been a year since {names} joined. thanks for sticking with us!" },
+  thanks = { "big thanks to {names} for the donation to the guild!", "{names}, thank you for helping out the guild :)", "shout out to {names} for chipping in for the guild. thanks!" },
 }
 local lastLine = {}
 
@@ -373,7 +374,7 @@ function A.QueueCheer(name, kind)
   if kind ~= "welcome" and not set.shoutouts then return end
   if kind == "welcome" and not set.welcomes then return end
   local key = name .. ":" .. kind
-  if m.cheered[key] then return end
+  if m.cheered[key] and kind ~= "thanks" then return end
   pending[kind] = pending[kind] or { names = {}, started = GetTime() }
   for _, n in ipairs(pending[kind].names) do if n == name then return end end
   table.insert(pending[kind].names, name)

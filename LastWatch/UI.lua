@@ -526,7 +526,7 @@ local function MakeWindow()
 
   -- Tab 4: Officers (announcements); built in OfficerUI.lua
   if U.BuildRaidPage then U.BuildRaidPage(f.pages[4]) end
-  if U.BuildOfficerPage then U.BuildOfficerPage(f.pages[5]) end
+  if U.BuildOfficerTab then U.BuildOfficerTab(f.pages[5]) end
 
   -- Bottom bar
   Divider(f, -546)
@@ -671,7 +671,7 @@ function U.Refresh()
   elseif currentTab == 4 then
     if U.RefreshRaid then U.RefreshRaid() end
   elseif currentTab == 5 then
-    if U.RefreshOfficer then U.RefreshOfficer() end
+    if U.RefreshOfficerTab then U.RefreshOfficerTab() end
   else
     win.mine:SetText(MineText())
     win.mineHolder:SetHeight(math.max(100, win.mine:GetStringHeight() + 8))
@@ -692,6 +692,8 @@ end
 ns.RefreshWindow = function() ns.Debounce("refresh", 0.5, U.Refresh) end
 ns.On("GUILD_ROSTER_UPDATE", function() ns.RefreshWindow() end)
 ns.On("GET_ITEM_INFO_RECEIVED", function() if currentTab == 2 then ns.RefreshWindow() end end)
+
+function U.ShowTab(i) currentTab = i; U.Refresh() end
 
 function ns.ToggleWindow()
   win = win or MakeWindow()

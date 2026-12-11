@@ -91,7 +91,7 @@ local FUNCTIONS = {
   "CombatLogGetCurrentEventInfo", "C_CombatLog.GetCurrentEventInfo", "issecretvalue", "GetStatistic", "GetComparisonStatistic",
   "UnitPosition", "C_Map.GetBestMapForUnit", "C_Map.GetPlayerMapPosition", "IsFlying", "UnitOnTaxi", "IsMounted", "IsSwimming",
   "GetNumGroupMembers", "IsInRaid", "GetRaidRosterInfo", "C_PartyInfo.GetLootMethod", "GetLootMethod", "GetMasterLootCandidate",
-  "C_LootHistory.GetItem", "GetLootSlotLink", "C_TooltipInfo.GetHyperlink", "C_Item.GetItemInfoInstant", "SendChatMessage", "C_ChatInfo.SendChatMessage", "IsInInstance", "GetInstanceInfo", "C_EncounterJournal.GetEncounterInfo",
+  "C_LootHistory.GetItem", "GetLootSlotLink", "C_TooltipInfo.GetHyperlink", "GetTargetTradeMoney", "GetTradeTargetItemInfo", "GetTradeTargetItemLink", "C_GuildInfo.Promote", "GuildPromote", "GuildControlGetNumRanks", "GetGuildRosterMOTD", "C_Item.GetItemCount", "UnitResistance", "C_Item.GetItemInfoInstant", "SendChatMessage", "C_ChatInfo.SendChatMessage", "IsInInstance", "GetInstanceInfo", "C_EncounterJournal.GetEncounterInfo",
   "GetMoney", "GetPVPLifetimeStats", "GetQuestsCompleted", "C_QuestLog.GetAllCompletedQuestIDs", "RequestTimePlayed",
   "CopyToClipboard", "C_AddOns.GetAddOnMetadata", "UnitGUID", "UnitIsInMyGuild", "CheckInteractDistance",
 }
@@ -102,7 +102,7 @@ local EVENTS = {
   "GET_ITEM_INFO_RECEIVED", "PLAYER_EQUIPMENT_CHANGED", "SKILL_LINES_CHANGED",
   "COMBAT_LOG_EVENT_UNFILTERED", "PLAYER_DEAD", "CHAT_MSG_COMBAT_HONOR_GAIN", "CHAT_MSG_LOOT", "CHAT_MSG_MONEY",
   "QUEST_TURNED_IN", "TAXIMAP_OPENED", "PLAYER_CONTROL_LOST", "PLAYER_CONTROL_GAINED", "DUEL_FINISHED",
-  "ENCOUNTER_START", "ENCOUNTER_END", "BOSS_KILL", "LOOT_OPENED", "START_LOOT_ROLL", "GROUP_ROSTER_UPDATE",
+  "ENCOUNTER_START", "ENCOUNTER_END", "BOSS_KILL", "LOOT_OPENED", "TRADE_SHOW", "TRADE_ACCEPT_UPDATE", "UI_INFO_MESSAGE", "START_LOOT_ROLL", "GROUP_ROSTER_UPDATE",
   "GUILD_MOTD", "CALENDAR_UPDATE_EVENT_LIST", "GUILDBANKLOG_UPDATE", "TRADE_ACCEPT_UPDATE", "TRADE_MONEY_CHANGED",
   "CHAT_MSG_SYSTEM", "TIME_PLAYED_MSG", "UNIT_SPELLCAST_SUCCEEDED", "PLAYER_LEVEL_UP",
 }

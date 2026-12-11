@@ -211,6 +211,14 @@ function U.RefreshRaid()
   if R().chatHidden then lines[#lines + 1] = RED .. "The game hid raid chat from the add-on during combat, so bids typed then weren't seen. Add them with the buttons below.|r" end
   status:SetText(table.concat(lines, "\n"))
   y = -4 - status:GetStringHeight() - 12
+  -- Anyone can let the officers know they'll be late (counts as late with notice).
+  if not ctl.late then
+    ctl.late = U.Button(content, "I'll be late tonight", 170, function() R().TellLate() end)
+    ctl.late.tip = "Lets the officers' add-ons know, so you're marked late with notice (you only miss the on-time EP)."
+  end
+  local told = ns.db.lateSent == date("%Y-%m-%d")
+  ctl.late.label:SetText(told and "Officers know you'll be late" or "I'll be late tonight")
+  Place(ctl.late, 0, 34)
 
   local section = 0
   local function Sec(text) section = section + 1; H(section, text) end

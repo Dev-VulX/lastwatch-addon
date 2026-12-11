@@ -1,0 +1,495 @@
+-- Last Watch: the officer suite screens inside the Officers tab, the member card for officers,
+-- the donation prompt and the daily digest.
+
+local _, ns = ...
+local U = ns.UI
+local GOLD, GREY, GREEN, RED = "|cffd4af37", "|cff9d9d9d", "|cff40ff40", "|cffff6060"
+local W = 500
+local function O() return ns.Officer end
+local function First(n) return tostring(n or ""):match("^(%S+)") or n end
+
+local function Text(parent, font)
+  local t = parent:CreateFontString(nil, "OVERLAY", font or "GameFontHighlight")
+  t:SetJustifyH("LEFT")
+  return t
+end
+local function Box(parent, width)
+  local b = CreateFrame("EditBox", nil, parent, U.BT)
+  b:SetSize(width, 24)
+  U.Skin(b, { 0, 0, 0, 0.6 }, U.GOLDC, 10)
+  b:SetFontObject(ChatFontNormal)
+  b:SetTextInsets(8, 8, 0, 0)
+  b:SetAutoFocus(false)
+  b:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+  b:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+  return b
+end
+local function ClassHex(file)
+  local c = file and RAID_CLASS_COLORS and RAID_CLASS_COLORS[tostring(file):upper()]
+  if not c then return "|cffffffff" end
+  return string.format("|cff%02x%02x%02x", c.r * 255, c.g * 255, c.b * 255)
+end
+local function Away(m)
+  if m.online then return GREEN .. "online|r" end
+  local d = math.floor(m.away or 0)
+  if d < 1 then return "today" end
+  return d .. (d == 1 and " day" or " days")
+end
+
+---------------------------------------------------------------------------
+-- The Officers tab: a row of section buttons, each section a scrolling page
+---------------------------------------------------------------------------
+local SECTIONS = { "Roster", "Ranks & trials", "Donations", "Activity", "Announcements" }
+local section = 1
+local views, subButtons = {}, {}
+
+local function ScrollView(parent)
+  local panel = CreateFrame("Frame", nil, parent, U.BT)
+  panel:SetPoint("TOPLEFT", 18, -36); panel:SetPoint("BOTTOMRIGHT", -18, 6)
+  U.Skin(panel, U.PANEL, U.GOLDC, 12)
+  local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
+  scroll:SetPoint("TOPLEFT", 10, -10); scroll:SetPoint("BOTTOMRIGHT", -30, 10)
+  local content = CreateFrame("Frame", nil, scroll)
+  content:SetSize(W, 1600)
+  scroll:SetScrollChild(content)
+  panel.content = content
+  panel.rows, panel.heads, panel.notes, panel.ctl = {}, {}, {}, {}
+  return panel
+end
+
+-- Builds the Officers tab. The announcements page keeps its own builder (OfficerUI.lua).
+function U.BuildOfficerTab(p)
+  for i, label in ipairs(SECTIONS) do
+    local b = U.Button(p, label, i == 2 and 110 or (i == 5 and 118 or 84), function() section = i; U.RefreshOfficerTab() end)
+    b:SetHeight(24)
+    if i == 1 then b:SetPoint("TOPLEFT", 18, -4) else b:SetPoint("LEFT", subButtons[i - 1], "RIGHT", 4, 0) end
+    b.sel = b:CreateTexture(nil, "BACKGROUND", nil, 1)
+    b.sel:SetColorTexture(U.GOLDC[1], U.GOLDC[2], U.GOLDC[3], 0.25)
+    b.sel:SetPoint("TOPLEFT", 3, -3); b.sel:SetPoint("BOTTOMRIGHT", -3, 3)
+    subButtons[i] = b
+  end
+  for i = 1, 4 do views[i] = ScrollView(p) end
+  local ann = CreateFrame("Frame", nil, p)
+  ann:SetPoint("TOPLEFT", 0, -32); ann:SetPoint("BOTTOMRIGHT", 0, 0)
+  views[5] = ann
+  if U.BuildOfficerPage then U.BuildOfficerPage(ann) end
+end
+
+-- Layout helpers for one view
+local V, y
+local function Place(frame, x, h) frame:ClearAllPoints(); frame:SetPoint("TOPLEFT", V.content, "TOPLEFT", x, y); y = y - (h or 0); frame:Show() end
+local hi, ni
+local function H(text)
+  hi = hi + 1
+  local h = V.heads[hi] or U.Heading(V.content, text, 0, 0); V.heads[hi] = h
+  h:SetText(text); Place(h, 4, 26)
+end
+local function Note(text)
+  ni = ni + 1
+  local n = V.notes[ni]
+  if not n then n = Text(V.content, "GameFontHighlightSmall"); n:SetWidth(W - 10); n:SetSpacing(3); V.notes[ni] = n end
+  n:SetText(text); Place(n, 6, 0); y = y - n:GetStringHeight() - 10
+end
+local function Begin(view) V, y, hi, ni = view, -4, 0, 0 end
+local function Finish()
+  for i = hi + 1, #V.heads do V.heads[i]:Hide() end
+  for i = ni + 1, #V.notes do V.notes[i]:Hide() end
+  V.content:SetHeight(math.max(200, -y + 20))
+end
+
+-- A clickable row of text (opens the member card)
+local function Row(i, onClick)
+  local r = V.rows[i]
+  if not r then
+    r = CreateFrame("Button", nil, V.content); r:SetSize(W, 20)
+    r.cols = {}
+    local hl = r:CreateTexture(nil, "HIGHLIGHT"); hl:SetAllPoints(); hl:SetColorTexture(U.GOLDC[1], U.GOLDC[2], U.GOLDC[3], 0.12)
+    V.rows[i] = r
+  end
+  r:SetScript("OnClick", onClick)
+  return r
+end
+local function Cols(r, specs)
+  for i, s in ipairs(specs) do
+    local t = r.cols[i]
+    if not t then t = Text(r); t:SetWordWrap(false); r.cols[i] = t end
+    t:ClearAllPoints(); t:SetPoint("LEFT", s[1], 0); t:SetWidth(s[2]); t:SetJustifyH(s[4] or "LEFT"); t:SetText(s[3]); t:Show()
+  end
+  for i = #specs + 1, #r.cols do r.cols[i]:Hide() end
+end
+
+---------------------------------------------------------------------------
+-- Roster
+---------------------------------------------------------------------------
+local filter = { text = "", rank = nil, class = nil, inactive = false, mains = false, noAddon = false, sort = "rank" }
+
+local function RefreshRoster()
+  Begin(views[1])
+  local c = V.ctl
+  if not c.search then
+    c.search = Box(V.content, 150)
+    c.search:SetScript("OnTextChanged", function(self) filter.text = self:GetText():lower(); U.RefreshOfficerTab() end)
+    c.hint = Text(V.content, "GameFontDisableSmall"); c.hint:SetPoint("LEFT", c.search, "LEFT", 10, 0); c.hint:SetText("Find a name")
+    c.rank = U.Dropdown(V.content, 120, function()
+      local opts, seen = { { label = "All ranks", value = false, current = not filter.rank } }, {}
+      for _, m in ipairs(O().Roster()) do if not seen[m.rankIndex] then seen[m.rankIndex] = m.rank end end
+      for i = 0, 9 do if seen[i] then opts[#opts + 1] = { label = seen[i], value = seen[i], current = filter.rank == seen[i] } end end
+      return opts
+    end, function(v) filter.rank = v or nil; U.RefreshOfficerTab() end)
+    c.class = U.Dropdown(V.content, 110, function()
+      local opts, seen = { { label = "All classes", value = false, current = not filter.class } }, {}
+      for _, m in ipairs(O().Roster()) do if m.class and not seen[m.class] then seen[m.class] = true; opts[#opts + 1] = { label = m.class, value = m.class, current = filter.class == m.class } end end
+      return opts
+    end, function(v) filter.class = v or nil; U.RefreshOfficerTab() end)
+    c.sort = U.Dropdown(V.content, 100, function()
+      return { { label = "By rank", value = "rank", current = filter.sort == "rank" }, { label = "By name", value = "name", current = filter.sort == "name" },
+               { label = "By level", value = "level", current = filter.sort == "level" }, { label = "Last online", value = "away", current = filter.sort == "away" } }
+    end, function(v) filter.sort = v; U.RefreshOfficerTab() end)
+    local function Chk(label, key, tip)
+      local b = CreateFrame("CheckButton", nil, V.content, "UICheckButtonTemplate"); b:SetSize(22, 22)
+      b.text = Text(V.content, "GameFontHighlightSmall"); b.text:SetPoint("LEFT", b, "RIGHT", 2, 0); b.text:SetText(label)
+      b:SetScript("OnClick", function(self) filter[key] = self:GetChecked() and true or false; U.RefreshOfficerTab() end)
+      return b
+    end
+    c.inactive = Chk("Away " .. O().INACTIVE_DAYS .. "+ days", "inactive")
+    c.mains = Chk("Mains only", "mains")
+    c.noAddon = Chk("No add-on", "noAddon")
+  end
+  c.hint:SetShown(c.search:GetText() == "")
+  Place(c.search, 0, 0)
+  c.rank.label:SetText(filter.rank or "All ranks"); c.rank:ClearAllPoints(); c.rank:SetPoint("LEFT", c.search, "RIGHT", 6, 0); c.rank:Show()
+  c.class.label:SetText(filter.class or "All classes"); c.class:ClearAllPoints(); c.class:SetPoint("LEFT", c.rank, "RIGHT", 4, 0); c.class:Show()
+  local sortNames = { rank = "By rank", name = "By name", level = "By level", away = "Last online" }
+  c.sort.label:SetText(sortNames[filter.sort]); c.sort:ClearAllPoints(); c.sort:SetPoint("LEFT", c.class, "RIGHT", 4, 0); c.sort:Show()
+  y = y - 30
+  c.inactive:SetChecked(filter.inactive); Place(c.inactive, 0, 0)
+  c.mains:SetChecked(filter.mains); c.mains:ClearAllPoints(); c.mains:SetPoint("LEFT", c.inactive.text, "RIGHT", 16, 0); c.mains:Show()
+  c.noAddon:SetChecked(filter.noAddon); c.noAddon:ClearAllPoints(); c.noAddon:SetPoint("LEFT", c.mains.text, "RIGHT", 16, 0); c.noAddon:Show()
+  y = y - 30
+
+  local list = {}
+  for _, m in ipairs(O().Roster()) do
+    local r = ns.db.members[m.name]
+    local ok = true
+    if filter.text ~= "" and not m.name:lower():find(filter.text, 1, true) then ok = false end
+    if filter.rank and m.rank ~= filter.rank then ok = false end
+    if filter.class and m.class ~= filter.class then ok = false end
+    if filter.inactive and (m.online or m.away < O().INACTIVE_DAYS) then ok = false end
+    if filter.mains and r and r.main and r.main ~= m.name then ok = false end
+    if filter.noAddon and r and r.addon then ok = false end
+    if ok then list[#list + 1] = m end
+  end
+  table.sort(list, function(a, b)
+    if filter.sort == "name" then return a.name < b.name end
+    if filter.sort == "level" then if a.level ~= b.level then return a.level > b.level end return a.name < b.name end
+    if filter.sort == "away" then if a.away ~= b.away then return a.away > b.away end return a.name < b.name end
+    if a.rankIndex ~= b.rankIndex then return a.rankIndex < b.rankIndex end
+    if a.online ~= b.online then return a.online end
+    return a.name < b.name
+  end)
+  local hdr = Row(1, function() end)
+  Cols(hdr, { { 4, 160, GOLD .. "Name|r" }, { 168, 34, GOLD .. "Lvl|r", "RIGHT" }, { 210, 110, GOLD .. "Rank|r" }, { 324, 86, GOLD .. "Last on|r" }, { 414, 80, GOLD .. "Add-on|r" } })
+  Place(hdr, 0, 22)
+  for i, m in ipairs(list) do
+    local r = Row(i + 1, function() U.ShowOfficerCard(m.name) end)
+    local rec = ns.db.members[m.name]
+    local alt = rec and rec.main and rec.main ~= m.name and (GREY .. " alt|r") or ""
+    local ver = rec and rec.addon or (GREY .. "none|r")
+    if rec and rec.addon and O().Older(rec.addon, ns.VERSION) then ver = RED .. rec.addon .. "|r" end
+    Cols(r, { { 4, 160, ClassHex(m.file) .. m.name .. "|r" .. alt }, { 168, 34, tostring(m.level), "RIGHT" }, { 210, 110, m.rank or "" }, { 324, 86, Away(m) }, { 414, 80, ver } })
+    Place(r, 0, 20)
+  end
+  for i = #list + 2, #V.rows do V.rows[i]:Hide() end
+  y = y - 6
+  Note(GREY .. #list .. " shown. Click anyone for their card: join date, trial, attendance, raid readiness and officer notes.|r")
+  Finish()
+end
+
+---------------------------------------------------------------------------
+-- Ranks & trials
+---------------------------------------------------------------------------
+local function ActionRow(i, m, text, buttons)
+  local r = Row(i, function() U.ShowOfficerCard(m.name) end)
+  Cols(r, { { 4, 300, ClassHex(m.file) .. First(m.name) .. "|r  " .. GREY .. text .. "|r" } })
+  r.btns = rawget(r, "btns") or {}
+  for j, b in ipairs(buttons) do
+    local btn = r.btns[j]
+    if not btn then btn = U.Button(r, "", 90, function(self) self.fn() end); btn:SetHeight(20); r.btns[j] = btn end
+    btn.label:SetText(b[1]); btn.fn = b[2]; btn.tip = b[3]
+    btn:SetWidth(b[4] or 90)
+    btn:ClearAllPoints(); btn:SetPoint("RIGHT", r, "RIGHT", -((j - 1) * 96), 0); btn:Show()
+  end
+  for j = #buttons + 1, #r.btns do r.btns[j]:Hide() end
+  r:SetHeight(24)
+  return r
+end
+
+local function RefreshRanks()
+  Begin(views[2])
+  local s = O().Suggestions()
+  local n = 0
+  local function List(title, items, empty, buttons, explain)
+    H(title)
+    if explain then Note(GREY .. explain .. "|r") end
+    if #items == 0 then Note(GREY .. empty .. "|r"); return end
+    for _, it in ipairs(items) do
+      n = n + 1
+      local r = ActionRow(n, it.m, it.why or it.text or "", buttons(it))
+      Place(r, 0, 26)
+    end
+  end
+  List("Trials up for review", s.trials, "No trials due.", function(it)
+    return { { "Reviewed", function() O().MarkReviewed(it.m.name) end, "Marks the trial as reviewed and adds an officer note." },
+             { "Promote", function() O().Promote(it.m.name, true) end, "Moves them up one rank (to Sentinel). Use the guild window for Watchman." } }
+  end, "Recruits who've been here " .. O().TRIAL_DAYS .. " days. Sentinel for raiders, Watchman for social members.")
+  for _, it in ipairs(s.trials) do it.why = it.days .. " days in the guild" end
+  List("Ready for Vanguard", s.vanguard, "Nobody right now. Vanguard needs level 60 and 30 days in the guild.", function(it)
+    return { { "Promote", function() O().Promote(it.m.name, true) end, "Moves them up one rank." } }
+  end)
+  for _, it in ipairs(s.inactive) do it.why = it.days .. " days away" .. (it.m.rank and (", " .. it.m.rank) or "") end
+  List("Away " .. O().INACTIVE_DAYS .. "+ days", s.inactive, "Nobody has been away that long.", function(it)
+    return { { "Noted", function() O().AddNote(it.m.name, "Followed up about being away.") end, "Adds an officer note that someone followed up. Nobody is moved or removed." } }
+  end, "Flag only: nobody is moved or removed automatically.")
+  for _, it in ipairs(s.outdated) do it.why = "has " .. it.version .. ", newest is " .. ns.VERSION end
+  List("Older add-on", s.outdated, "Everyone with the add-on is up to date.", function(it)
+    return { { "Whisper", function()
+      local ok = pcall(SendChatMessage, "hey! there's a newer Last Watch add-on (" .. ns.VERSION .. ") at lastwatch.gg/addon", "WHISPER", nil, it.m.name)
+      ns.Log("officer", (ok and "nudged " or "couldn't whisper ") .. it.m.name)
+    end, "Whispers them where to get the newest version.", 90 } }
+  end)
+  H("Corporal and up")
+  Note(GREY .. "Officers decide those together. Each member's card shows their attendance and time in the guild.|r")
+  for i = n + 1, #V.rows do V.rows[i]:Hide() end
+  Finish()
+end
+
+---------------------------------------------------------------------------
+-- Donations
+---------------------------------------------------------------------------
+local function RefreshDonations()
+  Begin(views[3])
+  local d = O().DB()
+  local c = V.ctl
+  H("Guild bank fund")
+  local fund = O().BankFund()
+  if d.bankBought then
+    Note("The guild bank is bought. New gold donations are still recorded here.")
+  else
+    local pct = math.min(100, math.floor(fund / O().BANK_GOAL * 100))
+    local bars = math.floor(pct / 5)
+    Note(GOLD .. O().Money(fund) .. "|r of 100g  " .. GREEN .. string.rep("|", bars) .. "|r" .. GREY .. string.rep("|", 20 - bars) .. "|r  " .. pct .. "%")
+  end
+  if not c.bought then
+    c.bought = CreateFrame("CheckButton", nil, V.content, "UICheckButtonTemplate"); c.bought:SetSize(22, 22)
+    c.boughtText = Text(V.content, "GameFontHighlightSmall"); c.boughtText:SetPoint("LEFT", c.bought, "RIGHT", 2, 0)
+    c.boughtText:SetText("The guild bank has been bought")
+    c.bought:SetScript("OnClick", function(self) local dd = O().DB(); dd.bankBought, dd.bt = self:GetChecked() and true or false, time(); O().Changed() end)
+  end
+  c.bought:SetChecked(d.bankBought); Place(c.bought, 0, 30)
+  H("Donations")
+  Note(GREY .. "Recorded when a guild member trades gold or materials to an officer and the officer says it's for the guild. Donors get a thank-you in guild chat (names only, no amounts).|r")
+  local n = 0
+  for i = #d.donations, 1, -1 do
+    local x = d.donations[i]
+    if not x.gone then
+      n = n + 1
+      local items = {}
+      for _, it in ipairs(x.items or {}) do items[#items + 1] = (it.c and it.c > 1 and (it.c .. " ") or "") .. it.n end
+      local what = ((x.copper or 0) > 0 and O().Money(x.copper) or "")
+      if #items > 0 then what = what .. (what ~= "" and ", " or "") .. table.concat(items, ", ") end
+      local r = Row(n, function() end)
+      Cols(r, { { 4, 70, GREY .. date("%m/%d", x.at) .. "|r" }, { 74, 100, First(x.from) }, { 176, 250, what }, { 430, 66, GREY .. "to " .. First(x.to) .. "|r" } })
+      r.del = rawget(r, "del") or U.Button(r, "x", 20, function(self) local dx = self.x; dx.gone = true; O().Changed() end)
+      r.del:SetHeight(18); r.del:SetPoint("RIGHT", 0, 0); r.del.x = x; r.del.tip = "Remove this entry (a mistake or not a donation)."; r.del:Show()
+      Place(r, 0, 22)
+    end
+  end
+  for i = n + 1, #V.rows do V.rows[i]:Hide() end
+  if n == 0 then Note(GREY .. "None yet.|r") end
+  -- Thank-you list (names only)
+  local names, seen = {}, {}
+  for _, x in ipairs(d.donations) do if not x.gone and not seen[x.from] then seen[x.from] = true; names[#names + 1] = First(x.from) end end
+  H("Thank-you list")
+  Note(#names > 0 and table.concat(names, ", ") or (GREY .. "Empty for now.|r"))
+  Finish()
+end
+
+---------------------------------------------------------------------------
+-- Activity: join and leave log, play times
+---------------------------------------------------------------------------
+local KIND = { join = GREEN .. "joined|r", leave = RED .. "left|r", promote = GOLD .. "promoted|r", demote = GREY .. "demoted|r" }
+local function RefreshActivity()
+  Begin(views[4])
+  local d = O().DB()
+  H("Joins, leaves and rank changes")
+  local lines = {}
+  for i = #d.log, math.max(1, #d.log - 40), -1 do
+    local e = d.log[i]
+    lines[#lines + 1] = GREY .. date("%m/%d", e.at) .. "|r  " .. First(e.name) .. " " .. (KIND[e.kind] or e.kind) .. (e.to and (e.kind ~= "join" and (" to " .. e.to) or "") or "")
+  end
+  Note(#lines > 0 and table.concat(lines, "\n") or (GREY .. "Nothing yet. Changes show up here from now on, seen by any officer's add-on.|r"))
+  H("When people are online")
+  local hours = O().PlayByHour()
+  local max = 0
+  for h = 0, 23 do if hours[h] and hours[h] > max then max = hours[h] end end
+  if max == 0 then
+    Note(GREY .. "The add-on counts who's online every 10 minutes while an officer is on. Check back in a few days.|r")
+  else
+    local t = {}
+    for h = 0, 23 do
+      local v = hours[h]
+      local label = date("%I %p", time({ year = 2026, month = 1, day = 1, hour = h })):gsub("^0", "")
+      label = string.rep(" ", 5 - #label) .. label
+      t[#t + 1] = GREY .. label .. "|r  " .. (v and (GOLD .. string.rep("|", math.max(1, math.floor(v / max * 40))) .. "|r " .. string.format("%.1f", v)) or (GREY .. "no data|r"))
+    end
+    Note(table.concat(t, "\n") .. "\n" .. GREY .. "Average number online at each hour, all days together, by your computer's clock.|r")
+  end
+  Finish()
+end
+
+function U.OfficerSection(i) section = i; U.RefreshOfficerTab() end
+
+function U.RefreshOfficerTab()
+  if not views[1] then return end
+  for i, b in ipairs(subButtons) do b.sel:SetShown(i == section) end
+  for i, v in ipairs(views) do v:SetShown(i == section) end
+  if section == 1 then RefreshRoster()
+  elseif section == 2 then RefreshRanks()
+  elseif section == 3 then RefreshDonations()
+  elseif section == 4 then RefreshActivity()
+  elseif U.RefreshOfficer then U.RefreshOfficer() end
+end
+
+---------------------------------------------------------------------------
+-- The member card for officers
+---------------------------------------------------------------------------
+local card, cardName
+local function MakeCard()
+  local f = CreateFrame("Frame", "LastWatchOfficerCard", UIParent, U.BT)
+  f:SetSize(380, 470); f:SetPoint("CENTER", 300, 0); f:SetFrameStrata("DIALOG")
+  U.Skin(f, U.NAVY, U.GOLDC, 16)
+  f:SetMovable(true); f:EnableMouse(true); f:RegisterForDrag("LeftButton")
+  f:SetScript("OnDragStart", f.StartMoving); f:SetScript("OnDragStop", f.StopMovingOrSizing)
+  if UISpecialFrames then tinsert(UISpecialFrames, "LastWatchOfficerCard") end
+  local close = CreateFrame("Button", nil, f, "UIPanelCloseButton"); close:SetPoint("TOPRIGHT", -4, -4)
+  f.title = Text(f, "GameFontNormalLarge"); f.title:SetPoint("TOPLEFT", 16, -16); f.title:SetWidth(320)
+  f.info = Text(f, "GameFontHighlight"); f.info:SetPoint("TOPLEFT", 16, -44); f.info:SetWidth(348); f.info:SetSpacing(3)
+  f.joinedLabel = Text(f, "GameFontDisableSmall"); f.joinedLabel:SetText("Joined (YYYY-MM-DD)")
+  f.joined = Box(f, 110)
+  f.joined:SetScript("OnEnterPressed", function(self)
+    self:ClearFocus()
+    if O().SetJoined(cardName, self:GetText()) then U.ShowOfficerCard(cardName) else ns.Print("use the form 2026-12-10.") end
+  end)
+  f.up = U.Button(f, "Promote", 84, function() O().Promote(cardName, true) end)
+  f.down = U.Button(f, "Demote", 84, function() O().Promote(cardName, false) end)
+  f.notesHead = U.Heading(f, "Officer notes", 16, 0)
+  local scroll = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
+  f.notesScroll = scroll
+  local holder = CreateFrame("Frame", nil, scroll); holder:SetSize(320, 200); scroll:SetScrollChild(holder)
+  f.notesHolder = holder
+  f.notesText = Text(holder, "GameFontHighlightSmall")
+  f.notesText:SetPoint("TOPLEFT", 0, 0); f.notesText:SetWidth(316); f.notesText:SetSpacing(3)
+  f.noteBox = Box(f, 260)
+  f.noteHint = Text(f, "GameFontDisableSmall"); f.noteHint:SetPoint("LEFT", f.noteBox, "LEFT", 10, 0); f.noteHint:SetText("Add a note (officers only)")
+  f.noteBox:SetScript("OnTextChanged", function(self) f.noteHint:SetShown(self:GetText() == "") end)
+  f.noteBox:SetScript("OnEnterPressed", function(self) O().AddNote(cardName, self:GetText()); self:SetText(""); self:ClearFocus(); U.ShowOfficerCard(cardName) end)
+  f.addNote = U.Button(f, "Add", 70, function() O().AddNote(cardName, f.noteBox:GetText()); f.noteBox:SetText(""); U.ShowOfficerCard(cardName) end)
+  return f
+end
+
+function U.ShowOfficerCard(name)
+  card = card or MakeCard()
+  cardName = name
+  local m
+  for _, x in ipairs(O().Roster()) do if x.name == name then m = x end end
+  local rec = ns.db.members[name] or {}
+  card.title:SetText(ClassHex(m and m.file or rec.class) .. name .. "|r")
+  local joined, set = O().Joined(name)
+  local days = O().DaysSince(joined)
+  local a, t = O().Attendance(name)
+  local lines = {}
+  if m then lines[#lines + 1] = "Level " .. m.level .. " " .. (m.class or "") .. GREY .. "  ·  |r" .. (m.rank or "") .. GREY .. "  ·  |r" .. Away(m) end
+  lines[#lines + 1] = GOLD .. "In the guild:|r " .. (days and (days .. " days") or "unknown") .. (set and "" or (GREY .. " (since the add-on first saw them; set the real date below)|r"))
+  if m and (m.rank or ""):lower() == "recruit" then
+    local p = O().DB().people[name]
+    lines[#lines + 1] = GOLD .. "Trial:|r " .. ((p and p.reviewed) and "reviewed" or (days and days >= O().TRIAL_DAYS and (RED .. "due for review|r") or ((days and (O().TRIAL_DAYS - days) .. " days to go") or "?")))
+  end
+  lines[#lines + 1] = GOLD .. "Raids:|r " .. a .. " of the last " .. t .. " (4 weeks)"
+  if rec.main and rec.main ~= name then lines[#lines + 1] = GOLD .. "Alt of:|r " .. rec.main end
+  lines[#lines + 1] = GOLD .. "Add-on:|r " .. (rec.addon or (GREY .. "not installed|r"))
+  if rec.ready then
+    lines[#lines + 1] = GOLD .. "Onyxia attunement:|r " .. (rec.ready.ony and (GREEN .. "yes|r") or "no") .. GREY .. "   |r" .. GOLD .. "Fire resistance:|r " .. (rec.ready.fr or "?")
+  end
+  card.info:SetText(table.concat(lines, "\n"))
+  local top = -44 - card.info:GetStringHeight() - 22
+  card.joinedLabel:ClearAllPoints(); card.joinedLabel:SetPoint("TOPLEFT", 18, top)
+  card.joined:ClearAllPoints(); card.joined:SetPoint("TOPLEFT", 16, top - 14)
+  if not card.joined:HasFocus() then card.joined:SetText(joined or "") end
+  card.up:ClearAllPoints(); card.up:SetPoint("LEFT", card.joined, "RIGHT", 16, 0)
+  card.down:ClearAllPoints(); card.down:SetPoint("LEFT", card.up, "RIGHT", 6, 0)
+  local canNotes = O().CanSeeNotes()
+  card.notesHead:ClearAllPoints(); card.notesHead:SetPoint("TOPLEFT", 16, top - 54)
+  card.notesScroll:ClearAllPoints(); card.notesScroll:SetPoint("TOPLEFT", 18, top - 80); card.notesScroll:SetPoint("BOTTOMRIGHT", -34, 50)
+  local nl = {}
+  local p = O().DB().people[name]
+  for _, n in ipairs((p and p.notes) or {}) do
+    if not n.gone then nl[#nl + 1] = GREY .. date("%m/%d/%y", n.at) .. " " .. First(n.by) .. ":|r " .. n.text end
+  end
+  card.notesText:SetText(canNotes and (#nl > 0 and table.concat(nl, "\n") or (GREY .. "No notes yet.|r")) or (GREY .. "Officer notes are for Captains and up.|r"))
+  card.notesHolder:SetHeight(math.max(100, card.notesText:GetStringHeight() + 6))
+  card.noteBox:ClearAllPoints(); card.noteBox:SetPoint("BOTTOMLEFT", 16, 16)
+  card.addNote:ClearAllPoints(); card.addNote:SetPoint("LEFT", card.noteBox, "RIGHT", 6, 0)
+  card.noteBox:SetShown(canNotes); card.addNote:SetShown(canNotes); card.noteHint:SetShown(canNotes and card.noteBox:GetText() == "")
+  card:Show()
+end
+
+---------------------------------------------------------------------------
+-- Donation prompt (after a trade from a guild member) and the daily digest
+---------------------------------------------------------------------------
+local prompt
+function ns.ShowDonationPrompt(t)
+  if not prompt then
+    prompt = CreateFrame("Frame", "LastWatchDonation", UIParent, U.BT)
+    prompt:SetSize(360, 120); prompt:SetPoint("TOP", 0, -200); prompt:SetFrameStrata("DIALOG")
+    U.Skin(prompt, U.NAVY, U.GOLDC, 14)
+    prompt.title = Text(prompt, "GameFontNormal"); prompt.title:SetPoint("TOPLEFT", 14, -12); prompt.title:SetText("Last Watch: donation?")
+    prompt.text = Text(prompt, "GameFontHighlight"); prompt.text:SetPoint("TOPLEFT", 14, -34); prompt.text:SetWidth(332); prompt.text:SetSpacing(2)
+    prompt.yes = U.Button(prompt, "Yes, for the guild", 150, function() O().RecordDonation(prompt.t); prompt:Hide() end)
+    prompt.yes:SetPoint("BOTTOMLEFT", 14, 12)
+    prompt.no = U.Button(prompt, "No, just a trade", 140, function() prompt:Hide() end)
+    prompt.no:SetPoint("LEFT", prompt.yes, "RIGHT", 8, 0)
+  end
+  prompt.t = t
+  local items = {}
+  for _, it in ipairs(t.items or {}) do items[#items + 1] = (it.c and it.c > 1 and (it.c .. " ") or "") .. it.n end
+  local what = (t.copper or 0) > 0 and O().Money(t.copper) or ""
+  if #items > 0 then what = what .. (what ~= "" and " and " or "") .. table.concat(items, ", ") end
+  prompt.text:SetText(First(t.who) .. " gave you " .. what .. ". Record it as a donation to the guild?")
+  prompt:Show()
+end
+
+local digest
+function ns.ShowDigest(items)
+  if not digest then
+    digest = CreateFrame("Frame", "LastWatchDigest", UIParent, U.BT)
+    digest:SetSize(420, 160); digest:SetPoint("TOP", 0, -120); digest:SetFrameStrata("DIALOG")
+    U.Skin(digest, U.NAVY, U.GOLDC, 14)
+    digest:SetMovable(true); digest:EnableMouse(true); digest:RegisterForDrag("LeftButton")
+    digest:SetScript("OnDragStart", digest.StartMoving); digest:SetScript("OnDragStop", digest.StopMovingOrSizing)
+    digest.title = Text(digest, "GameFontNormal"); digest.title:SetPoint("TOPLEFT", 14, -12); digest.title:SetText("Last Watch: today for officers")
+    digest.text = Text(digest, "GameFontHighlight"); digest.text:SetPoint("TOPLEFT", 14, -34); digest.text:SetWidth(392); digest.text:SetSpacing(4)
+    digest.open = U.Button(digest, "Open Ranks & trials", 170, function()
+      digest:Hide(); section = 2
+      if not (LastWatchFrame and LastWatchFrame:IsShown()) then ns.ToggleWindow() end
+      if ns.UI.ShowTab then ns.UI.ShowTab(5) end
+    end)
+    digest.open:SetPoint("BOTTOMLEFT", 14, 12)
+    digest.close = U.Button(digest, "Close", 80, function() digest:Hide() end)
+    digest.close:SetPoint("LEFT", digest.open, "RIGHT", 8, 0)
+  end
+  local t = {}
+  for _, s in ipairs(items) do t[#t + 1] = "•  " .. s end
+  digest.text:SetText(table.concat(t, "\n"))
+  digest:SetHeight(digest.text:GetStringHeight() + 86)
+  digest:Show()
+end
