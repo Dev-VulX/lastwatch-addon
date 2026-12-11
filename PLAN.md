@@ -241,7 +241,14 @@ Built one step at a time; each step is tested in game before the next one starts
    - Epic cheers use each member's own add-on data (epics owned at install, epics won since, fully epicked out).
    - Guild anniversaries count from the day the add-on first saw someone on the roster (the game doesn't give join dates).
    - Not yet: setting the posting order from the website's Officers' Quarters (planned with the officer suite).
-4. **1.3 Raids:** attendance, bosses, loot and EP/GP standings (bringing over the rules worked out earlier).
+4. **1.3 Raids:** attendance, bosses, loot and EP/GP standings, following the Loot Rules page. *(built, Dave testing)*
+   - Starts on its own when an officer who leads or assists the raid zones in; Start raid / End raid on the Raid tab.
+   - On-time check at 5:50 PM (the raid leader's clock), late without notice marked automatically, no-shows and standby by drop-down, swapped out keeps everything.
+   - Boss EP by instance (Barrow Deeps 75, Hyjal 45, Onyxia 200), stayed-to-end 50, progression 100 per full hour on never-killed bosses when called, tanks and healers +20%.
+   - Bidding: item box (shift-click or the loot window list), first-call row guessed from the item's stats, 20-second bids read from raid chat (exact words only, only while open), bid pop-up with buttons for add-on users, manual bid entry, winner by first call and tie-breakers, award with editable GP.
+   - Weekly 10% decay on Tuesdays (GP floor 100). Standings shared with officers (newest revision wins, never over a raid in progress) and a summary to everyone, so raiders see their own points.
+   - Adjustments with reasons, change log, past raids; standings and raids in the website export.
+   - If the game hides raid chat in combat, the Raid tab says so and bids can be added by hand.
 5. **1.4 Officer suite:** roster manager, trials, rank helper, donations, officer digest.
 
 ## Releases

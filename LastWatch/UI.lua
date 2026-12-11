@@ -442,10 +442,10 @@ local function MakeWindow()
 
   -- Tabs
   f.tabs, f.pages = {}, {}
-  local tabNames = { "Find a crafter", "Members", "My character", "Officers" }
+  local tabNames = { "Find a crafter", "Members", "My character", "Raid", "Officers" }
   for i, label in ipairs(tabNames) do
-    local t = Button(f, label, 130, function() currentTab = i; U.Refresh() end)
-    t:SetPoint("TOPLEFT", 18 + (i - 1) * 136, -70)
+    local t = Button(f, label, 104, function() currentTab = i; U.Refresh() end)
+    t:SetPoint("TOPLEFT", 18 + (i - 1) * 109, -70)
     t.sel = t:CreateTexture(nil, "BACKGROUND", nil, 1)
     t.sel:SetColorTexture(GOLDC[1], GOLDC[2], GOLDC[3], 0.25)
     t.sel:SetPoint("TOPLEFT", 3, -3); t.sel:SetPoint("BOTTOMRIGHT", -3, 3)
@@ -525,7 +525,8 @@ local function MakeWindow()
   f.mine, f.mineHolder = t3, h3
 
   -- Tab 4: Officers (announcements); built in OfficerUI.lua
-  if U.BuildOfficerPage then U.BuildOfficerPage(f.pages[4]) end
+  if U.BuildRaidPage then U.BuildRaidPage(f.pages[4]) end
+  if U.BuildOfficerPage then U.BuildOfficerPage(f.pages[5]) end
 
   -- Bottom bar
   Divider(f, -546)
@@ -657,7 +658,7 @@ end
 function U.Refresh()
   if not win or not win:IsShown() then return end
   local officer = ns.IsOfficer()
-  if officer then win.tabs[4]:Show() else win.tabs[4]:Hide(); if currentTab == 4 then currentTab = 1 end end
+  if officer then win.tabs[5]:Show() else win.tabs[5]:Hide(); if currentTab == 5 then currentTab = 1 end end
   for i, page in ipairs(win.pages) do
     if i == currentTab then page:Show(); win.tabs[i].sel:Show() else page:Hide(); win.tabs[i].sel:Hide() end
   end
@@ -668,6 +669,8 @@ function U.Refresh()
   elseif currentTab == 2 then
     RefreshMembers()
   elseif currentTab == 4 then
+    if U.RefreshRaid then U.RefreshRaid() end
+  elseif currentTab == 5 then
     if U.RefreshOfficer then U.RefreshOfficer() end
   else
     win.mine:SetText(MineText())

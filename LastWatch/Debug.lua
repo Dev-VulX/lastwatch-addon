@@ -91,7 +91,7 @@ local FUNCTIONS = {
   "CombatLogGetCurrentEventInfo", "C_CombatLog.GetCurrentEventInfo", "issecretvalue", "GetStatistic", "GetComparisonStatistic",
   "UnitPosition", "C_Map.GetBestMapForUnit", "C_Map.GetPlayerMapPosition", "IsFlying", "UnitOnTaxi", "IsMounted", "IsSwimming",
   "GetNumGroupMembers", "IsInRaid", "GetRaidRosterInfo", "C_PartyInfo.GetLootMethod", "GetLootMethod", "GetMasterLootCandidate",
-  "C_LootHistory.GetItem", "GetLootSlotLink", "IsInInstance", "GetInstanceInfo", "C_EncounterJournal.GetEncounterInfo",
+  "C_LootHistory.GetItem", "GetLootSlotLink", "C_TooltipInfo.GetHyperlink", "C_Item.GetItemInfoInstant", "SendChatMessage", "C_ChatInfo.SendChatMessage", "IsInInstance", "GetInstanceInfo", "C_EncounterJournal.GetEncounterInfo",
   "GetMoney", "GetPVPLifetimeStats", "GetQuestsCompleted", "C_QuestLog.GetAllCompletedQuestIDs", "RequestTimePlayed",
   "CopyToClipboard", "C_AddOns.GetAddOnMetadata", "UnitGUID", "UnitIsInMyGuild", "CheckInteractDistance",
 }

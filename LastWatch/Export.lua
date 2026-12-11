@@ -105,6 +105,25 @@ function E.Build()
     mine = J.Array(ns.Profile.MyCharacters()),   -- the uploader's own characters, for the website upload
     members = roster, crafters = Crafters(inGuild), characters = Characters(inGuild),
   }
+  -- Raid points and past raids (officers' copy), for the website's standings page later.
+  if ns.Raid and ns.IsOfficer() then
+    local d = ns.Raid.DB()
+    local st = {}
+    for main, s in pairs(d.standings) do st[#st + 1] = { name = main, ep = s.ep or 0, gp = s.gp or 100, items = s.items or 0 } end
+    table.sort(st, function(a, b) return (a.ep / math.max(1, a.gp)) > (b.ep / math.max(1, b.gp)) end)
+    local raids = {}
+    for i = 1, math.min(30, #d.history) do
+      local h = d.history[i]
+      local loot = {}
+      for _, l in ipairs(h.loot or {}) do loot[#loot + 1] = { item = l.item, id = l.id, winner = l.winner, bid = l.bid, gp = l.gp } end
+      local people = {}
+      for _, p in ipairs(h.people or {}) do people[#people + 1] = { name = p.name, ep = p.ep, status = p.status } end
+      raids[#raids + 1] = { instance = h.instance, date = Date(h.started), bosses = J.Array(h.bosses or {}), loot = J.Array(loot), people = J.Array(people) }
+    end
+    data.standings = J.Array(st)
+    data.raids = J.Array(raids)
+    data.lastDecay = d.lastDecay
+  end
   return J.Encode(data), #roster, withAddon
 end
 
