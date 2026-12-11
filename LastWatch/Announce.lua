@@ -41,7 +41,7 @@ local DEFAULTS = {
     settleMin = 3,          -- someone who just logged in gets this long before a message goes out for them
     motdHours = 4,          -- message of the day changes this often
     adMin = 30,             -- remind me to post a recruiting ad in public chat this often
-    adChannel = "General",  -- where the ad goes: General, Trade or LookingForGroup
+    adChannels = { General = true, Trade = true, LookingForGroup = false },  -- where the ad goes (every one picked)
     ads = true,
     notes = true, motd = true, calendar = true, welcomes = true, shoutouts = true, privateNotes = false,
   },
@@ -53,6 +53,7 @@ local function DB()
   local a = ns.db.announce
   if not a then a = Copy(DEFAULTS); ns.db.announce = a end
   a.set = a.set or {}
+  if type(a.set.adChannels) ~= "table" then a.set.adChannels = nil end
   for k, v in pairs(DEFAULTS.set) do if a.set[k] == nil then a.set[k] = v end end
   a.messages = a.messages or Copy(DEFAULTS.messages)
   a.order = a.order or Copy(DEFAULTS.order)
@@ -648,30 +649,45 @@ function A.AskAd(msg)
     local prev
     for i, c in ipairs(CHANNELS) do
       local b = U.Button(f, c[2], i == 3 and 130 or 90, function()
-        DB().set.adChannel = c[1]
-        for _, o in ipairs(f.chans) do o:SetAlpha(o.key == c[1] and 1 or 0.55) end
+        local sel = DB().set.adChannels
+        sel[c[1]] = not sel[c[1]]
+        f.Paint()
       end)
       b.key = c[1]
       b:SetPoint("LEFT", prev or where, "RIGHT", prev and 6 or 10, 0)
-      b.tip = "Post the ad in " .. c[2] .. "."
+      b.tip = "Click to turn " .. c[2] .. " on or off. The ad goes to every channel that's lit."
       f.chans[i] = b; prev = b
     end
+    f.Paint = function()
+      local sel = DB().set.adChannels
+      for _, o in ipairs(f.chans) do o:SetAlpha(sel[o.key] and 1 or 0.4) end
+    end
     f.post = U.Button(f, "Post it", 110, function()
-      local chan = DB().set.adChannel or "General"
-      local id = ChannelId(chan)
-      if not id then
-        ns.Print("you're not in the " .. chan .. " channel here." .. (chan == "Trade" and " Trade only works in a capital city." or "") .. " Pick another channel.")
+      local sel, posted, missing = DB().set.adChannels, {}, {}
+      for _, c in ipairs(CHANNELS) do
+        if sel[c[1]] then
+          local id = ChannelId(c[1])
+          if id then
+            local ok, err
+            if C_ChatInfo and C_ChatInfo.SendChatMessage then ok, err = pcall(C_ChatInfo.SendChatMessage, f.text, "CHANNEL", nil, id)
+            else ok, err = pcall(SendChatMessage, f.text, "CHANNEL", nil, id) end
+            ns.Log("announce", (ok and "posted ad in " or "FAILED to post ad in ") .. c[2] .. ": " .. f.text .. (ok and "" or (" (" .. tostring(err) .. ")")))
+            if ok then posted[#posted + 1] = c[2] end
+          else
+            missing[#missing + 1] = c[2]
+          end
+        end
+      end
+      if #posted == 0 then
+        ns.Print("none of the picked channels are available here" .. (#missing > 0 and (" (" .. table.concat(missing, ", ") .. ")") or "") .. ". Trade only works in a capital city.")
         return
       end
-      local ok, err
-      if C_ChatInfo and C_ChatInfo.SendChatMessage then ok, err = pcall(C_ChatInfo.SendChatMessage, f.text, "CHANNEL", nil, id)
-      else ok, err = pcall(SendChatMessage, f.text, "CHANNEL", nil, id) end
-      ns.Log("announce", (ok and "posted ad in " or "FAILED to post ad in ") .. chan .. ": " .. f.text .. (ok and "" or (" (" .. tostring(err) .. ")")))
+      if #missing > 0 then ns.Print("posted in " .. table.concat(posted, " and ") .. ". Skipped " .. table.concat(missing, ", ") .. " (not available here; Trade only works in a capital city).") end
       Mem().lastAd = time()
       f:Hide()
     end)
     f.post:SetPoint("BOTTOMRIGHT", f, "BOTTOM", -62, 16)
-    f.post.tip = "Posts the ad in the channel you picked."
+    f.post.tip = "Posts the ad in every lit channel you're in right now."
     f.later = U.Button(f, "Not now", 110, function() Mem().lastAd = time(); f:Hide() end)
     f.later:SetPoint("LEFT", f.post, "RIGHT", 6, 0)
     f.later.tip = "Asks again later."
@@ -682,8 +698,7 @@ function A.AskAd(msg)
   end
   f.text = msg.text:sub(1, 255)
   f.msg:SetText("|cffd4af37\"|r" .. f.text .. "|cffd4af37\"|r")
-  local cur = DB().set.adChannel or "General"
-  for _, o in ipairs(f.chans) do o:SetAlpha(o.key == cur and 1 or 0.55) end
+  f.Paint()
   f:Show()
 end
 

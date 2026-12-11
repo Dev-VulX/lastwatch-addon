@@ -204,7 +204,7 @@ function U.RefreshOfficer()
       local d = A().DB(); table.insert(d.messages, { id = d.nextId, kind = "ad", on = false, text = "New recruiting ad (switch it on when it's ready)" }); d.nextId = d.nextId + 1; Changed()
     end)
     ctl.advertise = U.Button(content, "Advertise now", 140, function() A().AdvertiseNow() end)
-    ctl.advertise.tip = "Opens the ad box right away: pick General, Trade or Looking for Group and click Post it."
+    ctl.advertise.tip = "Opens the ad box right away. Light up General, Trade and/or Looking for Group, then click Post it."
     ctl.test = U.Button(content, "Test: post every 5 seconds", 220, function()
       if A().Testing() then A().StopTest() else A().StartTest() end
     end)

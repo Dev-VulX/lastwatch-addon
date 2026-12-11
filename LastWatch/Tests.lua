@@ -81,7 +81,7 @@ T.LIST = {
     seen = { "^%[announce%] posted note" }, err = { "notes" } },
   { id = "motd", group = "Announcements", title = "Message of the day", how = "Officers tab: click Set it. The guild message of the day changes.", changed = "1.5.6", officer = true,
     seen = { "^%[announce%] set message of the day" }, err = { "motd" } },
-  { id = "ads", group = "Announcements", title = "Recruiting ads", how = "Officers tab: click Advertise now, pick General, Trade or Looking for Group, click Post it. The ad shows in that channel.", changed = "1.5.12", officer = true },
+  { id = "ads", group = "Announcements", title = "Recruiting ads", how = "Officers tab: click Advertise now, light up General and Trade, click Post it. The ad shows in both (Trade only in a capital city).", changed = "1.5.13", officer = true },
   { id = "calendar", group = "Announcements", title = "Calendar reminders", how = "Put an event on the guild calendar. A reminder goes out ahead of it.", changed = "1.2.0", officer = true,
     seen = { "^%[announce%] posted calendar" }, err = { "calendar" } },
   { id = "welcome", group = "Announcements", title = "Welcome new members", how = "Invite someone. When they're online, they're welcomed once, by name.", changed = "1.5.1", officer = true,
