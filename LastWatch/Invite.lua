@@ -1,6 +1,6 @@
--- Invite on request: when someone whispers you "inv", "invite" or "join", a box pops up with a sound:
--- "Invite them to Last Watch?" One click on Invite sends the guild invite.
--- The game only allows guild invites from a real click, so it can't be fully automatic.
+-- Invite on request: when someone whispers you "inv", "invite" or "join", a box pops up with a sound
+-- and three buttons: Invite to group, Invite to guild, Not now. "Invite" in the world often means a
+-- dungeon group, so you pick. The game only allows invites from a real click.
 local _, ns = ...
 local I = {}
 ns.Invite = I
@@ -16,7 +16,7 @@ local function Wants(text)
   return false
 end
 
-local function CanInvite()
+local function CanGuildInvite_()
   if not IsInGuild() then return false end
   if CanGuildInvite then return CanGuildInvite() and true or false end
   return ns.IsOfficer and ns.IsOfficer() or false
@@ -47,7 +47,7 @@ local function Box()
   local U = ns.UI
   if I.box then return I.box end
   local f = CreateFrame("Frame", "LastWatchInviteAsk", UIParent, U.BT)
-  f:SetSize(360, 132); f:SetPoint("TOP", 0, -260); f:SetFrameStrata("DIALOG")
+  f:SetSize(420, 132); f:SetPoint("TOP", 0, -260); f:SetFrameStrata("DIALOG")
   U.Skin(f, U.NAVY, U.GOLDC, 14)
   f:SetMovable(true); f:EnableMouse(true); f:RegisterForDrag("LeftButton")
   f:SetScript("OnDragStart", f.StartMoving); f:SetScript("OnDragStop", f.StopMovingOrSizing)
@@ -55,20 +55,27 @@ local function Box()
   f.head:SetPoint("TOP", 0, -14)
   f.head:SetTextColor(U.GOLDC[1], U.GOLDC[2], U.GOLDC[3])
   f.msg = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-  f.msg:SetPoint("TOP", 0, -42); f.msg:SetWidth(330); f.msg:SetJustifyH("CENTER")
-  f.yes = U.Button(f, "Invite", 110, function()
+  f.msg:SetPoint("TOP", 0, -42); f.msg:SetWidth(390); f.msg:SetJustifyH("CENTER")
+  local function Send(kind, fn)
     local name = f.who
     f:Hide()
-    if name then
-      local fn = (C_GuildInfo and C_GuildInfo.Invite) or GuildInvite
+    if name and fn then
       local ok, err = pcall(fn, name)
-      ns.Log("invite", (ok and "sent guild invite to " or "FAILED to invite ") .. name .. (ok and "" or (" (" .. tostring(err) .. ")")))
-      if ok then ns.Print("guild invite sent to " .. ns.Short(name) .. ".") end
+      ns.Log("invite", (ok and ("sent " .. kind .. " invite to ") or ("FAILED " .. kind .. " invite to ")) .. name .. (ok and "" or (" (" .. tostring(err) .. ")")))
+      if ok then ns.Print(kind .. " invite sent to " .. ns.Short(name) .. ".") end
     end
     ShowNext()
+  end
+  f.group = U.Button(f, "Invite to group", 128, function()
+    Send("group", (C_PartyInfo and C_PartyInfo.InviteUnit) or InviteUnit)
   end)
-  f.yes:SetPoint("BOTTOMRIGHT", f, "BOTTOM", -4, 16)
-  f.yes.tip = "Sends them a guild invite."
+  f.group:SetPoint("BOTTOMLEFT", 16, 16)
+  f.group.tip = "Invites them to your party, for a dungeon or questing."
+  f.yes = U.Button(f, "Invite to guild", 128, function()
+    Send("guild", (C_GuildInfo and C_GuildInfo.Invite) or GuildInvite)
+  end)
+  f.yes:SetPoint("LEFT", f.group, "RIGHT", 8, 0)
+  f.yes.tip = "Sends them a Last Watch guild invite."
   f.no = U.Button(f, "Not now", 110, function()
     if f.who then ns.Log("invite", "skipped invite for " .. f.who) end
     f:Hide(); ShowNext()
@@ -85,7 +92,9 @@ ShowNext = function()
   if f:IsShown() then return end
   local nxt = table.remove(queue, 1)
   if not nxt then return end
-  if InGuild(nxt.name) then return ShowNext() end
+  -- Guild invite only for people outside Last Watch, and only if your rank can invite.
+  local guildOk = CanGuildInvite_() and not InGuild(nxt.name)
+  if guildOk then f.yes:Enable(); f.yes:SetAlpha(1) else f.yes:Disable(); f.yes:SetAlpha(0.4) end
   f.who = nxt.name
   f.head:SetText("Invite " .. ns.Short(nxt.name) .. "?")
   f.msg:SetText("|cffaaaaaaThey whispered:|r \"" .. ns.Clean(nxt.text):sub(1, 80) .. "\"")
@@ -95,8 +104,6 @@ end
 
 ns.On("CHAT_MSG_WHISPER", function(text, sender)
   if not sender or sender == "" or not Wants(text) then return end
-  if not CanInvite() then return end
-  if InGuild(sender) then return end
   if asked[sender] and GetTime() - asked[sender] < 60 then return end  -- same person twice in a minute
   asked[sender] = GetTime()
   ns.Log("invite", sender .. " asked for an invite: " .. ns.Clean(text):sub(1, 80))
