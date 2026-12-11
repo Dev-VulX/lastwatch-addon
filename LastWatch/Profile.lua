@@ -349,7 +349,43 @@ end)
 -- Once we know our full name, move what was saved under the first name alone.
 ns.OnRename(function(old, new)
   local m = ns.db.members
-  if m[old] then
+  if m[old] and m[new] then
+    -- Both exist: the full-name record holds everything from earlier sessions (recipes, stats).
+    -- Fold in what this session gathered under the first name, without losing anything.
+    local o, r = m[old], m[new]
+    for _, k in ipairs({ "class", "className", "race", "level", "addon", "main", "gear", "gearInfo", "ready", "t" }) do
+      if o[k] ~= nil then r[k] = o[k] end
+    end
+    r.profs = r.profs or {}
+    for name, p in pairs(o.profs or {}) do
+      local keep = r.profs[name]
+      if keep and keep.recipes and next(keep.recipes) and not (p.recipes and next(p.recipes)) then
+        keep.skill, keep.max = p.skill, p.max
+      else
+        r.profs[name] = p
+      end
+    end
+    if o.stats then
+      if not r.stats then r.stats = o.stats else
+        local a, b = r.stats, o.stats
+        local LATEST = { played = true, quests = true, hk = true }
+        local FIRST = { since = true, levelStart = true, hkStart = true, questsStart = true, epicBase = true }
+        for k, v in pairs(b) do
+          if type(v) == "number" then
+            if LATEST[k] then a[k] = v
+            elseif FIRST[k] then a[k] = a[k] and math.min(a[k], v) or v
+            elseif k == "lastEpicAt" or k == "fullEpic" then a[k] = a[k] or v
+            else a[k] = (a[k] or 0) + v end
+          elseif type(v) == "table" and (k == "mobTypes" or k == "deaths" or k == "miles") then
+            a[k] = a[k] or {}
+            for kk, vv in pairs(v) do if type(vv) == "number" then a[k][kk] = (a[k][kk] or 0) + vv end end
+          elseif a[k] == nil then a[k] = v end
+        end
+      end
+    end
+    m[old] = nil
+    r.name = new
+  elseif m[old] then
     m[new] = m[old]; m[old] = nil
     m[new].name = new
   end
