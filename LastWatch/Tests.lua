@@ -82,6 +82,7 @@ T.LIST = {
   { id = "motd", group = "Announcements", title = "Message of the day", how = "Officers tab: click Set it. The guild message of the day changes.", changed = "1.5.6", officer = true,
     seen = { "^%[announce%] set message of the day" }, err = { "motd" } },
   { id = "ads", group = "Announcements", title = "Recruiting ads", how = "In a city, Officers tab: click Advertise now and Post it. General gets the ad, Trade 5 minutes later, Guild Recruitment 5 minutes after that, then a 30-minute break. With two officers on, each channel gets it only once (each city's General counts on its own).", changed = "1.5.16", officer = true },
+  { id = "invite", group = "Announcements", title = "Invite on whisper", how = "Have someone outside the guild whisper you \"inv\". A box pops up with a sound; click Invite and they get a guild invite.", changed = "1.5.17", officer = true },
   { id = "calendar", group = "Announcements", title = "Calendar reminders", how = "Put an event on the guild calendar. A reminder goes out ahead of it.", changed = "1.2.0", officer = true,
     seen = { "^%[announce%] posted calendar" }, err = { "calendar" } },
   { id = "welcome", group = "Announcements", title = "Welcome new members", how = "Invite someone. When they're online, they're welcomed once, by name.", changed = "1.5.1", officer = true,
