@@ -178,11 +178,16 @@ end
 ---------------------------------------------------------------------------
 ns.OnReady(function()
   S()
-  local probe = CreateFrame("Frame")
-  local ok, err = pcall(probe.RegisterEvent, probe, "COMBAT_LOG_EVENT_UNFILTERED")
-  if ok then
-    probe:SetScript("OnEvent", function() ns.Safe("combat log", OnCombatLog) end)
-    clogWorks = true
+  -- WoW Forever doesn't let add-ons read the combat log: even asking for it pops up the
+  -- "blocked from an action" window. Only listen when the game has the combat log functions.
+  local ok, err = false, "the game doesn't let add-ons read the combat log"
+  if CombatLogGetCurrentEventInfo or (C_CombatLog and C_CombatLog.GetCurrentEventInfo) then
+    local probe = CreateFrame("Frame")
+    ok = pcall(probe.RegisterEvent, probe, "COMBAT_LOG_EVENT_UNFILTERED")
+    if ok then
+      probe:SetScript("OnEvent", function() ns.Safe("combat log", OnCombatLog) end)
+      clogWorks = true
+    end
   end
   Source("combat log (kills, death causes)", ok, err)
   if not ok then
