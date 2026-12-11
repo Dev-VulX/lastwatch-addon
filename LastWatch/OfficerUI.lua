@@ -198,9 +198,21 @@ function U.RefreshOfficer()
       end
     end)
     ctl.postNow.tip = "Posts the note that's been waiting longest, right now, skipping the timers. Handy for testing."
+    ctl.test = U.Button(content, "Test: post every 5 seconds", 220, function()
+      if A().Testing() then A().StopTest() else A().StartTest() end
+    end)
+    ctl.test.tip = "Posts your switched-on notes to guild chat every 5 seconds so you can watch it work. Click again to stop (it also stops by itself after 2 minutes). Your real timers aren't changed."
+    ctl.testNote = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   end
   Place(ctl.addNote, 0, 0); ctl.addMotd:ClearAllPoints(); ctl.addMotd:SetPoint("LEFT", ctl.addNote, "RIGHT", 8, 0)
   ctl.postNow:ClearAllPoints(); ctl.postNow:SetPoint("LEFT", ctl.addMotd, "RIGHT", 8, 0)
+  y = y - 34
+  local testing = A().Testing()
+  if ctl.test.label then ctl.test.label:SetText(testing and "Stop test" or "Test: post every 5 seconds")
+  elseif ctl.test.SetText then ctl.test:SetText(testing and "Stop test" or "Test: post every 5 seconds") end
+  Place(ctl.test, 0, 0)
+  ctl.testNote:ClearAllPoints(); ctl.testNote:SetPoint("LEFT", ctl.test, "RIGHT", 10, 0)
+  ctl.testNote:SetText(testing and "|cffff8040Testing: a note every 5 seconds|r" or (GREY .. "Real timers stay as they are.|r"))
   y = y - 40
 
   -- Switches

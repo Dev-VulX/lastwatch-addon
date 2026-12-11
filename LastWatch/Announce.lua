@@ -176,6 +176,41 @@ function A.Post(text, kind, msgId, names)
   return true
 end
 
+-- Test mode: post the switched-on notes to guild chat every 5 seconds, one after another,
+-- until it's stopped (or 2 minutes pass). It skips every timer and doesn't touch the real
+-- timers, seen counts or the other officers' add-ons, so stopping it leaves everything as it was.
+local TEST_EVERY, TEST_LIMIT = 5, 120
+local testTicker, testStarted, testIndex = nil, 0, 0
+function A.Testing() return testTicker ~= nil end
+function A.StopTest(why)
+  if not testTicker then return end
+  testTicker:Cancel(); testTicker = nil
+  ns.Log("announce", "test mode stopped (" .. (why or "button") .. ")")
+  ns.Print("test posting stopped. Normal timers are back in charge.")
+  if ns.UI and ns.UI.RefreshOfficer then ns.UI.RefreshOfficer() end
+end
+function A.StartTest()
+  if testTicker then return end
+  local notes = {}
+  for _, msg in ipairs(DB().messages) do if msg.on and msg.kind == "note" and msg.text and msg.text ~= "" then notes[#notes + 1] = msg end end
+  if #notes == 0 then ns.Print("no notes are switched on, so there's nothing to test with."); return end
+  testStarted, testIndex = GetTime(), 0
+  local function Fire()
+    if GetTime() - testStarted > TEST_LIMIT then A.StopTest("2 minutes passed"); return end
+    local list = {}
+    for _, msg in ipairs(DB().messages) do if msg.on and msg.kind == "note" and msg.text and msg.text ~= "" then list[#list + 1] = msg end end
+    if #list == 0 then A.StopTest("no notes left switched on"); return end
+    testIndex = (testIndex % #list) + 1
+    local ok, err = Chat(list[testIndex].text)
+    ns.Log("announce", (ok and "TEST posted: " or "TEST FAILED to post: ") .. list[testIndex].text .. (ok and "" or (" (" .. tostring(err) .. ")")))
+  end
+  ns.Log("announce", "test mode started: a note every " .. TEST_EVERY .. " seconds")
+  ns.Print("test posting started: a note goes to guild chat every 5 seconds. Click Stop test to end it.")
+  Fire()
+  testTicker = C_Timer.NewTicker(TEST_EVERY, ns.Guard("announce test", Fire))
+  if ns.UI and ns.UI.RefreshOfficer then ns.UI.RefreshOfficer() end
+end
+
 -- Members with the add-on can get notes as a private pop-up instead of guild chat.
 local toast
 local function ShowToast(text)
