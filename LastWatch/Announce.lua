@@ -265,12 +265,49 @@ local function TryMotd()
   local list = {}
   for _, msg in ipairs(DB().messages) do if msg.on and msg.kind == "motd" and msg.text ~= "" then list[#list + 1] = msg end end
   if #list == 0 then return end
-  m.motdIndex = (m.motdIndex % #list) + 1
-  local text = list[m.motdIndex].text:sub(1, 128)
-  local ok, err = SetMotd(text)
-  ns.Log("announce", (ok and "set message of the day: " or "FAILED to set message of the day: ") .. text .. (ok and "" or (" (" .. tostring(err) .. ")")))
-  m.lastMotd = time()
-  Shout("motd", list[m.motdIndex].id)
+  if A.motdAsk and A.motdAsk:IsShown() then return end
+  local nextIndex = (m.motdIndex % #list) + 1
+  local msg = list[nextIndex]
+  -- WoW Forever only lets the message of the day change from a real click, so ask instead of setting it.
+  A.AskMotd(msg.text:sub(1, 128), function()
+    m.motdIndex = nextIndex
+    local ok, err = SetMotd(msg.text:sub(1, 128))
+    ns.Log("announce", (ok and "set message of the day: " or "FAILED to set message of the day: ") .. msg.text .. (ok and "" or (" (" .. tostring(err) .. ")")))
+    m.lastMotd = time()
+    Shout("motd", msg.id)
+  end, function()
+    m.lastMotd = time()
+    ns.Log("announce", "message of the day skipped for now")
+  end)
+end
+
+-- A small gold-edged box: "Time for a new message of the day" with Set it / Not now.
+function A.AskMotd(text, onYes, onNo)
+  local U = ns.UI
+  if not (U and U.Button and U.Skin) then return end
+  local f = A.motdAsk
+  if not f then
+    f = CreateFrame("Frame", "LastWatchMotdAsk", UIParent, U.BT)
+    f:SetSize(380, 150); f:SetPoint("TOP", 0, -120); f:SetFrameStrata("DIALOG")
+    U.Skin(f, U.NAVY, U.GOLDC, 14)
+    f:SetMovable(true); f:EnableMouse(true); f:RegisterForDrag("LeftButton")
+    f:SetScript("OnDragStart", f.StartMoving); f:SetScript("OnDragStop", f.StopMovingOrSizing)
+    local h = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    h:SetPoint("TOP", 0, -16); h:SetText("Last Watch: new message of the day?")
+    h:SetTextColor(U.GOLDC[1], U.GOLDC[2], U.GOLDC[3])
+    f.msg = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    f.msg:SetPoint("TOP", 0, -46); f.msg:SetWidth(340); f.msg:SetJustifyH("CENTER")
+    f.yes = U.Button(f, "Set it", 120, function() f:Hide(); if f.onYes then f.onYes() end end)
+    f.yes:SetPoint("BOTTOMRIGHT", f, "BOTTOM", -6, 16)
+    f.yes.tip = "Sets the guild message of the day to this text."
+    f.no = U.Button(f, "Not now", 120, function() f:Hide(); if f.onNo then f.onNo() end end)
+    f.no:SetPoint("BOTTOMLEFT", f, "BOTTOM", 6, 16)
+    f.no.tip = "Leaves it as it is. It'll ask again later."
+    A.motdAsk = f
+  end
+  f.msg:SetText("|cffd4af37\"|r" .. text .. "|cffd4af37\"|r")
+  f.onYes, f.onNo = onYes, onNo
+  f:Show()
 end
 
 ---------------------------------------------------------------------------
