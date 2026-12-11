@@ -1,0 +1,31 @@
+name: Package add-on
+# Every push to main builds LastWatch.zip with the LastWatch folder at the top,
+# so people can unzip it straight into Interface\AddOns, and attaches it to a release.
+on:
+  push:
+    branches: [main]
+    paths: ['LastWatch/**', '.github/workflows/release.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the zip
+        run: |
+          VERSION=$(grep -m1 '^## Version:' LastWatch/LastWatch.toc | sed 's/## Version: *//' | tr -d '\r')
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          zip -qr LastWatch.zip LastWatch -x '*.DS_Store'
+          unzip -l LastWatch.zip | head -5
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v$VERSION"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" LastWatch.zip --clobber
+          else
+            gh release create "$TAG" LastWatch.zip --title "Last Watch $VERSION" --notes "Unzip straight into World of Warcraft\\_forever_\\Interface\\AddOns." --latest
+          fi
