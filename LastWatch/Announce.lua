@@ -552,7 +552,7 @@ ns.Comm.On("X", function(sender, payload)
   local m = Mem()
   m.lastAny = time()
   -- Another officer already cheered these people: never do it twice.
-  for n in tostring(names or ""):gmatch("[^,]+") do
+  for n in tostring(kind == "ad" and "" or names or ""):gmatch("[^,]+") do
     if kind == "calendar" then m.reminded[n] = true end
     m.cheered[n .. ":" .. kind] = time()
     if kind == "welcome" then m.welcomed[n] = true end
@@ -566,12 +566,16 @@ ns.Comm.On("X", function(sender, payload)
     local i = tonumber(id)
     local c = i and A.Channels and A.Channels[i]
     if c then
-      A.MarkPosted(c.key, sender)
-      ns.Log("announce", sender .. " posted the ad in " .. c.label .. ", so you skip it for now")
+      local key = A.KeyFor(i, names)
+      A.MarkPosted(key, sender)
+      local where = (c.key == "General" and names ~= "") and names or c.label
+      ns.Log("announce", sender .. " posted the ad in " .. where .. ", so you skip it for now")
       -- Your box for the same channel is open: close it, someone beat you to it.
-      if A.adAsk and A.adAsk:IsShown() and A.adAsk.step == i then
+      local mine = A.adAsk and A.adAsk:IsShown() and A.adAsk.step == i
+      if mine then local _, n = A.ChannelIdFor(i); mine = A.KeyFor(i, n) == key end
+      if mine then
         A.adAsk:Hide()
-        ns.Print(ns.Short(sender) .. " just posted the ad in " .. c.label .. ", so you don't need to.")
+        ns.Print(ns.Short(sender) .. " just posted the ad in " .. where .. ", so you don't need to.")
         A.AdSkipped()
       end
     end
@@ -685,7 +689,17 @@ local function MarkPosted(key, who)
   m.adBy = m.adBy or {}
   m.adBy[key] = who
 end
-local function Usable(i) return ChannelId(CHANNELS[i]) and not Recent(CHANNELS[i].key) end
+-- General is a different channel in every zone ("General - Stormwind City", "General - Ironforge"),
+-- so each zone's General gets its own timer. Trade and Guild Recruitment are shared by all cities.
+local function KeyFor(i, chanName)
+  local c = CHANNELS[i]
+  if c.key == "General" then return "General:" .. tostring(chanName or ""):lower() end
+  return c.key
+end
+local function Usable(i)
+  local id, name = ChannelId(CHANNELS[i])
+  return id and not Recent(KeyFor(i, name))
+end
 
 local function NextStep(i)
   while i <= #CHANNELS do
@@ -732,7 +746,7 @@ function A.AskAd(step)
       local rr = Mem().adRound
       if not rr then f:Hide(); return end
       local cc = CHANNELS[f.step]
-      local id = ChannelId(cc)
+      local id, chanName = ChannelId(cc)
       if not id then
         ns.Print("you're not in " .. cc.label .. " here anymore, so it was skipped.")
       else
@@ -741,8 +755,9 @@ function A.AskAd(step)
         else ok, err = pcall(SendChatMessage, rr.text, "CHANNEL", nil, id) end
         ns.Log("announce", (ok and "posted ad in " or "FAILED to post ad in ") .. cc.label .. ": " .. rr.text .. (ok and "" or (" (" .. tostring(err) .. ")")))
         if ok then
-          MarkPosted(cc.key, ns.Me())
-          ns.Comm.Send("X", "ad:" .. f.step .. ":", "GUILD")  -- tell the other officers so they skip this channel
+          local key = KeyFor(f.step, chanName)
+          MarkPosted(key, ns.Me())
+          ns.Comm.Send("X", "ad:" .. f.step .. ":" .. tostring(chanName or ""):gsub(",", ""), "GUILD")  -- tell the other officers so they skip this channel
         end
       end
       f:Hide()
@@ -811,6 +826,8 @@ A.TryAd = TryAd
 A.AdSkipped = function() Advance() end
 A.Channels = CHANNELS
 A.MarkPosted = MarkPosted
+A.KeyFor = KeyFor
+A.ChannelIdFor = function(i) return ChannelId(CHANNELS[i]) end
 
 ---------------------------------------------------------------------------
 -- The loop
