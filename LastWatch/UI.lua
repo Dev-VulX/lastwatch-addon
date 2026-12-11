@@ -439,6 +439,10 @@ local function MakeWindow()
   dbg.alert:SetSize(10, 10); dbg.alert:SetPoint("TOPRIGHT", -3, -3)
   dbg.alert:SetColorTexture(0.9, 0.2, 0.2, 1)
   f.dbg = dbg
+  local tst = Button(f, "Tests", 76, function() if ns.Tests then ns.Tests.Show() end end)
+  tst:SetPoint("RIGHT", dbg, "LEFT", -6, 0)
+  tst.tip = "The test checklist: every feature, whether it's been tried, and whether it worked."
+  f.tst = tst
 
   -- Tabs
   f.tabs, f.pages = {}, {}

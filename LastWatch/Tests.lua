@@ -1,0 +1,417 @@
+-- Last Watch: the test checklist.
+-- Every feature of the add-on, what to do to try it, and whether it has been tried.
+-- It keeps itself up to date:
+--   * When a feature does its job, the add-on's own activity log shows it, and the checklist marks it
+--     "Seen working" by itself, with the date and the version.
+--   * When a feature hits an error, it's marked "Error" with the error text.
+--   * You can mark anything Works or Broken yourself (Broken keeps the last few log lines with it).
+--   * When a newer version changes a feature that was already tested, it goes back to "Retest".
+-- Results are saved in LastWatch.lua with everything else, and show in the Debug report,
+-- so one file tells Claude exactly what has been tested and what hasn't.
+
+local _, ns = ...
+local T = {}
+ns.Tests = T
+
+-- Each test: id, group, what it is, what to do, the version that last changed it,
+-- log lines that prove it worked (Lua patterns on "[category] text"), and errors that count against it.
+-- officer = true: only officers can try it.
+T.LIST = {
+  -- Getting started
+  { id = "load", group = "Getting started", title = "The add-on loads", how = "Log in. Chat says \"Last Watch: loaded.\"", changed = "1.0.0",
+    seen = { "^%[login%] version" }, err = { "startup" } },
+  { id = "minimap", group = "Getting started", title = "Minimap shield opens the window", how = "Click the shield by the minimap. The window opens every time, with either mouse button.", changed = "1.0.19",
+    seen = { "^%[minimap%] .* click: window was closed, now open" } },
+  { id = "fullname", group = "Getting started", title = "Knows your full name", how = "Log in while in the guild. The window shows your full name (with surname).", changed = "1.0.10",
+    seen = { "^%[name%] full name is" } },
+  { id = "tests", group = "Getting started", title = "This checklist", how = "Open it from the Tests button in the window, or type /lw tests.", changed = "1.5.10" },
+
+  -- Your character
+  { id = "mychar", group = "Your character", title = "My character tab", how = "Open My character. Your level, gear and professions are right.", changed = "1.0.17" },
+  { id = "recipes", group = "Your character", title = "Recipes are saved", how = "Open each profession window once. My character lists the recipes.", changed = "1.5.0",
+    seen = { "^%[recipes%] .*recipe ids from the game, %d+ learned" }, err = { "recipe", "Profession", "TRADE_SKILL" } },
+  { id = "materials", group = "Your character", title = "Recipe materials", how = "Open a profession window. The website's Crafters page shows what each recipe needs after your next upload.", changed = "1.5.0" },
+  { id = "main", group = "Your character", title = "Main and alts", how = "Type /lw main on your main. Your alts show \"alt of\" your main in Members.", changed = "1.0.0" },
+  { id = "stats", group = "Your character", title = "Stats counting", how = "Play a while: kill things, travel, die once. My character shows the counts going up.", changed = "1.4.3",
+    seen = { "^%[stats%] .* working" }, err = { "stats", "combat log", "potion" } },
+  { id = "epics", group = "Your character", title = "Epic loot noticed", how = "Win an epic. The add-on notes it (and cheers, if shout-outs are on).", changed = "1.1.0",
+    seen = { "^%[stats%] won an epic" } },
+
+  -- The guild
+  { id = "crafter", group = "The guild", title = "Find a crafter", how = "On Find a crafter, type part of an item name. It lists who can make it.", changed = "1.0.0" },
+  { id = "members", group = "The guild", title = "Members tab", how = "Open Members and click a name. Their gear and professions show.", changed = "1.0.9" },
+  { id = "compare", group = "The guild", title = "Compare with me", how = "In Members, pick someone and click Compare with me.", changed = "1.1.0" },
+  { id = "inspect", group = "The guild", title = "Quiet inspect", how = "Stand near a guildie who doesn't have the add-on. Their gear gets saved by itself.", changed = "1.0.15",
+    seen = { "^%[inspect%] saved %d+ items" }, err = { "inspect", "INSPECT" } },
+  { id = "syncsend", group = "The guild", title = "Share with guild (send)", how = "Click Share with guild.", changed = "1.0.0",
+    seen = { "^%[sync%] sent your character data" }, err = { "sync" } },
+  { id = "syncget", group = "The guild", title = "Share with guild (receive)", how = "Have a guildie with the add-on click Share with guild. You get their data.", changed = "1.0.0",
+    seen = { "^%[sync%] got character data from" } },
+
+  -- The website
+  { id = "autosave", group = "The website", title = "Website copy kept fresh", how = "Just play. Every 5 minutes and when the roster changes, the website copy is saved.", changed = "1.5.2",
+    seen = { "^%[upload%] .*saved website copy" }, err = { "upload" } },
+  { id = "exportfile", group = "The website", title = "Export to file", how = "Click Export to file. The game reloads and the file is ready.", changed = "1.5.3",
+    seen = { "^%[upload%] save button: saved website copy" } },
+  { id = "exportwin", group = "The website", title = "Website export window", how = "Click Website export. The text is already selected; Ctrl+C copies it.", changed = "1.5.4" },
+  { id = "upload", group = "The website", title = "Upload on the website", how = "On lastwatch.gg, Member Hall > Upload add-on file, pick LastWatch.lua. Roster and Crafters update.", changed = "1.5.3" },
+  { id = "wowup", group = "The website", title = "WowUp updates", how = "Install from github.com/Dev-VulX/lastwatch-addon in WowUp. It sees new versions.", changed = "1.5.5" },
+
+  -- Raids
+  { id = "raidtab", group = "Raids", title = "Raid tab", how = "Open the Raid tab. Your EP, GP and priority show.", changed = "1.3.0" },
+  { id = "late", group = "Raids", title = "Running late", how = "On the Raid tab, click the running late button. Officers get told.", changed = "1.3.0",
+    seen = { "^%[raid%] told officers I'll be late" } },
+  { id = "bid", group = "Raids", title = "Bidding on loot", how = "In a raid, bid MS or OS on an item from the Raid tab.", changed = "1.3.0",
+    seen = { "^%[raid%] bid:" } },
+  { id = "raidstart", group = "Raids", title = "Raid tracking starts", how = "Officer: start a raid in the Raid tab when the group forms.", changed = "1.3.0", officer = true,
+    seen = { "^%[raid%] raid started" }, err = { "raid" } },
+  { id = "ontime", group = "Raids", title = "On-time points", how = "At the first pull, everyone there gets on-time EP.", changed = "1.3.0", officer = true,
+    seen = { "^%[raid%] on%-time check done" } },
+  { id = "bosskill", group = "Raids", title = "Boss kill points", how = "Kill a boss. Everyone present gets its EP.", changed = "1.3.0", officer = true,
+    seen = { "^%[raid%] kill:" }, err = { "kill", "pull" } },
+  { id = "raidend", group = "Raids", title = "Raid ends and saves", how = "Officer: end the raid. Attendance and loot are saved.", changed = "1.3.0", officer = true,
+    seen = { "^%[raid%] raid ended" } },
+  { id = "standshare", group = "Raids", title = "Standings shared", how = "Two officers online: standings match on both.", changed = "1.3.0", officer = true,
+    seen = { "^%[raid%] got standings revision" } },
+
+  -- Announcements (officers)
+  { id = "notetest", group = "Announcements", title = "Test button", how = "Officers tab: click Test. A note goes to guild chat every 5 seconds until you stop it.", changed = "1.5.9", officer = true,
+    seen = { "^%[announce%] TEST posted" } },
+  { id = "notes", group = "Announcements", title = "Rotating notes", how = "Leave it running. A note goes to guild chat about once an hour at most.", changed = "1.2.0", officer = true,
+    seen = { "^%[announce%] posted note" }, err = { "notes" } },
+  { id = "motd", group = "Announcements", title = "Message of the day", how = "Officers tab: click Set it. The guild message of the day changes.", changed = "1.5.6", officer = true,
+    seen = { "^%[announce%] set message of the day" }, err = { "motd" } },
+  { id = "calendar", group = "Announcements", title = "Calendar reminders", how = "Put an event on the guild calendar. A reminder goes out ahead of it.", changed = "1.2.0", officer = true,
+    seen = { "^%[announce%] posted calendar" }, err = { "calendar" } },
+  { id = "welcome", group = "Announcements", title = "Welcome new members", how = "Invite someone. When they're online, they're welcomed once, by name.", changed = "1.5.1", officer = true,
+    seen = { "^%[announce%] posted welcome", "^%[announce%] whispered welcome kit" }, err = { "welcomes" } },
+  { id = "shoutouts", group = "Announcements", title = "Shout-outs", how = "Someone hits 60, an anniversary or an epic. One cheer goes out.", changed = "1.2.0", officer = true,
+    seen = { "^%[announce%] posted sixty", "^%[announce%] posted anniversary", "^%[announce%] posted epic" }, err = { "cheers" } },
+  { id = "handoff", group = "Announcements", title = "Only one poster", how = "Two officers online: only one of you posts. Log off; the other takes over.", changed = "1.2.0", officer = true },
+  { id = "annshare", group = "Announcements", title = "Settings shared", how = "Change a note on one officer. Another officer's add-on gets it.", changed = "1.2.0", officer = true,
+    seen = { "^%[announce%] got settings revision" } },
+
+  -- Officer suite
+  { id = "roster", group = "Officer suite", title = "Roster manager", how = "Officers tab: search and filter the roster by rank, class, level and last online.", changed = "1.4.0", officer = true },
+  { id = "ranks", group = "Officer suite", title = "Promote and demote", how = "Click Promote or Demote. The game's guild window opens on top.", changed = "1.5.8", officer = true,
+    seen = { "^%[officer%] rank change for" } },
+  { id = "joinlog", group = "Officer suite", title = "Join and leave log", how = "Someone joins, leaves or changes rank. It shows in the log.", changed = "1.4.0", officer = true,
+    seen = { "^%[officer%] join:", "^%[officer%] leave:", "^%[officer%] promote:", "^%[officer%] demote:" } },
+  { id = "donations", group = "Officer suite", title = "Donations", how = "A guildie trades you gold or items. It's recorded as a donation.", changed = "1.4.0", officer = true,
+    seen = { "^%[officer%] donation recorded" } },
+  { id = "offshare", group = "Officer suite", title = "Officer data shared", how = "Two officers online: notes and logs reach both.", changed = "1.4.0", officer = true,
+    seen = { "^%[officer%] officer data from" }, err = { "officer merge" } },
+  { id = "digest", group = "Officer suite", title = "Officer digest", how = "Log in as an officer. A short list of what needs attention shows in chat.", changed = "1.4.0", officer = true,
+    seen = { "^%[officer%] digest" }, err = { "digest" } },
+  { id = "nudge", group = "Officer suite", title = "Add-on nudge", how = "Officers tab: nudge someone with an old version. They get a whisper.", changed = "1.4.0", officer = true,
+    seen = { "^%[officer%] nudged" } },
+  { id = "trials", group = "Officer suite", title = "Trials and rank helper", how = "Officers tab: trials show their review date; the rank helper suggests who's ready.", changed = "1.4.0", officer = true },
+}
+
+local byId = {}
+for i, t in ipairs(T.LIST) do t.order = i; byId[t.id] = t end
+
+---------------------------------------------------------------------------
+-- Versions: "1.5.10" is newer than "1.5.9"
+---------------------------------------------------------------------------
+local function Ver(v)
+  local a, b, c = tostring(v or "0"):match("^(%d+)%.?(%d*)%.?(%d*)")
+  return { tonumber(a) or 0, tonumber(b) or 0, tonumber(c) or 0 }
+end
+function T.Older(v1, v2) -- is v1 older than v2?
+  local a, b = Ver(v1), Ver(v2)
+  for i = 1, 3 do if a[i] ~= b[i] then return a[i] < b[i] end end
+  return false
+end
+
+---------------------------------------------------------------------------
+-- Saved results: LastWatchDB.tests[id] = { status, when, ver, who, auto, note }
+--   status: "works", "seen", "broken", "error"
+---------------------------------------------------------------------------
+local function Store()
+  ns.db.tests = ns.db.tests or {}
+  return ns.db.tests
+end
+
+local function RecentLog(n)
+  local log = (ns.db.debug and ns.db.debug.log) or {}
+  local out = {}
+  for i = math.max(1, #log - (n or 6) + 1), #log do out[#out + 1] = log[i] end
+  return table.concat(out, "\n")
+end
+
+local function Set(id, status, note)
+  local t = byId[id]
+  if not t or not ns.db then return end
+  local s = Store()
+  local r = s[id]
+  -- Automatic results never overwrite your own Works or Broken for the same version.
+  if (status == "seen") and r and (r.status == "works" or r.status == "broken") and not T.Older(r.ver, ns.VERSION) then return end
+  if status == "seen" and r and r.status == "seen" and r.ver == ns.VERSION then r.count = (r.count or 1) + 1; r.last = date("%Y-%m-%d %H:%M"); return end
+  s[id] = { status = status, when = date("%Y-%m-%d %H:%M"), ver = ns.VERSION, who = ns.Me and ns.Me() or UnitName("player"),
+            auto = (status == "seen" or status == "error") or nil, note = note, count = 1 }
+  if T.Refresh then T.Refresh() end
+end
+T.Set = Set
+
+-- What a test's state is right now, for showing.
+function T.State(t)
+  local r = Store()[t.id]
+  if not r then return "untested" end
+  if T.Older(r.ver, t.changed) then return "retest", r end
+  return r.status, r
+end
+
+local LABEL = {
+  untested = { "Not tested", 0.62, 0.62, 0.62 },
+  retest = { "Retest", 1.0, 0.72, 0.25 },
+  seen = { "Seen working", 0.45, 0.85, 0.45 },
+  works = { "Works", 0.30, 1.0, 0.30 },
+  broken = { "Broken", 1.0, 0.35, 0.35 },
+  error = { "Error", 1.0, 0.35, 0.35 },
+}
+T.LABEL = LABEL
+
+---------------------------------------------------------------------------
+-- Watching the add-on's own log and errors
+---------------------------------------------------------------------------
+local function Watch(line)
+  for _, t in ipairs(T.LIST) do
+    if t.seen then
+      for _, pat in ipairs(t.seen) do
+        if line:find(pat) then Set(t.id, "seen"); break end
+      end
+    end
+  end
+end
+
+local function WatchError(where, text)
+  local hay = tostring(where) .. " " .. tostring(text)
+  for _, t in ipairs(T.LIST) do
+    if t.err then
+      for _, key in ipairs(t.err) do
+        if hay:find(key, 1, true) then Set(t.id, "error", (tostring(where) .. ": " .. tostring(text)):sub(1, 300)); break end
+      end
+    end
+  end
+end
+
+-- Wrap the debugger's log and error functions (they're defined in Debug.lua, which loads first).
+do
+  local log, logError = ns.Log, ns.LogError
+  if log then
+    ns.Log = function(cat, ...)
+      log(cat, ...)
+      if not ns.db then return end
+      local parts = {}
+      for i = 1, select("#", ...) do parts[#parts + 1] = tostring((select(i, ...))) end
+      pcall(Watch, "[" .. tostring(cat) .. "] " .. table.concat(parts, " "))
+    end
+  end
+  if logError then
+    ns.LogError = function(where, err)
+      logError(where, err)
+      if ns.db then pcall(WatchError, where, err) end
+    end
+  end
+end
+
+---------------------------------------------------------------------------
+-- Counts and the report
+---------------------------------------------------------------------------
+function T.Counts()
+  local c = { untested = 0, retest = 0, seen = 0, works = 0, broken = 0, error = 0 }
+  for _, t in ipairs(T.LIST) do local s = T.State(t); c[s] = (c[s] or 0) + 1 end
+  return c
+end
+
+function T.Report()
+  local out = {}
+  local c = T.Counts()
+  out[#out + 1] = "TESTS (" .. (c.works + c.seen) .. " working, " .. (c.broken + c.error) .. " broken, " .. c.retest .. " to retest, " .. c.untested .. " not tested)"
+  local group
+  for _, t in ipairs(T.LIST) do
+    if t.group ~= group then group = t.group; out[#out + 1] = "  " .. group end
+    local s, r = T.State(t)
+    local line = "    [" .. LABEL[s][1] .. "] " .. t.title .. " (changed " .. t.changed .. ")"
+    if r then line = line .. " - " .. r.when .. " on " .. tostring(r.ver) .. (r.count and r.count > 1 and (", seen " .. r.count .. "x") or "") .. (r.who and (", " .. r.who) or "") end
+    out[#out + 1] = line
+    if r and r.note and (s == "broken" or s == "error") then out[#out + 1] = "      " .. tostring(r.note):gsub("\n", "\n      ") end
+  end
+  return table.concat(out, "\n")
+end
+
+-- Add the checklist to the Debug report, so the saved file and Select all carry it.
+ns.OnReady(function()
+  local D = ns.DebugLog
+  if D and D.Report and not D.testsAdded then
+    local base = D.Report
+    D.Report = function() return base() .. "\n\n" .. T.Report() end
+    D.testsAdded = true
+  end
+  Set("tests", "seen")
+end)
+
+---------------------------------------------------------------------------
+-- The checklist window
+---------------------------------------------------------------------------
+local FILTERS = { { "all", "Showing: everything" }, { "todo", "Showing: still to test" }, { "bad", "Showing: broken" }, { "done", "Showing: working" } }
+local filter = 1
+local win
+
+local function Wanted(t)
+  local s = T.State(t)
+  local f = FILTERS[filter][1]
+  if f == "todo" then return s == "untested" or s == "retest" end
+  if f == "bad" then return s == "broken" or s == "error" end
+  if f == "done" then return s == "works" or s == "seen" end
+  return true
+end
+
+local ROW_H = 54
+
+local function MakeRow(parent, U)
+  local r = CreateFrame("Frame", nil, parent)
+  r:SetHeight(ROW_H)
+  r.bg = r:CreateTexture(nil, "BACKGROUND")
+  r.bg:SetAllPoints(); r.bg:SetColorTexture(1, 1, 1, 0.03)
+  r.state = r:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+  r.state:SetPoint("TOPLEFT", 8, -8); r.state:SetWidth(96); r.state:SetJustifyH("LEFT")
+  r.title = r:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+  r.title:SetPoint("TOPLEFT", 108, -7); r.title:SetPoint("RIGHT", -190, 0); r.title:SetJustifyH("LEFT"); r.title:SetWordWrap(false)
+  r.how = r:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+  r.how:SetPoint("TOPLEFT", r.title, "BOTTOMLEFT", 0, -4); r.how:SetPoint("RIGHT", -190, 0)
+  r.how:SetJustifyH("LEFT"); r.how:SetJustifyV("TOP"); r.how:SetHeight(26)
+  r.when = r:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+  r.when:SetPoint("TOPLEFT", r.state, "BOTTOMLEFT", 0, -4); r.when:SetWidth(100); r.when:SetJustifyH("LEFT")
+  r.ok = U.Button(r, "Works", 84, function() if r.test then Set(r.test.id, "works") end end)
+  r.ok:SetPoint("RIGHT", -96, 0)
+  r.ok.tip = "You tried it and it does what it should."
+  r.bad = U.Button(r, "Broken", 84, function() if r.test then Set(r.test.id, "broken", RecentLog(6)) end end)
+  r.bad:SetPoint("RIGHT", -6, 0)
+  r.bad.tip = "It didn't work. The last few things the add-on did are saved with it, so Claude can see what happened."
+  return r
+end
+
+local function Fill()
+  if not win then return end
+  local y, shown = 0, 0
+  local isOfficer = ns.CanExport and ns.CanExport()
+  local group
+  for _, row in ipairs(win.rows) do row:Hide() end
+  for _, h in ipairs(win.heads) do h:Hide() end
+  local ri, hi = 0, 0
+  for _, t in ipairs(T.LIST) do
+    if Wanted(t) then
+      if t.group ~= group then
+        group = t.group
+        hi = hi + 1
+        local h = win.heads[hi]
+        if not h then
+          h = win.child:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+          h:SetJustifyH("LEFT")
+          win.heads[hi] = h
+        end
+        h:ClearAllPoints(); h:SetPoint("TOPLEFT", 6, -y - 6)
+        h:SetText(group); h:Show()
+        y = y + 26
+      end
+      ri = ri + 1
+      local r = win.rows[ri]
+      if not r then r = MakeRow(win.child, ns.UI); win.rows[ri] = r end
+      r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -y); r:SetPoint("RIGHT", win.child, "RIGHT", 0, 0)
+      r.test = t
+      local s, rec = T.State(t)
+      local L = LABEL[s]
+      r.state:SetText(L[1]); r.state:SetTextColor(L[2], L[3], L[4])
+      r.title:SetText(t.title .. (t.officer and "|cff9d9d9d  (officers)|r" or "") .. "|cff9d9d9d  ·  " .. t.changed .. "|r")
+      local how = t.how
+      if s == "retest" then how = "|cffffb840Changed in " .. t.changed .. " after it was tested on " .. tostring(rec and rec.ver) .. ".|r " .. how end
+      if (s == "broken" or s == "error") and rec and rec.note and s == "error" then how = "|cffff6060" .. tostring(rec.note):gsub("\n.*", "") .. "|r" end
+      r.how:SetText(how)
+      r.when:SetText(rec and ((rec.auto and "auto · " or "") .. (rec.when or ""):sub(6)) or "")
+      local dim = t.officer and not isOfficer
+      r:SetAlpha(dim and 0.55 or 1)
+      r:Show()
+      y = y + ROW_H + 4
+      shown = shown + 1
+    end
+  end
+  if shown == 0 then
+    hi = hi + 1
+    local h = win.heads[hi] or win.child:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+    win.heads[hi] = h
+    h:ClearAllPoints(); h:SetPoint("TOPLEFT", 6, -10); h:SetText("Nothing here."); h:Show()
+    y = 40
+  end
+  win.child:SetHeight(math.max(y, 10))
+  local c = T.Counts()
+  win.sub:SetText("version " .. ns.VERSION .. "  ·  |cff4dd94d" .. (c.works + c.seen) .. " working|r  ·  |cffff6060" .. (c.broken + c.error) ..
+    " broken|r  ·  |cffffb840" .. c.retest .. " to retest|r  ·  " .. c.untested .. " not tested")
+  win.filterB.label:SetText(FILTERS[filter][2])
+end
+T.Refresh = function() if win and win:IsShown() then Fill() end end
+
+local function MakeWindow()
+  local U = ns.UI
+  local f = CreateFrame("Frame", "LastWatchTestsFrame", UIParent, U.BT)
+  f:SetSize(760, 600)
+  f:SetPoint("CENTER")
+  f:SetFrameStrata("DIALOG")
+  f:SetToplevel(true)
+  U.Skin(f, U.NAVY, U.GOLDC, 16)
+  f:SetMovable(true); f:EnableMouse(true); f:RegisterForDrag("LeftButton")
+  f:SetScript("OnDragStart", f.StartMoving); f:SetScript("OnDragStop", f.StopMovingOrSizing)
+  f:SetClampedToScreen(true)
+  tinsert(UISpecialFrames, "LastWatchTestsFrame")
+
+  local crest = f:CreateTexture(nil, "ARTWORK")
+  crest:SetTexture("Interface\\Icons\\INV_Shield_06")
+  crest:SetSize(40, 40); crest:SetPoint("TOPLEFT", 18, -14)
+  if crest.SetTexCoord then crest:SetTexCoord(0.07, 0.93, 0.07, 0.93) end
+  local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
+  title:SetPoint("TOPLEFT", crest, "TOPRIGHT", 12, -2)
+  title:SetTextColor(U.GOLDC[1], U.GOLDC[2], U.GOLDC[3])
+  title:SetText("Test checklist")
+  local sub = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+  sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 1, -4)
+  f.sub = sub
+  local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
+  close:SetPoint("TOPRIGHT", -6, -6)
+  U.Divider(f, -68)
+
+  local how = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  how:SetPoint("TOPLEFT", 22, -78); how:SetPoint("RIGHT", -22, 0)
+  how:SetJustifyH("LEFT"); how:SetSpacing(2)
+  how:SetText("Features mark themselves |cff73d973Seen working|r when the add-on sees them do their job, and |cffff6060Error|r if they fail. " ..
+    "Click |cffd4af37Works|r or |cffd4af37Broken|r after you try one. Anything changed in a newer version goes back to |cffffb840Retest|r.")
+
+  local panel = CreateFrame("Frame", nil, f, U.BT)
+  panel:SetPoint("TOPLEFT", 18, -112); panel:SetPoint("BOTTOMRIGHT", -18, 58)
+  U.Skin(panel, { 0, 0, 0, 0.55 }, U.GOLDC, 12)
+  local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
+  scroll:SetPoint("TOPLEFT", 8, -8); scroll:SetPoint("BOTTOMRIGHT", -30, 8)
+  local child = CreateFrame("Frame", nil, scroll)
+  child:SetSize(680, 10)
+  scroll:SetScrollChild(child)
+  f.child, f.rows, f.heads = child, {}, {}
+
+  local fb = U.Button(f, "", 220, function() filter = filter % #FILTERS + 1; Fill() end)
+  fb:SetPoint("BOTTOMLEFT", 18, 18)
+  fb.tip = "Click to switch between everything, what's still to test, what's broken, and what works."
+  f.filterB = fb
+  local rep = U.Button(f, "Report for Claude", 170, function() if ns.UI.ShowDebug then ns.UI.ShowDebug() end end)
+  rep:SetPoint("BOTTOMRIGHT", -18, 18)
+  rep.tip = "Opens the Debug report. The checklist is at the bottom of it, and it's saved in LastWatch.lua at every /reload."
+  f:SetScript("OnShow", Fill)
+  return f
+end
+
+function T.Show()
+  if not ns.UI or not ns.UI.Button then return end
+  win = win or MakeWindow()
+  win:Show()
+  Fill()
+end
+
+ns.Command("tests", "open the test checklist", T.Show)

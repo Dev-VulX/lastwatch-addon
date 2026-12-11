@@ -12,6 +12,15 @@ profiles, stats and crafting list. Downloads come from this repository's release
 - Light on performance. Nothing that slows the game down.
 - Forever restricts some add-on features inside dungeons and raids. Test everything there.
 
+## Test checklist (1.5.10, Dave, Dec 11)
+
+- Every feature is on a checklist in the add-on (Tests button, or `/lw tests`), grouped the way the window is.
+- It keeps itself up to date: when the add-on's activity log shows a feature doing its job, the feature is marked
+  Seen working; when it errors, it's marked Error. Dave can click Works or Broken (Broken saves the last few log lines).
+- Each feature lists the version that last changed it. A result from an older version goes back to Retest.
+- Results are saved in LastWatch.lua and added to the Debug report, so Dave and Claude can go through it together.
+- New features get a checklist entry when they're added, and a feature's version is bumped whenever it changes.
+
 ## For every member
 
 - **Profile data:** level, equipped gear and professions for the website's character sheet.
