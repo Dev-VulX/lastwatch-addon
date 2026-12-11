@@ -88,7 +88,7 @@ local function MessageRow(i)
   r.on:SetScript("OnClick", function(self) r.msg.on = self:GetChecked() and true or false; Changed() end)
   r.kind = U.Button(r, "", 58, function() r.msg.kind = (r.msg.kind == "note") and "motd" or (r.msg.kind == "motd") and "ad" or "note"; Changed() end)
   r.kind:SetHeight(24); r.kind:SetPoint("LEFT", 26, 0)
-  r.kind.tip = "Click to switch: Note (guild chat), MOTD (message of the day) or Ad (recruiting ad for General, Trade or Looking for Group)."
+  r.kind.tip = "Click to switch: Note (guild chat), MOTD (message of the day) or Ad (recruiting ad for General, Trade and Guild Recruitment)."
   r.text = Box(r, W - 26 - 62 - 92, function(_, text)
     text = ns.Clean(text or ""):gsub("^%s+", ""):gsub("%s+$", "")
     if r.msg.kind == "motd" and #text > 128 then text = text:sub(1, 128); ns.Print("message of the day trimmed to 128 characters (the game's limit).") end
@@ -144,7 +144,7 @@ local NUMBERS = {
   { key = "maxWaitHours", label = "When everyone online has seen it enough, wait this many hours", min = 1, max = 168 },
   { key = "settleMin", label = "Give someone who just logged in this many minutes first", min = 0, max = 60 },
   { key = "motdHours", label = "Change the message of the day every this many hours", min = 1, max = 168 },
-  { key = "adMin", label = "Remind me to post a recruiting ad every this many minutes", min = 15, max = 480 },
+  { key = "adMin", label = "Rest between recruiting ad rounds (minutes)", min = 15, max = 480 },
 }
 local TOGGLES = {
   { key = "notes", label = "Rotating notes in guild chat" },
@@ -153,7 +153,7 @@ local TOGGLES = {
   { key = "calendar", label = "Calendar reminders (guild events)" },
   { key = "welcomes", label = "Welcome new members (bundled, on time)" },
   { key = "shoutouts", label = "Shout-outs: level 60, first and second epics, fully epicked out, anniversaries" },
-  { key = "ads", label = "Recruiting ads: pop up a Post it box for General, Trade or Looking for Group" },
+  { key = "ads", label = "Recruiting ads: General, then Trade, then Guild Recruitment, 5 minutes apart" },
 }
 
 ---------------------------------------------------------------------------
@@ -204,7 +204,7 @@ function U.RefreshOfficer()
       local d = A().DB(); table.insert(d.messages, { id = d.nextId, kind = "ad", on = false, text = "New recruiting ad (switch it on when it's ready)" }); d.nextId = d.nextId + 1; Changed()
     end)
     ctl.advertise = U.Button(content, "Advertise now", 140, function() A().AdvertiseNow() end)
-    ctl.advertise.tip = "Opens the ad box right away. Light up General, Trade and/or Looking for Group, then click Post it."
+    ctl.advertise.tip = "Starts a round now: General first, then Trade and Guild Recruitment 5 minutes apart (in a city)."
     ctl.test = U.Button(content, "Test: post every 5 seconds", 220, function()
       if A().Testing() then A().StopTest() else A().StartTest() end
     end)

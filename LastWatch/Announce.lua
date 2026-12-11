@@ -40,8 +40,8 @@ local DEFAULTS = {
     maxWaitHours = 24,      -- when everyone online has seen it enough, wait this long before repeating it
     settleMin = 3,          -- someone who just logged in gets this long before a message goes out for them
     motdHours = 4,          -- message of the day changes this often
-    adMin = 30,             -- remind me to post a recruiting ad in public chat this often
-    adChannels = { General = true, Trade = true, LookingForGroup = false },  -- where the ad goes (every one picked)
+    adMin = 30,             -- after an ad has gone to every channel once, rest this long
+    adStepMin = 5,          -- minutes between channels inside one round (General, then Trade, then Guild Recruitment)
     ads = true,
     notes = true, motd = true, calendar = true, welcomes = true, shoutouts = true, privateNotes = false,
   },
@@ -53,7 +53,7 @@ local function DB()
   local a = ns.db.announce
   if not a then a = Copy(DEFAULTS); ns.db.announce = a end
   a.set = a.set or {}
-  if type(a.set.adChannels) ~= "table" then a.set.adChannels = nil end
+  a.set.adChannels = nil  -- 1.5.13 setting, replaced by rounds
   for k, v in pairs(DEFAULTS.set) do if a.set[k] == nil then a.set[k] = v end end
   a.messages = a.messages or Copy(DEFAULTS.messages)
   a.order = a.order or Copy(DEFAULTS.order)
@@ -611,12 +611,32 @@ end)
 -- The game only allows add-ons to post in public channels from a real click, so a box pops up
 -- with the ad and a Post it button. Every officer who has ads switched on gets their own reminder.
 ---------------------------------------------------------------------------
-local CHANNELS = { { "General", "General" }, { "Trade", "Trade" }, { "LookingForGroup", "Looking for Group" } }
+-- One round: General, then Trade five minutes later, then Guild Recruitment five minutes after that.
+-- Channels you're not in right now (Trade and Guild Recruitment outside a city) are skipped.
+-- Once the round is over, no more ads for adMin minutes.
+local CHANNELS = {
+  { key = "General", label = "General", names = { "general" } },
+  { key = "Trade", label = "Trade", names = { "trade" } },
+  { key = "Guild", label = "Guild Recruitment", names = { "guildrecruitment", "guild recruitment", "lookingforguild", "lookingforgroup" } },
+}
 
-local function ChannelId(name)
-  local id = GetChannelName(name)
-  if (not id or id == 0) and name == "LookingForGroup" then id = GetChannelName("LookingForGroup") end
-  return (id and id > 0) and id or nil
+-- Finds the channel number by looking through the channels you're in, so "Trade - City" still counts as Trade.
+local function ChannelId(c)
+  local list = { GetChannelList() }
+  for _, want in ipairs(c.names) do
+    for i = 1, #list, 3 do
+      local id, name = list[i], list[i + 1]
+      if type(id) == "number" and type(name) == "string" then
+        local n = name:lower()
+        if n == want or n:sub(1, #want + 1) == want .. " " then return id, name end
+      end
+    end
+  end
+  for _, want in ipairs(c.names) do
+    local id, name = GetChannelName(want)
+    if id and id > 0 then return id, name end
+  end
+  return nil
 end
 
 local function NextAd()
@@ -628,97 +648,124 @@ local function NextAd()
   return list[m.adIndex]
 end
 
-function A.AskAd(msg)
+-- The next channel in the current round that you're actually in, starting at step i.
+local function NextStep(i)
+  while i <= #CHANNELS do
+    if ChannelId(CHANNELS[i]) then return i end
+    i = i + 1
+  end
+  return nil
+end
+
+local function EndRound(why)
+  local m = Mem()
+  m.adRound = nil
+  m.lastAd = time()
+  if why then ns.Log("announce", "ad round over: " .. why) end
+end
+
+-- Moves the round on to the next channel, adStepMin minutes from now.
+local function Advance()
+  local m, r = Mem(), Mem().adRound
+  if not r then return end
+  r.step = r.step + 1
+  if r.step > #CHANNELS then EndRound("posted in every channel"); return end
+  r.at = time() + (DB().set.adStepMin or 5) * 60
+end
+
+function A.AskAd(step)
   local U = ns.UI
-  if not (U and U.Button and U.Skin) or not msg then return end
+  local r = Mem().adRound
+  if not (U and U.Button and U.Skin) or not r then return end
+  local c = CHANNELS[step]
   local f = A.adAsk
   if not f then
     f = CreateFrame("Frame", "LastWatchAdAsk", UIParent, U.BT)
-    f:SetSize(420, 196); f:SetPoint("TOP", 0, -120); f:SetFrameStrata("DIALOG")
+    f:SetSize(420, 176); f:SetPoint("TOP", 0, -120); f:SetFrameStrata("DIALOG")
     U.Skin(f, U.NAVY, U.GOLDC, 14)
     f:SetMovable(true); f:EnableMouse(true); f:RegisterForDrag("LeftButton")
     f:SetScript("OnDragStart", f.StartMoving); f:SetScript("OnDragStop", f.StopMovingOrSizing)
-    local h = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-    h:SetPoint("TOP", 0, -14); h:SetText("Advertise Last Watch?")
-    h:SetTextColor(U.GOLDC[1], U.GOLDC[2], U.GOLDC[3])
+    f.head = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    f.head:SetPoint("TOP", 0, -14)
+    f.head:SetTextColor(U.GOLDC[1], U.GOLDC[2], U.GOLDC[3])
     f.msg = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    f.msg:SetPoint("TOP", 0, -40); f.msg:SetWidth(384); f.msg:SetJustifyH("CENTER")
-    local where = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    where:SetPoint("TOPLEFT", 18, -104); where:SetText("Post in:")
-    f.chans = {}
-    local prev
-    for i, c in ipairs(CHANNELS) do
-      local b = U.Button(f, c[2], i == 3 and 130 or 90, function()
-        local sel = DB().set.adChannels
-        sel[c[1]] = not sel[c[1]]
-        f.Paint()
-      end)
-      b.key = c[1]
-      b:SetPoint("LEFT", prev or where, "RIGHT", prev and 6 or 10, 0)
-      b.tip = "Click to turn " .. c[2] .. " on or off. The ad goes to every channel that's lit."
-      f.chans[i] = b; prev = b
-    end
-    f.Paint = function()
-      local sel = DB().set.adChannels
-      for _, o in ipairs(f.chans) do o:SetAlpha(sel[o.key] and 1 or 0.4) end
-    end
+    f.msg:SetPoint("TOP", 0, -42); f.msg:SetWidth(384); f.msg:SetJustifyH("CENTER")
     f.post = U.Button(f, "Post it", 110, function()
-      local sel, posted, missing = DB().set.adChannels, {}, {}
-      for _, c in ipairs(CHANNELS) do
-        if sel[c[1]] then
-          local id = ChannelId(c[1])
-          if id then
-            local ok, err
-            if C_ChatInfo and C_ChatInfo.SendChatMessage then ok, err = pcall(C_ChatInfo.SendChatMessage, f.text, "CHANNEL", nil, id)
-            else ok, err = pcall(SendChatMessage, f.text, "CHANNEL", nil, id) end
-            ns.Log("announce", (ok and "posted ad in " or "FAILED to post ad in ") .. c[2] .. ": " .. f.text .. (ok and "" or (" (" .. tostring(err) .. ")")))
-            if ok then posted[#posted + 1] = c[2] end
-          else
-            missing[#missing + 1] = c[2]
-          end
-        end
+      local rr = Mem().adRound
+      if not rr then f:Hide(); return end
+      local cc = CHANNELS[f.step]
+      local id = ChannelId(cc)
+      if not id then
+        ns.Print("you're not in " .. cc.label .. " here anymore, so it was skipped.")
+      else
+        local ok, err
+        if C_ChatInfo and C_ChatInfo.SendChatMessage then ok, err = pcall(C_ChatInfo.SendChatMessage, rr.text, "CHANNEL", nil, id)
+        else ok, err = pcall(SendChatMessage, rr.text, "CHANNEL", nil, id) end
+        ns.Log("announce", (ok and "posted ad in " or "FAILED to post ad in ") .. cc.label .. ": " .. rr.text .. (ok and "" or (" (" .. tostring(err) .. ")")))
       end
-      if #posted == 0 then
-        ns.Print("none of the picked channels are available here" .. (#missing > 0 and (" (" .. table.concat(missing, ", ") .. ")") or "") .. ". Trade only works in a capital city.")
-        return
-      end
-      if #missing > 0 then ns.Print("posted in " .. table.concat(posted, " and ") .. ". Skipped " .. table.concat(missing, ", ") .. " (not available here; Trade only works in a capital city).") end
-      Mem().lastAd = time()
       f:Hide()
+      Advance()
     end)
     f.post:SetPoint("BOTTOMRIGHT", f, "BOTTOM", -62, 16)
-    f.post.tip = "Posts the ad in every lit channel you're in right now."
-    f.later = U.Button(f, "Not now", 110, function() Mem().lastAd = time(); f:Hide() end)
-    f.later:SetPoint("LEFT", f.post, "RIGHT", 6, 0)
-    f.later.tip = "Asks again later."
-    f.today = U.Button(f, "Done for today", 120, function() Mem().lastAd = time() + 20 * 3600; f:Hide(); ns.Print("no more ad reminders today.") end)
-    f.today:SetPoint("LEFT", f.later, "RIGHT", 6, 0)
+    f.post.tip = "Posts the ad in this one channel. The next channel comes up in 5 minutes."
+    f.skip = U.Button(f, "Skip this one", 110, function() f:Hide(); Advance() end)
+    f.skip:SetPoint("LEFT", f.post, "RIGHT", 6, 0)
+    f.skip.tip = "Skips this channel. The next one still comes up in 5 minutes."
+    f.today = U.Button(f, "Done for today", 120, function()
+      f:Hide(); EndRound("done for today"); Mem().lastAd = time() + 20 * 3600
+      ns.Print("no more ad reminders today.")
+    end)
+    f.today:SetPoint("LEFT", f.skip, "RIGHT", 6, 0)
     f.today.tip = "No more ad reminders for the rest of the day."
     A.adAsk = f
   end
-  f.text = msg.text:sub(1, 255)
-  f.msg:SetText("|cffd4af37\"|r" .. f.text .. "|cffd4af37\"|r")
-  f.Paint()
+  f.step = step
+  local left = 0
+  for i = step + 1, #CHANNELS do if ChannelId(CHANNELS[i]) then left = left + 1 end end
+  f.head:SetText("Advertise in " .. c.label .. "?")
+  f.msg:SetText("|cffd4af37\"|r" .. r.text .. "|cffd4af37\"|r" ..
+    (left > 0 and ("\n\n|cffaaaaaaNext: " .. left .. " more channel" .. (left > 1 and "s" or "") .. ", 5 minutes apart.|r") or "\n\n|cffaaaaaaLast one, then a break.|r"))
   f:Show()
 end
 
--- The Advertise now button.
-function A.AdvertiseNow()
+local function StartRound()
   local msg = NextAd()
-  if not msg then ns.Print("no recruiting ad is switched on. Add one in the Officers tab (Add a recruiting ad)."); return end
-  A.AskAd(msg)
+  if not msg then return false end
+  local first = NextStep(1)
+  if not first then return false end
+  Mem().adRound = { text = msg.text:sub(1, 255), step = first, at = time() }
+  return true
+end
+
+-- The Advertise now button: starts a round right away.
+function A.AdvertiseNow()
+  if not NextAd() then ns.Print("no recruiting ad is switched on. Add one in the Officers tab (Add a recruiting ad)."); return end
+  Mem().adIndex = math.max(0, (Mem().adIndex or 1) - 1)  -- NextAd above moved it on; put it back
+  if A.adAsk and A.adAsk:IsShown() then return end
+  if not StartRound() then ns.Print("you're not in General, Trade or Guild Recruitment right now."); return end
+  local r = Mem().adRound
+  A.AskAd(r.step)
 end
 
 local function TryAd()
   local set, m = DB().set, Mem()
-  -- Anywhere, any zone, every adMin minutes. Only waits until a fight is over.
+  -- Anywhere, any zone. Only waits until a fight is over.
   if not set.ads or InCombatLockdown() then return end
   if A.adAsk and A.adAsk:IsShown() then return end
   if (A.motdAsk and A.motdAsk:IsShown()) then return end
-  if time() - m.lastAd < (set.adMin or 30) * 60 then return end
-  local msg = NextAd()
-  if msg then A.AskAd(msg) end
+  local r = m.adRound
+  if not r then
+    if time() - m.lastAd < (set.adMin or 30) * 60 then return end
+    if not StartRound() then return end
+    r = m.adRound
+  end
+  if time() < (r.at or 0) then return end
+  local step = NextStep(r.step)
+  if not step then EndRound("no more channels here"); return end
+  r.step = step
+  A.AskAd(step)
 end
+A.TryAd = TryAd
 
 ---------------------------------------------------------------------------
 -- The loop
