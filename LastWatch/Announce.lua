@@ -49,6 +49,9 @@ local DEFAULTS = {
 
 local function Copy(t) if type(t) ~= "table" then return t end local o = {} for k, v in pairs(t) do o[k] = Copy(v) end return o end
 
+local OLD_AD = "Last Watch (Alliance, WoW Forever) is recruiting all classes! Raids, PvP, dungeons and good company, 18+. lastwatch.gg"
+local AD_TEXT = "<Last Watch> is recruiting! Other guilds chase world firsts. We're here for what made classic great: the people. Still friends with folks we met in 2005, and making new ones. Raids, PvP, 18+. Whisper me or visit lastwatch.gg"
+
 local function DB()
   local a = ns.db.announce
   if not a then a = Copy(DEFAULTS); ns.db.announce = a end
@@ -60,9 +63,14 @@ local function DB()
   a.nextId = a.nextId or 100
   -- Older settings have no recruiting ad yet: add one.
   local hasAd = false
-  for _, msg in ipairs(a.messages) do if msg.kind == "ad" then hasAd = true end end
+  for _, msg in ipairs(a.messages) do
+    if msg.kind == "ad" then
+      hasAd = true
+      if msg.text == OLD_AD then msg.text = AD_TEXT end  -- the first ad text, replaced by Dave's own
+    end
+  end
   if not hasAd then
-    table.insert(a.messages, { id = a.nextId, kind = "ad", on = true, text = "Last Watch (Alliance, WoW Forever) is recruiting all classes! Raids, PvP, dungeons and good company, 18+. lastwatch.gg" })
+    table.insert(a.messages, { id = a.nextId, kind = "ad", on = true, text = AD_TEXT })
     a.nextId = a.nextId + 1
   end
   return a
@@ -554,6 +562,20 @@ ns.Comm.On("X", function(sender, payload)
   end
   if kind == "note" then m.lastNote = time(); m.lastPost[tonumber(id)] = time(); CountSeen(tonumber(id)) end
   if kind == "motd" then m.lastMotd = time() end
+  if kind == "ad" then
+    local i = tonumber(id)
+    local c = i and A.Channels and A.Channels[i]
+    if c then
+      A.MarkPosted(c.key, sender)
+      ns.Log("announce", sender .. " posted the ad in " .. c.label .. ", so you skip it for now")
+      -- Your box for the same channel is open: close it, someone beat you to it.
+      if A.adAsk and A.adAsk:IsShown() and A.adAsk.step == i then
+        A.adAsk:Hide()
+        ns.Print(ns.Short(sender) .. " just posted the ad in " .. c.label .. ", so you don't need to.")
+        A.AdSkipped()
+      end
+    end
+  end
 end)
 
 function A.Changed()
@@ -649,9 +671,25 @@ local function NextAd()
 end
 
 -- The next channel in the current round that you're actually in, starting at step i.
+
+-- When anyone's add-on posted the ad in each channel (yours or another officer's).
+-- A channel someone posted in during the last adMin minutes is skipped, so two officers never double up.
+local function Recent(key)
+  local t = (Mem().adIn or {})[key]
+  return t and time() - t < (DB().set.adMin or 30) * 60
+end
+local function MarkPosted(key, who)
+  local m = Mem()
+  m.adIn = m.adIn or {}
+  m.adIn[key] = time()
+  m.adBy = m.adBy or {}
+  m.adBy[key] = who
+end
+local function Usable(i) return ChannelId(CHANNELS[i]) and not Recent(CHANNELS[i].key) end
+
 local function NextStep(i)
   while i <= #CHANNELS do
-    if ChannelId(CHANNELS[i]) then return i end
+    if Usable(i) then return i end
     i = i + 1
   end
   return nil
@@ -702,6 +740,10 @@ function A.AskAd(step)
         if C_ChatInfo and C_ChatInfo.SendChatMessage then ok, err = pcall(C_ChatInfo.SendChatMessage, rr.text, "CHANNEL", nil, id)
         else ok, err = pcall(SendChatMessage, rr.text, "CHANNEL", nil, id) end
         ns.Log("announce", (ok and "posted ad in " or "FAILED to post ad in ") .. cc.label .. ": " .. rr.text .. (ok and "" or (" (" .. tostring(err) .. ")")))
+        if ok then
+          MarkPosted(cc.key, ns.Me())
+          ns.Comm.Send("X", "ad:" .. f.step .. ":", "GUILD")  -- tell the other officers so they skip this channel
+        end
       end
       f:Hide()
       Advance()
@@ -721,7 +763,7 @@ function A.AskAd(step)
   end
   f.step = step
   local left = 0
-  for i = step + 1, #CHANNELS do if ChannelId(CHANNELS[i]) then left = left + 1 end end
+  for i = step + 1, #CHANNELS do if Usable(i) then left = left + 1 end end
   f.head:SetText("Advertise in " .. c.label .. "?")
   f.msg:SetText("|cffd4af37\"|r" .. r.text .. "|cffd4af37\"|r" ..
     (left > 0 and ("\n\n|cffaaaaaaNext: " .. left .. " more channel" .. (left > 1 and "s" or "") .. ", 5 minutes apart.|r") or "\n\n|cffaaaaaaLast one, then a break.|r"))
@@ -742,7 +784,7 @@ function A.AdvertiseNow()
   if not NextAd() then ns.Print("no recruiting ad is switched on. Add one in the Officers tab (Add a recruiting ad)."); return end
   Mem().adIndex = math.max(0, (Mem().adIndex or 1) - 1)  -- NextAd above moved it on; put it back
   if A.adAsk and A.adAsk:IsShown() then return end
-  if not StartRound() then ns.Print("you're not in General, Trade or Guild Recruitment right now."); return end
+  if not StartRound() then ns.Print("nothing to post: you're not in General, Trade or Guild Recruitment, or another officer posted the ad there in the last " .. (DB().set.adMin or 30) .. " minutes."); return end
   local r = Mem().adRound
   A.AskAd(r.step)
 end
@@ -766,6 +808,9 @@ local function TryAd()
   A.AskAd(step)
 end
 A.TryAd = TryAd
+A.AdSkipped = function() Advance() end
+A.Channels = CHANNELS
+A.MarkPosted = MarkPosted
 
 ---------------------------------------------------------------------------
 -- The loop
