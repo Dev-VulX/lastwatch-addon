@@ -24,8 +24,9 @@ local DEFAULTS = {
     { id = 3, kind = "note", on = true, text = "Get the Last Watch add-on at lastwatch.gg/addon: crafters, stats, character cards and more." },
     { id = 4, kind = "motd", on = true, text = "Welcome to Last Watch! Raids and events start at 6 PM Eastern. lastwatch.gg" },
     { id = 5, kind = "motd", on = true, text = "Last Watch is recruiting! Tell your friends. lastwatch.gg" },
+    { id = 6, kind = "ad", on = true, text = "Last Watch (Alliance, WoW Forever) is recruiting all classes! Raids, PvP, dungeons and good company, 18+. lastwatch.gg" },
   },
-  nextId = 6,
+  nextId = 7,
   -- Posting order: each entry is one person and their characters, highest first.
   order = {
     { who = "Dave", chars = { "Teren Featherbrow", "Regon Chamberlyn" } },
@@ -39,6 +40,9 @@ local DEFAULTS = {
     maxWaitHours = 24,      -- when everyone online has seen it enough, wait this long before repeating it
     settleMin = 3,          -- someone who just logged in gets this long before a message goes out for them
     motdHours = 4,          -- message of the day changes this often
+    adMin = 30,             -- remind me to post a recruiting ad in public chat this often
+    adChannel = "General",  -- where the ad goes: General, Trade or LookingForGroup
+    ads = true,
     notes = true, motd = true, calendar = true, welcomes = true, shoutouts = true, privateNotes = false,
   },
 }
@@ -53,6 +57,13 @@ local function DB()
   a.messages = a.messages or Copy(DEFAULTS.messages)
   a.order = a.order or Copy(DEFAULTS.order)
   a.nextId = a.nextId or 100
+  -- Older settings have no recruiting ad yet: add one.
+  local hasAd = false
+  for _, msg in ipairs(a.messages) do if msg.kind == "ad" then hasAd = true end end
+  if not hasAd then
+    table.insert(a.messages, { id = a.nextId, kind = "ad", on = true, text = "Last Watch (Alliance, WoW Forever) is recruiting all classes! Raids, PvP, dungeons and good company, 18+. lastwatch.gg" })
+    a.nextId = a.nextId + 1
+  end
   return a
 end
 A.DB = DB
@@ -72,6 +83,8 @@ local function Mem()
   m.lastNote = m.lastNote or 0
   m.lastMotd = m.lastMotd or 0
   m.motdIndex = m.motdIndex or 0
+  m.lastAd = m.lastAd or 0
+  m.adIndex = m.adIndex or 0
   return m
 end
 
@@ -560,7 +573,7 @@ ns.Comm.On("S", function(sender, payload)
   local msgs = {}
   for _, msg in ipairs(t.messages) do
     if type(msg) == "table" and type(msg.text) == "string" and type(msg.id) == "number" then
-      msgs[#msgs + 1] = { id = msg.id, kind = (msg.kind == "motd") and "motd" or "note", on = msg.on and true or false, text = ns.Clean(msg.text):sub(1, 250) }
+      msgs[#msgs + 1] = { id = msg.id, kind = (msg.kind == "motd" or msg.kind == "ad") and msg.kind or "note", on = msg.on and true or false, text = ns.Clean(msg.text):sub(1, 250) }
     end
   end
   local order = {}
@@ -593,6 +606,106 @@ ns.Comm.On("Q", function(sender, payload)
 end)
 
 ---------------------------------------------------------------------------
+-- Recruiting ads in public chat (General, Trade, LookingForGroup)
+-- The game only allows add-ons to post in public channels from a real click, so a box pops up
+-- with the ad and a Post it button. Every officer who has ads switched on gets their own reminder.
+---------------------------------------------------------------------------
+local CHANNELS = { { "General", "General" }, { "Trade", "Trade" }, { "LookingForGroup", "Looking for Group" } }
+
+local function ChannelId(name)
+  local id = GetChannelName(name)
+  if (not id or id == 0) and name == "LookingForGroup" then id = GetChannelName("LookingForGroup") end
+  return (id and id > 0) and id or nil
+end
+
+local function NextAd()
+  local list = {}
+  for _, msg in ipairs(DB().messages) do if msg.on and msg.kind == "ad" and msg.text and msg.text ~= "" then list[#list + 1] = msg end end
+  if #list == 0 then return nil end
+  local m = Mem()
+  m.adIndex = (m.adIndex % #list) + 1
+  return list[m.adIndex]
+end
+
+function A.AskAd(msg)
+  local U = ns.UI
+  if not (U and U.Button and U.Skin) or not msg then return end
+  local f = A.adAsk
+  if not f then
+    f = CreateFrame("Frame", "LastWatchAdAsk", UIParent, U.BT)
+    f:SetSize(420, 196); f:SetPoint("TOP", 0, -120); f:SetFrameStrata("DIALOG")
+    U.Skin(f, U.NAVY, U.GOLDC, 14)
+    f:SetMovable(true); f:EnableMouse(true); f:RegisterForDrag("LeftButton")
+    f:SetScript("OnDragStart", f.StartMoving); f:SetScript("OnDragStop", f.StopMovingOrSizing)
+    local h = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    h:SetPoint("TOP", 0, -14); h:SetText("Advertise Last Watch?")
+    h:SetTextColor(U.GOLDC[1], U.GOLDC[2], U.GOLDC[3])
+    f.msg = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    f.msg:SetPoint("TOP", 0, -40); f.msg:SetWidth(384); f.msg:SetJustifyH("CENTER")
+    local where = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    where:SetPoint("TOPLEFT", 18, -104); where:SetText("Post in:")
+    f.chans = {}
+    local prev
+    for i, c in ipairs(CHANNELS) do
+      local b = U.Button(f, c[2], i == 3 and 130 or 90, function()
+        DB().set.adChannel = c[1]
+        for _, o in ipairs(f.chans) do o:SetAlpha(o.key == c[1] and 1 or 0.55) end
+      end)
+      b.key = c[1]
+      b:SetPoint("LEFT", prev or where, "RIGHT", prev and 6 or 10, 0)
+      b.tip = "Post the ad in " .. c[2] .. "."
+      f.chans[i] = b; prev = b
+    end
+    f.post = U.Button(f, "Post it", 110, function()
+      local chan = DB().set.adChannel or "General"
+      local id = ChannelId(chan)
+      if not id then
+        ns.Print("you're not in the " .. chan .. " channel here." .. (chan == "Trade" and " Trade only works in a capital city." or "") .. " Pick another channel.")
+        return
+      end
+      local ok, err
+      if C_ChatInfo and C_ChatInfo.SendChatMessage then ok, err = pcall(C_ChatInfo.SendChatMessage, f.text, "CHANNEL", nil, id)
+      else ok, err = pcall(SendChatMessage, f.text, "CHANNEL", nil, id) end
+      ns.Log("announce", (ok and "posted ad in " or "FAILED to post ad in ") .. chan .. ": " .. f.text .. (ok and "" or (" (" .. tostring(err) .. ")")))
+      Mem().lastAd = time()
+      f:Hide()
+    end)
+    f.post:SetPoint("BOTTOMRIGHT", f, "BOTTOM", -62, 16)
+    f.post.tip = "Posts the ad in the channel you picked."
+    f.later = U.Button(f, "Not now", 110, function() Mem().lastAd = time(); f:Hide() end)
+    f.later:SetPoint("LEFT", f.post, "RIGHT", 6, 0)
+    f.later.tip = "Asks again later."
+    f.today = U.Button(f, "Done for today", 120, function() Mem().lastAd = time() + 20 * 3600; f:Hide(); ns.Print("no more ad reminders today.") end)
+    f.today:SetPoint("LEFT", f.later, "RIGHT", 6, 0)
+    f.today.tip = "No more ad reminders for the rest of the day."
+    A.adAsk = f
+  end
+  f.text = msg.text:sub(1, 255)
+  f.msg:SetText("|cffd4af37\"|r" .. f.text .. "|cffd4af37\"|r")
+  local cur = DB().set.adChannel or "General"
+  for _, o in ipairs(f.chans) do o:SetAlpha(o.key == cur and 1 or 0.55) end
+  f:Show()
+end
+
+-- The Advertise now button.
+function A.AdvertiseNow()
+  local msg = NextAd()
+  if not msg then ns.Print("no recruiting ad is switched on. Add one in the Officers tab (Add a recruiting ad)."); return end
+  A.AskAd(msg)
+end
+
+local function TryAd()
+  local set, m = DB().set, Mem()
+  -- Anywhere, any zone, every adMin minutes. Only waits until a fight is over.
+  if not set.ads or InCombatLockdown() then return end
+  if A.adAsk and A.adAsk:IsShown() then return end
+  if (A.motdAsk and A.motdAsk:IsShown()) then return end
+  if time() - m.lastAd < (set.adMin or 30) * 60 then return end
+  local msg = NextAd()
+  if msg then A.AskAd(msg) end
+end
+
+---------------------------------------------------------------------------
 -- The loop
 ---------------------------------------------------------------------------
 local readyAt
@@ -618,6 +731,10 @@ ns.OnReady(function()
   C_Timer.NewTicker(60, ns.Guard("roster refresh", function() ns.RequestRoster() end))
   C_Timer.NewTicker(60, ns.Guard("presence", function() if ns.IsOfficer() and IsInGuild() then ns.Comm.Send("P", "", "GUILD") end end))
   C_Timer.NewTicker(15, ns.Guard("announce", Tick))
+  -- Ad reminders belong to each officer, not just the one posting in guild chat.
+  C_Timer.NewTicker(30, ns.Guard("ads", function()
+    if IsInGuild() and ns.IsOfficer() and readyAt and GetTime() >= readyAt then ns.Safe("ads", TryAd) end
+  end))
   ns.After(20, function()
     if IsInGuild() then
       if ns.IsOfficer() then ns.Comm.Send("P", "", "GUILD") end

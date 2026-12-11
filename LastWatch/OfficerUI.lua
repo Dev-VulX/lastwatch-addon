@@ -86,9 +86,9 @@ local function MessageRow(i)
   r = CreateFrame("Frame", nil, content); r:SetSize(W, 28)
   r.on = CreateFrame("CheckButton", nil, r, "UICheckButtonTemplate"); r.on:SetSize(24, 24); r.on:SetPoint("LEFT", 0, 0)
   r.on:SetScript("OnClick", function(self) r.msg.on = self:GetChecked() and true or false; Changed() end)
-  r.kind = U.Button(r, "", 58, function() r.msg.kind = (r.msg.kind == "note") and "motd" or "note"; Changed() end)
+  r.kind = U.Button(r, "", 58, function() r.msg.kind = (r.msg.kind == "note") and "motd" or (r.msg.kind == "motd") and "ad" or "note"; Changed() end)
   r.kind:SetHeight(24); r.kind:SetPoint("LEFT", 26, 0)
-  r.kind.tip = "Click to switch between a guild chat note and a message of the day."
+  r.kind.tip = "Click to switch: Note (guild chat), MOTD (message of the day) or Ad (recruiting ad for General, Trade or Looking for Group)."
   r.text = Box(r, W - 26 - 62 - 92, function(_, text)
     text = ns.Clean(text or ""):gsub("^%s+", ""):gsub("%s+$", "")
     if r.msg.kind == "motd" and #text > 128 then text = text:sub(1, 128); ns.Print("message of the day trimmed to 128 characters (the game's limit).") end
@@ -144,6 +144,7 @@ local NUMBERS = {
   { key = "maxWaitHours", label = "When everyone online has seen it enough, wait this many hours", min = 1, max = 168 },
   { key = "settleMin", label = "Give someone who just logged in this many minutes first", min = 0, max = 60 },
   { key = "motdHours", label = "Change the message of the day every this many hours", min = 1, max = 168 },
+  { key = "adMin", label = "Remind me to post a recruiting ad every this many minutes", min = 15, max = 480 },
 }
 local TOGGLES = {
   { key = "notes", label = "Rotating notes in guild chat" },
@@ -152,6 +153,7 @@ local TOGGLES = {
   { key = "calendar", label = "Calendar reminders (guild events)" },
   { key = "welcomes", label = "Welcome new members (bundled, on time)" },
   { key = "shoutouts", label = "Shout-outs: level 60, first and second epics, fully epicked out, anniversaries" },
+  { key = "ads", label = "Recruiting ads: pop up a Post it box for General, Trade or Looking for Group" },
 }
 
 ---------------------------------------------------------------------------
@@ -170,12 +172,12 @@ function U.RefreshOfficer()
 
   -- Messages
   H(1, "Messages")
-  Note(1, "Notes go in guild chat with smart timing. Messages of the day rotate on their own timer (128 characters at most). Edit a line and press Enter.")
+  Note(1, "Notes go in guild chat with smart timing. Messages of the day rotate on their own timer (128 characters at most). Ads are recruiting posts for public chat: a box pops up and you click Post it. Edit a line and press Enter.")
   for i, msg in ipairs(a.messages) do
     local r = MessageRow(i)
     r.index, r.msg = i, msg
     r.on:SetChecked(msg.on)
-    r.kind.label:SetText(msg.kind == "motd" and "MOTD" or "Note")
+    r.kind.label:SetText(msg.kind == "motd" and "MOTD" or msg.kind == "ad" and "Ad" or "Note")
     if not r.text:HasFocus() then r.text:SetText(msg.text or "") end
     Place(r, 0, 30); r:Show()
   end
@@ -198,6 +200,11 @@ function U.RefreshOfficer()
       end
     end)
     ctl.postNow.tip = "Posts the note that's been waiting longest, right now, skipping the timers. Handy for testing."
+    ctl.addAd = U.Button(content, "Add a recruiting ad", 170, function()
+      local d = A().DB(); table.insert(d.messages, { id = d.nextId, kind = "ad", on = false, text = "New recruiting ad (switch it on when it's ready)" }); d.nextId = d.nextId + 1; Changed()
+    end)
+    ctl.advertise = U.Button(content, "Advertise now", 140, function() A().AdvertiseNow() end)
+    ctl.advertise.tip = "Opens the ad box right away: pick General, Trade or Looking for Group and click Post it."
     ctl.test = U.Button(content, "Test: post every 5 seconds", 220, function()
       if A().Testing() then A().StopTest() else A().StartTest() end
     end)
@@ -206,6 +213,8 @@ function U.RefreshOfficer()
   end
   Place(ctl.addNote, 0, 0); ctl.addMotd:ClearAllPoints(); ctl.addMotd:SetPoint("LEFT", ctl.addNote, "RIGHT", 8, 0)
   ctl.postNow:ClearAllPoints(); ctl.postNow:SetPoint("LEFT", ctl.addMotd, "RIGHT", 8, 0)
+  y = y - 34
+  Place(ctl.addAd, 0, 0); ctl.advertise:ClearAllPoints(); ctl.advertise:SetPoint("LEFT", ctl.addAd, "RIGHT", 8, 0)
   y = y - 34
   local testing = A().Testing()
   if ctl.test.label then ctl.test.label:SetText(testing and "Stop test" or "Test: post every 5 seconds")
