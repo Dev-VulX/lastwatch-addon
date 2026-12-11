@@ -540,6 +540,14 @@ local function MakeWindow()
   export:SetPoint("BOTTOMRIGHT", -18, 16)
   export.tip = "Officers: everything the website needs. Easier: log out or /reload, then use Upload add-on file in the Member Hall on lastwatch.gg."
   f.exportButton = export
+  -- One click: save the website copy and reload, so LastWatch.lua is ready to upload right away.
+  local save = Button(f, "Export to file", 150, function()
+    if ns.Export and ns.Export.SaveUpload then ns.Export.SaveUpload("save button") end
+    ReloadUI()
+  end)
+  save:SetPoint("BOTTOM", 0, 16)
+  save.tip = "Saves your Last Watch file for lastwatch.gg and reloads your screen (a few seconds). Then upload LastWatch.lua in the Member Hall."
+  f.saveButton = save
   local mm = CreateFrame("CheckButton", nil, f, "UICheckButtonTemplate")
   mm:SetSize(22, 22)
   mm:SetPoint("BOTTOMRIGHT", -112, 45)
