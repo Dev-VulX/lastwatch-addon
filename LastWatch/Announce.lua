@@ -50,7 +50,9 @@ local DEFAULTS = {
 local function Copy(t) if type(t) ~= "table" then return t end local o = {} for k, v in pairs(t) do o[k] = Copy(v) end return o end
 
 local OLD_AD = "Last Watch (Alliance, WoW Forever) is recruiting all classes! Raids, PvP, dungeons and good company, 18+. lastwatch.gg"
-local AD_TEXT = "<Last Watch> is recruiting! Other guilds chase world firsts. We're here for what made classic great: the people. Still friends with folks we met in 2005, and making new ones. Raids, PvP, 18+. Whisper me or visit lastwatch.gg"
+local AD_2 = "<Last Watch> is recruiting! Other guilds chase world firsts. We're here for what made classic great: the people. Still friends with folks we met in 2005, and making new ones. Raids, PvP, 18+. Whisper me or visit lastwatch.gg"
+-- 1.8.1: say up front that we're a new guild, so a small roster is no surprise
+local AD_TEXT = "<Last Watch> is a brand-new guild, recruiting now! Started by friends who met in 2005, built for what made classic great: the people. Join early and help shape it. Raids, PvP, 18+. Whisper me or visit lastwatch.gg"
 
 local function DB()
   local a = ns.db.announce
@@ -66,7 +68,7 @@ local function DB()
   for _, msg in ipairs(a.messages) do
     if msg.kind == "ad" then
       hasAd = true
-      if msg.text == OLD_AD then msg.text = AD_TEXT end  -- the first ad text, replaced by Dave's own
+      if msg.text == OLD_AD or msg.text == AD_2 then msg.text = AD_TEXT end  -- earlier built-in ad texts, replaced (your own edits are kept)
     end
   end
   if not hasAd then
