@@ -59,6 +59,7 @@ profiles, stats and crafting list. Downloads come from this repository's release
   Out of combat only, never while you're inspecting someone yourself, at most once every 6 hours per person.
   Their own add-on always takes over once they install it. Professions can't be seen by inspecting.
 - **Stat sync:** members' stats quietly sync to any officer online at the same time, so nobody uploads anything.
+- **Officer relay (1.7.0, Dave, Dec 13):** officers' add-ons trade everything each has collected, so the uploader has the whole guild. Officer = Captain rank and up, by rank only, never by name; new officers join automatically. Members only ever send their own data.
 - **Raid standing:** see your own attendance and loot points in game.
 
 ## For officers

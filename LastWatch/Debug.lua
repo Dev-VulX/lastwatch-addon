@@ -135,6 +135,11 @@ function D.RunChecks()
   Fact("full name on roster", function() return ns.Me() end)
   Fact("in guild / officer / can export", function() return tostring(IsInGuild()) .. " / " .. tostring(ns.IsOfficer()) .. " / " .. tostring(ns.CanExport()) end)
   Fact("roster size", function() return GetNumGuildMembers() end)
+  Fact("officer relay (offers / records sent / received)", function()
+    local r = ns.Sync and ns.Sync.relay
+    local who = ns.Announce and ns.Announce.OfficersOnline and table.concat(ns.Announce.OfficersOnline(), ", ") or "?"
+    return r and (r.offered .. " / " .. r.sent .. " / " .. r.got .. "; officers online with the add-on: " .. (who ~= "" and who or "none")) or "not loaded"
+  end)
   Fact("roster row 1 field 17 (id)", function() local t = { GetGuildRosterInfo(1) }; return type(t[17]) .. ":" .. tostring(t[17]) end)
   Fact("roster row 1 field 11 (class)", function() local t = { GetGuildRosterInfo(1) }; return tostring(t[11]) end)
   Fact("UnitGUID(player)", function() return UnitGUID("player") end)

@@ -36,6 +36,12 @@ Along the bottom: **Share with guild**, **Website export** (officers, on any of 
 **Error** (it failed), **Retest** (a newer version changed it after it was tested) or **Not tested**. The results are saved in
 `LastWatch.lua` and printed at the bottom of the Debug report, so one file shows exactly what has been tested.
 
+**Officers pass data along:** every member's add-on sends their own character (level, gear, professions, recipes, stats)
+to the guild. Officers' add-ons (Captain rank and up, decided by rank alone, so new officers are included the moment
+they're promoted) also trade everything they've collected with each other in the background. A member's data reaches
+whoever uploads as long as any officer was online with them once. Only officers pass along other people's data, so a
+member can't send in someone else's. It's spread out slowly so it never gets in the way.
+
 **Updating the website:** log out or type `/reload`, then use **Upload add-on file** in the Member Hall on lastwatch.gg. No copying or pasting.
 
 Typed commands still work for anyone who likes them: `/lw`, `/lw craft <item>`, `/lw main`, `/lw sync`, `/lw export`, `/lw tests`.

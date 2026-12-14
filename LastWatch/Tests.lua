@@ -47,6 +47,10 @@ T.LIST = {
     seen = { "^%[sync%] sent your character data" }, err = { "sync" } },
   { id = "syncget", group = "The guild", title = "Share with guild (receive)", how = "Have a guildie with the add-on click Share with guild. You get their data.", changed = "1.0.0",
     seen = { "^%[sync%] got character data from" } },
+  { id = "relaysend", group = "The guild", title = "Officer relay (send)", how = "Officer: be online with another officer who has the add-on. Within a few minutes the Debug log shows \"offered ... members' data\".", changed = "1.7.0", officer = true,
+    seen = { "^%[relay%] offered %d+ members' data" }, err = { "relay" } },
+  { id = "relayget", group = "The guild", title = "Officer relay (receive)", how = "Officer: another officer has seen a member you haven't. After you're both online a few minutes, that member shows in Members (and in your next upload).", changed = "1.7.0", officer = true,
+    seen = { "^%[relay%] got .+'s data from" } },
 
   -- Crafting orders
   { id = "orderform", group = "Crafting orders", title = "Order window", how = "On Find a crafter, search something a guildie makes and click it. A window shows what it takes and how much you have.", changed = "1.6.0",

@@ -3,7 +3,12 @@
 --   W  "who's got what?"  -- sent once after logging in
 --   H  "my data is from <time>"  -- the answer to W
 --   R  "please send me your data"
--- Members only ever send their own character. Nothing from chat or whispers is read.
+--   I  officer relay: "here's whose data I have, and how fresh"   (officer to officer)
+--   J  officer relay: "send me these people"                       (officer to officer)
+--   M  officer relay: one member's data, passed along              (officer to officer)
+-- Members only ever send their own character. Only officers pass along other people's data,
+-- and only to other officers, so whoever uploads to the website has the whole guild.
+-- Nothing from chat or whispers is read.
 
 local _, ns = ...
 local Y = {}
@@ -220,4 +225,131 @@ ns.Command("sync", "share your data and catch up with everyone online", function
   BroadcastMine()
   C.Send("W", "", "GUILD")
   ns.Print("sharing your data and asking everyone online for theirs. This takes a minute.")
+end)
+
+---------------------------------------------------------------------------
+-- Officer relay
+-- Officers' add-ons trade everything each has collected, so a member's data reaches
+-- whoever uploads, as long as any officer was online with them once.
+-- "Officer" means Captain rank and up on the guild roster, so it grows with the guild.
+---------------------------------------------------------------------------
+local RELAY_EVERY = 900     -- seconds between offering our list to the same officer
+local BATCH = 6             -- records asked for at a time, so normal messages aren't held up
+local relayOffered = {}     -- officer -> GetTime() we last offered our list
+local relayWant = {}        -- officer -> { names still to ask for }
+local relayOut = {}         -- officer -> records we're waiting on from the current batch
+Y.relay = { sent = 0, got = 0, offered = 0 }
+
+local function IsOfficerName(name)
+  return ns.Announce and ns.Announce.IsOfficerName and ns.Announce.IsOfficerName(name) and true or false
+end
+-- Strictly by rank: you and the other side must both be Captain or above on the guild roster.
+local function IAmOfficer()
+  if ns.Announce and ns.Announce.Roster and ns.Announce.Roster()[ns.Me()] then return IsOfficerName(ns.Me()) end
+  return ns.IsOfficer()
+end
+local function RelayAllowed(sender)
+  return IAmOfficer() and IsOfficerName(sender) and Y.InGuild(sender)
+end
+
+-- Only data a member's own add-on sent (never gear we guessed by inspecting).
+local function Relayable(name, r)
+  return type(r) == "table" and r.source ~= "inspect" and (r.t or 0) > 0 and Y.InGuild(name)
+end
+
+local function OfferList(officer)
+  local list = {}
+  for name, r in pairs(ns.db.members) do
+    if name ~= officer and Relayable(name, r) then list[name] = r.t end
+  end
+  relayOffered[officer] = GetTime()
+  Y.relay.offered = Y.relay.offered + 1
+  C.Send("I", S.Encode(list), "WHISPER", officer)
+  local n = 0
+  for _ in pairs(list) do n = n + 1 end
+  ns.Log("relay", "offered " .. n .. " members' data to " .. officer)
+end
+
+local function AskNext(officer)
+  local want = relayWant[officer]
+  if not want or #want == 0 then relayWant[officer] = nil; relayOut[officer] = nil; return end
+  local batch = {}
+  while #batch < BATCH and #want > 0 do batch[#batch + 1] = table.remove(want, 1) end
+  local out = {}
+  for _, n in ipairs(batch) do out[n] = true end
+  relayOut[officer] = out
+  C.Send("J", S.Encode(batch), "WHISPER", officer)
+  -- if some never arrive (they left the guild, the other officer logged off), move on
+  ns.After(90, function()
+    if relayOut[officer] == out then relayOut[officer] = nil; AskNext(officer) end
+  end)
+end
+
+C.On("I", function(sender, payload)
+  if not RelayAllowed(sender) then return end
+  local list = S.Decode(payload)
+  if type(list) ~= "table" then return end
+  local want = {}
+  for name, t in pairs(list) do
+    if type(name) == "string" and #name <= 40 and type(t) == "number" and name ~= ns.Me() and Y.InGuild(name) then
+      local mine = ns.db.members[name]
+      local have = (mine and mine.source ~= "inspect") and (mine.t or 0) or 0
+      if t > have then want[#want + 1] = name end
+    end
+  end
+  table.sort(want)
+  ns.Log("relay", sender .. " has newer data for " .. #want .. " members")
+  -- offer ours back if we haven't lately, so both sides end up with everything
+  if not relayOffered[sender] or GetTime() - relayOffered[sender] > 60 then OfferList(sender) end
+  if #want > 0 and not relayWant[sender] then relayWant[sender] = want; AskNext(sender) end
+end)
+
+C.On("J", function(sender, payload)
+  if not RelayAllowed(sender) then return end
+  local names = S.Decode(payload)
+  if type(names) ~= "table" then return end
+  for i = 1, math.min(#names, BATCH) do
+    local name = names[i]
+    local r = type(name) == "string" and ns.db.members[name]
+    if r and Relayable(name, r) then
+      local copy = {}
+      for k, v in pairs(r) do if k ~= "via" and k ~= "source" then copy[k] = v end end
+      C.Send("M", S.Encode({ n = name, r = copy }), "WHISPER", sender)
+      Y.relay.sent = Y.relay.sent + 1
+    end
+  end
+end)
+
+C.On("M", function(sender, payload)
+  if not RelayAllowed(sender) then return end
+  local m = S.Decode(payload)
+  if type(m) ~= "table" or type(m.n) ~= "string" or #m.n > 40 then return end
+  local name = ns.Clean(m.n)
+  local out = relayOut[sender]
+  if out then out[name] = nil end
+  if name ~= ns.Me() and Y.InGuild(name) then
+    local r = CleanRecord(name, m.r)
+    if r then
+      local old = ns.db.members[name]
+      if not (old and old.source ~= "inspect" and (old.t or 0) >= r.t) then
+        r.seen = Num(type(m.r) == "table" and m.r.seen, 0, 4102444800) or r.t
+        r.via = sender
+        ns.db.members[name] = r
+        Y.relay.got = Y.relay.got + 1
+        ns.Log("relay", "got " .. name .. "'s data from " .. sender)
+        if ns.RefreshWindow then ns.RefreshWindow() end
+      end
+    end
+  end
+  if out and next(out) == nil then relayOut[sender] = nil; AskNext(sender) end
+end)
+
+-- Every minute: offer our list to any officer online with the add-on we haven't offered it to lately.
+ns.OnReady(function()
+  C_Timer.NewTicker(60, ns.Guard("relay", function()
+    if not IsInGuild() or not IAmOfficer() or not (ns.Announce and ns.Announce.OfficersOnline) then return end
+    for _, officer in ipairs(ns.Announce.OfficersOnline()) do
+      if not relayOffered[officer] or GetTime() - relayOffered[officer] > RELAY_EVERY then OfferList(officer) end
+    end
+  end))
 end)

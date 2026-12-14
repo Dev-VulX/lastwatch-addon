@@ -164,6 +164,19 @@ function A.Poster()
 end
 function A.AmPoster() return A.Poster() == ns.Me() end
 
+-- Other officers (Captain and up, by rank, so new officers count automatically)
+-- who are online with the add-on right now.
+function A.OfficersOnline()
+  local out, now = {}, GetTime()
+  for name, t in pairs(present) do
+    if name ~= ns.Me() and now - t < 150 and roster[name] and roster[name].online and OfficerRank(name) then
+      out[#out + 1] = name
+    end
+  end
+  table.sort(out)
+  return out
+end
+
 ---------------------------------------------------------------------------
 -- Posting
 ---------------------------------------------------------------------------
