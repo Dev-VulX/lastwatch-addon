@@ -330,6 +330,9 @@ local function MemberText(m)
     lines[#lines + 1] = GOLD .. "Gear|r" .. GREY .. "   (hover for details)|r"
     return table.concat(lines, "\n")
   end
+  -- Where this copy came from: their own add-on, or passed along by another officer.
+  lines[#lines + 1] = GREY .. "Updated " .. Ago(r.t) .. (r.via and (", passed along by " .. r.via) or "") .. "|r"
+  lines[#lines + 1] = " "
   lines[#lines + 1] = GOLD .. "Professions|r"
   local names = {}
   for pname in pairs(r.profs or {}) do names[#names + 1] = pname end

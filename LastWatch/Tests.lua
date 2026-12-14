@@ -39,7 +39,7 @@ T.LIST = {
 
   -- The guild
   { id = "crafter", group = "The guild", title = "Find a crafter", how = "On Find a crafter, type part of an item name. It lists who can make it.", changed = "1.0.0" },
-  { id = "members", group = "The guild", title = "Members tab", how = "Open Members and click a name. Their gear and professions show.", changed = "1.0.9" },
+  { id = "members", group = "The guild", title = "Members tab", how = "Open Members and click a name. Their gear and professions show, with when their data was last updated (and which officer passed it along, if one did).", changed = "1.7.1" },
   { id = "compare", group = "The guild", title = "Compare with me", how = "In Members, pick someone and click Compare with me.", changed = "1.1.0" },
   { id = "inspect", group = "The guild", title = "Quiet inspect", how = "Stand near a guildie who doesn't have the add-on. Their gear gets saved by itself.", changed = "1.0.15",
     seen = { "^%[inspect%] saved %d+ items" }, err = { "inspect", "INSPECT" } },
