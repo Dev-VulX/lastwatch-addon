@@ -467,7 +467,7 @@ function ns.ShowDonationPrompt(t)
   local what = (t.copper or 0) > 0 and O().Money(t.copper) or ""
   if #items > 0 then what = what .. (what ~= "" and " and " or "") .. table.concat(items, ", ") end
   prompt.text:SetText(First(t.who) .. " gave you " .. what .. ". Record it as a donation to the guild?")
-  prompt:Show()
+  ns.UI.ShowPrompt(prompt)
 end
 
 local digest
@@ -493,5 +493,5 @@ function ns.ShowDigest(items)
   for _, s in ipairs(items) do t[#t + 1] = "•  " .. s end
   digest.text:SetText(table.concat(t, "\n"))
   digest:SetHeight(digest.text:GetStringHeight() + 86)
-  digest:Show()
+  ns.UI.ShowPrompt(digest)
 end

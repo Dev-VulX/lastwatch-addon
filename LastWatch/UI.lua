@@ -4,6 +4,34 @@ local _, ns = ...
 local U = {}
 ns.UI = U
 
+-- Only one Last Watch question box (message of the day, recruiting ad, invite, donation,
+-- officers' summary) on screen at a time. The rest wait their turn and show once it's answered.
+local promptQueue, promptCurrent = {}, nil
+function U.ShowPrompt(f)
+  if not f then return end
+  if promptCurrent == f or not (promptCurrent and promptCurrent:IsShown()) then
+    promptCurrent = f
+    if not f.lwPrompt then
+      f.lwPrompt = true
+      f:HookScript("OnHide", function(self)
+        if promptCurrent ~= self then return end
+        promptCurrent = nil
+        C_Timer.After(0.6, function()
+          local nextF = table.remove(promptQueue, 1)
+          if nextF then U.ShowPrompt(nextF) end
+        end)
+      end)
+    end
+    f:Show()
+    return
+  end
+  for _, q in ipairs(promptQueue) do if q == f then return end end
+  promptQueue[#promptQueue + 1] = f
+  f:Hide()
+  ns.Log("ui", "question box waiting its turn: " .. tostring(f:GetName()))
+end
+function U.PromptsWaiting() return #promptQueue end
+
 local GOLD = "|cffd4af37"
 local GREY = "|cff9d9d9d"
 

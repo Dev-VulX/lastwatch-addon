@@ -7,6 +7,10 @@
 --     chat and a sound; the Orders tab shows it.
 --   * A crafter clicks Take it, makes it, clicks Made it, and mails or trades it over.
 --     The person who ordered clicks Got it, and the order is done.
+--   * Requests ("wanted"): anyone can post a need in their own words, like "pre-raid chest for our
+--     new rogue", optionally naming a profession. Crafters with that profession see it and click
+--     I can make it, pick one of their recipes (or say they'll handle it another way), and from there
+--     it works like any other order.
 --   * Nothing here reads chat. Orders travel on the add-on channel like everything else.
 --
 -- Messages:
@@ -69,6 +73,7 @@ end
 
 -- Which of my characters can make this recipe? (Returns the first one found, or nil.)
 function O.MyCrafterFor(recipe, prof)
+  if not recipe then return nil end
   for name in pairs(Mine()) do
     local r = ns.db.members[name]
     local p = r and r.profs and r.profs[prof]
@@ -175,14 +180,16 @@ local function Num(v, lo, hi) if type(v) == "number" and v >= lo and v <= hi the
 local function Clean(r)
   if type(r) ~= "table" then return nil end
   local o = {
-    id = Str(r.id, 60), by = Str(r.by, 40), recipe = Str(r.recipe, 80), prof = Str(r.prof, 30),
+    id = Str(r.id, 60), by = Str(r.by, 40), recipe = Str(r.recipe, 80), prof = Str(r.prof, 30), want = Str(r.want, 120),
     qty = Num(r.qty, 1, O.MAX_QTY), to = Str(r.to, 40), mats = (r.mats == "crafter") and "crafter" or "me",
     tip = Num(r.tip, 0, O.MAX_TIP) or 0, note = Str(r.note, 100), item = Num(r.item, 1, 99999999),
     state = Str(r.state, 12), crafter = Str(r.crafter, 40), was = Str(r.was, 40),
     made = Num(r.made, 0, 4102444800), t = Num(r.t, 0, 4102444800), rev = Num(r.rev, 1, 100000), last = Str(r.last, 40),
   }
-  if not (o.id and o.by and o.recipe and o.prof and o.qty and o.state and o.made and o.t and o.rev and o.last) then return nil end
-  if not ns.Profile.PROFESSIONS[o.prof] or not O.STATES[o.state] then return nil end
+  if not (o.id and o.by and o.qty and o.state and o.made and o.t and o.rev and o.last) then return nil end
+  -- an order names a recipe and its profession; a request is a need in words (profession optional)
+  if not ((o.recipe and o.prof) or o.want) then return nil end
+  if (o.prof and not ns.Profile.PROFESSIONS[o.prof]) or not O.STATES[o.state] then return nil end
   if (o.state == "taken" or o.state == "made") and not o.crafter then return nil end
   -- The id always starts with the person who placed it, so nobody can place orders in someone else's name.
   if o.id:sub(1, #o.by + 1) ~= o.by .. "#" then return nil end
@@ -210,6 +217,7 @@ local function Ding()
 end
 
 local function ItemLabel(o)
+  if not o.recipe then return GOLD .. "\"" .. (o.want or "?") .. "\"|r" end
   return GOLD .. o.recipe .. "|r" .. (o.qty > 1 and (" x" .. o.qty) or "")
 end
 O.ItemLabel = ItemLabel
@@ -233,6 +241,16 @@ local function Tell(o, old)
   if GetTime() < quietUntil then return end
   local s = O.State(o)
   local tip = O.Money(o.tip)
+  if not old and not o.recipe then
+    if s ~= "open" or O.IsMe(o.by) then return end
+    if O.HasProf(o.prof) then
+      ns.Print("|cff40ff40crafting request:|r " .. o.by .. " is looking for " .. ItemLabel(o) ..
+        (o.prof and (" (" .. o.prof .. ")") or "") .. (tip and (", tip " .. tip) or "") .. ". Open the Orders tab if you can make it.")
+      Ding()
+      ns.Log("orders", "told you about request " .. o.id)
+    end
+    return
+  end
   if not old then
     if s ~= "open" or O.IsMe(o.by) then return end
     local maker = O.MyCrafterFor(o.recipe, o.prof)
@@ -245,7 +263,11 @@ local function Tell(o, old)
     return
   end
   if O.IsMe(o.by) and o.last ~= o.by then
-    if s == "taken" and old.state ~= "taken" then
+    if s == "taken" and old.state ~= "taken" and o.want then
+      ns.Print(o.crafter .. " can help with your request " .. GOLD .. "\"" .. o.want .. "\"|r" ..
+        (o.recipe and (": they'll make " .. GOLD .. o.recipe .. "|r") or "") .. ". Whisper them to sort out the details.")
+      Ding(); ns.Log("orders", "told you " .. o.crafter .. " answered request " .. o.id)
+    elseif s == "taken" and old.state ~= "taken" then
       ns.Print(o.crafter .. " took your order for " .. ItemLabel(o) .. ".")
       Ding(); ns.Log("orders", "told you " .. o.crafter .. " took " .. o.id)
     elseif s == "made" and old.state ~= "made" then
@@ -347,8 +369,85 @@ function O.Place(spec)
   return o
 end
 
+-- Does any of my characters have this profession? (nil prof: any profession at all)
+function O.HasProf(prof)
+  for name in pairs(Mine()) do
+    local r = ns.db.members[name]
+    if r and r.profs then
+      if prof then
+        if r.profs[prof] then return true end
+      elseif next(r.profs) then
+        return true
+      end
+    end
+  end
+  return false
+end
+
+-- Every recipe my characters know (in one profession, or all), for answering a request.
+function O.MyRecipes(prof)
+  local list, seen = {}, {}
+  for name in pairs(Mine()) do
+    local r = ns.db.members[name]
+    for pname, p in pairs(r and r.profs or {}) do
+      if (not prof or pname == prof) and p.recipes then
+        for recipe, item in pairs(p.recipes) do
+          local key = pname .. ":" .. recipe
+          if not seen[key] then
+            seen[key] = true
+            list[#list + 1] = { recipe = recipe, prof = pname, maker = name, item = type(item) == "number" and item or nil }
+          end
+        end
+      end
+    end
+  end
+  table.sort(list, function(a, b) if a.prof ~= b.prof then return a.prof < b.prof end return a.recipe < b.recipe end)
+  return list
+end
+
+-- Post a request: a need in your own words. spec: { want, prof (optional), mats, tip (copper), note }
+function O.Request(spec)
+  if not IsInGuild() then return nil, "You need to be in Last Watch to post requests." end
+  local want = spec.want and ns.Clean(spec.want):gsub("^%s+", ""):gsub("%s+$", "") or ""
+  if #want < 3 then return nil, "Say what you're looking for." end
+  local me = ns.Me()
+  if O.OpenCount(me) >= O.MAX_OPEN_PER_PERSON then
+    return nil, "You already have " .. O.MAX_OPEN_PER_PERSON .. " open orders and requests. Finish or cancel one first."
+  end
+  local now = time()
+  local o = {
+    id = me .. "#" .. now .. "-" .. math.random(100, 999),
+    by = me, want = want:sub(1, 120), prof = (spec.prof and ns.Profile.PROFESSIONS[spec.prof]) and spec.prof or nil,
+    qty = 1, mats = spec.mats == "crafter" and "crafter" or "me",
+    tip = math.max(0, math.min(O.MAX_TIP, math.floor(spec.tip or 0))),
+    note = spec.note and spec.note ~= "" and ns.Clean(spec.note):sub(1, 100) or nil,
+    state = "open", made = now, t = now, rev = 1, last = me,
+  }
+  DB()[o.id] = o
+  Send(o)
+  ns.Log("orders", "posted request " .. o.id .. ": " .. o.want .. (o.prof and (" (" .. o.prof .. ")") or ""))
+  if ns.RefreshWindow then ns.RefreshWindow() end
+  if ns.OrdersUI and ns.OrdersUI.Changed then ns.OrdersUI.Changed() end
+  return o
+end
+
+-- Answer a request: "I can make it", with the recipe I'll use (or none: I'll handle it another way).
+function O.Offer(o, pick)
+  if O.State(o) ~= "open" or O.IsMe(o.by) or o.recipe then return end
+  local maker = (pick and pick.maker) or ns.Me()
+  local fields = { state = "taken", crafter = maker, was = false, last = maker }
+  if pick and pick.recipe then
+    fields.recipe = pick.recipe
+    fields.prof = pick.prof
+    fields.item = pick.item or O.ItemFor(pick.recipe, pick.prof) or false
+  end
+  local n = Change(o, fields, "offered on")
+  n.pendingMine = true
+end
+
 function O.CanTake(o)
   if O.State(o) ~= "open" or O.IsMe(o.by) then return false end
+  if not o.recipe then return o.want ~= nil and O.HasProf(o.prof) end
   if o.to then return O.IsMe(o.to) end   -- asked for you by name
   return O.MyCrafterFor(o.recipe, o.prof) ~= nil
 end
@@ -364,7 +463,9 @@ end
 
 function O.LetGo(o)
   if O.State(o) ~= "taken" or not O.IsMe(o.crafter) then return end
-  Change(o, { state = "open", was = o.crafter, crafter = false, last = o.crafter }, "let go of")
+  local fields = { state = "open", was = o.crafter, crafter = false, last = o.crafter }
+  if o.want then fields.recipe = false; fields.item = false end   -- an answered request goes back to being a request
+  Change(o, fields, "let go of")
 end
 
 function O.Made(o)
@@ -439,7 +540,7 @@ function O.FillMail(o, who, withItem)
     if MailFrameTab_OnClick then MailFrameTab_OnClick(nil, 2)
     elseif MailFrameTab2 then MailFrameTab2:Click() end
     SendMailNameEditBox:SetText(who)
-    SendMailSubjectEditBox:SetText("Last Watch order: " .. o.recipe .. (o.qty > 1 and (" x" .. o.qty) or ""))
+    SendMailSubjectEditBox:SetText("Last Watch order: " .. (o.recipe or o.want or "") .. (o.qty > 1 and (" x" .. o.qty) or ""))
   end)
   if not ok then ns.LogError("orders mail", err); ns.Print("couldn't fill in the mail. Type it in by hand: " .. who); return end
   local attached = false
@@ -449,7 +550,7 @@ function O.FillMail(o, who, withItem)
   end
   ns.Log("orders", "filled mail to " .. who .. " for " .. o.id .. (attached and " (item attached)" or ""))
   if withItem and not attached then
-    ns.Print("mail is filled in for " .. who .. ". Put the " .. o.recipe .. " in and click Send.")
+    ns.Print("mail is filled in for " .. who .. ". Put the " .. (o.recipe or "item") .. " in and click Send.")
   elseif withItem then
     ns.Print("mail is filled in for " .. who .. " with one stack attached. Add more if they ordered more, then click Send.")
   else

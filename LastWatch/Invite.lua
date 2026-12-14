@@ -98,7 +98,7 @@ ShowNext = function()
   f.who = nxt.name
   f.head:SetText("Invite " .. ns.Short(nxt.name) .. "?")
   f.msg:SetText("|cffaaaaaaThey whispered:|r \"" .. ns.Clean(nxt.text):sub(1, 80) .. "\"")
-  f:Show()
+  ns.UI.ShowPrompt(f)
   Ding()
 end
 

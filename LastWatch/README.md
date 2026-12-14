@@ -21,6 +21,12 @@ Click the shield by your minimap (or the game's add-on button) to open the Last 
   **Mail it** (fills in the mail at a mailbox), **Mail mats**, **Got it**, **Let go**, **Cancel** and **Whisper**.
   You hear a sound and get a line in chat when someone orders something you can make, takes your order, or finishes it.
   The tab shows a green count when something is waiting on you.
+- **Requests:** not sure exactly what to order? Click **Post a request** on the Orders tab and say what you need in
+  your own words, like "pre-raid chest for our new rogue", optionally picking a profession. Crafters with that
+  profession hear a sound and see it; one clicks **I can make it**, picks which of their recipes answers it (or
+  **Something else**), and from there it works like any other order.
+- **One question box at a time:** the message of the day, recruiting ads, invites, donations and the officers' summary
+  never pile on top of each other. The next one shows after you answer the first.
 - **Members:** everyone in the guild, with **Compare with me** to see your stats side by side at the same hours played. Click a name to see their level, rank, main or alts, professions and gear
   (hover an item for its tooltip). Members without the add-on show their roster info.
 - **Officers** (officers only): guild announcements: rotating notes, message of the day, calendar reminders,

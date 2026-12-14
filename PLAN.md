@@ -292,3 +292,5 @@ Built one step at a time; each step is tested in game before the next one starts
 
 - Each finished version is published as a GitHub release with a zip file.
 - The website's Download button links to the newest release, so it never needs updating by hand.
+
+- **1.8.0 (Dave, Dec 14):** crafting requests ("wanted"): post a need in your own words, optional profession; crafters with it are told and answer with I can make it (pick a recipe or Something else), then it's a normal order; Let go turns it back into a request. Also: question boxes (MOTD, recruiting ad, invite, donation, officers' summary) queue so only one shows at a time (Dave saw MOTD and the recruiting ad open on top of each other).

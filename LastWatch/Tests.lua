@@ -53,6 +53,14 @@ T.LIST = {
     seen = { "^%[relay%] got .+'s data from" } },
 
   -- Crafting orders
+  { id = "reqpost", group = "Crafting orders", title = "Post a request", how = "On the Orders tab click Post a request, type what you need (like \"pre-raid chest for a rogue\"), pick a profession or leave it on any, and click Post request.", changed = "1.8.0",
+    seen = { "^%[orders%] posted request" }, err = { "orders" } },
+  { id = "reqget", group = "Crafting orders", title = "Request reaches crafters", how = "Have a guildie post a request for a profession you have. You hear a sound and get a \"crafting request\" line in chat.", changed = "1.8.0",
+    seen = { "^%[orders%] told you about request" } },
+  { id = "reqoffer", group = "Crafting orders", title = "I can make it", how = "On a request, click I can make it, then pick one of your recipes (or Something else). The person who asked gets told.", changed = "1.8.0",
+    seen = { "^%[orders%] offered on" } },
+  { id = "onebox", group = "The guild", title = "One question box at a time", how = "Officer: when the message of the day and a recruiting ad (or the daily summary) come due together, only one box shows; the next appears after you answer it.", changed = "1.8.0", officer = true,
+    seen = { "^%[ui%] question box waiting its turn" } },
   { id = "orderform", group = "Crafting orders", title = "Order window", how = "On Find a crafter, search something a guildie makes and click it. A window shows what it takes and how much you have.", changed = "1.6.0",
     seen = { "^%[orders%] opened order window" }, err = { "orders" } },
   { id = "orderplace", group = "Crafting orders", title = "Place an order", how = "In the order window pick how many, who makes it and the materials, then click Place order. It shows on the Orders tab under My orders.", changed = "1.6.0",

@@ -379,7 +379,7 @@ function A.AskMotd(text, onYes, onNo)
   end
   f.msg:SetText("|cffd4af37\"|r" .. text .. "|cffd4af37\"|r")
   f.onYes, f.onNo = onYes, onNo
-  f:Show()
+  U.ShowPrompt(f)
 end
 
 ---------------------------------------------------------------------------
@@ -795,7 +795,7 @@ function A.AskAd(step)
   f.head:SetText("Advertise in " .. c.label .. "?")
   f.msg:SetText("|cffd4af37\"|r" .. r.text .. "|cffd4af37\"|r" ..
     (left > 0 and ("\n\n|cffaaaaaaNext: " .. left .. " more channel" .. (left > 1 and "s" or "") .. ", 5 minutes apart.|r") or "\n\n|cffaaaaaaLast one, then a break.|r"))
-  f:Show()
+  U.ShowPrompt(f)
 end
 
 local function StartRound()

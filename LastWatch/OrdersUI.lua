@@ -256,10 +256,205 @@ function OU.PlaceFromForm()
 end
 
 ---------------------------------------------------------------------------
+-- Requests: "what do you need?" in your own words
+---------------------------------------------------------------------------
+local reqForm
+local req = {}
+local view   -- the Orders tab's current list: "make", "mine", "all"
+
+local function ProfList()
+  local names = {}
+  for name in pairs(ns.Profile.PROFESSIONS) do names[#names + 1] = name end
+  table.sort(names)
+  return names
+end
+
+local function MakeRequestForm()
+  local f = CreateFrame("Frame", "LastWatchRequestForm", UIParent, U().BT)
+  f:SetSize(460, 330)
+  f:SetPoint("CENTER", 40, 40)
+  f:SetFrameStrata("DIALOG")
+  f:SetToplevel(true)
+  U().Skin(f, U().NAVY, U().GOLDC, 16)
+  f:SetMovable(true); f:EnableMouse(true); f:RegisterForDrag("LeftButton")
+  f:SetScript("OnDragStart", f.StartMoving); f:SetScript("OnDragStop", f.StopMovingOrSizing)
+  f:SetClampedToScreen(true)
+  tinsert(UISpecialFrames, "LastWatchRequestForm")
+  local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
+  close:SetPoint("TOPRIGHT", -6, -6)
+  local title = Label(f, "Post a request", "GameFontNormalLarge")
+  title:SetPoint("TOPLEFT", 22, -20)
+  local sub = Label(f, "Say what you need. Crafters who might make it see it and offer.", "GameFontDisableSmall")
+  sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
+  U().Divider(f, -60)
+
+  local wantLabel = Label(f, "What do you need?")
+  wantLabel:SetPoint("TOPLEFT", 22, -76)
+  f.want = Box(f, 416, false)
+  f.want:SetPoint("TOPLEFT", 20, -96)
+  f.want:SetMaxLetters(120)
+  local example = Label(f, "Like: \"pre-raid chest for our new rogue\" or \"fire resistance gear for Molten Core\"", "GameFontDisableSmall")
+  example:SetPoint("TOPLEFT", f.want, "BOTTOMLEFT", 2, -4)
+
+  local profLabel = Label(f, "Profession")
+  profLabel:SetPoint("TOPLEFT", 22, -150)
+  f.prof = U().Dropdown(f, 250, function()
+    local opts = { { label = "Not sure / any crafter", value = false, current = not req.prof } }
+    for _, name in ipairs(ProfList()) do opts[#opts + 1] = { label = name, value = name, current = req.prof == name } end
+    return opts
+  end, function(v) req.prof = v or nil; f.prof.label:SetText(req.prof or "Not sure / any crafter") end)
+  f.prof:SetPoint("TOPLEFT", 150, -144)
+  f.prof.tip = "Pick one and only crafters with it are told. Not sure: everyone with a profession sees it."
+
+  local matsLabel = Label(f, "Materials")
+  matsLabel:SetPoint("TOPLEFT", 22, -186)
+  f.mats = U().Dropdown(f, 250, function()
+    return {
+      { label = "I'll send the materials", value = "me", current = req.mats ~= "crafter" },
+      { label = "Crafter uses their own", value = "crafter", current = req.mats == "crafter" },
+    }
+  end, function(v) req.mats = v; f.mats.label:SetText(v == "crafter" and "Crafter uses their own" or "I'll send the materials") end)
+  f.mats:SetPoint("TOPLEFT", 150, -180)
+
+  local tipLabel = Label(f, "Tip (gold)")
+  tipLabel:SetPoint("TOPLEFT", 22, -222)
+  f.tip = Box(f, 80, true)
+  f.tip:SetPoint("TOPLEFT", 150, -216)
+  f.tip:SetMaxLetters(5)
+  local tipHint = Label(f, "optional", "GameFontDisableSmall")
+  tipHint:SetPoint("LEFT", f.tip, "RIGHT", 10, 0)
+
+  f.err = Label(f, "", "GameFontNormalSmall")
+  f.err:SetPoint("TOPLEFT", 22, -256); f.err:SetPoint("RIGHT", -22, 0)
+  f.err:SetTextColor(1, 0.4, 0.4)
+
+  local post = U().Button(f, "Post request", 160, function() OU.PostRequest() end)
+  post:SetPoint("BOTTOMLEFT", 18, 18)
+  post.tip = "Sends it to everyone in Last Watch with the add-on. You'll get a message when a crafter offers."
+  local cancel = U().Button(f, "Never mind", 120, function() f:Hide() end)
+  cancel:SetPoint("BOTTOMRIGHT", -18, 18)
+  f.want:SetScript("OnEnterPressed", function(self) self:ClearFocus(); OU.PostRequest() end)
+  return f
+end
+
+function OU.OpenRequest()
+  reqForm = reqForm or MakeRequestForm()
+  req = { mats = "me" }
+  reqForm.want:SetText(""); reqForm.tip:SetText(""); reqForm.err:SetText("")
+  reqForm.prof.label:SetText("Not sure / any crafter")
+  reqForm.mats.label:SetText("I'll send the materials")
+  reqForm:Show()
+  reqForm.want:SetFocus()
+  ns.Log("orders", "opened request window")
+end
+
+function OU.PostRequest()
+  local o, err = O().Request({
+    want = reqForm.want:GetText(), prof = req.prof, mats = req.mats,
+    tip = (tonumber(reqForm.tip:GetText()) or 0) * 10000,
+  })
+  if not o then reqForm.err:SetText(err or "Couldn't post it."); return end
+  reqForm:Hide()
+  ns.Print("request posted: " .. O().ItemLabel(o) .. ". You'll get a message when a crafter offers.")
+  view = "mine"
+  if ns.UI.ShowTab then ns.UI.ShowTab(6) end
+  OU.Refresh()
+end
+
+-- "I can make it": pick which of your recipes answers the request.
+local picker
+local function MakePicker()
+  local f = CreateFrame("Frame", "LastWatchOfferPicker", UIParent, U().BT)
+  f:SetSize(420, 420)
+  f:SetPoint("CENTER", 60, 0)
+  f:SetFrameStrata("DIALOG")
+  f:SetToplevel(true)
+  U().Skin(f, U().NAVY, U().GOLDC, 16)
+  f:SetMovable(true); f:EnableMouse(true); f:RegisterForDrag("LeftButton")
+  f:SetScript("OnDragStart", f.StartMoving); f:SetScript("OnDragStop", f.StopMovingOrSizing)
+  f:SetClampedToScreen(true)
+  tinsert(UISpecialFrames, "LastWatchOfferPicker")
+  local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
+  close:SetPoint("TOPRIGHT", -6, -6)
+  f.title = Label(f, "Which one will you make?", "GameFontNormalLarge")
+  f.title:SetPoint("TOPLEFT", 20, -18)
+  f.want = Label(f, "", "GameFontHighlightSmall")
+  f.want:SetPoint("TOPLEFT", f.title, "BOTTOMLEFT", 0, -6); f.want:SetPoint("RIGHT", -36, 0)
+  f.search = Box(f, 380, false)
+  f.search:SetPoint("TOPLEFT", 20, -66)
+  f.search:SetScript("OnTextChanged", function() OU.FillPicker() end)
+  f.hint = Label(f.search, "Search your recipes...", "GameFontDisableSmall")
+  f.hint:SetPoint("LEFT", 10, 0)
+  local panel = Panel(f)
+  panel:SetPoint("TOPLEFT", 18, -100); panel:SetPoint("BOTTOMRIGHT", -18, 56)
+  local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
+  scroll:SetPoint("TOPLEFT", 6, -6); scroll:SetPoint("BOTTOMRIGHT", -26, 6)
+  f.holder = CreateFrame("Frame", nil, scroll)
+  f.holder:SetSize(340, 100)
+  scroll:SetScrollChild(f.holder)
+  f.rows = {}
+  local other = U().Button(f, "Something else / I'll sort it out", 250, function()
+    if f.order then O().Offer(f.order, nil) end
+    f:Hide()
+  end)
+  other:SetPoint("BOTTOMLEFT", 18, 18)
+  other.tip = "Offer without picking a recipe, like gathering it or making something you'll talk over in a whisper."
+  return f
+end
+
+function OU.FillPicker()
+  local f = picker
+  if not f or not f.order then return end
+  local text = (f.search:GetText() or ""):lower()
+  f.hint:SetShown(text == "")
+  local list = {}
+  for _, x in ipairs(O().MyRecipes(f.order.prof)) do
+    if text == "" or x.recipe:lower():find(text, 1, true) then list[#list + 1] = x end
+  end
+  for i, x in ipairs(list) do
+    local r = f.rows[i]
+    if not r then
+      r = CreateFrame("Button", nil, f.holder)
+      r:SetSize(340, 20)
+      r.text = Label(r, "", "GameFontHighlight"); r.text:SetPoint("LEFT", 4, 0); r.text:SetWidth(240)
+      if r.text.SetWordWrap then r.text:SetWordWrap(false) end
+      r.prof = Label(r, "", "GameFontDisableSmall"); r.prof:SetPoint("RIGHT", -4, 0); r.prof:SetJustifyH("RIGHT")
+      local hl = r:CreateTexture(nil, "HIGHLIGHT"); hl:SetAllPoints(); hl:SetColorTexture(1, 0.82, 0, 0.12)
+      r:SetScript("OnClick", function(self)
+        if f.order and self.pick then O().Offer(f.order, self.pick) end
+        f:Hide()
+      end)
+      r:SetScript("OnEnter", function(self)
+        if not (self.pick and self.pick.item) then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetHyperlink("item:" .. self.pick.item); GameTooltip:Show()
+      end)
+      r:SetScript("OnLeave", function() GameTooltip:Hide() end)
+      f.rows[i] = r
+    end
+    r.pick = x
+    r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -(i - 1) * 20)
+    r.text:SetText((x.item and ItemColor(x.item) or GOLD) .. x.recipe .. "|r")
+    r.prof:SetText(x.prof .. (O().IsMe(x.maker) and x.maker ~= ns.Me() and ("  " .. x.maker) or ""))
+    r:Show()
+  end
+  for i = #list + 1, #f.rows do f.rows[i]:Hide() end
+  f.holder:SetHeight(math.max(100, #list * 20))
+end
+
+function OU.OpenPicker(o)
+  picker = picker or MakePicker()
+  picker.order = o
+  picker.want:SetText(o.by .. " is looking for: " .. GOLD .. "\"" .. (o.want or "") .. "\"|r")
+  picker.search:SetText("")
+  OU.FillPicker()
+  picker:Show()
+  ns.Log("orders", "opened the recipe picker for request " .. o.id)
+end
+
+---------------------------------------------------------------------------
 -- The Orders tab
 ---------------------------------------------------------------------------
 local page
-local view   -- "make", "mine", "all"
 local VIEWS = {
   { value = "make", label = "Orders I can make" },
   { value = "mine", label = "My orders" },
@@ -281,9 +476,12 @@ function OU.BuildPage(p)
     return opts
   end, function(v) view = v; OU.Refresh() end)
   p.viewDrop:SetPoint("TOPLEFT", 20, -6)
-  local new = U().Button(p, "New order", 120, function() ns.UI.ShowTab(1) end)
+  local new = U().Button(p, "New order", 110, function() ns.UI.ShowTab(1) end)
   new:SetPoint("LEFT", p.viewDrop, "RIGHT", 10, 0)
-  new.tip = "Find what you need on Find a crafter and click it."
+  new.tip = "Know exactly what you want? Find it on Find a crafter and click it."
+  local ask = U().Button(p, "Post a request", 130, function() OU.OpenRequest() end)
+  ask:SetPoint("LEFT", new, "RIGHT", 6, 0)
+  ask.tip = "Not sure what to order? Say what you need in your own words, like \"pre-raid chest for our new rogue\", and crafters offer."
   local clear = U().Button(p, "Clear finished", 130, function() O().ClearFinished() end)
   clear:SetPoint("TOPRIGHT", -20, -6)
   clear.tip = "Takes your done, cancelled and ran-out orders off your list now. They go away by themselves after a week."
@@ -310,6 +508,7 @@ local function MakeRow(i)
   r.icon = r:CreateTexture(nil, "ARTWORK")
   r.icon:SetSize(32, 32); r.icon:SetPoint("TOPLEFT", 8, -8)
   r.title = Label(r, "", "GameFontNormal"); r.title:SetPoint("TOPLEFT", 48, -7); r.title:SetWidth(300)
+  if r.title.SetWordWrap then r.title:SetWordWrap(false) end
   r.line2 = Label(r, "", "GameFontHighlightSmall"); r.line2:SetPoint("TOPLEFT", 48, -24); r.line2:SetWidth(320)
   r.line3 = Label(r, "", "GameFontDisableSmall"); r.line3:SetPoint("TOPLEFT", 48, -40); r.line3:SetWidth(320)
   if r.line2.SetWordWrap then r.line2:SetWordWrap(false); r.line3:SetWordWrap(false) end
@@ -328,13 +527,20 @@ local function MakeRow(i)
     local o = self.order
     if not o then return end
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-    GameTooltip:AddLine(o.recipe .. (o.qty > 1 and (" x" .. o.qty) or ""), 0.83, 0.69, 0.22)
-    local needs = O().Needs(o.recipe, o.prof, o.qty)
+    if o.want then
+      GameTooltip:AddLine("Request: \"" .. o.want .. "\"", 0.83, 0.69, 0.22, true)
+      if o.recipe then GameTooltip:AddLine(o.crafter .. " will make: " .. o.recipe, 1, 1, 1, true) end
+    else
+      GameTooltip:AddLine(o.recipe .. (o.qty > 1 and (" x" .. o.qty) or ""), 0.83, 0.69, 0.22)
+    end
+    local needs = o.recipe and O().Needs(o.recipe, o.prof, o.qty)
     if needs then
       GameTooltip:AddLine(o.mats == "crafter" and "Crafter uses their own materials:" or (o.by .. " sends the materials:"), 1, 1, 1)
       for _, x in ipairs(needs) do GameTooltip:AddDoubleLine("  " .. x.nm, x.need .. "  " .. GREY .. "(you have " .. x.have .. ")|r", 0.9, 0.9, 0.9, 1, 1, 1) end
-    else
+    elseif o.recipe then
       GameTooltip:AddLine("Materials not known yet.", 0.6, 0.6, 0.6)
+    else
+      GameTooltip:AddLine("Crafters who can help click I can make it.", 0.6, 0.6, 0.6, true)
     end
     if o.note then GameTooltip:AddLine(" "); GameTooltip:AddLine("\"" .. o.note .. "\"", 1, 1, 1, true) end
     GameTooltip:AddLine(" ")
@@ -367,7 +573,9 @@ local function ButtonsFor(o)
   local mineCrafter = o.crafter and Ord.IsMe(o.crafter)
   local mail = Ord.MailboxOpen()
   local list = {}
-  if Ord.CanTake(o) then
+  if Ord.CanTake(o) and not o.recipe then
+    list[#list + 1] = { "I can make it", function() OU.OpenPicker(o) end, "Pick which of your recipes answers it. " .. o.by .. " gets told." }
+  elseif Ord.CanTake(o) then
     list[#list + 1] = { "Take it", function() Ord.Take(o) end, "You'll make this one. Everyone else's add-on shows it as taken." }
   end
   if mineCrafter and (s == "taken" or s == "expired") then
@@ -425,9 +633,15 @@ function OU.Refresh()
     local r = page.rows[i] or MakeRow(i)
     r.order = o
     r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -(i - 1) * ROW_H)
-    r.icon:SetTexture(Icon(o.item))
+    r.icon:SetTexture(o.item and Icon(o.item) or (o.want and "Interface\\Icons\\INV_Misc_Note_01") or Icon(nil))
     local s = Ord.State(o)
-    r.title:SetText((o.item and ItemColor(o.item) or GOLD) .. o.recipe .. "|r" .. (o.qty > 1 and ("|cffffffff x" .. o.qty .. "|r") or ""))
+    if o.want and not o.recipe then
+      r.title:SetText(GOLD .. "Wanted:|r |cffffffff" .. o.want .. "|r")
+    elseif o.want then
+      r.title:SetText((o.item and ItemColor(o.item) or GOLD) .. o.recipe .. "|r" .. GREY .. "  for \"" .. o.want .. "\"|r")
+    else
+      r.title:SetText((o.item and ItemColor(o.item) or GOLD) .. o.recipe .. "|r" .. (o.qty > 1 and ("|cffffffff x" .. o.qty .. "|r") or ""))
+    end
     local dot = function(n) return (online[n] and "|cff40ff40•|r " or "") .. n end
     local tip = Ord.Money(o.tip)
     r.line2:SetText("For " .. dot(o.by) .. GREY .. "  ·  |r" ..
@@ -435,10 +649,11 @@ function OU.Refresh()
       (tip and (GREY .. "  ·  |r" .. GOLD .. "tip " .. tip .. "|r") or "") ..
       (o.note and (GREY .. "  ·  \"" .. o.note .. "\"|r") or ""))
     local status = STATE_TEXT[s] or s
-    if s == "open" then status = status .. (o.to and (", asked " .. o.to) or ", anyone can take it")
+    if s == "open" and o.want and not o.recipe then status = "Waiting for a crafter to offer"
+    elseif s == "open" then status = status .. (o.to and (", asked " .. o.to) or ", anyone can take it")
     elseif o.crafter then status = status .. " by " .. dot(o.crafter) end
     local color = (s == "made" and GREEN) or ((s == "done" or s == "cancelled" or s == "expired") and GREY) or "|cffffffff"
-    r.line3:SetText(color .. status .. "|r" .. GREY .. "  ·  " .. o.prof .. "|r")
+    r.line3:SetText(color .. status .. "|r" .. GREY .. "  ·  " .. (o.prof or "any crafter") .. "|r")
     SetButtons(r, ButtonsFor(o))
     r:SetAlpha(Ord.Finished(o) and 0.6 or 1)
     r:Show()
@@ -447,7 +662,7 @@ function OU.Refresh()
   if #list == 0 then
     local msg = {
       make = "No orders waiting for you right now. When a guildie orders something you can make, it shows up here and you'll hear a sound.",
-      mine = "You haven't placed any orders.\n\nGo to Find a crafter, look up what you need, and click it. You'll see what it takes and can order it from there.",
+      mine = "You haven't placed any orders.\n\nKnow what you want? Find it on Find a crafter and click it.\nNot sure? Click Post a request and say what you need in your own words.",
       all = "No crafting orders in the guild right now.",
     }
     page.empty:SetText(GREY .. msg[view] .. "|r"); page.empty:Show()
