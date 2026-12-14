@@ -25,6 +25,7 @@ Click the shield by your minimap (or the game's add-on button) to open the Last 
   your own words, like "pre-raid chest for our new rogue", optionally picking a profession. Crafters with that
   profession hear a sound and see it; one clicks **I can make it**, picks which of their recipes answers it (or
   **Something else**), and from there it works like any other order.
+- **Ads while flying:** on a flight path the usual ad timers wait, and each new zone you fly into pops up the recruiting ad box for that zone's General chat. One click posts it. **Not this flight** stops them until you land. A zone you or another officer advertised in during the last 30 minutes isn't offered again.
 - **One question box at a time:** the message of the day, recruiting ads, invites, donations and the officers' summary
   never pile on top of each other. The next one shows after you answer the first.
 - **Members:** everyone in the guild, with **Compare with me** to see your stats side by side at the same hours played. Click a name to see their level, rank, main or alts, professions and gear
