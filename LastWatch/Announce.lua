@@ -55,6 +55,8 @@ local AD_3 = "<Last Watch> is a brand-new guild, recruiting now! Started by frie
 -- 1.8.2: Dave's ad, word for word, with "a new guild" added so a small roster is no surprise
 local AD_TEXT = "<Last Watch>, a new guild, is recruiting! Other guilds chase world firsts. We're here for what made classic great: the people. Still friends with folks we met in 2005, and making new ones. Raids, PvP, 18+. Whisper me or visit lastwatch.gg"
 
+local function Loose(t) return (tostring(t or ""):lower():gsub("\226\128\153", "'"):gsub("[^%w]", "")) end
+
 local function DB()
   local a = ns.db.announce
   if not a then a = Copy(DEFAULTS); ns.db.announce = a end
@@ -69,7 +71,10 @@ local function DB()
   for _, msg in ipairs(a.messages) do
     if msg.kind == "ad" then
       hasAd = true
-      if msg.text == OLD_AD or msg.text == AD_2 or msg.text == AD_3 then msg.text = AD_TEXT end  -- earlier built-in ad texts, replaced (your own edits are kept)
+      -- earlier built-in ad texts are replaced (your own edits are kept). Compared loosely, so a
+      -- curly apostrophe or an extra space from being copied between officers still matches.
+      local t = Loose(msg.text)
+      if t == Loose(OLD_AD) or t == Loose(AD_2) or t == Loose(AD_3) then msg.text = AD_TEXT end
     end
   end
   if not hasAd then
