@@ -11,9 +11,16 @@ The Last Watch guild add-on for World of Warcraft: Forever.
 
 ## Using it
 
-Click the shield by your minimap (or the game's add-on button) to open the Last Watch window. It has three tabs:
+Click the shield by your minimap (or the game's add-on button) to open the Last Watch window. Its tabs:
 
-- **Find a crafter:** type what you need, or pick a profession from the drop-down.
+- **Find a crafter:** type what you need, or pick a profession from the drop-down. Click anything in the list to
+  open its order window: what it takes (with how many you have in your bags and bank), who can make it, and a
+  **Place order** button.
+- **Orders:** crafting orders, like the work orders from Dragonflight but just for Last Watch. Pick **Orders I can make**,
+  **My orders** or **Everything in the guild**. Each order has the buttons that fit it: **Take it**, **Made it**,
+  **Mail it** (fills in the mail at a mailbox), **Mail mats**, **Got it**, **Let go**, **Cancel** and **Whisper**.
+  You hear a sound and get a line in chat when someone orders something you can make, takes your order, or finishes it.
+  The tab shows a green count when something is waiting on you.
 - **Members:** everyone in the guild, with **Compare with me** to see your stats side by side at the same hours played. Click a name to see their level, rank, main or alts, professions and gear
   (hover an item for its tooltip). Members without the add-on show their roster info.
 - **Officers** (officers only): guild announcements: rotating notes, message of the day, calendar reminders,

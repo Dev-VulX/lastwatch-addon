@@ -94,6 +94,9 @@ local FUNCTIONS = {
   "C_LootHistory.GetItem", "GetLootSlotLink", "C_TooltipInfo.GetHyperlink", "GetTargetTradeMoney", "GetTradeTargetItemInfo", "GetTradeTargetItemLink", "C_GuildInfo.Promote", "GuildPromote", "GuildControlGetNumRanks", "GetGuildRosterMOTD", "C_Item.GetItemCount", "UnitResistance", "C_Item.GetItemInfoInstant", "SendChatMessage", "C_ChatInfo.SendChatMessage", "IsInInstance", "GetInstanceInfo", "C_EncounterJournal.GetEncounterInfo",
   "GetMoney", "GetPVPLifetimeStats", "GetQuestsCompleted", "C_QuestLog.GetAllCompletedQuestIDs", "RequestTimePlayed",
   "CopyToClipboard", "C_AddOns.GetAddOnMetadata", "UnitGUID", "UnitIsInMyGuild", "CheckInteractDistance",
+  -- Crafting orders (1.6.0)
+  "MailFrameTab_OnClick", "SendMailNameEditBox", "SendMailSubjectEditBox", "ClickSendMailItemButton",
+  "C_Container.PickupContainerItem", "C_Container.GetContainerItemID", "C_Container.GetContainerNumSlots", "ChatFrame_SendTell", "C_Item.GetItemIconByID",
 }
 
 -- Events this step uses, and ones later steps will need. Some may be blocked for add-ons in WoW Forever.
@@ -104,7 +107,7 @@ local EVENTS = {
   "QUEST_TURNED_IN", "TAXIMAP_OPENED", "PLAYER_CONTROL_LOST", "PLAYER_CONTROL_GAINED", "DUEL_FINISHED",
   "ENCOUNTER_START", "ENCOUNTER_END", "BOSS_KILL", "LOOT_OPENED", "TRADE_SHOW", "TRADE_ACCEPT_UPDATE", "UI_INFO_MESSAGE", "START_LOOT_ROLL", "GROUP_ROSTER_UPDATE",
   "GUILD_MOTD", "CALENDAR_UPDATE_EVENT_LIST", "GUILDBANKLOG_UPDATE", "TRADE_ACCEPT_UPDATE", "TRADE_MONEY_CHANGED",
-  "CHAT_MSG_SYSTEM", "TIME_PLAYED_MSG", "UNIT_SPELLCAST_SUCCEEDED", "PLAYER_LEVEL_UP",
+  "CHAT_MSG_SYSTEM", "TIME_PLAYED_MSG", "UNIT_SPELLCAST_SUCCEEDED", "PLAYER_LEVEL_UP", "MAIL_SHOW", "MAIL_CLOSED", "BAG_UPDATE_DELAYED",
 }
 
 function D.RunChecks()

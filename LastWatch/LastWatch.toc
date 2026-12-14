@@ -2,7 +2,7 @@
 ## Title: |cffd4af37Last Watch|r
 ## Notes: The Last Watch guild add-on: profiles, crafters and the website export.
 ## Author: Last Watch
-## Version: 1.5.18
+## Version: 1.6.0
 ## SavedVariables: LastWatchDB
 ## IconTexture: Interface\Icons\INV_Shield_06
 ## AddonCompartmentFunc: LastWatch_OnAddonCompartmentClick
@@ -25,4 +25,6 @@ Invite.lua
 OfficerSuiteUI.lua
 Raid.lua
 RaidUI.lua
+Orders.lua
+OrdersUI.lua
 Tests.lua

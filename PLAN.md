@@ -270,6 +270,23 @@ Built one step at a time; each step is tested in game before the next one starts
    - Members: "I'll be late tonight" button on the Raid tab (counts as late with notice).
    - Not yet: sign-ups and group builder (the game calendar covers sign-ups for now), guild bank log (no bank yet), website pages for standings, donors and the bank fund (the data is already in the export).
 
+6. **1.6 Crafting orders (Dave, Dec 13):** like Dragonflight's crafting orders, inside Last Watch. *(built, waiting for Dave's in-game test)*
+   - Find a crafter results are clickable. Clicking one opens the order window: the item (with its tooltip), what it takes for
+     the amount you pick, with how many you have in bags and bank (green enough, red short), and who can make it.
+   - The order: how many (1 to 20), who makes it (anyone who can, or one crafter by name, online dot shown),
+     materials (I'll send them, or the crafter uses their own), an optional tip in gold, and a note.
+   - Orders go to every guildie with the add-on. Crafters who can make it (on any of their characters) hear a sound and
+     get one line in chat; the Orders tab shows a green count of what's waiting on you.
+   - Steps: Open, Being made (Take it), Made (Made it), Done (Got it). Also Let go, Cancel (the person who ordered, or any
+     officer) and Whisper. Two crafters taking it at once: every add-on picks the same winner and the other is told.
+   - Mailbox help: Mail it fills in the mail to the person who ordered and attaches a stack from your bags;
+     Mail mats fills in the mail to the crafter. Trading works too; nothing is sent automatically.
+   - Limits: 10 open orders per person; unfinished orders end after 14 days; finished ones clear after 7 days
+     (or right away with Clear finished).
+   - Orders placed while you're offline reach you after you log in: the add-on lists what it knows and other
+     add-ons fill in what's missing, a few seconds apart, without repeating each other.
+   - Not yet: orders on the website (they're not in the export yet), and counting each crafter's finished orders.
+
 ## Releases
 
 - Each finished version is published as a GitHub release with a zip file.

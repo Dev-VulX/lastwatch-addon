@@ -138,6 +138,7 @@ end
 -- The window
 ---------------------------------------------------------------------------
 local win
+local LayoutTabs, RefreshResults
 
 ---------------------------------------------------------------------------
 -- Look: deep navy and gold, like the website
@@ -401,7 +402,7 @@ end
 
 local function MakeWindow()
   local f = CreateFrame("Frame", "LastWatchFrame", UIParent, BT)
-  f:SetSize(580, 620)
+  f:SetSize(640, 620)
   f:SetFrameStrata("HIGH")
   f:SetToplevel(true)
   Skin(f, NAVY, GOLDC, 16)
@@ -446,10 +447,11 @@ local function MakeWindow()
 
   -- Tabs
   f.tabs, f.pages = {}, {}
-  local tabNames = { "Find a crafter", "Members", "My character", "Raid", "Officers" }
+  -- Tab numbers stay the same as before (Officers is still 5); Orders is 6 but sits next to Find a crafter.
+  local tabNames = { "Find a crafter", "Members", "My character", "Raid", "Officers", "Orders" }
   for i, label in ipairs(tabNames) do
-    local t = Button(f, label, 104, function() currentTab = i; U.Refresh() end)
-    t:SetPoint("TOPLEFT", 18 + (i - 1) * 109, -70)
+    local t = Button(f, label, 96, function() currentTab = i; U.Refresh() end)
+    t:SetPoint("TOPLEFT", 18, -70)
     t.sel = t:CreateTexture(nil, "BACKGROUND", nil, 1)
     t.sel:SetColorTexture(GOLDC[1], GOLDC[2], GOLDC[3], 0.25)
     t.sel:SetPoint("TOPLEFT", 3, -3); t.sel:SetPoint("BOTTOMRIGHT", -3, 3)
@@ -473,9 +475,9 @@ local function MakeWindow()
   f.profDrop = profDrop
   local panel1 = Panel(p1)
   panel1:SetPoint("TOPLEFT", 18, -44); panel1:SetPoint("BOTTOMRIGHT", -18, 6)
-  local s1, h1, t1 = ScrollText(panel1, 500)
+  local s1, h1, t1 = ScrollText(panel1, 556)
   s1:SetPoint("TOPLEFT", 10, -10); s1:SetPoint("BOTTOMRIGHT", -30, 10)
-  f.results, f.holder = t1, h1
+  f.results, f.holder, f.resultRows = t1, h1, {}
 
   -- Tab 2: Members
   local p2 = f.pages[2]
@@ -531,6 +533,7 @@ local function MakeWindow()
   -- Tab 4: Officers (announcements); built in OfficerUI.lua
   if U.BuildRaidPage then U.BuildRaidPage(f.pages[4]) end
   if U.BuildOfficerTab then U.BuildOfficerTab(f.pages[5]) end
+  if ns.OrdersUI then ns.OrdersUI.BuildPage(f.pages[6]) end
 
   -- Bottom bar
   Divider(f, -546)
@@ -667,17 +670,106 @@ local function RefreshMembers()
   win.detailHolder:SetHeight(top + n * 18 + 8)
 end
 
+-- Tabs left to right: Find a crafter, Orders, Members, My character, Raid, Officers (officers only).
+local TAB_ORDER = { 1, 6, 2, 3, 4, 5 }
+LayoutTabs = function()
+  local x = 18
+  for _, i in ipairs(TAB_ORDER) do
+    local t = win.tabs[i]
+    if t:IsShown() then t:ClearAllPoints(); t:SetPoint("TOPLEFT", x, -70); x = x + 100 end
+  end
+end
+
+-- "Orders (2)" when something is waiting on you.
+function U.UpdateOrdersTab()
+  if not win then return end
+  local n = ns.Orders and ns.Orders.WaitingOnMe() or 0
+  win.tabs[6].label:SetText(n > 0 and ("Orders |cff40ff40(" .. n .. ")|r") or "Orders")
+end
+
+-- One clickable result on Find a crafter: click it to see what it takes and order it.
+local RESULT_H = 40
+local function ResultRow(i)
+  local rows = win.resultRows
+  if rows[i] then return rows[i] end
+  local r = CreateFrame("Button", nil, win.holder)
+  r:SetSize(552, RESULT_H - 2)
+  r.title = r:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+  r.title:SetPoint("TOPLEFT", 6, -3); r.title:SetJustifyH("LEFT")
+  r.prof = r:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+  r.prof:SetPoint("LEFT", r.title, "RIGHT", 8, 0)
+  r.order = r:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+  r.order:SetPoint("TOPRIGHT", -6, -4); r.order:SetText("Order it  >")
+  r.who = r:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  r.who:SetPoint("TOPLEFT", 18, -21); r.who:SetPoint("RIGHT", -6, 0); r.who:SetJustifyH("LEFT")
+  if r.who.SetWordWrap then r.who:SetWordWrap(false) end
+  local hl = r:CreateTexture(nil, "HIGHLIGHT")
+  hl:SetAllPoints(); hl:SetColorTexture(GOLDC[1], GOLDC[2], GOLDC[3], 0.15)
+  r:SetScript("OnClick", function(self)
+    if PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.IG_MAINMENU_OPTION) end
+    if ns.OrdersUI then ns.OrdersUI.OpenForm(self.recipe, self.profName) end
+  end)
+  r:SetScript("OnEnter", function(self)
+    if not self.item then return end
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetHyperlink("item:" .. self.item)
+    GameTooltip:AddLine(" "); GameTooltip:AddLine("Click to see what it takes and order it.", 0.83, 0.69, 0.22)
+    GameTooltip:Show()
+  end)
+  r:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  rows[i] = r
+  return r
+end
+
+RefreshResults = function()
+  local text = win.search:GetText()
+  for _, r in ipairs(win.resultRows) do r:Hide() end
+  if #(text or "") < 2 and not profFilter then
+    win.results:SetText(ResultsText(text, profFilter)); win.results:Show()
+    win.holder:SetHeight(100)
+    return
+  end
+  local list = U.Search(text, profFilter)
+  if #list == 0 then
+    win.results:SetText("We don't have that one in the guild yet."); win.results:Show()
+    win.holder:SetHeight(100)
+    return
+  end
+  win.results:SetText(GREY .. "Click anything to see what it takes and order it from a guildie.|r")
+  local top = 22
+  local n = math.min(#list, 100)
+  for i = 1, n do
+    local h = list[i]
+    local r = ResultRow(i)
+    r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -top - (i - 1) * RESULT_H)
+    r.recipe, r.profName = h.recipe, h.prof
+    r.item = ns.Orders and ns.Orders.ItemFor(h.recipe, h.prof)
+    r.title:SetText(GOLD .. h.recipe .. "|r")
+    r.prof:SetText(h.prof)
+    r.who:SetText(WhoText(h.who))
+    r:Show()
+  end
+  local extra = 0
+  if #list > 100 then
+    extra = 20
+    win.results:SetText(GREY .. "Click anything to order it. Showing 100 of " .. #list .. "; type a little more to narrow it down.|r")
+  end
+  win.holder:SetHeight(top + n * RESULT_H + extra + 8)
+end
+
 function U.Refresh()
   if not win or not win:IsShown() then return end
   local officer = ns.IsOfficer()
   if officer then win.tabs[5]:Show() else win.tabs[5]:Hide(); if currentTab == 5 then currentTab = 1 end end
+  LayoutTabs()
+  U.UpdateOrdersTab()
   for i, page in ipairs(win.pages) do
     if i == currentTab then page:Show(); win.tabs[i].sel:Show() else page:Hide(); win.tabs[i].sel:Hide() end
   end
   if currentTab == 1 then
     win.profDrop.label:SetText(profFilter or "All professions")
-    win.results:SetText(ResultsText(win.search:GetText(), profFilter))
-    win.holder:SetHeight(math.max(100, win.results:GetStringHeight() + 8))
+    RefreshResults()
+  elseif currentTab == 6 then
+    if ns.OrdersUI then ns.OrdersUI.Refresh() end
   elseif currentTab == 2 then
     RefreshMembers()
   elseif currentTab == 4 then

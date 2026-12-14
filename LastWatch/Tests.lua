@@ -48,6 +48,26 @@ T.LIST = {
   { id = "syncget", group = "The guild", title = "Share with guild (receive)", how = "Have a guildie with the add-on click Share with guild. You get their data.", changed = "1.0.0",
     seen = { "^%[sync%] got character data from" } },
 
+  -- Crafting orders
+  { id = "orderform", group = "Crafting orders", title = "Order window", how = "On Find a crafter, search something a guildie makes and click it. A window shows what it takes and how much you have.", changed = "1.6.0",
+    seen = { "^%[orders%] opened order window" }, err = { "orders" } },
+  { id = "orderplace", group = "Crafting orders", title = "Place an order", how = "In the order window pick how many, who makes it and the materials, then click Place order. It shows on the Orders tab under My orders.", changed = "1.6.0",
+    seen = { "^%[orders%] placed" } },
+  { id = "orderget", group = "Crafting orders", title = "Order reaches crafters", how = "Have a guildie order something you can make. You hear a sound, get a line in chat, and the Orders tab shows (1).", changed = "1.6.0",
+    seen = { "^%[orders%] told you about order", "^%[orders%] got order" } },
+  { id = "ordertake", group = "Crafting orders", title = "Take it", how = "On Orders I can make, click Take it. The person who ordered gets told.", changed = "1.6.0",
+    seen = { "^%[orders%] took" } },
+  { id = "ordermade", group = "Crafting orders", title = "Made it", how = "After crafting, click Made it. The person who ordered gets told it's on its way.", changed = "1.6.0",
+    seen = { "^%[orders%] made" } },
+  { id = "ordermail", group = "Crafting orders", title = "Mail it / Mail mats", how = "At a mailbox, click Mail it (crafter) or Mail mats (person who ordered). The mail fills itself in.", changed = "1.6.0",
+    seen = { "^%[orders%] filled mail" }, err = { "orders mail" } },
+  { id = "orderdone", group = "Crafting orders", title = "Got it", how = "Once it's in your bags, click Got it. The order shows Done and the crafter gets a thank-you.", changed = "1.6.0",
+    seen = { "^%[orders%] done" } },
+  { id = "ordercancel", group = "Crafting orders", title = "Cancel and Let go", how = "Cancel an order you placed, or Let go of one you took. Everyone's list updates.", changed = "1.6.0",
+    seen = { "^%[orders%] cancelled", "^%[orders%] let go of" } },
+  { id = "ordercatchup", group = "Crafting orders", title = "Orders after logging in", how = "Log in after a guildie placed an order while you were away. Within a minute or two it's on your Orders tab.", changed = "1.6.0",
+    seen = { "^%[orders%] catch%-up" } },
+
   -- The website
   { id = "autosave", group = "The website", title = "Website copy kept fresh", how = "Just play. Every 5 minutes and when the roster changes, the website copy is saved.", changed = "1.5.2",
     seen = { "^%[upload%] .*saved website copy" }, err = { "upload" } },
