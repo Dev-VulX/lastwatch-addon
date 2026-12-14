@@ -707,14 +707,21 @@ local function MarkPosted(key, who)
 end
 -- General is a different channel in every zone ("General - Stormwind City", "General - Ironforge"),
 -- so each zone's General gets its own timer. Trade and Guild Recruitment are shared by all cities.
-local function KeyFor(i, chanName)
+-- The game calls every zone's channel plain "General", so General's timer goes by the zone
+-- you're in (Westfall, Duskwood...), not the channel name. Older messages sent "General - Westfall".
+local function ZoneKey(z)
+  z = tostring(z or ""):lower():gsub("^general %- ", ""):gsub("^general$", "")
+  return z
+end
+local function Here() return (GetZoneText and GetZoneText()) or "" end
+local function KeyFor(i, zone)
   local c = CHANNELS[i]
-  if c.key == "General" then return "General:" .. tostring(chanName or ""):lower() end
+  if c.key == "General" then return "General:" .. ZoneKey(zone or Here()) end
   return c.key
 end
 local function Usable(i)
-  local id, name = ChannelId(CHANNELS[i])
-  return id and not Recent(KeyFor(i, name))
+  local id = ChannelId(CHANNELS[i])
+  return id and not Recent(KeyFor(i, Here()))
 end
 
 local function NextStep(i)
@@ -771,9 +778,9 @@ function A.AskAd(step)
         else ok, err = pcall(SendChatMessage, rr.text, "CHANNEL", nil, id) end
         ns.Log("announce", (ok and "posted ad in " or "FAILED to post ad in ") .. cc.label .. ": " .. rr.text .. (ok and "" or (" (" .. tostring(err) .. ")")))
         if ok then
-          local key = KeyFor(f.step, chanName)
-          MarkPosted(key, ns.Me())
-          ns.Comm.Send("X", "ad:" .. f.step .. ":" .. tostring(chanName or ""):gsub(",", ""), "GUILD")  -- tell the other officers so they skip this channel
+          local zone = Here()
+          MarkPosted(KeyFor(f.step, zone), ns.Me())
+          ns.Comm.Send("X", "ad:" .. f.step .. ":" .. zone:gsub("[,:]", ""), "GUILD")  -- tell the other officers so they skip this channel (and zone)
         end
       end
       f:Hide()
@@ -902,7 +909,8 @@ ns.On("GUILD_ROSTER_UPDATE", function() ns.Debounce("announce roster", 1, ReadRo
 local function FlightAd(tries)
   if not (IsInGuild() and ns.IsOfficer() and DB().set.ads) then return end
   if not (UnitOnTaxi and UnitOnTaxi("player")) or A.quietFlight or InCombatLockdown() then return end
-  local id, name = ChannelId(CHANNELS[1])
+  local id = ChannelId(CHANNELS[1])
+  local name = Here()
   if not id then
     -- the new zone's General can take a moment to join
     if (tries or 0) < 3 then ns.After(2, function() FlightAd((tries or 0) + 1) end) end
