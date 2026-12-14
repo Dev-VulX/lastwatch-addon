@@ -664,7 +664,7 @@ end)
 local CHANNELS = {
   { key = "General", label = "General", names = { "general" } },
   { key = "Trade", label = "Trade", names = { "trade" } },
-  { key = "Guild", label = "Guild Recruitment", names = { "guildrecruitment", "guild recruitment", "lookingforguild", "lookingforgroup" } },
+  { key = "Guild", label = "Guild Recruitment", names = { "guildrecruitment", "guild recruitment", "lookingforguild" } },  -- never LookingForGroup: that's for finding groups
 }
 
 -- Finds the channel number by looking through the channels you're in, so "Trade - City" still counts as Trade.
