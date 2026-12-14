@@ -670,15 +670,21 @@ local CHANNELS = {
 -- Finds the channel number by looking through the channels you're in, so "Trade - City" still counts as Trade.
 local function ChannelId(c)
   local list = { GetChannelList() }
+  local listed = false
   for _, want in ipairs(c.names) do
     for i = 1, #list, 3 do
-      local id, name = list[i], list[i + 1]
+      local id, name, disabled = list[i], list[i + 1], list[i + 2]
       if type(id) == "number" and type(name) == "string" then
         local n = name:lower()
-        if n == want or n:sub(1, #want + 1) == want .. " " then return id, name end
+        if n == want or n:sub(1, #want + 1) == want .. " " then
+          -- Outside the cities the game keeps Trade (and Guild Recruitment) on your list but
+          -- greys it out: you can't talk in it there, so it doesn't count.
+          if disabled then listed = true else return id, name end
+        end
       end
     end
   end
+  if listed then return nil end
   for _, want in ipairs(c.names) do
     local id, name = GetChannelName(want)
     if id and id > 0 then return id, name end
