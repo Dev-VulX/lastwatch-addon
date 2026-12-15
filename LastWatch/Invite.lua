@@ -43,6 +43,45 @@ end
 
 local ShowNext
 
+-- After a guild invite, watch the game's reply. If the game says nothing (some clients block add-on
+-- invites without an error), put "/ginvite Name" in the chat box so one press of Enter sends it.
+local watch
+local function Fmt(g, name) return (type(g) == "string" and g:find("%%s")) and g:format(name) or nil end
+local function Fallback(name, why)
+  ns.Log("invite", "guild invite fallback for " .. name .. ": " .. why)
+  ns.Print("The guild invite to " .. name .. " didn't go through (" .. why .. "). It's typed in your chat box: press Enter to send it.")
+  if ChatFrame_OpenChat then pcall(ChatFrame_OpenChat, "/ginvite " .. name) end
+end
+local function Watch(name)
+  watch = { name = name, until_ = GetTime() + 4 }
+  local ok = { Fmt(ERR_GUILD_INVITE_S, name) }
+  local bad = { Fmt(ERR_GUILD_PLAYER_NOT_FOUND_S, name), Fmt(ERR_ALREADY_IN_GUILD_S, name), Fmt(ERR_ALREADY_INVITED_TO_GUILD_S, name),
+                Fmt(ERR_GUILD_DECLINE_S, name), ERR_GUILD_PERMISSIONS, ERR_GUILD_NOT_ALLIED, ERR_GUILD_PLAYER_NOT_IN_GUILD }
+  watch.ok, watch.bad = ok, bad
+  C_Timer.After(4, function()
+    if watch and watch.name == name then watch = nil; Fallback(name, "the game didn't answer") end
+  end)
+end
+ns.On("CHAT_MSG_SYSTEM", function(text)
+  if not watch or not text then return end
+  for _, m in ipairs(watch.ok) do if m and text == m then
+    ns.Log("invite", "guild invite confirmed: " .. text); ns.Print(watch.name .. " got your guild invite."); watch = nil; return
+  end end
+  for _, m in pairs(watch.bad) do if m and text == m then
+    ns.Log("invite", "guild invite refused: " .. text); ns.Print("Guild invite: " .. text); watch = nil; return
+  end end
+end)
+ns.On("ADDON_ACTION_BLOCKED", function(addon, fn)
+  if watch and (addon == "LastWatch" or tostring(fn or ""):find("Invite")) then
+    local name = watch.name; watch = nil; Fallback(name, "the game blocked it")
+  end
+end)
+ns.On("ADDON_ACTION_FORBIDDEN", function(addon, fn)
+  if watch and (addon == "LastWatch" or tostring(fn or ""):find("Invite")) then
+    local name = watch.name; watch = nil; Fallback(name, "the game blocked it")
+  end
+end)
+
 local function Box()
   local U = ns.UI
   if I.box then return I.box end
@@ -57,12 +96,20 @@ local function Box()
   f.msg = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   f.msg:SetPoint("TOP", 0, -42); f.msg:SetWidth(390); f.msg:SetJustifyH("CENTER")
   local function Send(kind, fn)
-    local name = f.who
+    -- Same-realm names go without the realm part: some clients won't find "Name-Realm".
+    local name = f.who and Ambiguate(f.who, "none")
     f:Hide()
     if name and fn then
+      if kind == "guild" then
+        ns.Log("invite", "guild invite: can invite=" .. tostring(CanGuildInvite and CanGuildInvite()) .. ", using " .. ((C_GuildInfo and C_GuildInfo.Invite) and "C_GuildInfo.Invite" or "GuildInvite"))
+        Watch(name)
+      end
       local ok, err = pcall(fn, name)
       ns.Log("invite", (ok and ("sent " .. kind .. " invite to ") or ("FAILED " .. kind .. " invite to ")) .. name .. (ok and "" or (" (" .. tostring(err) .. ")")))
-      if ok then ns.Print(kind .. " invite sent to " .. ns.Short(name) .. ".") end
+      if ok and kind == "group" then ns.Print("Group invite sent to " .. name .. ".")
+      elseif ok then -- the guild result is printed when the game confirms it
+      elseif kind == "guild" then watch = nil; Fallback(name, tostring(err))
+      else ns.Print("The group invite to " .. name .. " didn't work: " .. tostring(err)) end
     end
     ShowNext()
   end
@@ -81,6 +128,8 @@ local function Box()
     f:Hide(); ShowNext()
   end)
   f.no:SetPoint("LEFT", f.yes, "RIGHT", 8, 0)
+  f.why = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+  f.why:SetPoint("BOTTOM", 0, 2); f.why:SetWidth(390); f.why:SetJustifyH("CENTER")
   f.no.tip = "Closes this without inviting them."
   I.box = f
   return f
@@ -93,8 +142,12 @@ ShowNext = function()
   local nxt = table.remove(queue, 1)
   if not nxt then return end
   -- Guild invite only for people outside Last Watch, and only if your rank can invite.
-  local guildOk = CanGuildInvite_() and not InGuild(nxt.name)
+  local member, rankOk = InGuild(nxt.name), CanGuildInvite_()
+  local guildOk = rankOk and not member
   if guildOk then f.yes:Enable(); f.yes:SetAlpha(1) else f.yes:Disable(); f.yes:SetAlpha(0.4) end
+  -- Say why the guild button is gray, so it never looks broken.
+  f.why:SetText(member and "Already in Last Watch." or (not rankOk and "Your guild rank can't send guild invites. Ask Teren to turn it on." or ""))
+  ns.Log("invite", "box for " .. nxt.name .. ": guild button " .. (guildOk and "on" or ("off (" .. (member and "already a member" or "rank can't invite") .. ")")))
   f.who = nxt.name
   f.head:SetText("Invite " .. ns.Short(nxt.name) .. "?")
   f.msg:SetText("|cffaaaaaaThey whispered:|r \"" .. ns.Clean(nxt.text):sub(1, 80) .. "\"")
