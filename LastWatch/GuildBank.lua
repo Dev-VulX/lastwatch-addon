@@ -49,7 +49,15 @@ function GB.Export()
   end
   ns.Log("gbank", "export: " .. tostring(b.name) .. ", " .. #items .. " kinds of items, " .. tostring(b.gold or 0) .. " copper" ..
     (missing > 0 and (", " .. missing .. " item details still loading") or ""))
-  return { name = ns.Clean(b.name), class = b.class, level = b.level, gold = b.gold or 0, items = items,
+  local ledger = J.Array()
+  if ns.Ledger then
+    for _, e in ipairs(ns.Ledger.Recent(300)) do
+      local its = J.Array()
+      for _, it in ipairs(e.items or {}) do its[#its + 1] = { id = it.id, n = it.n, name = it.name } end
+      ledger[#ledger + 1] = { id = e.id, date = Date(e.t), kind = e.kind, via = e.via, who = e.who, items = its, money = e.money or 0, note = e.note }
+    end
+  end
+  return { name = ns.Clean(b.name), class = b.class, level = b.level, gold = b.gold or 0, items = items, ledger = ledger,
            bagsRead = Date(b.bagsRead), bankRead = Date(b.bankRead), mailRead = Date(b.mailRead), seen = Date(b.seen) }
 end
 

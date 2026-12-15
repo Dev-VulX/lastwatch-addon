@@ -83,7 +83,16 @@ local function FromStashwise()
     items[#items + 1] = { id = e.id, n = e.n, b = e.bank, g = e.bags, m = e.mail }
   end
   local at = math.max(gb.bagsRead or 0, gb.bankRead or 0, gb.mailRead or 0, gb.seen or 0)
-  return { at = at, by = ns.Me(), name = ns.Clean(gb.name), gold = gb.gold or 0, bankRead = gb.bankRead, items = items }
+  local ledger = {}
+  if ns.Ledger then
+    for _, e in ipairs(ns.Ledger.Recent(60)) do
+      local its = {}
+      for _, it in ipairs(e.items or {}) do its[#its + 1] = { id = it.id, n = it.n } end
+      ledger[#ledger + 1] = { t = e.t, k = e.kind, v = e.via, w = e.who, i = its, m = e.money }
+      at = math.max(at, e.t or 0)
+    end
+  end
+  return { at = at, by = ns.Me(), name = ns.Clean(gb.name), gold = gb.gold or 0, bankRead = gb.bankRead, items = items, ledger = ledger }
 end
 
 local function Num(v, lo, hi) if type(v) == "number" and v >= lo and v <= hi then return math.floor(v) end end
@@ -98,6 +107,19 @@ local function CleanShelves(t)
     if i > 2000 then break end
     local id, n = Num(type(e) == "table" and e.id, 1, 99999999), Num(type(e) == "table" and e.n, 1, 10000000)
     if id and n then s.items[#s.items + 1] = { id = id, n = n, b = Num(e.b, 1, 1e7), g = Num(e.g, 1, 1e7), m = Num(e.m, 1, 1e7) } end
+  end
+  s.ledger = {}
+  for i, e in ipairs(type(t.ledger) == "table" and t.ledger or {}) do
+    if i > 60 then break end
+    if type(e) == "table" and (e.k == "in" or e.k == "out") and Str(e.w, 40) and Num(e.t, 1, 4102444800) then
+      local its = {}
+      for j, it in ipairs(type(e.i) == "table" and e.i or {}) do
+        if j > 12 then break end
+        local id, n = Num(type(it) == "table" and it.id, 1, 99999999), Num(type(it) == "table" and it.n, 1, 1e7)
+        if id and n then its[#its + 1] = { id = id, n = n } end
+      end
+      s.ledger[#s.ledger + 1] = { t = e.t, k = e.k, v = Str(e.v, 12) or "mail", w = Str(e.w, 40), i = its, m = Num(e.m, 0, 1e11) or 0 }
+    end
   end
   return s
 end

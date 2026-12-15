@@ -246,6 +246,7 @@ ns.On("UI_INFO_MESSAGE", function(_, msg)
   if msg ~= ERR_TRADE_COMPLETE or not trade then return end
   local t = trade; trade = nil
   if not ns.IsOfficer() or t.who == "" then return end
+  if ns.Ledger and ns.Ledger.Here() then return end   -- the guild bank character writes trades in its ledger instead
   if (t.copper or 0) == 0 and #(t.items or {}) == 0 then return end
   -- Only guild members' trades are offered as donations.
   local full

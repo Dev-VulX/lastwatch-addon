@@ -180,10 +180,11 @@ end
 function BU.BuildPage(p)
   page = p
   p.viewDrop = U().Dropdown(p, 150, function()
-    return { { label = "Shelves", value = "shelves", current = view == "shelves" }, { label = "Requests", value = "requests", current = view == "requests" } }
+    return { { label = "Shelves", value = "shelves", current = view == "shelves" }, { label = "Requests", value = "requests", current = view == "requests" },
+             { label = ns.IsOfficer() and "Ledger" or "Gifts", value = "ledger", current = view == "ledger" } }
   end, function(v) view = v; BU.Refresh() end)
   p.viewDrop:SetPoint("TOPLEFT", 20, -6)
-  p.viewDrop.tip = "Shelves: what's in the guild bank. Requests: what people have asked for."
+  p.viewDrop.tip = "Shelves: what's in the guild bank. Requests: what people have asked for. Ledger: who put what in and what went out."
   p.search = U().SearchBox(p, 200, "Search the shelves", function(text) query = (text or ""):lower(); BU.Refresh() end)
   p.search:SetPoint("LEFT", p.viewDrop, "RIGHT", 10, 0)
   p.shelfDrop = U().Dropdown(p, 150, function()
@@ -255,7 +256,7 @@ end
 function BU.Refresh()
   if not page or not page:IsShown() then return end
   local Bk = B()
-  page.viewDrop.label:SetText(view == "requests" and "Requests" or "Shelves")
+  page.viewDrop.label:SetText(view == "requests" and "Requests" or (view == "ledger" and (ns.IsOfficer() and "Ledger" or "Gifts")) or "Shelves")
   page.shelfDrop.label:SetText(shelf and (NICE[shelf] or shelf) or "Every shelf")
   local n = 0
   if view == "shelves" then
@@ -281,6 +282,39 @@ function BU.Refresh()
     end
     if n == 0 then
       page.empty:SetText(GREY .. (s and "Nothing on the shelves matches that." or "Nothing to show yet.") .. "|r"); page.empty:Show()
+    else page.empty:Hide() end
+  elseif view == "ledger" then
+    page.search:Hide(); page.shelfDrop:Hide()
+    local officer = ns.IsOfficer()
+    local list = BU.LedgerEntries()
+    page.info:SetText(GREY .. (officer and "Everything that came into the guild bank and everything that went out, newest first."
+      or "Everyone who has put something in the guild bank. Thank you!") .. "|r")
+    for _, e in ipairs(list) do
+      if officer or e.k == "in" then
+        n = n + 1
+        local r = page.rows[n] or MakeRow(n)
+        local first = e.i[1]
+        r.item = first and first.id or nil
+        r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -(n - 1) * ROW_H)
+        r.icon:SetTexture(first and Icon(first.id) or "Interface\\Icons\\INV_Misc_Coin_01")
+        r.count:SetText("")
+        local parts = {}
+        for _, it in ipairs(e.i) do
+          local name, q = Info(it.id)
+          parts[#parts + 1] = (it.n > 1 and ("|cffffffff" .. it.n .. "|r ") or "") .. QColor(q) .. (name or ("item " .. it.id)) .. "|r"
+        end
+        if (e.m or 0) > 0 then parts[#parts + 1] = officer and Money(e.m) or (GOLD .. "gold|r") end
+        local what = table.concat(parts, ", ")
+        r.title:SetText(e.k == "in" and (GREEN .. e.w .. "|r put in " .. what) or (what .. " went out to " .. GOLD .. e.w .. "|r"))
+        local via = ({ mail = "by mail", trade = "in a trade", auction = "Auction House sale", returned = "returned mail" })[e.v] or e.v
+        r.line2:SetText(GREY .. date("%b %d, %I:%M %p", e.t) .. "  ·  " .. via .. "|r")
+        r.extra = nil
+        SetButtons(r, {})
+        r:SetAlpha(1); r:Show()
+      end
+    end
+    if n == 0 then
+      page.empty:SetText(GREY .. "Nothing written in the ledger yet. Things show up here once they're mailed to the guild bank (or sent from it).|r"); page.empty:Show()
     else page.empty:Hide() end
   else
     page.search:Hide(); page.shelfDrop:Hide()
@@ -316,6 +350,22 @@ function BU.Refresh()
   end
   for i = n + 1, #page.rows do page.rows[i]:Hide(); page.rows[i].item = nil end
   page.holder:SetHeight(math.max(100, n * ROW_H))
+end
+
+-- The ledger, newest first, in the shared shape { t, k, v, w, i = { {id, n} }, m }.
+-- On the bank's own account the full ledger is right here; everyone else has what came with the shelves.
+function BU.LedgerEntries()
+  if ns.Ledger and #ns.Ledger.All() > 0 then
+    local out = {}
+    for _, e in ipairs(ns.Ledger.Recent(200)) do
+      local its = {}
+      for _, it in ipairs(e.items or {}) do if it.id then its[#its + 1] = { id = it.id, n = it.n } end end
+      out[#out + 1] = { t = e.t, k = e.kind, v = e.via, w = e.who, i = its, m = e.money }
+    end
+    return out
+  end
+  local sh = B().Shelves()
+  return (sh and sh.ledger) or {}
 end
 
 function BU.Changed()
