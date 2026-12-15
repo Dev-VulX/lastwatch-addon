@@ -819,19 +819,25 @@ function A.AskAd(step)
     f.skip = U.Button(f, "Skip this one", 110, function()
       f:Hide()
       local rr = Mem().adRound
-      if rr and rr.flight then Mem().adRound = nil else Advance() end
+      if rr and rr.flight then
+        Mem().zoneSkipped = Mem().zoneSkipped or {}
+        Mem().zoneSkipped[KeyFor(1, Here())] = time()
+        Mem().adRound = nil
+      else Advance() end
     end)
     f.skip:SetPoint("LEFT", f.post, "RIGHT", 6, 0)
     f.skip.tip = "Skips this channel. The next one still comes up in 5 minutes."
     f.today = U.Button(f, "Done for today", 120, function()
       f:Hide()
       local rr = Mem().adRound
-      if rr and rr.flight then
+      if rr and rr.flight and rr.taxi then
         Mem().adRound = nil
         A.quietFlight = true
         ns.Print("no more ads this flight.")
         return
       end
+      if rr and rr.flight then Mem().adRound = nil end
+      Mem().zoneQuietUntil = time() + 20 * 3600
       EndRound("done for today"); Mem().lastAd = time() + 20 * 3600
       ns.Print("no more ad reminders today.")
     end)
@@ -842,13 +848,14 @@ function A.AskAd(step)
   f.step = step
   if r.flight then
     local zone = (GetZoneText and GetZoneText()) or ""
-    f.head:SetText("Flying over " .. (zone ~= "" and zone or "a new zone") .. ": advertise?")
+    zone = zone ~= "" and zone or "a new zone"
+    f.head:SetText((r.taxi and "Flying over " or "Entering ") .. zone .. ": advertise?")
     f.msg:SetText("|cffd4af37\"|r" .. r.text .. "|cffd4af37\"|r" ..
-      "\n\n|cffaaaaaaGoes to this zone's General chat. The next zone you fly into asks again.|r")
-    f.today.label:SetText("Not this flight")
-    f.today.tip = "No more ad boxes until you land."
-    f.post.tip = "Posts the ad in this zone's General chat."
-    f.skip.tip = "Skips this zone. The next zone you fly into asks again."
+      "\n\n|cffaaaaaaGoes to this zone's General chat. Not asked again here for 30 minutes.|r")
+    f.today.label:SetText(r.taxi and "Not this flight" or "Done for today")
+    f.today.tip = r.taxi and "No more ad boxes until you land." or "No more zone ad boxes for the rest of the day."
+    f.post.tip = "Posts the ad in this zone's General chat. Every officer's add-on then skips this zone for 30 minutes."
+    f.skip.tip = "Skips this zone for 30 minutes. The next zone you go into asks again."
     U.ShowPrompt(f)
     return
   end
@@ -956,9 +963,14 @@ end)
 -- offers the ad for that zone's General chat (one click posts it). A zone you or
 -- another officer advertised in during the last adMin minutes isn't offered again.
 ---------------------------------------------------------------------------
+local zonePending
 local function FlightAd(tries)
   if not (IsInGuild() and ns.IsOfficer() and DB().set.ads) then return end
-  if not (UnitOnTaxi and UnitOnTaxi("player")) or A.quietFlight or InCombatLockdown() then return end
+  local taxi = UnitOnTaxi and UnitOnTaxi("player")
+  if taxi and A.quietFlight then return end
+  if not taxi and (Mem().zoneQuietUntil or 0) > time() then return end
+  if IsInInstance and IsInInstance() then return end
+  if InCombatLockdown() then zonePending = true; return end   -- ask once the fight is over
   local id = ChannelId(CHANNELS[1])
   local name = Here()
   if id and not GeneralReady(id) then id = nil end   -- still switching: wait for it
@@ -967,16 +979,29 @@ local function FlightAd(tries)
     if (tries or 0) < 6 then ns.After(2, function() FlightAd((tries or 0) + 1) end) end
     return
   end
-  if Recent(KeyFor(1, name)) then ns.Log("announce", "flying over " .. tostring(name) .. ": advertised there recently, not asking"); return end
+  local key = KeyFor(1, name)
+  if Recent(key) then ns.Log("announce", "entering " .. tostring(name) .. ": advertised there in the last 30 minutes, not asking"); return end
+  local skipped = Mem().zoneSkipped and Mem().zoneSkipped[key]
+  if skipped and time() - skipped < (DB().set.adMin or 30) * 60 then return end
   local msg = NextAd()
   if not msg then return end
   -- a box still up for the last zone just switches to this one
-  Mem().adRound = { text = msg.text:sub(1, 255), step = 1, at = time(), flight = true }
-  ns.Log("announce", "flying over " .. tostring(name) .. ": offering the ad")
+  Mem().adRound = { text = msg.text:sub(1, 255), step = 1, at = time(), flight = true, taxi = taxi or nil }
+  ns.Log("announce", (taxi and "flying over " or "entering ") .. tostring(name) .. ": offering the ad")
   A.AskAd(1)
 end
+-- Every new zone, on foot, mounted or flying.
 ns.On("ZONE_CHANGED_NEW_AREA", function()
-  if UnitOnTaxi and UnitOnTaxi("player") then ns.After(2, function() ns.Safe("flight ad", FlightAd) end) end
+  zonePending = nil
+  ns.After(2, function() ns.Safe("zone ad", FlightAd) end)
+end)
+-- Porting (hearthstone, portals, summons) goes through a loading screen: ask once you're in.
+ns.On("PLAYER_ENTERING_WORLD", function(isLogin, isReload)
+  if isLogin or isReload then return end   -- logging in isn't "entering a zone"
+  ns.After(4, function() ns.Safe("zone ad", FlightAd) end)
+end)
+ns.On("PLAYER_REGEN_ENABLED", function()
+  if zonePending then zonePending = nil; ns.After(2, function() ns.Safe("zone ad", FlightAd) end) end
 end)
 -- Landing: back to normal, and an unanswered flight box goes away.
 ns.On("PLAYER_CONTROL_GAINED", function()
@@ -984,7 +1009,7 @@ ns.On("PLAYER_CONTROL_GAINED", function()
     if UnitOnTaxi and UnitOnTaxi("player") then return end
     A.quietFlight = nil
     local r = Mem().adRound
-    if r and r.flight then
+    if r and r.flight and r.taxi then
       Mem().adRound = nil
       if A.adAsk and A.adAsk:IsShown() then A.adAsk:Hide() end
     end
