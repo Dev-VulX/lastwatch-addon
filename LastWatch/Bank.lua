@@ -1,0 +1,370 @@
+-- Last Watch: the guild bank, in game, for everyone.
+--
+--   * The officer whose Stashwise knows the guild bank character shares what it holds with the
+--     whole guild on the add-on channel. Everyone's Guild bank tab shows the same shelves.
+--   * Anyone can ask for something on the shelves: pick how many, add a note, send.
+--     Every officer online gets a line in chat and a sound; the request waits in the Guild bank tab.
+--   * An officer clicks Sent it (or Can't), and the person who asked is told.
+--   * Nothing here reads chat. Everything travels on the add-on channel.
+--
+-- Messages:
+--   G  the guild bank shelves (from an officer), sent to the guild
+--   Y  "how fresh are your shelves?" sent once after logging in; an officer with newer ones whispers G back
+--   U  one bank request (the whole record), sent to the guild whenever it changes
+--   Z  "here are the bank requests I know about" (id=rev), sent once after logging in
+
+local _, ns = ...
+local B = {}
+ns.Bank = B
+
+local S, C = ns.Serialize, ns.Comm
+local DAY = 86400
+B.MAX_QTY = 1000
+B.MAX_OPEN = 10            -- open requests per person
+B.OPEN_DAYS = 14           -- an unanswered request ends after this long
+B.KEEP_DAYS = 7            -- answered requests stay on the list this long
+B.STATES = { open = true, sent = true, declined = true, cancelled = true, done = true }
+
+local GOLD, GREY, GREEN = "|cffd4af37", "|cff9d9d9d", "|cff40ff40"
+
+local function DB()
+  ns.db.gbank = ns.db.gbank or {}
+  local d = ns.db.gbank
+  d.reqs = d.reqs or {}
+  return d
+end
+B.DB = DB
+
+---------------------------------------------------------------------------
+-- Who's who
+---------------------------------------------------------------------------
+local function Mine()
+  local set = { [ns.Me()] = true }
+  if ns.Profile and ns.Profile.MyCharacters then for _, n in ipairs(ns.Profile.MyCharacters()) do set[n] = true end end
+  return set
+end
+function B.IsMe(name) return name ~= nil and Mine()[name] == true end
+
+local function RankIndex(name)
+  if not IsInGuild() then return nil end
+  for i = 1, (GetNumGuildMembers() or 0) do
+    local n, _, rankIndex = GetGuildRosterInfo(i)
+    if n and ns.Short(n) == name then return rankIndex end
+  end
+end
+local function IsOfficerName(name)
+  if B.IsMe(name) then return ns.IsOfficer() end
+  local r = RankIndex(name)
+  return r ~= nil and r <= 1
+end
+B.IsOfficerName = IsOfficerName
+
+local function Ding()
+  if PlaySound then pcall(PlaySound, (SOUNDKIT and SOUNDKIT.AUCTION_WINDOW_OPEN) or 5274, "Master") end
+end
+
+local function Changed()
+  if ns.RefreshWindow then ns.RefreshWindow() end
+  if ns.BankUI and ns.BankUI.Changed then ns.BankUI.Changed() end
+end
+
+---------------------------------------------------------------------------
+-- The shelves
+---------------------------------------------------------------------------
+-- { at, by, name, gold, bankRead, items = { {id, n, b (bank), g (bags), m (mail)} } }
+-- "at" is when the banker's things were last read, so everyone keeps the freshest copy.
+
+-- Built from Stashwise, if this account has the guild bank character.
+local function FromStashwise()
+  local gb = ns.GuildBank and ns.GuildBank.Status()
+  if type(gb) ~= "table" then return nil end
+  local items = {}
+  for _, e in ipairs(gb.items or {}) do
+    items[#items + 1] = { id = e.id, n = e.n, b = e.bank, g = e.bags, m = e.mail }
+  end
+  local at = math.max(gb.bagsRead or 0, gb.bankRead or 0, gb.mailRead or 0, gb.seen or 0)
+  return { at = at, by = ns.Me(), name = ns.Clean(gb.name), gold = gb.gold or 0, bankRead = gb.bankRead, items = items }
+end
+
+local function Num(v, lo, hi) if type(v) == "number" and v >= lo and v <= hi then return math.floor(v) end end
+local function Str(v, max) if type(v) == "string" and v ~= "" then return ns.Clean(v:sub(1, max)) end end
+
+local function CleanShelves(t)
+  if type(t) ~= "table" then return nil end
+  local s = { at = Num(t.at, 1, 4102444800), by = Str(t.by, 40), name = Str(t.name, 40), gold = Num(t.gold, 0, 1e11) or 0,
+              bankRead = Num(t.bankRead, 1, 4102444800), items = {} }
+  if not (s.at and s.by and s.name) then return nil end
+  for i, e in ipairs(type(t.items) == "table" and t.items or {}) do
+    if i > 2000 then break end
+    local id, n = Num(type(e) == "table" and e.id, 1, 99999999), Num(type(e) == "table" and e.n, 1, 10000000)
+    if id and n then s.items[#s.items + 1] = { id = id, n = n, b = Num(e.b, 1, 1e7), g = Num(e.g, 1, 1e7), m = Num(e.m, 1, 1e7) } end
+  end
+  return s
+end
+
+-- The shelves everyone sees: our own Stashwise copy if we have one, otherwise the shared copy.
+function B.Shelves()
+  local d = DB()
+  local mineNow = ns.IsOfficer() and FromStashwise()
+  if mineNow and (not d.shelves or mineNow.at >= (d.shelves.at or 0)) then d.shelves = mineNow end
+  return d.shelves
+end
+
+-- How many of an item are on the shelves (0 if none).
+function B.OnHand(id)
+  local s = B.Shelves()
+  if not s then return 0 end
+  for _, e in ipairs(s.items) do if e.id == id then return e.n end end
+  return 0
+end
+
+local lastShared = 0
+function B.ShareShelves(why)
+  if not IsInGuild() or not ns.IsOfficer() then return end
+  local s = FromStashwise()
+  if not s then return end
+  DB().shelves = s
+  C.Send("G", S.Encode(s), "GUILD")
+  lastShared = GetTime()
+  ns.Log("gbank", "shared the shelves with the guild (" .. why .. "): " .. #s.items .. " kinds of items")
+end
+
+C.On("G", function(sender, payload)
+  if not IsOfficerName(sender) then return end
+  local ok, t = pcall(S.Decode, payload)
+  local s = ok and CleanShelves(t)
+  if not s then ns.Log("gbank", "ignored bad shelves from " .. sender); return end
+  local d = DB()
+  if d.shelves and (d.shelves.at or 0) >= s.at then return end
+  d.shelves = s
+  ns.Log("gbank", "got the shelves from " .. sender .. ": " .. #s.items .. " kinds of items")
+  Changed()
+end)
+
+C.On("Y", function(sender, payload)
+  if not ns.IsOfficer() then return end
+  local theirs = tonumber(payload) or 0
+  local s = FromStashwise()
+  if not s or s.at <= theirs then return end
+  -- Several officers may answer; a short random wait keeps it to one or two.
+  ns.After(1 + math.random() * 4, function()
+    if GetTime() - lastShared < 30 then return end
+    C.Send("G", S.Encode(s), "WHISPER", sender)
+    ns.Log("gbank", "sent the shelves to " .. sender)
+  end)
+end)
+
+---------------------------------------------------------------------------
+-- Requests
+---------------------------------------------------------------------------
+local function CleanReq(r)
+  if type(r) ~= "table" then return nil end
+  local o = {
+    id = Str(r.id, 60), by = Str(r.by, 40), item = Num(r.item, 1, 99999999), name = Str(r.name, 100), qty = Num(r.qty, 1, B.MAX_QTY),
+    note = Str(r.note, 100), reply = Str(r.reply, 100), state = Str(r.state, 12), officer = Str(r.officer, 40),
+    made = Num(r.made, 0, 4102444800), t = Num(r.t, 0, 4102444800), rev = Num(r.rev, 1, 100000), last = Str(r.last, 40),
+  }
+  if not (o.id and o.by and o.item and o.qty and o.state and o.made and o.t and o.rev and o.last) then return nil end
+  if not B.STATES[o.state] then return nil end
+  if o.id:sub(1, #o.by + 1) ~= o.by .. "#" then return nil end            -- nobody asks in someone else's name
+  if not (o.last == o.by or IsOfficerName(o.last)) then return nil end    -- only the asker or an officer changes it
+  if (o.state == "sent" or o.state == "declined") and not IsOfficerName(o.last) then return nil end
+  return o
+end
+
+local function Newer(a, b)
+  if not b then return true end
+  if a.rev ~= b.rev then return a.rev > b.rev end
+  if (a.t or 0) ~= (b.t or 0) then return (a.t or 0) > (b.t or 0) end
+  return tostring(a.last) < tostring(b.last)
+end
+
+function B.State(r)
+  if r.state == "open" and time() - (r.made or 0) > B.OPEN_DAYS * DAY then return "expired" end
+  return r.state
+end
+function B.Finished(r) local s = B.State(r); return s ~= "open" and s ~= "sent" end
+
+local function Gone(r)
+  local s = B.State(r)
+  if s == "open" then return false end
+  if s == "expired" then return time() - (r.made or 0) > (B.OPEN_DAYS + B.KEEP_DAYS) * DAY end
+  return time() - (r.t or 0) > B.KEEP_DAYS * DAY
+end
+
+function B.Prune()
+  local reqs, n = DB().reqs, 0
+  for id, r in pairs(reqs) do if Gone(r) then reqs[id] = nil; n = n + 1 end end
+  if n > 0 then ns.Log("gbank", "cleared " .. n .. " old bank requests") end
+end
+
+function B.All() return DB().reqs end
+
+function B.ItemLabel(r)
+  local name = r.name or (ns.ItemInfo(r.item)) or ("item " .. r.item)
+  return GOLD .. name .. "|r" .. (r.qty > 1 and (" x" .. r.qty) or "")
+end
+
+local quietUntil = 0
+
+local function Tell(r, old)
+  if GetTime() < quietUntil and not old then return end
+  local s = B.State(r)
+  if not old then
+    if s == "open" and ns.IsOfficer() and not B.IsMe(r.by) then
+      ns.Print("|cff40ff40guild bank request:|r " .. r.by .. " asks for " .. B.ItemLabel(r) ..
+        (r.note and (GREY .. " (\"" .. r.note .. "\")|r") or "") .. ". Open the Guild bank tab to send it.")
+      Ding()
+      ns.Log("gbank", "told you about request " .. r.id)
+    end
+    return
+  end
+  if B.IsMe(r.by) and r.last ~= r.by then
+    if s == "sent" and old.state ~= "sent" then
+      ns.Print((r.officer or "an officer") .. " is sending you " .. B.ItemLabel(r) .. " from the guild bank. Check your mail!" ..
+        (r.reply and (GREY .. " \"" .. r.reply .. "\"|r") or ""))
+      Ding(); ns.Log("gbank", "told you " .. r.id .. " was sent")
+    elseif s == "declined" and old.state ~= "declined" then
+      ns.Print((r.officer or "an officer") .. " can't send " .. B.ItemLabel(r) .. " right now." ..
+        (r.reply and (GREY .. " \"" .. r.reply .. "\"|r") or " Ask them in guild chat."))
+      ns.Log("gbank", "told you " .. r.id .. " was declined")
+    end
+  end
+  if ns.IsOfficer() and r.last ~= ns.Me() and IsOfficerName(r.last) and r.last ~= r.by and old.state == "open" and s ~= "open" then
+    ns.Log("gbank", r.last .. " answered " .. r.id)
+  end
+end
+
+local function Store(r, fromWire)
+  local reqs = DB().reqs
+  local old = reqs[r.id]
+  if old and not Newer(r, old) then return false end
+  if Gone(r) then return false end
+  reqs[r.id] = r
+  if fromWire then Tell(r, old) end
+  Changed()
+  return true
+end
+
+local function Send(r, channel, target) C.Send("U", S.Encode(r), channel or "GUILD", target) end
+
+local function Change(r, fields, what)
+  local copy = {}
+  for k, v in pairs(r) do copy[k] = v end
+  for k, v in pairs(fields) do if v == false then copy[k] = nil else copy[k] = v end end
+  copy.rev = (r.rev or 0) + 1
+  copy.t = math.max(time(), r.t or 0)
+  copy.last = ns.Me()
+  DB().reqs[copy.id] = copy
+  Send(copy)
+  ns.Log("gbank", what .. " " .. copy.id)
+  Changed()
+  return copy
+end
+
+function B.OpenCount(name)
+  local n = 0
+  for _, r in pairs(DB().reqs) do if r.by == name and B.State(r) == "open" then n = n + 1 end end
+  return n
+end
+
+-- Ask for something on the shelves.
+function B.Ask(itemId, qty, note)
+  if not IsInGuild() then return nil, "You need to be in Last Watch to ask." end
+  qty = math.floor(tonumber(qty) or 0)
+  local have = B.OnHand(itemId)
+  if have <= 0 then return nil, "That isn't on the shelves anymore." end
+  if qty < 1 then return nil, "Ask for at least 1." end
+  if qty > have then return nil, "There are only " .. have .. " on the shelves." end
+  if B.OpenCount(ns.Me()) >= B.MAX_OPEN then return nil, "You already have " .. B.MAX_OPEN .. " requests waiting. Give the officers a moment." end
+  local now = time()
+  local r = { id = ns.Me() .. "#" .. now .. "#" .. math.random(100, 999), by = ns.Me(), item = itemId,
+              name = ns.Clean((ns.ItemInfo(itemId))), qty = qty, note = Str(note, 100), state = "open",
+              made = now, t = now, rev = 1, last = ns.Me() }
+  DB().reqs[r.id] = r
+  Send(r)
+  ns.Log("gbank", "asked for " .. qty .. " of item " .. itemId .. " (" .. r.id .. ")")
+  Changed()
+  return r
+end
+
+function B.CanAnswer(r) return ns.IsOfficer() and B.State(r) == "open" end
+function B.Sent(r, reply) if B.CanAnswer(r) then return Change(r, { state = "sent", officer = ns.Me(), reply = Str(reply, 100) or false }, "sent") end end
+function B.Decline(r, reply) if B.CanAnswer(r) then return Change(r, { state = "declined", officer = ns.Me(), reply = Str(reply, 100) or false }, "declined") end end
+function B.Cancel(r) if B.IsMe(r.by) and B.State(r) == "open" then return Change(r, { state = "cancelled" }, "cancelled") end end
+function B.GotIt(r) if B.IsMe(r.by) and B.State(r) == "sent" then return Change(r, { state = "done" }, "got") end end
+
+-- Requests waiting on me: open ones (officers), or sent ones to pick up (askers).
+function B.WaitingOnMe()
+  local n = 0
+  for _, r in pairs(DB().reqs) do
+    local s = B.State(r)
+    if (s == "open" and ns.IsOfficer() and not B.IsMe(r.by)) then n = n + 1 end
+  end
+  return n
+end
+
+-- Officers: fill in the mail to the asker and attach the item from the bags, if the bank character is the one at the mailbox.
+function B.Mail(r)
+  if not (ns.Orders and ns.Orders.FillMail) then return end
+  ns.Orders.FillMail({ id = r.id, by = r.by, qty = r.qty, recipe = r.name, item = r.item,
+    subject = "From the Last Watch guild bank: " .. (r.name or "") .. (r.qty > 1 and (" x" .. r.qty) or "") }, r.by, r.item)
+end
+
+C.On("U", function(sender, payload)
+  if not ns.Sync.InGuild(sender) then return end
+  local ok, t = pcall(S.Decode, payload)
+  local r = ok and CleanReq(t)
+  if not r then ns.Log("gbank", "ignored a bad request from " .. sender); return end
+  Store(r, true)
+end)
+
+-- Catch-up after logging in: say what we know; anyone with something newer whispers it.
+C.On("Z", function(sender, payload)
+  if not ns.Sync.InGuild(sender) then return end
+  local theirs = {}
+  for id, rev in tostring(payload):gmatch("([^,=]+)=(%d+)") do theirs[id] = tonumber(rev) end
+  local n = 0
+  for id, r in pairs(DB().reqs) do
+    if n >= 30 then break end
+    -- Officers pass on everything; others only their own requests.
+    if (ns.IsOfficer() or B.IsMe(r.by)) and not Gone(r) and (theirs[id] or 0) < r.rev then
+      n = n + 1
+      ns.After(1 + n * 0.5 + math.random() * 2, function() Send(r, "WHISPER", sender) end)
+    end
+  end
+end)
+
+local function CatchUp()
+  if not IsInGuild() then return end
+  B.Prune()
+  local parts = {}
+  for id, r in pairs(DB().reqs) do parts[#parts + 1] = id .. "=" .. r.rev end
+  C.Send("Z", table.concat(parts, ","), "GUILD")
+  local s = DB().shelves
+  if not (ns.IsOfficer() and FromStashwise()) then C.Send("Y", tostring(s and s.at or 0), "GUILD") end
+  ns.Log("gbank", "catch-up: " .. #parts .. " requests known, shelves from " .. (s and date("%b %d %H:%M", s.at) or "never"))
+end
+
+ns.OnReady(function()
+  DB()
+  B.Prune()
+  quietUntil = GetTime() + 90
+  ns.After(35 + math.random() * 10, CatchUp)
+  ns.After(50, function() B.ShareShelves("after login") end)
+  ns.After(110, function()
+    local n = B.WaitingOnMe()
+    if n > 0 then
+      ns.Print(n .. (n == 1 and " guild bank request is" or " guild bank requests are") .. " waiting. Open the Guild bank tab in the Last Watch window.")
+      ns.Log("gbank", "told you " .. n .. " requests are waiting")
+    end
+  end)
+  local api = ns.GuildBank and ns.GuildBank.API()
+  if api and api.OnGuildBankChanged then
+    api.OnGuildBankChanged(function() ns.Debounce("gbankShare", 60, function() B.ShareShelves("bank changed") end) end)
+  end
+  C_Timer.NewTicker(1800, ns.Guard("gbank prune", B.Prune))
+end)
+
+-- For the offline tests.
+B._CleanReq, B._CleanShelves, B._Newer = CleanReq, CleanShelves, Newer

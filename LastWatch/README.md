@@ -35,6 +35,7 @@ Click the shield by your minimap (or the game's add-on button) to open the Last 
   (hover an item for its tooltip). Members without the add-on show their roster info.
 - **Officers** (officers only): guild announcements: rotating notes, message of the day, calendar reminders,
   welcomes and shout-outs, timers, and the posting order.
+- **Guild bank tab:** everything in the guild bank, for everyone in Last Watch with the add-on: search it, pick a shelf, hover an item for its tooltip. Click **Ask** to request some: every officer online gets told right away (or as soon as one logs in), and you get a message when it's on its way. Officers answer on **Requests** with **Sent it**, **Can't** or **Mail it** (fills in the mail on the bank character).
 - **Guild bank page** (officers, with Stashwise 0.4 or newer): Officers tab > Donations, pick which character is the guild bank (or pick it on Stashwise's Settings tab). Log in on that character and open its bank once. From then on everything it holds (bags, bank, mail and gold) goes on the Guild Bank page of lastwatch.gg with your next upload, together with the roster and everything else.
 - **My character:** your professions and recipes, **Update my character**, and a **Main character** drop-down
   that marks your other characters as alts.

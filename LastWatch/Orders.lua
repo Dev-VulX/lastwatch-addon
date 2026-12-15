@@ -540,7 +540,7 @@ function O.FillMail(o, who, withItem)
     if MailFrameTab_OnClick then MailFrameTab_OnClick(nil, 2)
     elseif MailFrameTab2 then MailFrameTab2:Click() end
     SendMailNameEditBox:SetText(who)
-    SendMailSubjectEditBox:SetText("Last Watch order: " .. (o.recipe or o.want or "") .. (o.qty > 1 and (" x" .. o.qty) or ""))
+    SendMailSubjectEditBox:SetText(o.subject or ("Last Watch order: " .. (o.recipe or o.want or "") .. (o.qty > 1 and (" x" .. o.qty) or "")))
   end)
   if not ok then ns.LogError("orders mail", err); ns.Print("couldn't fill in the mail. Type it in by hand: " .. who); return end
   local attached = false

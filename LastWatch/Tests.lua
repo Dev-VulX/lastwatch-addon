@@ -98,6 +98,16 @@ T.LIST = {
     seen = { "^%[gbank%] picked " }, err = { "gbank" } },
   { id = "gbankexport", group = "The website", title = "Guild bank on the website", how = "Log in on the bank character and open its bank once. Then Export to file and upload. The Guild Bank page on lastwatch.gg shows its items and gold.", changed = "1.10.0", officer = true,
     seen = { "^%[gbank%] export: " }, err = { "gbank" } },
+  { id = "gbshelves", group = "Guild bank", title = "Guild bank tab shows the shelves", how = "Open the Guild bank tab on any character. It shows the banker, the gold and every item. Hover an item for its tooltip.", changed = "1.11.0",
+    seen = { "^%[gbank%] got the shelves from", "^%[gbank%] shared the shelves" }, err = { "gbank", "bank ui" } },
+  { id = "gbask", group = "Guild bank", title = "Ask for something", how = "Guild bank tab: click Ask on an item, pick how many, click Ask an officer. It shows under Requests.", changed = "1.11.0",
+    seen = { "^%[gbank%] asked for " } },
+  { id = "gbtold", group = "Guild bank", title = "Officers hear about requests", how = "Someone asks while you're on an officer. A green line in chat and a sound; the tab says Guild bank (1).", changed = "1.11.0", officer = true,
+    seen = { "^%[gbank%] told you about request" } },
+  { id = "gbanswer", group = "Guild bank", title = "Sent it and Can't", how = "Officers: on Requests, click Sent it (or Can't). The person who asked gets a message.", changed = "1.11.0", officer = true,
+    seen = { "^%[gbank%] sent ", "^%[gbank%] declined " } },
+  { id = "gbmail", group = "Guild bank", title = "Mail it", how = "On the bank character at a mailbox: Requests > Mail it fills in the mail and attaches a stack.", changed = "1.11.0", officer = true,
+    seen = { "^%[orders%] filled mail to .*#" } },
   { id = "wowup", group = "The website", title = "WowUp updates", how = "Install from github.com/Dev-VulX/lastwatch-addon in WowUp. It sees new versions.", changed = "1.5.5" },
 
   -- Raids

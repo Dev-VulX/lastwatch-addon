@@ -420,6 +420,8 @@ local function SearchBox(parent, width, hintText, onChange)
   return box
 end
 
+U.SearchBox = SearchBox
+
 local function ScrollText(parent, width)
   local scroll = CreateFrame("ScrollFrame", nil, parent, "UIPanelScrollFrameTemplate")
   local holder = CreateFrame("Frame", nil, scroll)
@@ -441,7 +443,7 @@ end
 
 local function MakeWindow()
   local f = CreateFrame("Frame", "LastWatchFrame", UIParent, BT)
-  f:SetSize(640, 620)
+  f:SetSize(700, 620)
   f:SetFrameStrata("HIGH")
   f:SetToplevel(true)
   Skin(f, NAVY, GOLDC, 16)
@@ -487,9 +489,9 @@ local function MakeWindow()
   -- Tabs
   f.tabs, f.pages = {}, {}
   -- Tab numbers stay the same as before (Officers is still 5); Orders is 6 but sits next to Find a crafter.
-  local tabNames = { "Find a crafter", "Members", "My character", "Raid", "Officers", "Orders" }
+  local tabNames = { "Find a crafter", "Members", "My character", "Raid", "Officers", "Orders", "Guild bank" }
   for i, label in ipairs(tabNames) do
-    local t = Button(f, label, 96, function() currentTab = i; U.Refresh() end)
+    local t = Button(f, label, 92, function() currentTab = i; U.Refresh() end)
     t:SetPoint("TOPLEFT", 18, -70)
     t.sel = t:CreateTexture(nil, "BACKGROUND", nil, 1)
     t.sel:SetColorTexture(GOLDC[1], GOLDC[2], GOLDC[3], 0.25)
@@ -573,6 +575,7 @@ local function MakeWindow()
   if U.BuildRaidPage then U.BuildRaidPage(f.pages[4]) end
   if U.BuildOfficerTab then U.BuildOfficerTab(f.pages[5]) end
   if ns.OrdersUI then ns.OrdersUI.BuildPage(f.pages[6]) end
+  if ns.BankUI then ns.BankUI.BuildPage(f.pages[7]) end
 
   -- Bottom bar
   Divider(f, -546)
@@ -710,13 +713,20 @@ local function RefreshMembers()
 end
 
 -- Tabs left to right: Find a crafter, Orders, Members, My character, Raid, Officers (officers only).
-local TAB_ORDER = { 1, 6, 2, 3, 4, 5 }
+local TAB_ORDER = { 1, 6, 7, 2, 3, 4, 5 }
 LayoutTabs = function()
   local x = 18
   for _, i in ipairs(TAB_ORDER) do
     local t = win.tabs[i]
-    if t:IsShown() then t:ClearAllPoints(); t:SetPoint("TOPLEFT", x, -70); x = x + 100 end
+    if t:IsShown() then t:ClearAllPoints(); t:SetPoint("TOPLEFT", x, -70); x = x + 96 end
   end
+end
+
+-- "Guild bank (2)" when officers have requests waiting.
+function U.UpdateBankTab()
+  if not win then return end
+  local n = ns.Bank and ns.Bank.WaitingOnMe() or 0
+  win.tabs[7].label:SetText(n > 0 and ("Guild bank |cff40ff40(" .. n .. ")|r") or "Guild bank")
 end
 
 -- "Orders (2)" when something is waiting on you.
@@ -801,6 +811,7 @@ function U.Refresh()
   if officer then win.tabs[5]:Show() else win.tabs[5]:Hide(); if currentTab == 5 then currentTab = 1 end end
   LayoutTabs()
   U.UpdateOrdersTab()
+  U.UpdateBankTab()
   for i, page in ipairs(win.pages) do
     if i == currentTab then page:Show(); win.tabs[i].sel:Show() else page:Hide(); win.tabs[i].sel:Hide() end
   end
@@ -809,6 +820,8 @@ function U.Refresh()
     RefreshResults()
   elseif currentTab == 6 then
     if ns.OrdersUI then ns.OrdersUI.Refresh() end
+  elseif currentTab == 7 then
+    if ns.BankUI then ns.BankUI.Refresh() end
   elseif currentTab == 2 then
     RefreshMembers()
   elseif currentTab == 4 then
