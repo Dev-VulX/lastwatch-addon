@@ -730,6 +730,17 @@ local function KeyFor(i, zone)
   if c.key == "General" then return "General:" .. ZoneKey(zone or Here()) end
   return c.key
 end
+-- After you cross into a new zone (above all on a flight), the game takes a moment to move your
+-- General chat over. Until GetChannelName shows this zone, a post would go nowhere.
+local function GeneralReady(id)
+  if not (GetChannelName and id) then return true end
+  local _, full = GetChannelName(id)
+  if type(full) ~= "string" or not full:find(" %- ") then return true end   -- the game didn't say; trust it
+  local zone = Here()
+  return zone == "" or full:lower():find(zone:lower(), 1, true) ~= nil
+end
+A.GeneralReady = GeneralReady
+
 local function Usable(i)
   local id = ChannelId(CHANNELS[i])
   return id and not Recent(KeyFor(i, Here()))
@@ -781,6 +792,11 @@ function A.AskAd(step)
       if not rr then f:Hide(); return end
       local cc = CHANNELS[f.step]
       local id, chanName = ChannelId(cc)
+      if id and cc.key == "General" and not GeneralReady(id) then
+        ns.Print("General is still switching over to " .. Here() .. ". Click Post it again in a second.")
+        ns.Log("announce", "General not switched to " .. Here() .. " yet: " .. tostring(select(2, GetChannelName(id))))
+        return   -- keep the box up
+      end
       if not id then
         ns.Print("you're not in " .. cc.label .. " here anymore, so it was skipped.")
       else
@@ -789,6 +805,7 @@ function A.AskAd(step)
         else ok, err = pcall(SendChatMessage, rr.text, "CHANNEL", nil, id) end
         ns.Log("announce", (ok and "posted ad in " or "FAILED to post ad in ") .. cc.label .. ": " .. rr.text .. (ok and "" or (" (" .. tostring(err) .. ")")))
         if ok then
+          A.ExpectAd(rr.text, cc.label .. (cc.key == "General" and (" (" .. Here() .. ")") or ""))
           local zone = Here()
           MarkPosted(KeyFor(f.step, zone), ns.Me())
           ns.Comm.Send("X", "ad:" .. f.step .. ":" .. zone:gsub("[,:]", ""), "GUILD")  -- tell the other officers so they skip this channel (and zone)
@@ -912,6 +929,28 @@ end
 
 ns.On("GUILD_ROSTER_UPDATE", function() ns.Debounce("announce roster", 1, ReadRoster) end)
 
+-- After Post it: watch chat for our own ad. If it doesn't show up, say so instead of failing quietly.
+local expect
+function A.ExpectAd(text, where)
+  local e = { text = text, where = where, at = GetTime() }
+  expect = e
+  ns.After(4, function()
+    if expect == e then
+      expect = nil
+      ns.Print("|cffff6060the ad didn't show up in " .. where .. ".|r The game may have dropped it. Try Advertise now.")
+      ns.Log("announce", "ad NOT seen in chat after posting in " .. where)
+    end
+  end)
+end
+ns.On("CHAT_MSG_CHANNEL", function(text, sender)
+  if not expect or type(text) ~= "string" or (issecretvalue and issecretvalue(text)) then return end
+  if ns.Clean and sender and ns.Clean(Ambiguate and Ambiguate(sender, "short") or sender) ~= (UnitName("player")) then return end
+  if text:sub(1, 40) == expect.text:sub(1, 40) then
+    ns.Log("announce", "ad seen in chat: " .. expect.where)
+    expect = nil
+  end
+end)
+
 ---------------------------------------------------------------------------
 -- On a flight path: the usual ad timers wait, and each new zone you fly into
 -- offers the ad for that zone's General chat (one click posts it). A zone you or
@@ -922,9 +961,10 @@ local function FlightAd(tries)
   if not (UnitOnTaxi and UnitOnTaxi("player")) or A.quietFlight or InCombatLockdown() then return end
   local id = ChannelId(CHANNELS[1])
   local name = Here()
+  if id and not GeneralReady(id) then id = nil end   -- still switching: wait for it
   if not id then
     -- the new zone's General can take a moment to join
-    if (tries or 0) < 3 then ns.After(2, function() FlightAd((tries or 0) + 1) end) end
+    if (tries or 0) < 6 then ns.After(2, function() FlightAd((tries or 0) + 1) end) end
     return
   end
   if Recent(KeyFor(1, name)) then ns.Log("announce", "flying over " .. tostring(name) .. ": advertised there recently, not asking"); return end
