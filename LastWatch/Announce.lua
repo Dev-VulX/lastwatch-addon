@@ -937,24 +937,38 @@ end
 ns.On("GUILD_ROSTER_UPDATE", function() ns.Debounce("announce roster", 1, ReadRoster) end)
 
 -- After Post it: watch chat for our own ad. If it doesn't show up, say so instead of failing quietly.
+-- The match is loose (case, spaces, punctuation and color codes ignored), and if the game hides chat
+-- text from add-ons, there's no way to check, so it stays quiet instead of warning wrongly.
 local expect
+local function Norm(s)
+  s = tostring(s or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|H.-|h(.-)|h", "%1")
+  return (s:lower():gsub("[^%w]", ""))
+end
+local function Secret(v) return issecretvalue and issecretvalue(v) end
 function A.ExpectAd(text, where)
-  local e = { text = text, where = where, at = GetTime() }
+  local e = { text = text, key = Norm(text):sub(1, 30), where = where, at = GetTime() }
   expect = e
-  ns.After(4, function()
-    if expect == e then
-      expect = nil
+  ns.After(6, function()
+    if expect ~= e then return end
+    expect = nil
+    if e.unreadable then
+      ns.Log("announce", "posted in " .. where .. "; the game hides chat text from add-ons, so it can't be checked")
+    else
       ns.Print("|cffff6060the ad didn't show up in " .. where .. ".|r The game may have dropped it. Try Advertise now.")
-      ns.Log("announce", "ad NOT seen in chat after posting in " .. where)
+      ns.Log("announce", "ad NOT seen in chat after posting in " .. where .. (e.lastOther and (" (last line from you: " .. e.lastOther .. ")") or ""))
     end
   end)
 end
 ns.On("CHAT_MSG_CHANNEL", function(text, sender)
-  if not expect or type(text) ~= "string" or (issecretvalue and issecretvalue(text)) then return end
-  if ns.Clean and sender and ns.Clean(Ambiguate and Ambiguate(sender, "short") or sender) ~= (UnitName("player")) then return end
-  if text:sub(1, 40) == expect.text:sub(1, 40) then
+  if not expect then return end
+  if type(text) ~= "string" or Secret(text) or Secret(sender) then expect.unreadable = true; return end
+  local me = Norm(UnitName("player"))
+  if sender and sender ~= "" and Norm(Ambiguate and Ambiguate(sender, "none") or sender):sub(1, #me) ~= me then return end
+  if Norm(text):sub(1, 30) == expect.key then
     ns.Log("announce", "ad seen in chat: " .. expect.where)
     expect = nil
+  else
+    expect.lastOther = text:sub(1, 60)
   end
 end)
 
