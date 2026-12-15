@@ -725,6 +725,33 @@ local function ZoneKey(z)
   return z
 end
 local function Here() return (GetZoneText and GetZoneText()) or "" end
+-- 1.9.3: the zone name on screen changes a few seconds before the game moves General over
+-- ("Changed Channel: [1. General - Elwynn Forest]"). GetChannelName only says "General" here,
+-- so the add-on reads those Changed Channel notices to know which zone General really is in.
+local genZone
+local function ZoneFromChannel(str)
+  if type(str) ~= "string" or (issecretvalue and issecretvalue(str)) then return nil end
+  return str:match("^%d*%.?%s*[Gg]eneral %- (.+)$")
+end
+local function GeneralZone()
+  if genZone then return genZone end
+  if GetChannelName then
+    local _, full = GetChannelName("General")
+    return ZoneFromChannel(full)
+  end
+end
+A.GeneralZone = GeneralZone
+ns.On("CHAT_MSG_CHANNEL_NOTICE", function(what, _, _, chan)
+  local z = ZoneFromChannel(chan)
+  if not z then return end
+  if what == "YOU_LEFT" then
+    if genZone == z then genZone = "" end
+  else
+    genZone = z
+    ns.Log("announce", "General is now " .. z)
+    if A.OnGeneralMoved then ns.Safe("general moved", A.OnGeneralMoved) end
+  end
+end)
 local function KeyFor(i, zone)
   local c = CHANNELS[i]
   if c.key == "General" then return "General:" .. ZoneKey(zone or Here()) end
@@ -733,22 +760,59 @@ end
 -- After you cross into a new zone (above all on a flight), the game takes a moment to move your
 -- General chat over. Until GetChannelName shows this zone, a post would go nowhere.
 local function GeneralReady(id)
-  if not (GetChannelName and id) then return true end
-  local _, full = GetChannelName(id)
-  if type(full) ~= "string" or not full:find(" %- ") then return true end   -- the game didn't say; trust it
-  local zone = Here()
-  return zone == "" or full:lower():find(zone:lower(), 1, true) ~= nil
+  if not id then return true end
+  local zone, gz = Here(), GeneralZone()
+  if zone == "" or not gz then return true end   -- the game didn't say; trust it
+  return gz:lower() == zone:lower()
 end
 A.GeneralReady = GeneralReady
 
-local function Usable(i)
+-- 1.9.3: only advertise in zones where the guild can play with whoever reads it.
+-- A zone is skipped when its lowest level is more than 5 above the guild's highest-level member
+-- (highest 27: Stranglethorn at 30 still gets the ad, Searing Gorge at 43 and Burning Steppes at 50 don't).
+-- Cities and zones not listed always count. The guild's top level is read live from the roster.
+local ZONE_MIN = {
+  ["Elwynn Forest"] = 1, ["Dun Morogh"] = 1, ["Teldrassil"] = 1, ["Durotar"] = 1, ["Mulgore"] = 1, ["Tirisfal Glades"] = 1,
+  ["Westfall"] = 10, ["Loch Modan"] = 10, ["Darkshore"] = 10, ["Silverpine Forest"] = 10, ["The Barrens"] = 10,
+  ["Redridge Mountains"] = 15, ["Stonetalon Mountains"] = 15, ["Ashenvale"] = 18, ["Duskwood"] = 18,
+  ["Wetlands"] = 20, ["Hillsbrad Foothills"] = 20, ["Thousand Needles"] = 25,
+  ["Alterac Mountains"] = 30, ["Arathi Highlands"] = 30, ["Desolace"] = 30, ["Stranglethorn Vale"] = 30,
+  ["Dustwallow Marsh"] = 35, ["Badlands"] = 35, ["Swamp of Sorrows"] = 35,
+  ["Feralas"] = 40, ["The Hinterlands"] = 40, ["Tanaris"] = 40, ["Searing Gorge"] = 43,
+  ["Azshara"] = 45, ["Blasted Lands"] = 45, ["Un'Goro Crater"] = 48, ["Felwood"] = 48,
+  ["Burning Steppes"] = 50, ["Western Plaguelands"] = 51, ["Eastern Plaguelands"] = 53,
+  ["Winterspring"] = 55, ["Deadwind Pass"] = 55, ["Silithus"] = 55,
+}
+local LEVEL_REACH = 5
+local topCache, topAt
+local function GuildTopLevel()
+  if topCache and GetTime() - topAt < 60 then return topCache end
+  local top = UnitLevel and UnitLevel("player") or 1
+  local n = GetNumGuildMembers and GetNumGuildMembers() or 0
+  for i = 1, n do
+    local lvl = select(4, GetGuildRosterInfo(i))
+    if type(lvl) == "number" and lvl > top then top = lvl end
+  end
+  topCache, topAt = top, GetTime()
+  return top
+end
+local function TooHigh(zone)
+  local min = ZONE_MIN[zone or ""]
+  if not min then return false end
+  local top = GuildTopLevel()
+  return min > top + LEVEL_REACH, min, top
+end
+A.TooHigh = TooHigh
+
+local function Usable(i, force)
   local id = ChannelId(CHANNELS[i])
-  return id and not Recent(KeyFor(i, Here()))
+  if id and not force and CHANNELS[i].key == "General" and TooHigh(Here()) then return false end
+  return id and (force or not Recent(KeyFor(i, Here())))
 end
 
-local function NextStep(i)
+local function NextStep(i, force)
   while i <= #CHANNELS do
-    if Usable(i) then return i end
+    if Usable(i, force) then return i end
     i = i + 1
   end
   return nil
@@ -792,10 +856,9 @@ function A.AskAd(step)
       if not rr then f:Hide(); return end
       local cc = CHANNELS[f.step]
       local id, chanName = ChannelId(cc)
-      if id and cc.key == "General" and not GeneralReady(id) then
-        ns.Print("General is still switching over to " .. Here() .. ". Click Post it again in a second.")
-        ns.Log("announce", "General not switched to " .. Here() .. " yet: " .. tostring(select(2, GetChannelName(id))))
-        return   -- keep the box up
+      if id and cc.key == "General" and not GeneralReady(id) and not f.waitedOut then
+        A.WaitForGeneral(f)
+        return   -- keep the box up; the button wakes up once General has moved
       end
       if not id then
         ns.Print("you're not in " .. cc.label .. " here anymore, so it was skipped.")
@@ -805,10 +868,17 @@ function A.AskAd(step)
         else ok, err = pcall(SendChatMessage, rr.text, "CHANNEL", nil, id) end
         ns.Log("announce", (ok and "posted ad in " or "FAILED to post ad in ") .. cc.label .. ": " .. rr.text .. (ok and "" or (" (" .. tostring(err) .. ")")))
         if ok then
-          A.ExpectAd(rr.text, cc.label .. (cc.key == "General" and (" (" .. Here() .. ")") or ""))
-          local zone = Here()
-          MarkPosted(KeyFor(f.step, zone), ns.Me())
-          ns.Comm.Send("X", "ad:" .. f.step .. ":" .. zone:gsub("[,:]", ""), "GUILD")  -- tell the other officers so they skip this channel (and zone)
+          local step = f.step
+          local zone = (cc.key == "General" and GeneralZone()) or Here()
+          if zone == "" then zone = Here() end
+          local function Count()
+            MarkPosted(KeyFor(step, zone), ns.Me())
+            ns.Comm.Send("X", "ad:" .. step .. ":" .. zone:gsub("[,:]", ""), "GUILD")  -- tell the other officers so they skip this channel (and zone)
+          end
+          -- 1.9.3: the zone only counts as advertised once the ad really shows up in chat
+          A.ExpectAd(rr.text, cc.label .. (cc.key == "General" and (" (" .. zone .. ")") or ""), Count, function()
+            A.OfferAgain(rr.text, step, zone)
+          end)
         end
       end
       f:Hide()
@@ -846,6 +916,18 @@ function A.AskAd(step)
     A.adAsk = f
   end
   f.step = step
+  f.waitedOut = nil
+  f.post:Enable(); if f.post.label then f.post.label:SetText("Post it") end
+  if r.retry then
+    f.head:SetText("The ad didn't go through. Try again?")
+    f.msg:SetText("|cffd4af37\"|r" .. r.text .. "|cffd4af37\"|r" ..
+      "\n\n|cffaaaaaaThe game dropped it in " .. r.retry .. ". This zone hasn't been counted, so nobody skips it.|r")
+    f.today.label:SetText("Done for today")
+    f.post.tip = "Posts the ad again."
+    f.skip.tip = "Leaves it for now."
+    U.ShowPrompt(f)
+    return
+  end
   if r.flight then
     local zone = (GetZoneText and GetZoneText()) or ""
     zone = zone ~= "" and zone or "a new zone"
@@ -864,20 +946,60 @@ function A.AskAd(step)
   f.post.tip = "Posts the ad in this one channel. The next channel comes up in 5 minutes."
   f.skip.tip = "Skips this channel. The next one still comes up in 5 minutes."
   local left = 0
-  for i = step + 1, #CHANNELS do if Usable(i) then left = left + 1 end end
+  for i = step + 1, #CHANNELS do if Usable(i, r.force) then left = left + 1 end end
+  local ago = ""
+  local key = KeyFor(step, Here())
+  if r.force and Recent(key) then
+    local mins = math.floor((time() - Mem().adIn[key]) / 60)
+    local by = Mem().adBy and Mem().adBy[key]
+    ago = "\n|cffaaaaaaHeads up: it went out here " .. (mins < 1 and "just now" or (mins .. " min ago")) .. ((by and by ~= ns.Me()) and (" (" .. by .. ")") or "") .. ".|r"
+  end
   f.head:SetText("Advertise in " .. c.label .. "?")
-  f.msg:SetText("|cffd4af37\"|r" .. r.text .. "|cffd4af37\"|r" ..
+  f.msg:SetText("|cffd4af37\"|r" .. r.text .. "|cffd4af37\"|r" .. ago ..
     (left > 0 and ("\n\n|cffaaaaaaNext: " .. left .. " more channel" .. (left > 1 and "s" or "") .. ", 5 minutes apart.|r") or "\n\n|cffaaaaaaLast one, then a break.|r"))
   U.ShowPrompt(f)
 end
 
-local function StartRound()
+local function StartRound(force)
   local msg = NextAd()
   if not msg then return false end
-  local first = NextStep(1)
+  local first = NextStep(1, force)
   if not first then return false end
-  Mem().adRound = { text = msg.text:sub(1, 255), step = first, at = time() }
+  Mem().adRound = { text = msg.text:sub(1, 255), step = first, at = time(), force = force or nil }
   return true
+end
+
+-- Post it pressed while General is still moving to the new zone: the button waits, then wakes up.
+function A.WaitForGeneral(f)
+  f.post:Disable()
+  if f.post.label then f.post.label:SetText("Wait...") end
+  ns.Log("announce", "General not moved to " .. Here() .. " yet (still " .. tostring(GeneralZone()) .. ")")
+  local tries = 0
+  local function Check()
+    if not f:IsShown() then return end
+    tries = tries + 1
+    if GeneralReady(ChannelId(CHANNELS[1])) or tries >= 8 then
+      if tries >= 8 then f.waitedOut = true; ns.Log("announce", "General never showed " .. Here() .. "; letting the post go to " .. tostring(GeneralZone())) end
+      f.post:Enable()
+      if f.post.label then f.post.label:SetText("Post it") end
+      if PlaySound and SOUNDKIT and SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON then PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON) end
+      return
+    end
+    ns.After(1, Check)
+  end
+  ns.After(1, Check)
+end
+
+-- The ad was dropped: the box comes straight back for that channel.
+function A.OfferAgain(text, step, zone)
+  local c = CHANNELS[step]
+  local where = c.label .. (c.key == "General" and (" (" .. zone .. ")") or "")
+  if InCombatLockdown() or (A.adAsk and A.adAsk:IsShown()) or (c.key == "General" and Here() ~= zone) then
+    ns.Print("|cffff6060the ad didn't show up in " .. where .. ".|r That zone wasn't counted, so Advertise now can post it again.")
+    return
+  end
+  Mem().adRound = { text = text, step = step, at = time(), flight = true, retry = where }
+  A.AskAd(step)
 end
 
 -- The Advertise now button: starts a round right away.
@@ -885,7 +1007,8 @@ function A.AdvertiseNow()
   if not NextAd() then ns.Print("no recruiting ad is switched on. Add one in the Officers tab (Add a recruiting ad)."); return end
   Mem().adIndex = math.max(0, (Mem().adIndex or 1) - 1)  -- NextAd above moved it on; put it back
   if A.adAsk and A.adAsk:IsShown() then return end
-  if not StartRound() then ns.Print("nothing to post: you're not in General, Trade or Guild Recruitment, or another officer posted the ad there in the last " .. (DB().set.adMin or 30) .. " minutes."); return end
+  -- Advertise now is a deliberate click, so the 30-minute rule doesn't block it (the box says when it last went out).
+  if not StartRound(true) then ns.Print("nothing to post: you're not in General, Trade or Guild Recruitment here."); return end
   local r = Mem().adRound
   A.AskAd(r.step)
 end
@@ -904,7 +1027,7 @@ local function TryAd()
     r = m.adRound
   end
   if time() < (r.at or 0) then return end
-  local step = NextStep(r.step)
+  local step = NextStep(r.step, r.force)
   if not step then EndRound("no more channels here"); return end
   r.step = step
   A.AskAd(step)
@@ -945,28 +1068,33 @@ local function Norm(s)
   return (s:lower():gsub("[^%w]", ""))
 end
 local function Secret(v) return issecretvalue and issecretvalue(v) end
-function A.ExpectAd(text, where)
-  local e = { text = text, key = Norm(text):sub(1, 30), where = where, at = GetTime() }
+function A.ExpectAd(text, where, onSeen, onMissing)
+  local e = { text = text, key = Norm(text):sub(1, 30), where = where, at = GetTime(), onSeen = onSeen }
   expect = e
-  ns.After(6, function()
+  ns.After(8, function()
     if expect ~= e then return end
     expect = nil
     if e.unreadable then
       ns.Log("announce", "posted in " .. where .. "; the game hides chat text from add-ons, so it can't be checked")
+      if onSeen then onSeen() end
     else
-      ns.Print("|cffff6060the ad didn't show up in " .. where .. ".|r The game may have dropped it. Try Advertise now.")
       ns.Log("announce", "ad NOT seen in chat after posting in " .. where .. (e.lastOther and (" (last line from you: " .. e.lastOther .. ")") or ""))
+      if onMissing then onMissing()
+      else ns.Print("|cffff6060the ad didn't show up in " .. where .. ".|r The game may have dropped it. Try Advertise now.") end
     end
   end)
 end
-ns.On("CHAT_MSG_CHANNEL", function(text, sender)
+ns.On("CHAT_MSG_CHANNEL", function(text, sender, ...)
   if not expect then return end
   if type(text) ~= "string" or Secret(text) or Secret(sender) then expect.unreadable = true; return end
+  do local z = ZoneFromChannel(select(4, ...)); if z then genZone = z end end
   local me = Norm(UnitName("player"))
   if sender and sender ~= "" and Norm(Ambiguate and Ambiguate(sender, "none") or sender):sub(1, #me) ~= me then return end
   if Norm(text):sub(1, 30) == expect.key then
     ns.Log("announce", "ad seen in chat: " .. expect.where)
+    local cb = expect.onSeen
     expect = nil
+    if cb then cb() end
   else
     expect.lastOther = text:sub(1, 60)
   end
@@ -989,10 +1117,13 @@ local function FlightAd(tries)
   local name = Here()
   if id and not GeneralReady(id) then id = nil end   -- still switching: wait for it
   if not id then
-    -- the new zone's General can take a moment to join
-    if (tries or 0) < 6 then ns.After(2, function() FlightAd((tries or 0) + 1) end) end
+    -- the new zone's General can take a moment to join; the Changed Channel notice wakes this up
+    zonePending = "general"
+    if (tries or 0) < 10 then ns.After(2, function() if zonePending == "general" then FlightAd((tries or 0) + 1) end end) end
     return
   end
+  local high, min, top = TooHigh(name)
+  if high then ns.Log("announce", "entering " .. name .. ": a level " .. min .. "+ zone, too high for us (top level " .. top .. "), not asking"); return end
   local key = KeyFor(1, name)
   if Recent(key) then ns.Log("announce", "entering " .. tostring(name) .. ": advertised there in the last 30 minutes, not asking"); return end
   local skipped = Mem().zoneSkipped and Mem().zoneSkipped[key]
@@ -1003,6 +1134,10 @@ local function FlightAd(tries)
   Mem().adRound = { text = msg.text:sub(1, 255), step = 1, at = time(), flight = true, taxi = taxi or nil }
   ns.Log("announce", (taxi and "flying over " or "entering ") .. tostring(name) .. ": offering the ad")
   A.AskAd(1)
+end
+-- General just moved: a zone box still waiting for it goes now.
+function A.OnGeneralMoved()
+  if zonePending == "general" then zonePending = nil; ns.After(0.5, function() ns.Safe("zone ad", FlightAd) end) end
 end
 -- Every new zone, on foot, mounted or flying.
 ns.On("ZONE_CHANGED_NEW_AREA", function()
@@ -1015,7 +1150,7 @@ ns.On("PLAYER_ENTERING_WORLD", function(isLogin, isReload)
   ns.After(4, function() ns.Safe("zone ad", FlightAd) end)
 end)
 ns.On("PLAYER_REGEN_ENABLED", function()
-  if zonePending then zonePending = nil; ns.After(2, function() ns.Safe("zone ad", FlightAd) end) end
+  if zonePending == true then zonePending = nil; ns.After(2, function() ns.Safe("zone ad", FlightAd) end) end
 end)
 -- Landing: back to normal, and an unanswered flight box goes away.
 ns.On("PLAYER_CONTROL_GAINED", function()
