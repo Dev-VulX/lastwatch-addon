@@ -270,6 +270,32 @@ local function RefreshDonations()
   Begin(views[3])
   local d = O().DB()
   local c = V.ctl
+  H("Guild bank character")
+  local gb, why = ns.GuildBank and ns.GuildBank.Status()
+  if gb then
+    local api = ns.GuildBank.API()
+    Note(GOLD .. tostring(gb.name) .. "|r holds " .. #(gb.items or {}) .. " kinds of items and " .. O().Money(gb.gold or 0) .. ". " ..
+      (gb.bankRead and (GREY .. "Bank last read " .. date("%b %d, %I:%M %p", gb.bankRead) .. ".|r") or "|cffff8040Its bank hasn't been read yet: log in on it and open the bank once.|r") ..
+      GREY .. "\nEverything on it goes on the Guild Bank page of lastwatch.gg with your next upload.|r")
+  else
+    Note("|cffff8040" .. tostring(why) .. "|r")
+  end
+  if ns.GuildBank and ns.GuildBank.API() then
+    if not c.gbDrop then
+      c.gbDrop = U.Dropdown(V.content, 200, function()
+        local cur = ns.GuildBank.PickedKey()
+        local opts = { { label = "None", value = false, current = not cur } }
+        for _, ch in ipairs(ns.GuildBank.Choices()) do opts[#opts + 1] = { label = ch.name .. (ch.level and ("  (" .. ch.level .. ")") or ""), value = ch.key, current = ch.key == cur } end
+        return opts
+      end, function(v) ns.GuildBank.Pick(v or nil); U.RefreshOfficerTab() end)
+      c.gbDrop.tip = "Pick which of your characters is the guild bank. It's the same setting as on Stashwise's Settings tab."
+    end
+    local cur = ns.GuildBank.PickedKey()
+    local label = "Pick the guild bank"
+    for _, ch in ipairs(ns.GuildBank.Choices()) do if ch.key == cur then label = ch.name end end
+    c.gbDrop.label:SetText(label)
+    Place(c.gbDrop, 6, 34)
+  end
   H("Guild bank fund")
   local fund = O().BankFund()
   if d.bankBought then

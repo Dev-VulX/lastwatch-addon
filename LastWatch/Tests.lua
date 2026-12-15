@@ -94,6 +94,10 @@ T.LIST = {
     seen = { "^%[upload%] save button: saved website copy" } },
   { id = "exportwin", group = "The website", title = "Website export window", how = "Click Website export. The text is already selected; Ctrl+C copies it.", changed = "1.5.4" },
   { id = "upload", group = "The website", title = "Upload on the website", how = "On lastwatch.gg, Member Hall > Upload add-on file, pick LastWatch.lua. Roster and Crafters update.", changed = "1.5.3" },
+  { id = "gbankpick", group = "The website", title = "Pick the guild bank character", how = "Officers tab > Donations: pick the guild bank character (needs Stashwise 0.4). Or pick it on Stashwise's Settings tab.", changed = "1.10.0", officer = true,
+    seen = { "^%[gbank%] picked " }, err = { "gbank" } },
+  { id = "gbankexport", group = "The website", title = "Guild bank on the website", how = "Log in on the bank character and open its bank once. Then Export to file and upload. The Guild Bank page on lastwatch.gg shows its items and gold.", changed = "1.10.0", officer = true,
+    seen = { "^%[gbank%] export: " }, err = { "gbank" } },
   { id = "wowup", group = "The website", title = "WowUp updates", how = "Install from github.com/Dev-VulX/lastwatch-addon in WowUp. It sees new versions.", changed = "1.5.5" },
 
   -- Raids

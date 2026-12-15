@@ -294,3 +294,13 @@ Built one step at a time; each step is tested in game before the next one starts
 - The website's Download button links to the newest release, so it never needs updating by hand.
 
 - **1.8.0 (Dave, Dec 14):** crafting requests ("wanted"): post a need in your own words, optional profession; crafters with it are told and answer with I can make it (pick a recipe or Something else), then it's a normal order; Let go turns it back into a request. Also: question boxes (MOTD, recruiting ad, invite, donation, officers' summary) queue so only one shows at a time (Dave saw MOTD and the recruiting ad open on top of each other).
+
+## Guild bank page (1.10.0, Dec 15)
+
+- Blizzard's guild bank isn't something Last Watch has, so one character is the guild bank.
+- Stashwise (0.4+) already tracks every character's bags, bank, mail and gold. It has a small read-only door,
+  `StashwiseAPI`, that Last Watch uses: which character is the bank, everything it holds, when its bank was last read.
+- Pick the bank character in Last Watch (Officers > Donations) or in Stashwise (Settings). It's one setting.
+- The officers' export adds `guildBank = { name, class, level, gold, items: [ { id, name, n, bags, bank, mail, quality, type, sub, ilvl, req } ], bankRead, ... }`.
+- The website's Guild Bank page shows it with Wowhead icons and tooltips (hover on a computer, tap for a pop-up on a phone).
+- Only officers' uploads update it. Without Stashwise, nothing changes and the page says it hasn't been stocked yet.
