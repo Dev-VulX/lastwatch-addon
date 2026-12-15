@@ -215,7 +215,15 @@ local function Button(parent, label, width, onClick)
   local hl = b:CreateTexture(nil, "HIGHLIGHT")
   hl:SetColorTexture(GOLDC[1], GOLDC[2], GOLDC[3], 0.15)
   hl:SetPoint("TOPLEFT", 3, -3); hl:SetPoint("BOTTOMRIGHT", -3, 3)
-  b:SetScript("OnClick", function(self) if PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.IG_MAINMENU_OPTION) end onClick(self) end)
+  b:SetScript("OnClick", function(self)
+    if PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.IG_MAINMENU_OPTION) end
+    -- 1.9.4: a button never fails silently. The game hides Lua errors, so say it in chat and save it for the debug report.
+    local ok, err = xpcall(onClick, function(e) return tostring(e) .. "\n" .. (debugstack and debugstack(2, 4, 0) or "") end, self)
+    if not ok then
+      if ns.LogError then ns.LogError("button " .. tostring(label), err) end
+      ns.Print("|cffff6060the " .. tostring(label) .. " button hit a problem.|r It's saved in the debug report.")
+    end
+  end)
   b:SetScript("OnEnter", function(self) if self.tip then GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText(self.tip, 1, 1, 1, 1, true); GameTooltip:Show() end end)
   b:SetScript("OnLeave", function() GameTooltip:Hide() end)
   return b

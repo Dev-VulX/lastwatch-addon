@@ -97,19 +97,29 @@ local function Box()
   f.msg:SetPoint("TOP", 0, -42); f.msg:SetWidth(390); f.msg:SetJustifyH("CENTER")
   local function Send(kind, fn)
     -- Same-realm names go without the realm part: some clients won't find "Name-Realm".
-    local name = f.who and Ambiguate(f.who, "none")
+    local who = f.who
+    local name = who and ((Ambiguate and Ambiguate(who, "none")) or who)
+    -- 1.9.4: the invite goes first, straight from the click, before anything else can get in its way.
+    local ok, err = false, "no name"
+    if name and fn then ok, err = pcall(fn, name) end
     f:Hide()
-    if name and fn then
-      if kind == "guild" then
+    if not name then ns.Print("couldn't read who asked, so no invite was sent."); ShowNext(); return end
+    ns.Log("invite", (ok and ("sent " .. kind .. " invite to ") or ("FAILED " .. kind .. " invite to ")) .. tostring(name) .. (ok and "" or (" (" .. tostring(err) .. ")")))
+    if kind == "group" then
+      if ok then ns.Print("Group invite sent to " .. tostring(name) .. ".")
+      else ns.Print("The group invite to " .. tostring(name) .. " didn't work: " .. tostring(err)) end
+    elseif ok then
+      ns.Print("Guild invite sent to " .. tostring(name) .. "... waiting for the game to confirm.")
+      pcall(function()
         ns.Log("invite", "guild invite: can invite=" .. tostring(CanGuildInvite and CanGuildInvite()) .. ", using " .. ((C_GuildInfo and C_GuildInfo.Invite) and "C_GuildInfo.Invite" or "GuildInvite"))
-        Watch(name)
+      end)
+      local wok, werr = pcall(Watch, name)
+      if not wok then
+        ns.LogError("invite watch", werr)
+        C_Timer.After(4, function() Fallback(name, "couldn't check the game's answer") end)
       end
-      local ok, err = pcall(fn, name)
-      ns.Log("invite", (ok and ("sent " .. kind .. " invite to ") or ("FAILED " .. kind .. " invite to ")) .. name .. (ok and "" or (" (" .. tostring(err) .. ")")))
-      if ok and kind == "group" then ns.Print("Group invite sent to " .. name .. ".")
-      elseif ok then -- the guild result is printed when the game confirms it
-      elseif kind == "guild" then watch = nil; Fallback(name, tostring(err))
-      else ns.Print("The group invite to " .. name .. " didn't work: " .. tostring(err)) end
+    else
+      Fallback(name, tostring(err))
     end
     ShowNext()
   end
