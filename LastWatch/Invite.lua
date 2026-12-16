@@ -130,11 +130,38 @@ local function Box()
   end)
   f.group:SetPoint("BOTTOMLEFT", 16, 16)
   f.group.tip = "Invites them to your party, for a dungeon or questing."
-  f.yes = U.Button(f, "Invite to guild", 128, function()
-    Send("guild", (C_GuildInfo and C_GuildInfo.Invite) or GuildInvite)
+  -- 1.12.7: the guild invite is a secure button that runs "/ginvite Name" for you, exactly as if you typed
+  -- it. The game no longer lets add-ons call the invite directly, and a plain button's click could vanish.
+  local yes = CreateFrame("Button", "LastWatchGuildInviteButton", f, "SecureActionButtonTemplate" .. (U.BT and ("," .. U.BT) or ""))
+  yes:SetSize(128, 26)
+  U.Skin(yes, U.PANEL, U.GOLDC, 12)
+  yes.label = yes:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+  yes.label:SetPoint("CENTER"); yes.label:SetText("Invite to guild")
+  local hl = yes:CreateTexture(nil, "HIGHLIGHT")
+  hl:SetColorTexture(U.GOLDC[1], U.GOLDC[2], U.GOLDC[3], 0.15)
+  hl:SetPoint("TOPLEFT", 3, -3); hl:SetPoint("BOTTOMRIGHT", -3, 3)
+  -- Same rule as Tendwell's buttons: with "cast on key down" on (the default), secure buttons act on the press.
+  yes:RegisterForClicks((GetCVarBool and GetCVarBool("ActionButtonUseKeyDown")) and "LeftButtonDown" or "LeftButtonUp")
+  yes:SetAttribute("type", "macro")
+  yes:SetScript("PreClick", function(self)
+    ns.Log("invite", "Invite to guild clicked for " .. tostring(f.who) .. " (macro: " .. tostring(self:GetAttribute("macrotext")) .. ")")
   end)
+  yes:SetScript("PostClick", function(self, button, down)
+    if self.lwDone == f.who then return end   -- act once per person
+    self.lwDone = f.who
+    local name = f.who and ((Ambiguate and Ambiguate(f.who, "none")) or f.who)
+    if not name then return end
+    if PlaySound and SOUNDKIT then pcall(PlaySound, SOUNDKIT.IG_MAINMENU_OPTION) end
+    ns.Print("Guild invite sent to " .. name .. "... waiting for the game to confirm.")
+    local wok, werr = pcall(Watch, name)
+    if not wok then ns.LogError("invite watch", werr) end
+    if not InCombatLockdown() then f:Hide() end
+    ShowNext()
+  end)
+  yes:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("Sends them a Last Watch guild invite.", 1, 1, 1, 1, true); GameTooltip:Show() end)
+  yes:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  f.yes = yes
   f.yes:SetPoint("LEFT", f.group, "RIGHT", 8, 0)
-  f.yes.tip = "Sends them a Last Watch guild invite."
   f.no = U.Button(f, "Not now", 110, function()
     if f.who then ns.Log("invite", "skipped invite for " .. f.who) end
     f:Hide(); ShowNext()
@@ -164,6 +191,8 @@ ShowNext = function()
     or (member and "Looks like they may already be in Last Watch." or ""))
   ns.Log("invite", "box for " .. nxt.name .. ": guild button " .. (guildOk and "on" or "off (rank can't invite)") .. (member and ", roster match found" or ""))
   f.who = nxt.name
+  f.yes.lwDone = nil
+  f.yes:SetAttribute("macrotext", "/ginvite " .. ((Ambiguate and Ambiguate(nxt.name, "none")) or nxt.name))
   f.head:SetText("Invite " .. ns.Short(nxt.name) .. "?")
   f.msg:SetText("|cffaaaaaaThey whispered:|r \"" .. ns.Clean(nxt.text):sub(1, 80) .. "\"")
   ns.UI.ShowPrompt(f)
