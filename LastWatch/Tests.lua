@@ -146,8 +146,6 @@ T.LIST = {
   { id = "invite", group = "Announcements", title = "Invite on whisper", how = "Have someone outside the guild whisper you \"inv\". A box pops up with a sound: Invite to group, Invite to guild or Not now. If the guild button is gray, the box says why. After Invite to guild, chat says right away that it was sent, then whether the game confirmed it; if the game didn't answer, /ginvite is typed in your chat box for you. If the button ever hits a problem, chat says so.", changed = "1.9.4", officer = true },
   { id = "calendar", group = "Announcements", title = "Calendar reminders", how = "Put an event on the guild calendar. A reminder goes out ahead of it.", changed = "1.2.0", officer = true,
     seen = { "^%[announce%] posted calendar" }, err = { "calendar" } },
-  { id = "welcome", group = "Announcements", title = "Welcome new members", how = "Invite someone. When they're online, they're welcomed once, by name.", changed = "1.5.1", officer = true,
-    seen = { "^%[announce%] posted welcome", "^%[announce%] whispered welcome kit" }, err = { "welcomes" } },
   { id = "shoutouts", group = "Announcements", title = "Shout-outs", how = "Someone hits 60, an anniversary or an epic. One cheer goes out.", changed = "1.2.0", officer = true,
     seen = { "^%[announce%] posted sixty", "^%[announce%] posted anniversary", "^%[announce%] posted epic" }, err = { "cheers" } },
   { id = "handoff", group = "Announcements", title = "Only one poster", how = "Two officers online: only one of you posts. Log off; the other takes over.", changed = "1.2.0", officer = true },
