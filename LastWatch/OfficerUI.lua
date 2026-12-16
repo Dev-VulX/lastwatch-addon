@@ -88,7 +88,7 @@ local function MessageRow(i)
   r.on:SetScript("OnClick", function(self) r.msg.on = self:GetChecked() and true or false; Changed() end)
   r.kind = U.Button(r, "", 58, function() r.msg.kind = (r.msg.kind == "note") and "motd" or (r.msg.kind == "motd") and "ad" or "note"; Changed() end)
   r.kind:SetHeight(24); r.kind:SetPoint("LEFT", 26, 0)
-  r.kind.tip = "Click to switch: Note (guild chat), MOTD (message of the day) or Ad (recruiting ad for General, Trade and Guild Recruitment)."
+  r.kind.tip = "Click to switch: Note (guild chat), MOTD (message of the day) or Ad (recruiting ad for General and Guild Recruitment)."
   r.text = Box(r, W - 26 - 62 - 92, function(_, text)
     text = ns.Clean(text or ""):gsub("^%s+", ""):gsub("%s+$", "")
     if r.msg.kind == "motd" and #text > 128 then text = text:sub(1, 128); ns.Print("message of the day trimmed to 128 characters (the game's limit).") end
@@ -154,7 +154,7 @@ local TOGGLES = {
   { key = "welcomes", label = "Welcome new members in guild chat (bundled, on time)" },
   { key = "welcomeWhisper", label = "Also whisper new members the Discord and website links, a minute after the welcome" },
   { key = "shoutouts", label = "Shout-outs: level 60, first and second epics, fully epicked out, anniversaries" },
-  { key = "ads", label = "Recruiting ads: General, then Trade, then Guild Recruitment, 5 minutes apart" },
+  { key = "ads", label = "Recruiting ads: General, then Guild Recruitment, 5 minutes apart" },
 }
 
 ---------------------------------------------------------------------------
@@ -205,7 +205,7 @@ function U.RefreshOfficer()
       local d = A().DB(); table.insert(d.messages, { id = d.nextId, kind = "ad", on = false, text = "New recruiting ad (switch it on when it's ready)" }); d.nextId = d.nextId + 1; Changed()
     end)
     ctl.advertise = U.Button(content, "Advertise now", 140, function() A().AdvertiseNow() end)
-    ctl.advertise.tip = "Starts a round now: General first, then Trade and Guild Recruitment 5 minutes apart (in a city)."
+    ctl.advertise.tip = "Starts a round now: General first, then Guild Recruitment 5 minutes later (in a city)."
     ctl.test = U.Button(content, "Test: post every 5 seconds", 220, function()
       if A().Testing() then A().StopTest() else A().StartTest() end
     end)

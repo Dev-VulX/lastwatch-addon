@@ -41,7 +41,7 @@ local DEFAULTS = {
     settleMin = 3,          -- someone who just logged in gets this long before a message goes out for them
     motdHours = 4,          -- message of the day changes this often
     adMin = 30,             -- after an ad has gone to every channel once, rest this long
-    adStepMin = 5,          -- minutes between channels inside one round (General, then Trade, then Guild Recruitment)
+    adStepMin = 5,          -- minutes between channels inside one round (General, then Guild Recruitment)
     ads = true,
     notes = true, motd = true, calendar = true, welcomes = true, welcomeWhisper = true, shoutouts = true, privateNotes = false,
   },
@@ -706,16 +706,15 @@ ns.Comm.On("Q", function(sender, payload)
 end)
 
 ---------------------------------------------------------------------------
--- Recruiting ads in public chat (General, Trade, LookingForGroup)
+-- Recruiting ads in public chat (General, Guild Recruitment). 1.12.13: no more ads in Trade.
 -- The game only allows add-ons to post in public channels from a real click, so a box pops up
 -- with the ad and a Post it button. Every officer who has ads switched on gets their own reminder.
 ---------------------------------------------------------------------------
--- One round: General, then Trade five minutes later, then Guild Recruitment five minutes after that.
--- Channels you're not in right now (Trade and Guild Recruitment outside a city) are skipped.
+-- One round: General, then Guild Recruitment five minutes later.
+-- Channels you're not in right now (Guild Recruitment outside a city) are skipped.
 -- Once the round is over, no more ads for adMin minutes.
 local CHANNELS = {
   { key = "General", label = "General", names = { "general" } },
-  { key = "Trade", label = "Trade", names = { "trade" } },
   { key = "Guild", label = "Guild Recruitment", names = { "guildrecruitment", "guild recruitment", "lookingforguild", "lookingforgroup" } },
 }
 
@@ -1060,7 +1059,7 @@ function A.AdvertiseNow()
   Mem().adIndex = math.max(0, (Mem().adIndex or 1) - 1)  -- NextAd above moved it on; put it back
   if A.adAsk and A.adAsk:IsShown() then return end
   -- Advertise now is a deliberate click, so the 30-minute rule doesn't block it (the box says when it last went out).
-  if not StartRound(true) then ns.Print("nothing to post: you're not in General, Trade or Guild Recruitment here."); return end
+  if not StartRound(true) then ns.Print("nothing to post: you're not in General or Guild Recruitment here."); return end
   local r = Mem().adRound
   A.AskAd(r.step)
 end
