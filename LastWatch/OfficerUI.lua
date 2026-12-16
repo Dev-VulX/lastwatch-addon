@@ -151,6 +151,8 @@ local TOGGLES = {
   { key = "privateNotes", label = "Send notes as a private pop-up to add-on users instead of guild chat" },
   { key = "motd", label = "Rotate the message of the day" },
   { key = "calendar", label = "Calendar reminders (guild events)" },
+  { key = "welcomes", label = "Welcome new members in guild chat (bundled, on time)" },
+  { key = "welcomeWhisper", label = "Also whisper new members the Discord and website links, a minute after the welcome" },
   { key = "shoutouts", label = "Shout-outs: level 60, first and second epics, fully epicked out, anniversaries" },
   { key = "ads", label = "Recruiting ads: General, then Trade, then Guild Recruitment, 5 minutes apart" },
 }
@@ -235,7 +237,7 @@ function U.RefreshOfficer()
 
   -- Timers
   H(3, "Timers")
-  Note(2, "These are hard limits: nothing posts sooner, whatever the smart timing would like. Shout-outs aren't held up by them; they're bundled instead.")
+  Note(2, "These are hard limits: nothing posts sooner, whatever the smart timing would like. Welcomes and shout-outs aren't held up by them; they're bundled instead.")
   for i, n in ipairs(NUMBERS) do
     local row = numbers[i]
     if not row then

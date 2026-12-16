@@ -2,7 +2,7 @@
 --   * Rotating message of the day (for ranks allowed to set it)
 --   * Calendar reminders ("Raid tonight at 6:00 PM, invites at 5:45")
 --   * Rotating guild chat notes with smart timing and hard timers
---   * Shout-outs (level 60, first and second epics, fully epicked out, guild anniversaries),
+--   * Welcomes and shout-outs (level 60, first and second epics, fully epicked out, guild anniversaries),
 --     on time and bundled, never queued behind the timers
 -- Only one add-on posts: the highest person in the posting order who is online with the add-on.
 -- Officers' add-ons share the messages, settings, order and "who has seen what".
@@ -43,7 +43,7 @@ local DEFAULTS = {
     adMin = 30,             -- after an ad has gone to every channel once, rest this long
     adStepMin = 5,          -- minutes between channels inside one round (General, then Trade, then Guild Recruitment)
     ads = true,
-    notes = true, motd = true, calendar = true, welcomes = false, shoutouts = true, privateNotes = false,
+    notes = true, motd = true, calendar = true, welcomes = true, welcomeWhisper = true, shoutouts = true, privateNotes = false,
   },
 }
 
@@ -498,9 +498,19 @@ local function TryCalendar()
 end
 
 ---------------------------------------------------------------------------
--- Shout-outs: on time, bundled, never twice
+-- Welcomes and shout-outs: on time, bundled, never twice
 ---------------------------------------------------------------------------
--- 1.12.4: no more welcome messages (guild chat or whisper) when someone joins: Dave talks to new members himself.
+local WELCOME_NAMES = {
+  "hey {names}, welcome in! holler if you need anything", "welcome to the family {names} :)", "{names}! glad you found us",
+  "oh hey, new faces. welcome {names}", "welcome aboard {names}, grab a seat by the fire", "{names} welcome! don't be shy in here",
+  "hey hey, welcome {names}! good to have you", "welcome {names}! ask us anything, we don't bite (much)", "glad you're here {names}",
+  "{names}, welcome! we're a chatty bunch, jump in", "welcome in {names}, you picked a good one ;)", "look who's here. welcome {names}!",
+}
+local WELCOME_MANY = {
+  "hey, I see we've got some new members. welcome!", "lots of new faces tonight. welcome everybody!", "welcome to all our new folks, say hi in here",
+  "hey new people! glad you're here", "big welcome to everyone who just joined :)", "whole bunch of new names on the roster. welcome all!",
+  "welcome everyone, don't be strangers", "the guild's growing! welcome in, all of you", "hi new friends, holler if you need anything",
+}
 local CHEERS = {
   sixty = { "DING 60! huge grats {names}!", "{names} just hit 60! welcome to the top", "grats on 60 {names}, the real game starts now ;)" },
   epic1 = { "grats on your first epic {names}! purple looks good on you", "first epic for {names}! nice", "{names} got their first epic, grats!!" },
@@ -529,8 +539,8 @@ end
 local pending = {}   -- kind -> { names..., started }
 function A.QueueCheer(name, kind)
   local set, m = DB().set, Mem()
-  if kind == "welcome" then return end   -- welcomes were removed in 1.12.4
-  if not set.shoutouts then return end
+  if kind ~= "welcome" and not set.shoutouts then return end
+  if kind == "welcome" and not set.welcomes then return end
   local key = name .. ":" .. kind
   if m.cheered[key] and kind ~= "thanks" then return end
   pending[kind] = pending[kind] or { names = {}, started = GetTime() }
@@ -547,18 +557,35 @@ local function FlushCheers()
       local online = {}
       for _, n in ipairs(p.names) do if roster[n] and roster[n].online then online[#online + 1] = n end end
       if #online > 0 then
-        local line = CHEERS[kind] and Pick(CHEERS[kind], kind):gsub("{names}", Names(online))
-        if line and A.Post(line, kind, 0, online) then
-          for _, n in ipairs(online) do m.cheered[n .. ":" .. kind] = time() end
+        local line
+        if kind == "welcome" then
+          line = #online > 3 and Pick(WELCOME_MANY, "many") or Pick(WELCOME_NAMES, "welcome"):gsub("{names}", Names(online))
+        else
+          line = Pick(CHEERS[kind], kind):gsub("{names}", Names(online))
+        end
+        if A.Post(line, kind, 0, online) then
+          for _, n in ipairs(online) do m.cheered[n .. ":" .. kind] = time(); if kind == "welcome" then m.welcomed[n] = true end end
+          -- 1.12.5: the whisper has its own switch (welcomeWhisper), separate from the guild chat welcome.
+          if kind == "welcome" and DB().set.welcomeWhisper ~= false then
+            ns.After(60, function()
+              for _, n in ipairs(online) do
+                local ok = pcall(SendChatMessage, "Welcome to Last Watch! Discord: lastwatch.gg/discord · Website and handbook: lastwatch.gg · Raids and events start 6 PM Eastern.", "WHISPER", nil, n)
+                ns.Log("announce", (ok and "whispered welcome kit to " or "couldn't whisper ") .. n)
+              end
+            end)
+          end
         end
       end
     end
   end
 end
 
--- Guild anniversaries (new members are no longer welcomed in chat: removed in 1.12.4).
-local function CheckAnniversaries()
+-- New members waiting for a welcome (only once they're online).
+local function CheckWelcomes()
   local m = Mem()
+  for name, r in pairs(roster) do
+    if r.online and not m.welcomed[name] and onlineSince[name] and GetTime() - onlineSince[name] > 20 then A.QueueCheer(name, "welcome") end
+  end
   -- Guild anniversaries: a year since the add-on first saw them on the roster.
   local md = date("%m-%d")
   for name, day in pairs(m.firstSeen) do
@@ -1076,7 +1103,7 @@ local function Tick()
   if InCombatLockdown() then return end
   ns.Safe("own epics", function() A.CheckEpics(ns.Me(), ns.Profile.Mine()) end)
   ns.Safe("cheers", FlushCheers)
-  ns.Safe("anniversaries", CheckAnniversaries)
+  ns.Safe("welcomes", CheckWelcomes)
   ns.Safe("calendar", TryCalendar)
   ns.Safe("motd", TryMotd)
   ns.Safe("notes", TryNote)
