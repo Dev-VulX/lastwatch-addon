@@ -50,7 +50,9 @@ local function Fmt(g, name) return (type(g) == "string" and g:find("%%s")) and g
 local function Fallback(name, why)
   ns.Log("invite", "guild invite fallback for " .. name .. ": " .. why)
   ns.Print("The guild invite to " .. name .. " didn't go through (" .. why .. "). It's typed in your chat box: press Enter to send it.")
-  if ChatFrame_OpenChat then pcall(ChatFrame_OpenChat, "/ginvite " .. name) end
+  -- 1.12.6: newer clients moved the chat-box helper; try both so the fallback always shows up.
+  if ChatFrameUtil and ChatFrameUtil.OpenChat then pcall(ChatFrameUtil.OpenChat, "/ginvite " .. name)
+  elseif ChatFrame_OpenChat then pcall(ChatFrame_OpenChat, "/ginvite " .. name) end
 end
 local function Watch(name)
   watch = { name = name, until_ = GetTime() + 4 }
@@ -152,12 +154,15 @@ ShowNext = function()
   local nxt = table.remove(queue, 1)
   if not nxt then return end
   -- Guild invite only for people outside Last Watch, and only if your rank can invite.
+  -- 1.12.6: the guild button is only grayed out when your rank can't invite. "Already a member" used to gray it
+  -- out too, and that check was wrong for people who weren't in the guild, so it only shows as a note now:
+  -- if they really are in, the game just says so.
   local member, rankOk = InGuild(nxt.name), CanGuildInvite_()
-  local guildOk = rankOk and not member
+  local guildOk = rankOk
   if guildOk then f.yes:Enable(); f.yes:SetAlpha(1) else f.yes:Disable(); f.yes:SetAlpha(0.4) end
-  -- Say why the guild button is gray, so it never looks broken.
-  f.why:SetText(member and "Already in Last Watch." or (not rankOk and "Your guild rank can't send guild invites. Ask Teren to turn it on." or ""))
-  ns.Log("invite", "box for " .. nxt.name .. ": guild button " .. (guildOk and "on" or ("off (" .. (member and "already a member" or "rank can't invite") .. ")")))
+  f.why:SetText(not rankOk and "Your guild rank can't send guild invites. Ask Teren to turn it on."
+    or (member and "Looks like they may already be in Last Watch." or ""))
+  ns.Log("invite", "box for " .. nxt.name .. ": guild button " .. (guildOk and "on" or "off (rank can't invite)") .. (member and ", roster match found" or ""))
   f.who = nxt.name
   f.head:SetText("Invite " .. ns.Short(nxt.name) .. "?")
   f.msg:SetText("|cffaaaaaaThey whispered:|r \"" .. ns.Clean(nxt.text):sub(1, 80) .. "\"")
