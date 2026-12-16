@@ -59,6 +59,9 @@ function P.UpdateBasics()
   r.level = UnitLevel("player")
   r.addon = ns.VERSION
   r.main = P.MainFor(r.name)
+  -- Whether a main was actually picked on the My character tab (one character on the account needs no pick).
+  local _, picked = P.Main()
+  r.mainPicked = (picked or #P.MyCharacters() < 2) and true or false
   -- Raid readiness: Onyxia attunement (Drakefire Amulet) and fire resistance.
   local function Count(id)
     local f = (C_Item and C_Item.GetItemCount) or GetItemCount

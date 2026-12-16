@@ -33,6 +33,7 @@ local function Roster()
         name = short, rank = rankName, rankIndex = rankIndex, level = level, class = classDisplay,
         online = online and true or false, lastSeenDays = online and 0 or DaysSince(i),
         addon = known and known.addon or nil, altOf = known and known.main or nil,
+        mainPicked = known and known.mainPicked,
       }
     end
   end
