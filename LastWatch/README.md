@@ -47,7 +47,7 @@ Along the bottom: **Share with guild**, **Website export** (officers, on any of 
 
 ## Test all: the add-on checkup
 
-Every Last Watch, Tendwell and Stashwise window has a small **Test all** button. It opens the add-on checkup
+In Last Watch it's under **Officers > Tests > Run all** (officers only). Tendwell and Stashwise windows have a small **Test all** button. It opens the add-on checkup
 and starts right away: it tries every feature of all three add-ons, one at a time, spaced out so the game never
 throttles you or drops you: anything that talks to the server waits at least 4 seconds after the last one and
 until the send queues are empty. It pauses in combat, and it never posts in chat, invites, mails or moves items.
@@ -56,7 +56,7 @@ When it's done, click **Save for Claude**. The game reloads and writes the repor
 `WTF\Account\<account>\SavedVariables`. Send any one of `LastWatch.lua`, `Tendwell.lua` or `Stashwise.lua`:
 each holds the whole report, and the last 10 runs are kept. `/checkup` opens it too.
 
-**Tests** (top right, next to Debug): the test checklist. Every feature, what to do to try it, and where it stands:
+**Officers > Tests > Test checklist** (officers only): the test checklist. Every feature, what to do to try it, and where it stands:
 **Seen working** (the add-on saw it do its job and marked it by itself), **Works** or **Broken** (you clicked it),
 **Error** (it failed), **Retest** (a newer version changed it after it was tested) or **Not tested**. The results are saved in
 `LastWatch.lua` and printed at the bottom of the Debug report, so one file shows exactly what has been tested.

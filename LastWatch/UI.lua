@@ -492,6 +492,9 @@ local function MakeWindow()
   tst:SetPoint("RIGHT", dbg, "LEFT", -6, 0)
   tst.tip = "The test checklist: every feature, whether it's been tried, and whether it worked."
   f.tst = tst
+  -- 1.12.8: both moved to Officers > Tests (officers only). Kept hidden here so the shared checkup
+  -- doesn't add its own Test all button to this window.
+  dbg:Hide(); tst:Hide()
 
   -- Tabs
   f.tabs, f.pages = {}, {}

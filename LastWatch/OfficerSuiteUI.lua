@@ -39,7 +39,7 @@ end
 ---------------------------------------------------------------------------
 -- The Officers tab: a row of section buttons, each section a scrolling page
 ---------------------------------------------------------------------------
-local SECTIONS = { "Roster", "Ranks & trials", "Donations", "Activity", "Announcements" }
+local SECTIONS = { "Roster", "Ranks & trials", "Donations", "Activity", "Announcements", "Tests" }
 local section = 1
 local views, subButtons = {}, {}
 
@@ -60,7 +60,7 @@ end
 -- Builds the Officers tab. The announcements page keeps its own builder (OfficerUI.lua).
 function U.BuildOfficerTab(p)
   for i, label in ipairs(SECTIONS) do
-    local b = U.Button(p, label, i == 2 and 110 or (i == 5 and 118 or 84), function() section = i; U.RefreshOfficerTab() end)
+    local b = U.Button(p, label, i == 2 and 110 or (i == 5 and 118 or (i == 6 and 70 or 84)), function() section = i; U.RefreshOfficerTab() end)
     b:SetHeight(24)
     if i == 1 then b:SetPoint("TOPLEFT", 18, -4) else b:SetPoint("LEFT", subButtons[i - 1], "RIGHT", 4, 0) end
     b.sel = b:CreateTexture(nil, "BACKGROUND", nil, 1)
@@ -73,6 +73,49 @@ function U.BuildOfficerTab(p)
   ann:SetPoint("TOPLEFT", 0, -32); ann:SetPoint("BOTTOMRIGHT", 0, 0)
   views[5] = ann
   if U.BuildOfficerPage then U.BuildOfficerPage(ann) end
+  views[6] = U.BuildTestsSection(p)
+end
+
+-- 1.12.8: Tests live here now, officers only (they used to be two buttons at the top of the window for everyone).
+-- One big Run all button for the full add-on test, plus the test checklist.
+function U.BuildTestsSection(p)
+  local v = CreateFrame("Frame", nil, p, U.BT)
+  v:SetPoint("TOPLEFT", 18, -36); v:SetPoint("BOTTOMRIGHT", -18, 6)
+  U.Skin(v, U.PANEL, U.GOLDC, 12)
+  local head = U.Heading(v, "Test the add-ons", 18, -16)
+  local how = Text(v, "GameFontHighlight")
+  how:SetPoint("TOPLEFT", 18, -46); how:SetWidth(W - 20); how:SetSpacing(3)
+  how:SetText("Run all tries every feature of Last Watch, Tendwell and Stashwise, one at a time, spaced out so the game never " ..
+    "throttles you. It takes a couple of minutes and pauses in combat. Your chat, guild and mail are left alone.\n\n" ..
+    "When it's done, click Save for Claude in the window that opens. The game reloads and the report goes into your saved files.")
+  local run = U.Button(v, "Run all", 180, function()
+    if DevVulxCheckup then
+      DevVulxCheckup.Show()
+      if not DevVulxCheckup.Running() then DevVulxCheckup.Start() end
+    elseif U.ShowDebug then U.ShowDebug() end
+  end)
+  run:SetHeight(34)
+  run:SetPoint("TOPLEFT", how, "BOTTOMLEFT", 0, -18)
+  run.tip = "Tests every feature of Last Watch, Tendwell and Stashwise and saves one report to send to Claude."
+  v.alert = run:CreateTexture(nil, "OVERLAY")
+  v.alert:SetSize(10, 10); v.alert:SetPoint("TOPRIGHT", -3, -3)
+  v.alert:SetColorTexture(0.9, 0.2, 0.2, 1)
+  v.alert:Hide()
+  local list = U.Button(v, "Test checklist", 140, function() if ns.Tests then ns.Tests.Show() end end)
+  list:SetPoint("LEFT", run, "RIGHT", 10, 0)
+  list.tip = "Every feature, whether it's been tried, and whether it worked."
+  local dot = Text(v, "GameFontDisableSmall")
+  dot:SetPoint("TOPLEFT", run, "BOTTOMLEFT", 0, -10); dot:SetWidth(W - 20)
+  v.dotNote = dot
+  v:SetScript("OnShow", function(self)
+    local errs = ns.db.debug and ns.db.debug.errors
+    local n = errs and #errs or 0
+    self.alert:SetShown(n > 0)
+    self.dotNote:SetText(n > 0 and ("A red dot means the add-ons have " .. n .. (n == 1 and " error" or " errors") ..
+      " saved. Clear them from the debug report (/lw debugreport) once they're fixed.") or "")
+  end)
+  U.testsHead = head
+  return v
 end
 
 -- Layout helpers for one view
