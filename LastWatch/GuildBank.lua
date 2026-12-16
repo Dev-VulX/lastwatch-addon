@@ -47,8 +47,10 @@ function GB.Export()
                           quality = q, ilvl = ilvl, req = (minLevel and minLevel > 1) and minLevel or nil,
                           type = itemType and ns.Clean(itemType) or nil, sub = subType and ns.Clean(subType) or nil }
   end
-  ns.Log("gbank", "export: " .. tostring(b.name) .. ", " .. #items .. " kinds of items, " .. tostring(b.gold or 0) .. " copper" ..
-    (missing > 0 and (", " .. missing .. " item details still loading") or ""))
+  -- Only log it when something changed (the website copy is rebuilt often).
+  local line = "export: " .. tostring(b.name) .. ", " .. #items .. " kinds of items, " .. tostring(b.gold or 0) .. " copper" ..
+    (missing > 0 and (", " .. missing .. " item details still loading") or "")
+  if line ~= GB.lastLine then GB.lastLine = line; ns.Log("gbank", line) end
   local ledger = J.Array()
   if ns.Ledger then
     for _, e in ipairs(ns.Ledger.Recent(300)) do

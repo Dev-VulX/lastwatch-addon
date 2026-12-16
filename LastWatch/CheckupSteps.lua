@@ -1,0 +1,297 @@
+-- Last Watch: its part of the add-on checkup (Checkup.lua runs it).
+-- Every feature, tried one at a time. Nothing here posts in chat, invites, promotes, sets the message
+-- of the day or touches mail: those only ever happen from your own clicks. The two steps that send
+-- add-on messages to the guild (sharing your data, sharing the bank shelves) are marked server = true,
+-- so the checkup spaces them out and waits for the send queue to empty first.
+
+local _, ns = ...
+local CU = _G.DevVulxCheckup
+if not CU then return end
+
+local function Count(t) local n = 0; for _ in pairs(t or {}) do n = n + 1 end; return n end
+local function Officer() return ns.IsOfficer and ns.IsOfficer() end
+local function NotOfficer() return "SKIP", "officers only (this character isn't a Captain or above)" end
+
+local function Steps()
+  local S = {}
+  local function Add(name, fn, opts)
+    local st = { name = name, fn = fn }
+    for k, v in pairs(opts or {}) do st[k] = v end
+    S[#S + 1] = st
+  end
+  local U = ns.UI
+  local wasOpen, wasTab
+
+  -- Getting started
+  Add("Saved data loaded", function()
+    if not ns.db then return false, "LastWatchDB isn't loaded" end
+    return Count(ns.db.members) .. " characters known"
+  end)
+  Add("Your full name from the guild roster", function()
+    if not IsInGuild() then return "SKIP", "not in a guild" end
+    ns.LearnFullName()
+    local me = ns.Me()
+    if not me:find(" ") then return false, "only have the first name (" .. me .. "); the roster didn't match" end
+    return me
+  end)
+  Add("Guild and rank", function()
+    return tostring(ns.GuildName() or "no guild") .. ", officer " .. tostring(Officer()) .. ", can export " .. tostring(ns.CanExport())
+  end)
+  Add("Ask the server for the guild roster", function()
+    if not IsInGuild() then return "SKIP", "not in a guild" end
+    ns.RequestRoster()
+  end, { server = true, wait = 3, check = function()
+    local n = GetNumGuildMembers() or 0
+    if n == 0 then return false, "the roster came back empty" end
+    return true, n .. " members"
+  end })
+  Add("What the game lets add-ons do", function()
+    local r = ns.DebugLog.RunChecks()
+    return r.present .. " functions present, " .. #r.missing .. " missing, " .. #r.blockedEvents .. " events blocked"
+  end)
+  Add("Saving format (pack and unpack)", function()
+    local sample = { name = "Teren Featherbrow", level = 27, profs = { Alchemy = { skill = 104 } }, list = { 1, 2, 3 } }
+    local back = ns.Serialize.Decode(ns.Serialize.Encode(sample))
+    if type(back) ~= "table" or back.name ~= sample.name or back.level ~= 27 or not (back.profs and back.profs.Alchemy) then
+      return false, "the data didn't come back the same"
+    end
+  end)
+  Add("Website format (JSON)", function()
+    local text = ns.Json.Encode({ a = 1, b = "x\"y", c = ns.Json.Array({ 1, 2 }) })
+    if not (text:find('"a"') and text:find('%[')) then return false, "unexpected output: " .. text end
+  end)
+
+  -- Your character
+  Add("Read your level, gear and professions", function()
+    ns.Profile.UpdateAll()
+    local r = ns.Profile.Mine()
+    local gear = Count(r.gear)
+    return "level " .. tostring(r.level) .. ", " .. gear .. " gear slots, " .. Count(r.profs) .. " professions"
+  end)
+  Add("Your characters and your main", function()
+    local mine = ns.Profile.MyCharacters()
+    return Count(mine) .. " characters on this account, main " .. tostring(ns.Profile.Main())
+  end)
+  Add("Stats", function()
+    ns.Stats.Refresh()
+    local r = ns.Profile.Mine()
+    local rows = ns.Stats.Rows(r.stats)
+    ns.Stats.Now(r)
+    local src = {}
+    for k, v in pairs(ns.Stats.sources or {}) do src[#src + 1] = k .. " " .. v end
+    table.sort(src)
+    return #rows .. " stat rows; " .. table.concat(src, "; ")
+  end)
+  Add("Item details from the game", function()
+    local name = ns.ItemInfo(6948)
+    if not name then return false, "no name for the Hearthstone yet (the game may still be loading item data)" end
+    return name
+  end)
+
+  -- The guild
+  Add("Professions list for Find a crafter", function()
+    local profs = U.KnownProfessions()
+    return #profs .. " professions: " .. table.concat(profs, ", ")
+  end)
+  Add("Find a crafter search", function()
+    local profs = U.KnownProfessions()
+    if #profs == 0 then return "SKIP", "nobody's recipes are known yet" end
+    local hits = U.Search("", profs[1])
+    local named = U.Search(((hits[1] and hits[1].recipe) or "xx"):sub(1, 4))
+    return #hits .. " " .. profs[1] .. " recipes; searching a name found " .. #named
+  end)
+  Add("Members list", function() return #U.Roster() .. " rows" end)
+  Add("Quiet inspect", function() return tostring(ns.Inspect.StatusFor(ns.Me()) or "nothing to report") end)
+  Add("Share your data with the guild (one message)", function()
+    if not IsInGuild() then return "SKIP", "not in a guild" end
+    ns.Sync.BroadcastNow()
+  end, { server = true, wait = 6, check = function()
+    local left = ns.Comm.Pending()
+    if left > 0 then return true, "sent; " .. left .. " pieces still going out, slowly on purpose" end
+    return true, "sent"
+  end })
+  Add("Officer relay", function()
+    if not Officer() then return NotOfficer() end
+    local r = ns.Sync.relay or {}
+    local who = ns.Announce.OfficersOnline()
+    return "offered " .. (r.offered or 0) .. ", sent " .. (r.sent or 0) .. ", received " .. (r.got or 0) ..
+      "; officers online with the add-on: " .. (#who > 0 and table.concat(who, ", ") or "none")
+  end)
+
+  -- Announcements
+  Add("Who posts the guild notes", function()
+    if not Officer() then return NotOfficer() end
+    return "poster: " .. tostring(ns.Announce.Poster()) .. (ns.Announce.AmPoster() and " (you)" or "")
+  end)
+  Add("Read the guild calendar", function()
+    if not (C_Calendar and C_DateAndTime and C_DateAndTime.GetCurrentCalendarTime) then return "SKIP", "no calendar for add-ons" end
+    local now = C_DateAndTime.GetCurrentCalendarTime()
+    local before = ns.Announce.calendarHidden or 0
+    local today = ns.Announce.ReadCalendar(0, now.monthDay)
+    local hidden = (ns.Announce.calendarHidden or 0) - before
+    return #today .. " guild events today" .. (hidden > 0 and ("; " .. hidden .. " hidden by the game (left out)") or "")
+  end)
+  Add("Read the message of the day", function()
+    local motd = GetGuildRosterMOTD and GetGuildRosterMOTD()
+    if motd == nil then return false, "couldn't read it" end
+    local canSet = CanEditMOTD and CanEditMOTD()
+    local d = ns.db.announce
+    return "\"" .. motd:sub(1, 60) .. "\"; can set it: " .. tostring(canSet) ..
+      ((d and d.motdByChat) and " (the game blocks add-ons, so Set it types /gmotd for you)" or "")
+  end)
+
+  -- The website
+  Add("Build the website export", function()
+    if not ns.CanExport() then return NotOfficer() end
+    local text, total, withAddon = ns.Export.Build()
+    return string.format("%.0f KB, %d members, %d with the add-on", #text / 1024, total or 0, withAddon or 0)
+  end)
+  Add("Save the website copy", function()
+    if not ns.CanExport() then return NotOfficer() end
+    if not ns.Export.SaveUpload("checkup") then return false, ns.db.uploadError or "roster not readable" end
+  end)
+  Add("Guild bank character (Stashwise)", function()
+    if not ns.GuildBank.API() then return "SKIP", "Stashwise isn't installed or is too old" end
+    local key = ns.GuildBank.PickedKey()
+    if not key then return "SKIP", "no guild bank character picked" end
+    local gb = ns.GuildBank.Export()
+    return tostring(key) .. ": " .. (gb and (#gb.items .. " kinds of items, " .. tostring(gb.gold) .. " copper") or "nothing read yet")
+  end)
+
+  -- Guild bank
+  Add("Guild bank shelves and requests", function()
+    local s = ns.Bank.Shelves()
+    return (s and (#(s.items or {}) .. " kinds of items on the shelves") or "no shelves yet") ..
+      "; " .. Count(ns.Bank.All()) .. " requests, " .. ns.Bank.OpenCount(ns.Me()) .. " open of yours"
+  end)
+  Add("Ledger", function()
+    local recent = ns.Ledger.Recent(5)
+    local first = recent[1] and ns.Ledger.Describe(recent[1])
+    return #recent .. " recent entries" .. (first and ("; newest: " .. tostring(first)) or "")
+  end)
+  Add("Share the bank shelves with the guild (one message)", function()
+    if not Officer() then return NotOfficer() end
+    if not ns.GuildBank.API() then return "SKIP", "Stashwise isn't installed" end
+    ns.Bank.ShareShelves("checkup")
+  end, { server = true, wait = 4 })
+
+  -- Crafting orders
+  Add("Crafting orders", function()
+    return Count(ns.Orders.All()) .. " orders, " .. ns.Orders.OpenCount(ns.Me()) .. " open of yours, " ..
+      tostring(ns.Orders.WaitingOnMe() or 0) .. " waiting on you"
+  end)
+  Add("Your recipes for orders", function()
+    local prof = next(ns.Profile.Mine().profs or {})
+    if not prof then return "SKIP", "no professions on this character" end
+    local mine = ns.Orders.MyRecipes(prof)
+    return prof .. ": has it " .. tostring(ns.Orders.HasProf(prof)) .. ", " .. Count(mine) .. " recipes"
+  end)
+  Add("Who can make it, and what it takes", function()
+    for _, r in pairs(ns.db.members) do
+      for prof, p in pairs(r.profs or {}) do
+        local recipe = next(p.recipes or {})
+        if recipe then
+          local crafters = ns.Orders.CraftersFor(recipe, prof)
+          local needs = ns.Orders.Needs(recipe, prof, 1)
+          ns.Orders.ItemFor(recipe, prof)
+          return recipe .. ": " .. #crafters .. " crafters, " .. (needs and (#needs .. " materials") or "materials not shared yet")
+        end
+      end
+    end
+    return "SKIP", "nobody's recipes are known yet"
+  end)
+
+  -- Raids
+  Add("Your raid standing", function()
+    local ep, gp = ns.Raid.Mine()
+    local me = ns.Me()
+    return "EP " .. tostring(ep or 0) .. ", GP " .. tostring(gp or 0) .. ", priority " .. string.format("%.2f", ns.Raid.Priority(me) or 0) ..
+      ", role " .. tostring(ns.Raid.Role(me)) .. ", raid running " .. tostring(ns.Raid.Current() ~= nil)
+  end)
+
+  -- Officer tools
+  Add("Officer tools: roster, ranks and trials", function()
+    if not Officer() then return NotOfficer() end
+    local O = ns.Officer
+    local sug, n = O.Suggestions() or {}, 0
+    for _, list in pairs(sug) do if type(list) == "table" then n = n + #list end end
+    return #O.Roster() .. " on the roster, " .. n .. " rank suggestions and flags, attendance " ..
+      tostring(O.Attendance(ns.Me())) .. ", notes visible " .. tostring(O.CanSeeNotes())
+  end)
+  Add("Officer tools: donations, activity, summary", function()
+    if not Officer() then return NotOfficer() end
+    local O = ns.Officer
+    O.PlayByHour()
+    return "bank fund " .. tostring(O.Money(O.BankFund())) .. ", " .. #(O.DigestItems() or {}) .. " summary items"
+  end)
+
+  -- Every window and tab
+  Add("Main window opens", function()
+    local f = _G.LastWatchFrame
+    wasOpen = f and f:IsShown()
+    if not wasOpen then ns.ToggleWindow() end
+    if not (_G.LastWatchFrame and _G.LastWatchFrame:IsShown()) then return false, "it didn't open" end
+  end, { wait = 0.3 })
+  local tabs = { "Find a crafter", "Members", "My character", "Raid", "Officers", "Orders", "Guild bank" }
+  for i, label in ipairs(tabs) do
+    Add("Tab: " .. label, function() U.ShowTab(i) end, { wait = 0.4 })
+  end
+  for i, label in ipairs({ "Roster", "Ranks & trials", "Donations", "Activity", "Announcements" }) do
+    Add("Officers tab: " .. label, function()
+      if not Officer() then return NotOfficer() end
+      U.ShowTab(5); U.OfficerSection(i)
+    end, { wait = 0.4 })
+  end
+  Add("Test checklist window", function()
+    ns.Tests.Show()
+    local c = ns.Tests.Counts()
+    if _G.LastWatchTestsFrame then _G.LastWatchTestsFrame:Hide() end
+    return (c.works + c.seen) .. " working, " .. (c.broken + c.error) .. " broken, " .. c.untested .. " not tested yet"
+  end, { wait = 0.3 })
+  Add("Compare window", function()
+    local other
+    for name in pairs(ns.db.members) do if name ~= ns.Me() and ns.Sync.InGuild(name) then other = name; break end end
+    if not other then return "SKIP", "no other member's data yet" end
+    U.ShowCompare(other)
+    if _G.LastWatchCompareFrame then _G.LastWatchCompareFrame:Hide() end
+    return "with " .. other
+  end, { wait = 0.3 })
+  Add("Detailed debug report builds", function() return #ns.DebugLog.Report() .. " characters" end)
+  Add("Main window back the way it was", function()
+    U.ShowTab(1)
+    if not wasOpen and _G.LastWatchFrame then _G.LastWatchFrame:Hide() end
+  end)
+  Add("Send queue empty at the end", function()
+    local n = ns.Comm.Pending()
+    if n > 0 then return true, n .. " pieces still going out (normal right after sharing)" end
+  end, { wait = 1 })
+  return S
+end
+
+CU.Register({
+  id = "LastWatch", title = "Last Watch", order = 1, addon = "LastWatch", logsUncaught = true,
+  version = function() return ns.VERSION end,
+  steps = Steps,
+  store = function() if not ns.db then return nil end ns.db.checkup = ns.db.checkup or {}; return ns.db.checkup end,
+  errorMark = function() return ns.DebugLog.serial or 0 end,
+  errorsSince = function(mark)
+    local out = {}
+    for _, e in ipairs(ns.DebugLog.recent or {}) do if e.n > mark then out[#out + 1] = e.text end end
+    return out
+  end,
+  busy = function()
+    local n = ns.Comm and ns.Comm.Pending() or 0
+    if n > 0 then return true, n .. " add-on message pieces waiting" end
+  end,
+  report = function() return ns.DebugLog.Report() end,
+  onDone = function(e)
+    ns.Log("checkup", string.format("finished: %d checks, %d OK, %d problems, %d skipped", e.total, e.ok, e.fail + e.error + e.blocked, e.skip))
+  end,
+  frames = {
+    { "LastWatchTestsFrame", -40, -14 }, { "LastWatchExportFrame", -40, -14 }, { "LastWatchCompareFrame", -40, -10 },
+    { "LastWatchOrderForm", -40, -10 }, { "LastWatchRequestForm", -40, -10 }, { "LastWatchOfferPicker", -40, -10 },
+    { "LastWatchBankAsk", -40, -10 }, { "LastWatchOfficerCard", -38, -8 }, { "LastWatchDigest", -8, -8 },
+    { "LastWatchDonation", -8, -8 }, { "LastWatchBidPopup", -34, -6 }, { "LastWatchMotdAsk", 6, 6, "BOTTOMLEFT" },
+    { "LastWatchAdAsk", -4, -4 }, { "LastWatchInviteAsk", -4, -4 },
+  },
+})

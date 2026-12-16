@@ -158,6 +158,8 @@ local function BroadcastMine()
   ns.Log("sync", "sent your character data to the guild")
 end
 
+Y.BroadcastNow = BroadcastMine   -- for the add-on checkup
+
 function Y.MineChanged()
   ns.Debounce("broadcast", 20, function()
     local wait = MIN_BROADCAST_GAP - (GetTime() - lastBroadcast)

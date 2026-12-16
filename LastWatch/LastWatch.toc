@@ -2,7 +2,7 @@
 ## Title: |cffd4af37Last Watch|r
 ## Notes: The Last Watch guild add-on: profiles, crafters and the website export.
 ## Author: Last Watch
-## Version: 1.12.1
+## Version: 1.12.2
 ## SavedVariables: LastWatchDB
 ## OptionalDeps: Stashwise
 ## IconTexture: Interface\Icons\INV_Shield_06
@@ -10,6 +10,7 @@
 
 Core.lua
 Debug.lua
+Checkup.lua
 Serialize.lua
 Comm.lua
 Profile.lua
@@ -33,3 +34,4 @@ Bank.lua
 Ledger.lua
 BankUI.lua
 Tests.lua
+CheckupSteps.lua

@@ -32,10 +32,16 @@ function ns.Log(cat, ...)
   if ns.db.settings and ns.db.settings.debug then DEFAULT_CHAT_FRAME:AddMessage("|cff888888LW " .. line .. "|r") end
 end
 
+-- Every error gets a number, so the add-on checkup can tell which errors happened during each of its steps.
+D.serial, D.recent = 0, {}
+
 -- Record an error once, counting repeats.
 function ns.LogError(where, err)
   if not ns.db then return end
   local text = tostring(err)
+  D.serial = D.serial + 1
+  D.recent[#D.recent + 1] = { n = D.serial, text = "[" .. tostring(where) .. "] " .. text }
+  if #D.recent > 40 then table.remove(D.recent, 1) end
   local errors = Store().errors
   for _, e in ipairs(errors) do
     if e.text == text then e.count = (e.count or 1) + 1; e.last = Stamp(); return end
@@ -176,6 +182,13 @@ function D.Report()
     Add("  " .. e.last .. "  x" .. e.count .. "  [" .. e.where .. "] " .. e.text)
     if e.stack then Add("    " .. e.stack:gsub("\n", "\n    ")) end
   end
+  local ck = ns.db.checkup
+  if ck and ck.history and ck.history[1] then
+    local h = ck.history[1]
+    Add("")
+    Add(string.format("LAST CHECKUP (%s): %d checks, %d OK, %d problems, %d skipped. Full text is in the saved file under checkup.",
+      tostring(h.when), h.total or 0, h.ok or 0, (h.fail or 0) + (h.error or 0) + (h.blocked or 0), h.skip or 0))
+  end
   Add("")
   Add("GAME CHECKS (" .. tostring(r.when) .. ")")
   Add("  functions present: " .. r.present .. "; missing: " .. (#r.missing > 0 and table.concat(r.missing, ", ") or "none"))
@@ -208,6 +221,7 @@ end)
 -- with the last few things the add-on did, so the report says exactly what to fix.
 local function Blocked(event, addon, fn)
   if addon ~= ADDON and addon ~= nil then return end
+  ns.lastBlocked = { fn = tostring(fn or "?"), t = GetTime() }
   local recent = {}
   local log = Store().log
   for i = math.max(1, #log - 8), #log do recent[#recent + 1] = log[i] end

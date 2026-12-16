@@ -338,6 +338,37 @@ local function SetMotd(text)
   return false, "no way to set it"
 end
 
+-- 1.12.2: the game can forbid add-ons from setting the message of the day even from a click (seen Dec 15).
+-- Then the add-on types /gmotd with the text into your chat box: press Enter and it's set, as you.
+-- Once the game has said no, it goes straight to the chat box after that, so the game isn't asked again.
+local function MotdByChat(text)
+  local box = ChatEdit_ChooseBoxForSend and ChatEdit_ChooseBoxForSend() or (DEFAULT_CHAT_FRAME and DEFAULT_CHAT_FRAME.editBox)
+  if box and ChatEdit_ActivateChat then
+    ChatEdit_ActivateChat(box)
+    box:SetText("/gmotd " .. text)
+    box:SetCursorPosition(#box:GetText())
+    ns.Print("press |cffd4af37Enter|r to set the message of the day (the game only lets you do this one yourself).")
+    ns.Log("announce", "message of the day typed into chat for you: " .. text)
+    return true
+  end
+  ns.Print("type |cffd4af37/gmotd " .. text .. "|r to set the message of the day.")
+  return false
+end
+function A.SetMotdNow(text)
+  local d = DB()
+  if d.motdByChat then return MotdByChat(text) end
+  local before = ns.lastBlocked and ns.lastBlocked.t
+  local ok, err = SetMotd(text)
+  local blocked = ns.lastBlocked and ns.lastBlocked.t ~= before
+  if blocked or not ok then
+    if blocked then d.motdByChat = true end
+    ns.Log("announce", "the game wouldn't let the add-on set the message of the day (" .. (blocked and "blocked" or tostring(err)) .. "), using chat instead")
+    return MotdByChat(text)
+  end
+  ns.Log("announce", "set message of the day: " .. text)
+  return true
+end
+
 local function TryMotd()
   local set, m = DB().set, Mem()
   if not set.motd or not CanSetMotd() then return end
@@ -351,8 +382,7 @@ local function TryMotd()
   -- WoW Forever only lets the message of the day change from a real click, so ask instead of setting it.
   A.AskMotd(msg.text:sub(1, 128), function()
     m.motdIndex = nextIndex
-    local ok, err = SetMotd(msg.text:sub(1, 128))
-    ns.Log("announce", (ok and "set message of the day: " or "FAILED to set message of the day: ") .. msg.text .. (ok and "" or (" (" .. tostring(err) .. ")")))
+    A.SetMotdNow(msg.text:sub(1, 128))
     m.lastMotd = time()
     Shout("motd", msg.id)
   end, function()
@@ -399,6 +429,34 @@ local function TimeText(h, mi)
   return h12 .. ":" .. string.format("%02d", mi) .. " " .. ap
 end
 
+-- 1.12.2: WoW Forever hides some calendar details from add-ons ("secret" values). Comparing one is an
+-- error, so every field is checked first. An event whose type is hidden is left out: without the type
+-- there's no telling a guild event from someone's personal one, and personal ones never go to guild chat.
+local function Readable(v)
+  if v == nil then return nil end
+  if issecretvalue and issecretvalue(v) then return nil end
+  return v
+end
+A.calendarHidden = 0
+function A.ReadCalendar(offset, day)
+  local out = {}
+  if not (C_Calendar and C_Calendar.GetNumDayEvents and C_Calendar.GetDayEvent) then return out end
+  local n = Readable(C_Calendar.GetNumDayEvents(offset, day)) or 0
+  for i = 1, n do
+    local e = C_Calendar.GetDayEvent(offset, day, i)
+    if e then
+      local kind, title, st = Readable(e.calendarType), Readable(e.title), Readable(e.startTime)
+      local hour, minute = st and Readable(st.hour), st and Readable(st.minute)
+      if not kind or not title then
+        A.calendarHidden = A.calendarHidden + 1
+      elseif (kind == "GUILD_EVENT" or kind == "GUILD_ANNOUNCEMENT") and type(hour) == "number" and type(minute) == "number" then
+        out[#out + 1] = { title = title, startTime = { hour = hour, minute = minute } }
+      end
+    end
+  end
+  return out
+end
+
 local function TryCalendar()
   local set, m = DB().set, Mem()
   if not set.calendar or not (C_Calendar and C_Calendar.GetNumDayEvents and C_DateAndTime and C_DateAndTime.GetCurrentCalendarTime) then return end
@@ -406,14 +464,7 @@ local function TryCalendar()
   local now = C_DateAndTime.GetCurrentCalendarTime()
   local nowMin = now.hour * 60 + now.minute
   local days = (C_Calendar.GetMonthInfo and C_Calendar.GetMonthInfo(0) or {}).numDays or 31
-  local function Events(offset, day)
-    local out = {}
-    for i = 1, (C_Calendar.GetNumDayEvents(offset, day) or 0) do
-      local e = C_Calendar.GetDayEvent(offset, day, i)
-      if e and e.title and (e.calendarType == "GUILD_EVENT" or e.calendarType == "GUILD_ANNOUNCEMENT") and e.startTime then out[#out + 1] = e end
-    end
-    return out
-  end
+  local Events = A.ReadCalendar
   -- Tonight: three hours ahead and half an hour ahead.
   for _, e in ipairs(Events(0, now.monthDay)) do
     local start = e.startTime.hour * 60 + e.startTime.minute

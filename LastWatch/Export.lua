@@ -243,11 +243,18 @@ ns.Command("export", "officers: the website export", E.Show)
 -- We keep a ready-made copy of the export in it, so the website upload can read the file directly.
 -- The copy is refreshed while you play (the game can drop guild info during logout), and again at logout
 -- only if the guild roster is still readable then.
+-- 1.12.2: the game reports a roster change about once a minute even when nothing changed, and the export
+-- carries times that move on their own, so it was rebuilt and saved every minute. Now a roster change only
+-- saves when the member count changed or 5 minutes have passed; the 5-minute timer skips if one just ran.
+local lastSave, lastCount = 0, nil
 local function SaveUpload(why)
   if not IsInGuild() or (GetNumGuildMembers() or 0) == 0 then
     ns.Log("upload", why .. ": guild roster not readable, kept the copy from earlier")
     return false
   end
+  local members = GetNumGuildMembers() or 0
+  if why == "roster changed" and members == lastCount and time() - lastSave < 300 then return true end
+  if why == "every 5 minutes" and time() - lastSave < 240 then return true end
   local ok, text, count = pcall(E.Build)
   if ok and text then
     -- The game reports a roster change every minute even when nothing changed. Only save (and log)
@@ -255,6 +262,7 @@ local function SaveUpload(why)
     local sig = text:gsub('"exported": *"[^"]*"', "")
     if why == "roster changed" and sig == E.lastSig then return true end
     E.lastSig = sig
+    lastSave, lastCount = time(), members
     ns.db.upload = text
     ns.db.uploadSaved = time()
     ns.db.uploadError = nil

@@ -474,9 +474,13 @@ local function MakeWindow()
   sub:SetText("Guild add-on  ·  version " .. ns.VERSION)
   local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
   close:SetPoint("TOPRIGHT", -6, -6)
-  local dbg = Button(f, "Debug", 76, function() U.ShowDebug() end)
+  -- 1.12.2: Debug opens the add-on checkup (every feature of Last Watch, Tendwell and Stashwise, tried one at a time).
+  local dbg = Button(f, "Debug", 76, function()
+    if DevVulxCheckup then DevVulxCheckup.Show() else U.ShowDebug() end
+  end)
   dbg:SetPoint("TOPRIGHT", -40, -14)
-  dbg.tip = "What the add-on has been doing, any errors, and what the game allows. Send this to Claude when something's wrong."
+  dbg.tip = "Opens the add-on checkup: Run full check tries every feature, catches any errors, and saves one report to send to Claude."
+  f.dvxDebug = dbg
   dbg.alert = dbg:CreateTexture(nil, "OVERLAY")
   dbg.alert:SetSize(10, 10); dbg.alert:SetPoint("TOPRIGHT", -3, -3)
   dbg.alert:SetColorTexture(0.9, 0.2, 0.2, 1)
@@ -1004,6 +1008,10 @@ local function MakeDebug()
   local clear = Button(f, "Clear", 90, function() ns.DebugLog.Clear(); Fill(); U.Refresh() end)
   clear:SetPoint("LEFT", run, "RIGHT", 8, 0)
   clear.tip = "Empties the error list and activity log, so the next report only shows what happens from now on."
+  local full = Button(f, "Run full check", 150, function() if DevVulxCheckup then DevVulxCheckup.Show(); DevVulxCheckup.Start() end end)
+  full:SetPoint("LEFT", clear, "RIGHT", 8, 0)
+  full.tip = "Opens the add-on checkup and tries every feature of Last Watch, Tendwell and Stashwise, one at a time."
+  f.dvxDebug = full
   local sel = Button(f, "Select all", 120, function() f.box:SetFocus(); f.box:HighlightText() end)
   sel:SetPoint("BOTTOMRIGHT", -18, 18)
   sel.tip = "Selects the whole report. Then press Ctrl+C to copy it."
