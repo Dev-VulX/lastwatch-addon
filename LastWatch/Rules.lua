@@ -24,7 +24,7 @@ R.SECTIONS = {
     } },
   { title = "Out in the world",
     items = {
-      { "Fair rolls", "Roll need on gear you'll use and greed on the rest, so everyone in the group goes home happy." },
+      { "Fair rolls", "In guild groups, gear goes to whoever it helps most, because that makes the whole guild stronger. In pickup groups, roll need on any upgrade you'll use and greed on the rest. A real upgrade is yours to win." },
       { "Be a good neighbor", "Help out fellow Alliance, and save the fight for Horde your own size." },
       { "Trading", "Give guildies a fair deal, always. We look after our own." },
       { "Accounts", "Keep your account to yourself and turn on the authenticator. A safe account is a happy one." },
