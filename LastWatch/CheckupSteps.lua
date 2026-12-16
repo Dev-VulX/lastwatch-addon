@@ -232,7 +232,7 @@ local function Steps()
     if not wasOpen then ns.ToggleWindow() end
     if not (_G.LastWatchFrame and _G.LastWatchFrame:IsShown()) then return false, "it didn't open" end
   end, { wait = 0.3 })
-  local tabs = { "Find a crafter", "Members", "My character", "Raid", "Officers", "Orders", "Guild bank" }
+  local tabs = { "Find a crafter", "Members", "My character", "Raid", "Officers", "Orders", "Guild bank", "Rules" }
   for i, label in ipairs(tabs) do
     Add("Tab: " .. label, function() U.ShowTab(i) end, { wait = 0.4 })
   end
