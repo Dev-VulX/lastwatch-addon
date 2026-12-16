@@ -474,12 +474,15 @@ local function MakeWindow()
   sub:SetText("Guild add-on  ·  version " .. ns.VERSION)
   local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
   close:SetPoint("TOPRIGHT", -6, -6)
-  -- 1.12.2: Debug opens the add-on checkup (every feature of Last Watch, Tendwell and Stashwise, tried one at a time).
-  local dbg = Button(f, "Debug", 76, function()
-    if DevVulxCheckup then DevVulxCheckup.Show() else U.ShowDebug() end
+  -- 1.12.3: Test all opens the add-on checkup and starts it: every feature of Last Watch, Tendwell and Stashwise, tried one at a time.
+  local dbg = Button(f, "Test all", 76, function()
+    if DevVulxCheckup then
+      DevVulxCheckup.Show()
+      if not DevVulxCheckup.Running() then DevVulxCheckup.Start() end
+    else U.ShowDebug() end
   end)
   dbg:SetPoint("TOPRIGHT", -40, -14)
-  dbg.tip = "Opens the add-on checkup: Run full check tries every feature, catches any errors, and saves one report to send to Claude."
+  dbg.tip = "Tests every feature of Last Watch, Tendwell and Stashwise, one at a time, spaced out so the game never throttles you. Catches any errors and saves one report to send to Claude."
   f.dvxDebug = dbg
   dbg.alert = dbg:CreateTexture(nil, "OVERLAY")
   dbg.alert:SetSize(10, 10); dbg.alert:SetPoint("TOPRIGHT", -3, -3)
@@ -1008,7 +1011,7 @@ local function MakeDebug()
   local clear = Button(f, "Clear", 90, function() ns.DebugLog.Clear(); Fill(); U.Refresh() end)
   clear:SetPoint("LEFT", run, "RIGHT", 8, 0)
   clear.tip = "Empties the error list and activity log, so the next report only shows what happens from now on."
-  local full = Button(f, "Run full check", 150, function() if DevVulxCheckup then DevVulxCheckup.Show(); DevVulxCheckup.Start() end end)
+  local full = Button(f, "Test all", 150, function() if DevVulxCheckup then DevVulxCheckup.Show(); if not DevVulxCheckup.Running() then DevVulxCheckup.Start() end end end)
   full:SetPoint("LEFT", clear, "RIGHT", 8, 0)
   full.tip = "Opens the add-on checkup and tries every feature of Last Watch, Tendwell and Stashwise, one at a time."
   f.dvxDebug = full

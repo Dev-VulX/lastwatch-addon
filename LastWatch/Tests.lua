@@ -25,7 +25,7 @@ T.LIST = {
   { id = "fullname", group = "Getting started", title = "Knows your full name", how = "Log in while in the guild. The window shows your full name (with surname).", changed = "1.0.10",
     seen = { "^%[name%] full name is" } },
   { id = "tests", group = "Getting started", title = "This checklist", how = "Open it from the Tests button in the window, or type /lw tests.", changed = "1.5.10" },
-  { id = "checkup", group = "Getting started", title = "Add-on checkup", how = "Click Debug on any Last Watch, Tendwell or Stashwise window, then Run full check. It goes through every feature, then Save for Claude reloads and saves the report.", changed = "1.12.2",
+  { id = "checkup", group = "Getting started", title = "Add-on checkup", how = "Click Test all on any Last Watch, Tendwell or Stashwise window. It goes through every feature, then Save for Claude reloads and saves the report.", changed = "1.12.2",
     seen = { "^%[checkup%] finished" } },
 
   -- Your character
