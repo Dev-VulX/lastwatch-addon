@@ -160,7 +160,7 @@ T.LIST = {
     seen = { "^%[officer%] rank change for" } },
   { id = "joinlog", group = "Officer suite", title = "Join and leave log", how = "Someone joins, leaves or changes rank. It shows in the log.", changed = "1.4.0", officer = true,
     seen = { "^%[officer%] join:", "^%[officer%] leave:", "^%[officer%] promote:", "^%[officer%] demote:" } },
-  { id = "donations", group = "Officer suite", title = "Donations", how = "A guildie trades you gold or items. It's recorded as a donation.", changed = "1.4.0", officer = true,
+  { id = "donations", group = "Officer suite", title = "Donations", how = "A guildie trades you gold or items. The box adds up stacks of the same item (60 Conjured Bread, not 20, 20, 20) and is tall enough that no words run under the buttons. Yes records it as a donation.", changed = "1.12.14", officer = true,
     seen = { "^%[officer%] donation recorded" } },
   { id = "offshare", group = "Officer suite", title = "Officer data shared", how = "Two officers online: notes and logs reach both.", changed = "1.4.0", officer = true,
     seen = { "^%[officer%] officer data from" }, err = { "officer merge" } },

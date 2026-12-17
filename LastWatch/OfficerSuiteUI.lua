@@ -362,8 +362,7 @@ local function RefreshDonations()
     local x = d.donations[i]
     if not x.gone then
       n = n + 1
-      local items = {}
-      for _, it in ipairs(x.items or {}) do items[#items + 1] = (it.c and it.c > 1 and (it.c .. " ") or "") .. it.n end
+      local items = ns.DonationItemList and ns.DonationItemList(x.items) or {}
       local what = ((x.copper or 0) > 0 and O().Money(x.copper) or "")
       if #items > 0 then what = what .. (what ~= "" and ", " or "") .. table.concat(items, ", ") end
       local r = Row(n, function() end)
@@ -518,6 +517,19 @@ end
 -- Donation prompt (after a trade from a guild member) and the daily digest
 ---------------------------------------------------------------------------
 local prompt
+-- Adds up stacks of the same item: three stacks of 20 bread read "60 Conjured Bread".
+local function ItemList(list)
+  local order, total = {}, {}
+  for _, it in ipairs(list or {}) do
+    local n = it.n or "?"
+    if not total[n] then order[#order + 1] = n; total[n] = 0 end
+    total[n] = total[n] + (it.c or 1)
+  end
+  local out = {}
+  for _, n in ipairs(order) do out[#out + 1] = (total[n] > 1 and (total[n] .. " ") or "") .. n end
+  return out
+end
+ns.DonationItemList = ItemList
 function ns.ShowDonationPrompt(t)
   if not prompt then
     prompt = CreateFrame("Frame", "LastWatchDonation", UIParent, U.BT)
@@ -531,11 +543,12 @@ function ns.ShowDonationPrompt(t)
     prompt.no:SetPoint("LEFT", prompt.yes, "RIGHT", 8, 0)
   end
   prompt.t = t
-  local items = {}
-  for _, it in ipairs(t.items or {}) do items[#items + 1] = (it.c and it.c > 1 and (it.c .. " ") or "") .. it.n end
+  local items = ItemList(t.items)
   local what = (t.copper or 0) > 0 and O().Money(t.copper) or ""
   if #items > 0 then what = what .. (what ~= "" and " and " or "") .. table.concat(items, ", ") end
   prompt.text:SetText(First(t.who) .. " gave you " .. what .. ". Record it as a donation to the guild?")
+  -- 1.12.14: the box grows to fit the text, so nothing runs under the buttons.
+  prompt:SetHeight(math.max(120, math.ceil(prompt.text:GetStringHeight()) + 34 + 12 + 22 + 14))
   ns.UI.ShowPrompt(prompt)
 end
 
