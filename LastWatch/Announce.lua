@@ -58,6 +58,8 @@ local AD_5 = "<Last Watch>, a new guild, is recruiting! Other guilds chase world
 local AD_6 = "<Last Watch> is recruiting! Other guilds chase world firsts. We're here for what made classic great: the people. Friends since 2005, making new ones. 20+ members, raids, PvP. Now's the time to get in on the ground floor! Whisper me or visit lastwatch.gg"
 local AD_7 = "<Last Watch> is recruiting! Other guilds chase world firsts. We're here for what made classic great: the people. Friends since 2005, making new ones. Raids, PvP. Get in on the ground floor: 20+ members and growing fast! Whisper me or visit lastwatch.gg"
 local AD_8 = "<Last Watch> is recruiting! Other guilds chase world firsts. We chase what made classic great: the people. Friends since 2005, always room for more. 20+ strong and growing fast. Get in on the ground floor! Raids and PvP. Whisper me or visit lastwatch.gg"
+-- 1.12.21: Dave's own trim of AD_4 (18+ taken out by hand), seen in game Dec 16; it was kept as a custom ad, so it never updated
+local AD_4B = "<Last Watch>, a new guild, is recruiting! Other guilds chase world firsts. We're here for what made classic great: the people. Still friends with folks we met in 2005, and making new ones. Raids, PvP, Whisper me or visit lastwatch.gg"
 -- 1.12.19: "Raids and PvP" dropped while the guild is still leveling. 238 letters (chat allows 255).
 local AD_TEXT = "<Last Watch> is recruiting! Other guilds chase world firsts. We chase what made classic great: the people. Friends since 2005, always room for more. 20+ strong and growing fast. Get in on the ground floor! Whisper me or visit lastwatch.gg"
 
@@ -80,7 +82,7 @@ local function DB()
       -- earlier built-in ad texts are replaced (your own edits are kept). Compared loosely, so a
       -- curly apostrophe or an extra space from being copied between officers still matches.
       local t = Loose(msg.text)
-      if t == Loose(OLD_AD) or t == Loose(AD_2) or t == Loose(AD_3) or t == Loose(AD_4) or t == Loose(AD_5) or t == Loose(AD_6) or t == Loose(AD_7) or t == Loose(AD_8) then msg.text = AD_TEXT end
+      if t == Loose(OLD_AD) or t == Loose(AD_2) or t == Loose(AD_3) or t == Loose(AD_4) or t == Loose(AD_5) or t == Loose(AD_6) or t == Loose(AD_7) or t == Loose(AD_8) or t == Loose(AD_4B) then msg.text = AD_TEXT end
     end
   end
   if not hasAd then
