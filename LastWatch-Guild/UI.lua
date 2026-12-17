@@ -863,7 +863,9 @@ ns.On("GET_ITEM_INFO_RECEIVED", function() if currentTab == 2 then ns.RefreshWin
 function U.ShowTab(i) currentTab = i; U.Refresh() end
 
 function ns.ToggleWindow()
-  win = win or MakeWindow()
+  -- 1.13.1: a brand-new window starts out showing, so the first click after logging in
+  -- used to "close" it straight away. Build it hidden, then open it.
+  if not win then win = MakeWindow(); win:Hide() end
   if win:IsShown() then win:Hide() else win:Show() end
 end
 

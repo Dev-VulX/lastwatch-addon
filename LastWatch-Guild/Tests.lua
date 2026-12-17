@@ -20,7 +20,7 @@ T.LIST = {
   -- Getting started
   { id = "load", group = "Getting started", title = "The add-on loads", how = "Log in. Chat says \"Last Watch: loaded.\"", changed = "1.0.0",
     seen = { "^%[login%] version" }, err = { "startup" } },
-  { id = "minimap", group = "Getting started", title = "Minimap shield opens the window", how = "Click the shield by the minimap. The window opens every time, with either mouse button.", changed = "1.0.19",
+  { id = "minimap", group = "Getting started", title = "Minimap shield opens the window", how = "Click the shield by the minimap. The window opens every time, with either mouse button, including the very first click after you log in.", changed = "1.13.1",
     seen = { "^%[minimap%] .* click: window was closed, now open" } },
   { id = "fullname", group = "Getting started", title = "Knows your full name", how = "Log in while in the guild. The window shows your full name (with surname).", changed = "1.0.10",
     seen = { "^%[name%] full name is" } },
