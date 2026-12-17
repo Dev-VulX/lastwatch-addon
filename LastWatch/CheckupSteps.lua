@@ -287,11 +287,6 @@ CU.Register({
   onDone = function(e)
     ns.Log("checkup", string.format("finished: %d checks, %d OK, %d problems, %d skipped", e.total, e.ok, e.fail + e.error + e.blocked, e.skip))
   end,
-  frames = {
-    { "LastWatchTestsFrame", -40, -14 }, { "LastWatchExportFrame", -40, -14 }, { "LastWatchCompareFrame", -40, -10 },
-    { "LastWatchOrderForm", -40, -10 }, { "LastWatchRequestForm", -40, -10 }, { "LastWatchOfferPicker", -40, -10 },
-    { "LastWatchBankAsk", -40, -10 }, { "LastWatchOfficerCard", -38, -8 }, { "LastWatchDigest", -8, -8 },
-    { "LastWatchDonation", -8, -8 }, { "LastWatchBidPopup", -34, -6 }, { "LastWatchMotdAsk", 6, 6, "BOTTOMLEFT" },
-    { "LastWatchAdAsk", -4, -4 }, { "LastWatchInviteAsk", -4, -4 },
-  },
+  -- 1.12.22: no Test all button on pop-ups or other windows (Dave); it lives in the main window and Officers > Tests.
+  frames = {},
 })

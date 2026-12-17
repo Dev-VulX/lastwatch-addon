@@ -12,7 +12,8 @@
 -- just after), and the game blocking an action. The whole report is saved into each add-on's own
 -- saved file, so any one of those files carries everything. "Save for Claude" reloads to write them.
 
-local V = 2   -- 2: the Debug button became "Test all" and starts the run straight away
+local V = 3   -- 2: the Debug button became "Test all" and starts the run straight away
+              -- 3: no Test all buttons on pop-ups or windows (Dave, 1.12.22); it stays in Officers > Tests
 local C = _G.DevVulxCheckup
 if C and (C.v or 0) >= V then return end
 C = C or {}
@@ -599,6 +600,7 @@ end
 -- A small gold-edged "Test all" button: opens the checkup and starts the full test straight away
 -- (if one is already running, it just shows it). A red dot shows when an add-on hit an error since you last looked.
 function C.AddButton(parent, point, x, y)
+  do return nil end  -- 1.12.22: switched off; Test all lives only in Officers > Tests
   if not parent or parent.dvxDebug then return parent and parent.dvxDebug end
   local b = CreateFrame("Button", nil, parent, BT)
   b:SetSize(66, 20)

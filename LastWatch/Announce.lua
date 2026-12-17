@@ -1043,7 +1043,7 @@ function A.AskAd(step)
   end
   f.head:SetText("Advertise in " .. c.label .. "?")
   f.msg:SetText("|cffd4af37\"|r" .. r.text .. "|cffd4af37\"|r" .. ago ..
-    (left > 0 and ("\n\n|cffaaaaaaNext: " .. left .. " more channel" .. (left > 1 and "s" or "") .. ", 5 minutes apart.|r") or "\n\n|cffaaaaaaLast one, then a break.|r"))
+    (left > 0 and ("\n\n|cffaaaaaaNext: " .. left .. " more channel" .. (left > 1 and "s" or "") .. ", 5 minutes apart.|r") or ("\n\n|cffaaaaaaLast channel. The ad comes up again in " .. (DB().set.adMin or 30) .. " minutes.|r")))
   U.ShowPrompt(f)
 end
 
