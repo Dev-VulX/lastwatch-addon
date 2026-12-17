@@ -383,12 +383,14 @@ local function TryMotd()
   for _, msg in ipairs(DB().messages) do if msg.on and msg.kind == "motd" and msg.text ~= "" then list[#list + 1] = msg end end
   if #list == 0 then return end
   if A.motdAsk and A.motdAsk:IsShown() then return end
+  if InCombatLockdown and InCombatLockdown() then return end  -- secure button can't be changed mid-fight; asks again after
   local nextIndex = (m.motdIndex % #list) + 1
   local msg = list[nextIndex]
   -- WoW Forever only lets the message of the day change from a real click, so ask instead of setting it.
+  -- 1.12.20: the Set it click itself runs /gmotd (secure button), so onYes only keeps the books.
   A.AskMotd(msg.text:sub(1, 128), function()
     m.motdIndex = nextIndex
-    A.SetMotdNow(msg.text:sub(1, 128))
+    ns.Log("announce", "set message of the day: " .. msg.text:sub(1, 128))
     m.lastMotd = time()
     Shout("motd", msg.id)
   end, function()
@@ -413,9 +415,32 @@ function A.AskMotd(text, onYes, onNo)
     h:SetTextColor(U.GOLDC[1], U.GOLDC[2], U.GOLDC[3])
     f.msg = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     f.msg:SetPoint("TOP", 0, -46); f.msg:SetWidth(340); f.msg:SetJustifyH("CENTER")
-    f.yes = U.Button(f, "Set it", 120, function() f:Hide(); if f.onYes then f.onYes() end end)
+    -- 1.12.20: the game now blocks add-ons from setting the message of the day, even from a click (Dec 16).
+    -- So Set it is a secure button that runs "/gmotd text" for you, exactly as if you typed it,
+    -- the same way Invite to guild runs /ginvite. One click, no chat box, nothing for the game to block.
+    local yes = CreateFrame("Button", "LastWatchMotdSetButton", f, "SecureActionButtonTemplate" .. (U.BT and ("," .. U.BT) or ""))
+    yes:SetSize(120, 26)
+    U.Skin(yes, U.PANEL, U.GOLDC, 12)
+    yes.label = yes:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    yes.label:SetPoint("CENTER"); yes.label:SetText("Set it")
+    local hl = yes:CreateTexture(nil, "HIGHLIGHT")
+    hl:SetColorTexture(U.GOLDC[1], U.GOLDC[2], U.GOLDC[3], 0.15)
+    hl:SetPoint("TOPLEFT", 3, -3); hl:SetPoint("BOTTOMRIGHT", -3, 3)
+    yes:RegisterForClicks((GetCVarBool and GetCVarBool("ActionButtonUseKeyDown")) and "LeftButtonDown" or "LeftButtonUp")
+    yes:SetAttribute("type", "macro")
+    yes:SetScript("PreClick", function(self)
+      ns.Log("announce", "Set it clicked (macro: " .. tostring(self:GetAttribute("macrotext")) .. ")")
+    end)
+    yes:SetScript("PostClick", function(self)
+      if self.lwDone then return end   -- act once per question
+      self.lwDone = true
+      if not InCombatLockdown() then f:Hide() end
+      if f.onYes then local ok, err = pcall(f.onYes); if not ok and ns.LogError then ns.LogError("motd", err) end end
+    end)
+    yes:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText("Sets the guild message of the day to this text.", 1, 1, 1, 1, true); GameTooltip:Show() end)
+    yes:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    f.yes = yes
     f.yes:SetPoint("BOTTOMRIGHT", f, "BOTTOM", -6, 16)
-    f.yes.tip = "Sets the guild message of the day to this text."
     f.no = U.Button(f, "Not now", 120, function() f:Hide(); if f.onNo then f.onNo() end end)
     f.no:SetPoint("BOTTOMLEFT", f, "BOTTOM", 6, 16)
     f.no.tip = "Leaves it as it is. It'll ask again later."
@@ -423,6 +448,9 @@ function A.AskMotd(text, onYes, onNo)
   end
   f.msg:SetText("|cffd4af37\"|r" .. text .. "|cffd4af37\"|r")
   f.onYes, f.onNo = onYes, onNo
+  if InCombatLockdown and InCombatLockdown() then return end
+  f.yes.lwDone = nil
+  f.yes:SetAttribute("macrotext", "/gmotd " .. text)
   U.ShowPrompt(f)
 end
 

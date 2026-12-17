@@ -140,7 +140,7 @@ T.LIST = {
     seen = { "^%[announce%] TEST posted" } },
   { id = "notes", group = "Announcements", title = "Rotating notes", how = "Leave it running. A note goes to guild chat about once an hour at most.", changed = "1.5.11", officer = true,
     seen = { "^%[announce%] posted note" }, err = { "notes" } },
-  { id = "motd", group = "Announcements", title = "Message of the day", how = "Officers tab: click Set it. The guild message of the day changes.", changed = "1.5.6", officer = true,
+  { id = "motd", group = "Announcements", title = "Message of the day", how = "Officers tab: click Set it. The guild message of the day changes.", changed = "1.12.20", officer = true,
     seen = { "^%[announce%] set message of the day" }, err = { "motd" } },
   { id = "ads", group = "Announcements", title = "Recruiting ads", how = "Officers tab: click Advertise now and Post it. It works even if the ad went out here in the last 30 minutes (the box says when). General gets the ad, Guild Recruitment 5 minutes later, then a 30-minute break. Nothing goes to Trade. With two officers on, each channel gets it only once (each city's General counts on its own).", changed = "1.12.13", officer = true },
   { id = "invite", group = "Announcements", title = "Invite on whisper", how = "Have someone outside the guild whisper you \"inv\". A box pops up with a sound: Invite to group, Invite to guild or Not now. If the guild button is gray, the box says why. After Invite to guild, chat says right away that it was sent, then whether the game confirmed it; if the game didn't answer, /ginvite is typed in your chat box for you. If the button ever hits a problem, chat says so.", changed = "1.9.4", officer = true },
