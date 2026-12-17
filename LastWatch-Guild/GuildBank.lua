@@ -78,6 +78,19 @@ function GB.Pick(key)
   ns.Log("gbank", (ok and done) and ("picked " .. tostring(key or "none")) or ("couldn't pick " .. tostring(key)))
 end
 
+-- True when you're logged in on the guild bank character itself.
+function GB.IsHere()
+  local api = GB.API()
+  if not (api and api.IsGuildBankHere) then return false end
+  local ok, here = pcall(api.IsGuildBankHere)
+  return ok and here and true or false
+end
+
+-- 1.13.2: the bank character may fill in the guild bank (website copy and shelves), not just officers.
+function GB.MayShare()
+  return ns.IsOfficer() or GB.IsHere()
+end
+
 function GB.PickedKey()
   local api = GB.API()
   return api and api.GuildBankKey and api.GuildBankKey()

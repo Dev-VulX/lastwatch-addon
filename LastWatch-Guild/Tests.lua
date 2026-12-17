@@ -99,7 +99,7 @@ T.LIST = {
   { id = "upload", group = "The website", title = "Upload on the website", how = "On lastwatch.gg, Member Hall > Upload add-on file, pick LastWatch-Guild.lua. Roster and Crafters update.", changed = "1.5.3" },
   { id = "gbankpick", group = "The website", title = "Pick the guild bank character", how = "Officers tab > Donations: pick the guild bank character (needs Stashwise 0.4). Or pick it on Stashwise's Settings tab.", changed = "1.10.0", officer = true,
     seen = { "^%[gbank%] picked " }, err = { "gbank" } },
-  { id = "gbankexport", group = "The website", title = "Guild bank on the website", how = "Log in on the bank character and open its bank once. Then Export to file and upload. The Guild Bank page on lastwatch.gg shows its items and gold.", changed = "1.10.0", officer = true,
+  { id = "gbankexport", group = "The website", title = "Guild bank on the website", how = "Log in on the bank character and open its bank. That alone puts it in the website copy (no officer needed). Log out, upload LastWatch-Guild.lua, and the Guild Bank page on lastwatch.gg shows its items and gold.", changed = "1.13.2", officer = true,
     seen = { "^%[gbank%] export: " }, err = { "gbank" } },
   { id = "gbshelves", group = "Guild bank", title = "Guild bank tab shows the shelves", how = "Open the Guild bank tab on any character. It shows the banker, the gold and every item. Hover an item for its tooltip.", changed = "1.11.0",
     seen = { "^%[gbank%] got the shelves from", "^%[gbank%] shared the shelves" }, err = { "gbank", "bank ui" } },

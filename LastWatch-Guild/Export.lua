@@ -125,11 +125,12 @@ function E.Build()
     data.bank = { fund = ns.Officer.BankFund(), goal = ns.Officer.BANK_GOAL, bought = od.bankBought and true or false }
     data.donors = J.Array(donors)
     data.joinLog = J.Array(log)
-    -- The guild bank character's bags, bank, mail and gold, from Stashwise.
-    if ns.GuildBank then
-      local ok, gb = pcall(ns.GuildBank.Export)
-      if ok then data.guildBank = gb elseif ns.LogError then ns.LogError("gbank", gb) end
-    end
+  end
+  -- The guild bank character's bags, bank, mail and gold, from Stashwise. Officers add it, and so does
+  -- the bank character itself (1.13.2), so opening the bank on it is enough to put it on the website.
+  if ns.GuildBank and ns.GuildBank.MayShare() then
+    local ok, gb = pcall(ns.GuildBank.Export)
+    if ok then data.guildBank = gb elseif ns.LogError then ns.LogError("gbank", gb) end
   end
   -- Raid points and past raids (officers' copy), for the website's standings page later.
   if ns.Raid and ns.IsOfficer() then

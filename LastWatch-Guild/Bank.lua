@@ -127,7 +127,7 @@ end
 -- The shelves everyone sees: our own Stashwise copy if we have one, otherwise the shared copy.
 function B.Shelves()
   local d = DB()
-  local mineNow = ns.IsOfficer() and FromStashwise()
+  local mineNow = ns.GuildBank.MayShare() and FromStashwise()
   if mineNow and (not d.shelves or mineNow.at >= (d.shelves.at or 0)) then d.shelves = mineNow end
   return d.shelves
 end
@@ -142,7 +142,7 @@ end
 
 local lastShared = 0
 function B.ShareShelves(why)
-  if not IsInGuild() or not ns.IsOfficer() then return end
+  if not IsInGuild() or not ns.GuildBank.MayShare() then return end
   local s = FromStashwise()
   if not s then return end
   DB().shelves = s
@@ -152,11 +152,14 @@ function B.ShareShelves(why)
 end
 
 C.On("G", function(sender, payload)
-  if not IsOfficerName(sender) then return end
   local ok, t = pcall(S.Decode, payload)
   local s = ok and CleanShelves(t)
   if not s then ns.Log("gbank", "ignored bad shelves from " .. sender); return end
   local d = DB()
+  -- From an officer, or from the bank character itself (it must be the bank an officer already told us about).
+  local function First(n) return (n or ""):match("^[^%- ]+") or "" end
+  local fromBank = d.shelves and d.shelves.name and First(sender) == First(d.shelves.name) and First(s.name) == First(d.shelves.name)
+  if not (IsOfficerName(sender) or fromBank) then return end
   if d.shelves and (d.shelves.at or 0) >= s.at then return end
   d.shelves = s
   ns.Log("gbank", "got the shelves from " .. sender .. ": " .. #s.items .. " kinds of items")
@@ -164,7 +167,7 @@ C.On("G", function(sender, payload)
 end)
 
 C.On("Y", function(sender, payload)
-  if not ns.IsOfficer() then return end
+  if not ns.GuildBank.MayShare() then return end
   local theirs = tonumber(payload) or 0
   local s = FromStashwise()
   if not s or s.at <= theirs then return end
@@ -364,7 +367,7 @@ local function CatchUp()
   for id, r in pairs(DB().reqs) do parts[#parts + 1] = id .. "=" .. r.rev end
   C.Send("Z", table.concat(parts, ","), "GUILD")
   local s = DB().shelves
-  if not (ns.IsOfficer() and FromStashwise()) then C.Send("Y", tostring(s and s.at or 0), "GUILD") end
+  if not (ns.GuildBank.MayShare() and FromStashwise()) then C.Send("Y", tostring(s and s.at or 0), "GUILD") end
   ns.Log("gbank", "catch-up: " .. #parts .. " requests known, shelves from " .. (s and date("%b %d %H:%M", s.at) or "never"))
 end
 
