@@ -47,12 +47,11 @@ local ShowNext
 -- invites without an error), put "/ginvite Name" in the chat box so one press of Enter sends it.
 local watch
 local function Fmt(g, name) return (type(g) == "string" and g:find("%%s")) and g:format(name) or nil end
+-- 1.13.4: Dave doesn't want /ginvite typed into his chat box. The button invites them itself; if the game
+-- doesn't go along, chat says so plainly and the Debug report has every step.
 local function Fallback(name, why)
-  ns.Log("invite", "guild invite fallback for " .. name .. ": " .. why)
-  ns.Print("The guild invite to " .. name .. " didn't go through (" .. why .. "). It's typed in your chat box: press Enter to send it.")
-  -- 1.12.6: newer clients moved the chat-box helper; try both so the fallback always shows up.
-  if ChatFrameUtil and ChatFrameUtil.OpenChat then pcall(ChatFrameUtil.OpenChat, "/ginvite " .. name)
-  elseif ChatFrame_OpenChat then pcall(ChatFrame_OpenChat, "/ginvite " .. name) end
+  ns.Log("invite", "guild invite to " .. name .. " didn't go through: " .. why)
+  ns.Print("The guild invite to " .. name .. " didn't go through (" .. why .. "). Send me the Debug report and I'll fix it.")
 end
 local function Watch(name)
   watch = { name = name, until_ = GetTime() + 4 }
