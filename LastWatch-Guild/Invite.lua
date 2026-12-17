@@ -96,6 +96,32 @@ ns.On("ADDON_ACTION_FORBIDDEN", function(addon, fn)
   end
 end)
 
+-- 1.13.6: the button runs a real macro, "LW Invite", that the add-on rewrites for each person.
+-- The game quietly drops an invite whose text came straight from an add-on (the button's macrotext),
+-- but trusts a saved macro the same as one you typed: Dave's typed /ginvite worked, the button didn't.
+local MACRO = "LW Invite"
+local function PrepMacro(name)
+  if InCombatLockdown() or not (GetMacroIndexByName and CreateMacro and EditMacro) then return false end
+  local body = "/ginvite " .. name
+  local ok, idx = pcall(GetMacroIndexByName, MACRO)
+  idx = ok and idx or 0
+  if idx and idx > 0 then
+    local eok, err = pcall(EditMacro, idx, MACRO, 134400, body)
+    if not eok then ns.Log("invite", "couldn't update the LW Invite macro: " .. tostring(err)); return false end
+  else
+    local acct, char = GetNumMacros()
+    local perChar = (acct or 0) >= 120
+    if perChar and (char or 0) >= 30 then
+      ns.Log("invite", "no free macro slot for LW Invite (account and character macros are full)")
+      return false
+    end
+    local cok, res = pcall(CreateMacro, MACRO, 134400, body, perChar or nil)
+    if not cok or not res or res == 0 then ns.Log("invite", "couldn't make the LW Invite macro: " .. tostring(res)); return false end
+    ns.Log("invite", "made the LW Invite macro (" .. (perChar and "character" or "general") .. " macros)")
+  end
+  return true
+end
+
 local function Box()
   local U = ns.UI
   if I.box then return I.box end
@@ -156,7 +182,9 @@ local function Box()
   yes:RegisterForClicks((GetCVarBool and GetCVarBool("ActionButtonUseKeyDown")) and "LeftButtonDown" or "LeftButtonUp")
   yes:SetAttribute("type", "macro")
   yes:SetScript("PreClick", function(self)
-    ns.Log("invite", "Invite to guild clicked for " .. tostring(f.who) .. " (macro: " .. tostring(self:GetAttribute("macrotext")) .. ")")
+    local m = self:GetAttribute("macro")
+    local body = m and GetMacroBody and GetMacroBody(m)
+    ns.Log("invite", "Invite to guild clicked for " .. tostring(f.who) .. " (" .. (m and ("macro " .. tostring(m) .. ": " .. tostring(body)) or ("text: " .. tostring(self:GetAttribute("macrotext")))) .. ")")
   end)
   -- 1.13.3: log the raw mouse press, so the report shows whether your click reached the button at all.
   -- If the button's own click never runs, put /ginvite in the chat box so one Enter sends it.
@@ -229,7 +257,16 @@ ShowNext = function()
   ns.Log("invite", "box for " .. nxt.name .. ": guild button " .. (guildOk and "on" or "off (rank can't invite)") .. (member and ", roster match found" or ""))
   f.who = nxt.name
   f.yes.lwDone = nil
-  f.yes:SetAttribute("macrotext", "/ginvite " .. ((Ambiguate and Ambiguate(nxt.name, "none")) or nxt.name))
+  local invName = (Ambiguate and Ambiguate(nxt.name, "none")) or nxt.name
+  if PrepMacro(invName) then
+    f.yes:SetAttribute("macrotext", nil)
+    f.yes:SetAttribute("macro", MACRO)
+    ns.Log("invite", "Invite to guild will run the LW Invite macro: /ginvite " .. invName)
+  else
+    f.yes:SetAttribute("macro", nil)
+    f.yes:SetAttribute("macrotext", "/ginvite " .. invName)
+    ns.Log("invite", "Invite to guild falls back to the button's own text (no macro)")
+  end
   f.head:SetText("Invite " .. ns.Short(nxt.name) .. "?")
   f.msg:SetText("|cffaaaaaaThey whispered:|r \"" .. ns.Clean(nxt.text):sub(1, 80) .. "\"")
   ns.UI.ShowPrompt(f)
