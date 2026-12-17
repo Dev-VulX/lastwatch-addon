@@ -598,15 +598,15 @@ local function MakeWindow()
   share.tip = "Sends your data to everyone online with the add-on and picks up theirs."
   local export = Button(f, "Website export", 150, function() ns.Export.Show() end)
   export:SetPoint("BOTTOMRIGHT", -18, 16)
-  export.tip = "Officers: the website data as text to copy and paste. Easier: click Export to file, then upload LastWatch.lua in the Member Hall on lastwatch.gg."
+  export.tip = "Officers: the website data as text to copy and paste. Easier: click Export to file, then upload LastWatch-Guild.lua in the Member Hall on lastwatch.gg."
   f.exportButton = export
-  -- One click: save the website copy and reload, so LastWatch.lua is ready to upload right away.
+  -- One click: save the website copy and reload, so LastWatch-Guild.lua is ready to upload right away.
   local save = Button(f, "Export to file", 150, function()
     if ns.Export and ns.Export.SaveUpload then ns.Export.SaveUpload("save button") end
     ReloadUI()
   end)
   save:SetPoint("BOTTOM", 0, 16)
-  save.tip = "Saves your Last Watch file for lastwatch.gg and reloads your screen (a few seconds). Then upload LastWatch.lua in the Member Hall."
+  save.tip = "Saves your Last Watch file for lastwatch.gg and reloads your screen (a few seconds). Then upload LastWatch-Guild.lua in the Member Hall."
   f.saveButton = save
   local mm = CreateFrame("CheckButton", nil, f, "UICheckButtonTemplate")
   mm:SetSize(22, 22)
@@ -983,7 +983,7 @@ local function MakeDebug()
   how:SetPoint("TOPLEFT", 22, -80); how:SetPoint("RIGHT", -22, 0)
   how:SetJustifyH("LEFT"); how:SetSpacing(3)
   how:SetText("|cffd4af37To send this to Claude:|r type |cffd4af37/reload|r, then attach this file to the chat:\n" ..
-    "|cffffffffWorld of Warcraft\\_forever_\\WTF\\Account\\<your account>\\SavedVariables\\LastWatch.lua|r\n" ..
+    "|cffffffffWorld of Warcraft\\_forever_\\WTF\\Account\\<your account>\\SavedVariables\\LastWatch-Guild.lua|r\n" ..
     "The whole report is saved in it. Or click Select all, press Ctrl+C, and paste it.")
 
   local panel = CreateFrame("Frame", nil, f, BT)

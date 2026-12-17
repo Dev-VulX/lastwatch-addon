@@ -151,11 +151,69 @@ end
 local readyList = {}
 function ns.OnReady(fn) table.insert(readyList, fn) end
 
+-- 1.13.0: the add-on's folder is now LastWatch-Guild and its data LastWatchGuildDB, so another
+-- add-on that happens to be called "Last Watch" can never overwrite ours. It's still called Last Watch.
+-- The old data (LastWatchDB) is brought over once, if it's ours, and then dropped.
+local function OldDataIsOurs(t)
+  return type(t) == "table" and type(t.members) == "table" and type(t.settings) == "table"
+end
+
 ns.On("ADDON_LOADED", function(name)
   if name ~= ADDON then return end
-  LastWatchDB = LastWatchDB or {}
-  Fill(LastWatchDB, DEFAULTS)
-  ns.db = LastWatchDB
+  local empty = type(LastWatchGuildDB) ~= "table" or next(LastWatchGuildDB) == nil
+  if empty and OldDataIsOurs(LastWatchDB) then
+    LastWatchGuildDB = LastWatchDB
+    ns.movedOldData = true
+  elseif empty then
+    ns.freshStart = true
+  end
+  if OldDataIsOurs(LastWatchDB) then LastWatchDB = nil end  -- ours, already moved: stop saving a second copy
+  LastWatchGuildDB = LastWatchGuildDB or {}
+  Fill(LastWatchGuildDB, DEFAULTS)
+  ns.db = LastWatchGuildDB
+end)
+
+-- After the move to the LastWatch-Guild folder: turn off an old copy left in AddOns\LastWatch,
+-- and tell anyone starting fresh how to bring their old file over. Only ever touches OUR old copy
+-- (checked by its Author and Notes), never someone else's add-on that's also called Last Watch.
+local function OldCopyLoaded()
+  local loaded = (C_AddOns and C_AddOns.IsAddOnLoaded) or IsAddOnLoaded
+  local meta = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
+  if not loaded or not meta then return false end
+  local okL, isLoaded = pcall(loaded, "LastWatch")
+  if not okL or not isLoaded then return false end
+  local okA, author = pcall(meta, "LastWatch", "Author")
+  local okN, notes = pcall(meta, "LastWatch", "Notes")
+  return okA and author == "Last Watch" and okN and type(notes) == "string" and notes:find("Last Watch guild add%-on") ~= nil
+end
+
+StaticPopupDialogs["LASTWATCH_OLD_COPY"] = {
+  text = "|cffd4af37Last Watch|r has moved to a new folder, |cffffffffAddOns\\LastWatch-Guild|r, so no other add-on can ever overwrite it.\n\nThe old copy in |cffffffffAddOns\\LastWatch|r is still running. Your data has already been moved over.\n\nTurn the old copy off now?",
+  button1 = "Turn it off and reload",
+  button2 = "Not now",
+  OnAccept = function()
+    local off = (C_AddOns and C_AddOns.DisableAddOn) or DisableAddOn
+    if off then pcall(off, "LastWatch") end
+    ReloadUI()
+  end,
+  timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
+}
+
+StaticPopupDialogs["LASTWATCH_FRESH_START"] = {
+  text = "|cffd4af37Last Watch|r now lives in the |cffffffffAddOns\\LastWatch-Guild|r folder.\n\nIf you used Last Watch before and your settings are gone, you can bring them back:\n\n1. Close WoW.\n2. Open |cffffffffWTF\\Account\\<your account>\\SavedVariables|r.\n3. Rename |cffffffffLastWatch.lua|r to |cffffffffLastWatch-Guild.lua|r.\n\nNew to Last Watch? Nothing to do.",
+  button1 = "Got it",
+  timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
+}
+
+ns.OnReady(function()
+  if ns.movedOldData and ns.Log then ns.Log("startup", "moved the old Last Watch data (LastWatchDB) into LastWatchGuildDB") end
+  if OldCopyLoaded() then
+    if ns.Log then ns.Log("startup", "old copy in AddOns\\LastWatch is loaded; asking to turn it off") end
+    StaticPopup_Show("LASTWATCH_OLD_COPY")
+  elseif ns.freshStart and not ns.db.freshNoticeShown then
+    ns.db.freshNoticeShown = true
+    StaticPopup_Show("LASTWATCH_FRESH_START")
+  end
 end)
 
 ns.On("PLAYER_LOGIN", function()

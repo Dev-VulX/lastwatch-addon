@@ -18,7 +18,7 @@ profiles, stats and crafting list. Downloads come from this repository's release
 - It keeps itself up to date: when the add-on's activity log shows a feature doing its job, the feature is marked
   Seen working; when it errors, it's marked Error. Dave can click Works or Broken (Broken saves the last few log lines).
 - Each feature lists the version that last changed it. A result from an older version goes back to Retest.
-- Results are saved in LastWatch.lua and added to the Debug report, so Dave and Claude can go through it together.
+- Results are saved in LastWatch-Guild.lua and added to the Debug report, so Dave and Claude can go through it together.
 - New features get a checklist entry when they're added, and a feature's version is bumped whenever it changes.
 
 ## For every member
@@ -224,7 +224,7 @@ the add-on does the prep and the officer confirms.
   (last 400 lines), and a check of which game features WoW Forever lets add-ons use, including the ones later
   steps need (combat log, message of the day, calendar, guild bank, loot, map position and so on).
 - **Debug** button at the top of the Last Watch window; it turns red-dotted when there's an error.
-- Everything is saved in LastWatch.lua at logout or /reload, so the report can be sent as that one file.
+- Everything is saved in LastWatch-Guild.lua at logout or /reload, so the report can be sent as that one file.
 - Every new feature logs its key steps and reports its own failures, so problems can be found from one report
   instead of another round of installing test versions.
 

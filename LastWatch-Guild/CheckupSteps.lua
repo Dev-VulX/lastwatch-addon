@@ -24,7 +24,7 @@ local function Steps()
 
   -- Getting started
   Add("Saved data loaded", function()
-    if not ns.db then return false, "LastWatchDB isn't loaded" end
+    if not ns.db then return false, "LastWatchGuildDB isn't loaded" end
     return Count(ns.db.members) .. " characters known"
   end)
   Add("Your full name from the guild roster", function()
@@ -269,7 +269,7 @@ local function Steps()
 end
 
 CU.Register({
-  id = "LastWatch", title = "Last Watch", order = 1, addon = "LastWatch", logsUncaught = true,
+  id = "LastWatch", title = "Last Watch", order = 1, addon = "LastWatch-Guild", logsUncaught = true,
   version = function() return ns.VERSION end,
   steps = Steps,
   store = function() if not ns.db then return nil end ns.db.checkup = ns.db.checkup or {}; return ns.db.checkup end,

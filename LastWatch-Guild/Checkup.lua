@@ -451,7 +451,7 @@ local function MakeWindow()
   how:SetText("|cffd4af37Test all|r tries every feature, one at a time, spaced out so the game never throttles you. " ..
     "It takes a couple of minutes and pauses in combat. Your chat, guild and mail are left alone.\n" ..
     "When it's done, click |cffd4af37Save for Claude|r. The game reloads and writes the report into " ..
-    "|cffffffffWTF\\Account\\<account>\\SavedVariables|r. Send any one of |cffffffffLastWatch.lua|r, " ..
+    "|cffffffffWTF\\Account\\<account>\\SavedVariables|r. Send any one of |cffffffffLastWatch-Guild.lua|r, " ..
     "|cffffffffTendwell.lua|r or |cffffffffStashwise.lua|r: each holds the whole report.")
 
   -- Progress

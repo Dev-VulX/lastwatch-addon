@@ -74,12 +74,12 @@ ns.On("CHAT_MSG_SYSTEM", function(text)
   end end
 end)
 ns.On("ADDON_ACTION_BLOCKED", function(addon, fn)
-  if watch and (addon == "LastWatch" or tostring(fn or ""):find("Invite")) then
+  if watch and (addon == "LastWatch-Guild" or tostring(fn or ""):find("Invite")) then
     local name = watch.name; watch = nil; Fallback(name, "the game blocked it")
   end
 end)
 ns.On("ADDON_ACTION_FORBIDDEN", function(addon, fn)
-  if watch and (addon == "LastWatch" or tostring(fn or ""):find("Invite")) then
+  if watch and (addon == "LastWatch-Guild" or tostring(fn or ""):find("Invite")) then
     local name = watch.name; watch = nil; Fallback(name, "the game blocked it")
   end
 end)

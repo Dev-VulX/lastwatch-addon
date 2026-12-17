@@ -2,8 +2,8 @@
 ## Title: |cffd4af37Last Watch|r
 ## Notes: The Last Watch guild add-on: profiles, crafters and the website export.
 ## Author: Last Watch
-## Version: 1.12.22
-## SavedVariables: LastWatchDB
+## Version: 1.13.0
+## SavedVariables: LastWatchGuildDB, LastWatchDB
 ## OptionalDeps: Stashwise
 ## IconTexture: Interface\Icons\INV_Shield_06
 ## AddonCompartmentFunc: LastWatch_OnAddonCompartmentClick

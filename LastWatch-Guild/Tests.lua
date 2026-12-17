@@ -6,7 +6,7 @@
 --   * When a feature hits an error, it's marked "Error" with the error text.
 --   * You can mark anything Works or Broken yourself (Broken keeps the last few log lines with it).
 --   * When a newer version changes a feature that was already tested, it goes back to "Retest".
--- Results are saved in LastWatch.lua with everything else, and show in the Debug report,
+-- Results are saved in LastWatch-Guild.lua with everything else, and show in the Debug report,
 -- so one file tells Claude exactly what has been tested and what hasn't.
 
 local _, ns = ...
@@ -61,6 +61,7 @@ T.LIST = {
     seen = { "^%[orders%] told you about request" } },
   { id = "reqoffer", group = "Crafting orders", title = "I can make it", how = "On a request, click I can make it, then pick one of your recipes (or Something else). The person who asked gets told.", changed = "1.8.0",
     seen = { "^%[orders%] offered on" } },
+  { id = "newfolder", group = "The guild", title = "New folder: LastWatch-Guild", how = "Update the add-on. It now sits in AddOns\\LastWatch-Guild (still called Last Watch in game). Your settings and guild data are all still there. If the old AddOns\\LastWatch folder is still around, a box asks to turn it off; click Turn it off and reload. On the website, upload LastWatch-Guild.lua.", changed = "1.13.0" },
   { id = "flightad", group = "The guild", title = "Ad box in every new zone", how = "Officer: walk, ride, fly or port into a new zone. The ad box for that zone's General pops up; click Post it. A zone advertised in the last 30 minutes (by any officer) isn't asked again.", changed = "1.9.0", officer = true,
     seen = { "^%[announce%] .+: offering the ad" } },
   { id = "adwait", group = "The guild", title = "Ad waits for General to move over", how = "Officer: fly into a new zone and click Post it as soon as the box shows. If General hasn't moved yet, the button says Wait... and wakes up (with a click sound) once it has. The ad goes to the new zone, not the last one.", changed = "1.9.3", officer = true,
@@ -95,7 +96,7 @@ T.LIST = {
   { id = "exportfile", group = "The website", title = "Export to file", how = "Click Export to file. The game reloads and the file is ready.", changed = "1.5.11",
     seen = { "^%[upload%] save button: saved website copy" } },
   { id = "exportwin", group = "The website", title = "Website export window", how = "Click Website export. The text is already selected; Ctrl+C copies it.", changed = "1.5.4" },
-  { id = "upload", group = "The website", title = "Upload on the website", how = "On lastwatch.gg, Member Hall > Upload add-on file, pick LastWatch.lua. Roster and Crafters update.", changed = "1.5.3" },
+  { id = "upload", group = "The website", title = "Upload on the website", how = "On lastwatch.gg, Member Hall > Upload add-on file, pick LastWatch-Guild.lua. Roster and Crafters update.", changed = "1.5.3" },
   { id = "gbankpick", group = "The website", title = "Pick the guild bank character", how = "Officers tab > Donations: pick the guild bank character (needs Stashwise 0.4). Or pick it on Stashwise's Settings tab.", changed = "1.10.0", officer = true,
     seen = { "^%[gbank%] picked " }, err = { "gbank" } },
   { id = "gbankexport", group = "The website", title = "Guild bank on the website", how = "Log in on the bank character and open its bank once. Then Export to file and upload. The Guild Bank page on lastwatch.gg shows its items and gold.", changed = "1.10.0", officer = true,
@@ -465,7 +466,7 @@ local function MakeWindow()
   f.filterB = fb
   local rep = U.Button(f, "Report for Claude", 170, function() if ns.UI.ShowDebug then ns.UI.ShowDebug() end end)
   rep:SetPoint("BOTTOMRIGHT", -18, 18)
-  rep.tip = "Opens the Debug report. The checklist is at the bottom of it, and it's saved in LastWatch.lua at every /reload."
+  rep.tip = "Opens the Debug report. The checklist is at the bottom of it, and it's saved in LastWatch-Guild.lua at every /reload."
   f:SetScript("OnShow", Fill)
   return f
 end

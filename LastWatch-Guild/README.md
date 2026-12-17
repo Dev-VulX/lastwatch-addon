@@ -5,7 +5,7 @@ The Last Watch guild add-on for World of Warcraft: Forever.
 ## Install
 
 1. Close WoW.
-2. Unzip into `World of Warcraft\_forever_\Interface\AddOns` so you have `AddOns\LastWatch\LastWatch.toc`.
+2. Unzip into `World of Warcraft\_forever_\Interface\AddOns` so you have `AddOns\LastWatch-Guild\LastWatch-Guild.toc`.
 3. Start WoW and make sure **Last Watch** is ticked on the AddOns screen.
 4. In game, open each of your profession windows once so your recipes are saved.
 
@@ -53,13 +53,13 @@ throttles you or drops you: anything that talks to the server waits at least 4 s
 until the send queues are empty. It pauses in combat, and it never posts in chat, invites, mails or moves items.
 Any error is caught: a step breaking, an error an add-on records while it runs, or the game blocking an action.
 When it's done, click **Save for Claude**. The game reloads and writes the report into
-`WTF\Account\<account>\SavedVariables`. Send any one of `LastWatch.lua`, `Tendwell.lua` or `Stashwise.lua`:
+`WTF\Account\<account>\SavedVariables`. Send any one of `LastWatch-Guild.lua`, `Tendwell.lua` or `Stashwise.lua`:
 each holds the whole report, and the last 10 runs are kept. `/checkup` opens it too.
 
 **Officers > Tests > Test checklist** (officers only): the test checklist. Every feature, what to do to try it, and where it stands:
 **Seen working** (the add-on saw it do its job and marked it by itself), **Works** or **Broken** (you clicked it),
 **Error** (it failed), **Retest** (a newer version changed it after it was tested) or **Not tested**. The results are saved in
-`LastWatch.lua` and printed at the bottom of the Debug report, so one file shows exactly what has been tested.
+`LastWatch-Guild.lua` and printed at the bottom of the Debug report, so one file shows exactly what has been tested.
 
 **Officers pass data along:** every member's add-on sends their own character (level, gear, professions, recipes, stats)
 to the guild. Officers' add-ons (Captain rank and up, decided by rank alone, so new officers are included the moment

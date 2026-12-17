@@ -161,7 +161,7 @@ end
 
 -- If the game blocks add-ons from inspecting, say so instead of failing quietly.
 local function Blocked(addon, fn)
-  if pending and (addon == "LastWatch" or addon == nil) and (not fn or tostring(fn):find("Inspect")) then
+  if pending and (addon == "LastWatch-Guild" or addon == nil) and (not fn or tostring(fn):find("Inspect")) then
     Note(pending.name, "The game blocked the add-on from inspecting (" .. tostring(fn or "?") .. ").")
   end
 end

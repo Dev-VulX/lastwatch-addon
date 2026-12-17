@@ -1,10 +1,10 @@
 name: Package add-on
-# Every push to main builds LastWatch.zip with the LastWatch folder at the top,
+# Every push to main builds LastWatch.zip with the LastWatch-Guild folder at the top,
 # so people can unzip it straight into Interface\AddOns, and attaches it to a release.
 on:
   push:
     branches: [main]
-    paths: ['LastWatch/**', '.github/workflows/release.yml']
+    paths: ['LastWatch-Guild/**', '.github/workflows/release.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -15,9 +15,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build the zip
         run: |
-          VERSION=$(grep -m1 '^## Version:' LastWatch/LastWatch.toc | sed 's/## Version: *//' | tr -d '\r')
+          VERSION=$(grep -m1 '^## Version:' LastWatch-Guild/LastWatch-Guild.toc | sed 's/## Version: *//' | tr -d '\r')
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-          zip -qr LastWatch.zip LastWatch -x '*.DS_Store'
+          zip -qr LastWatch.zip LastWatch-Guild -x '*.DS_Store'
           # WowUp picks the zip whose name ends in the game version, so Forever gets its own copy.
           # WowUp also shows the file name as the version, so the version goes in the name or it never sees updates.
           cp LastWatch.zip "LastWatch-$VERSION-forever.zip"

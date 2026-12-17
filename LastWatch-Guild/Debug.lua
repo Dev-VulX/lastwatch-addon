@@ -3,7 +3,7 @@
 --   * every add-on error, with where it happened and how many times
 --   * a running log of what the add-on did (last 400 lines)
 --   * a check of which game features WoW Forever gives add-ons, including the ones later steps need
--- All of it is saved in LastWatch.lua (WTF\Account\<account>\SavedVariables) whenever you log out or
+-- All of it is saved in LastWatch-Guild.lua (WTF\Account\<account>\SavedVariables) whenever you log out or
 -- /reload, so the whole report can be sent as that one file. The Debug window shows it in game too.
 
 local ADDON, ns = ...
