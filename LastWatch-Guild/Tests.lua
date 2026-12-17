@@ -61,6 +61,8 @@ T.LIST = {
     seen = { "^%[orders%] told you about request" } },
   { id = "reqoffer", group = "Crafting orders", title = "I can make it", how = "On a request, click I can make it, then pick one of your recipes (or Something else). The person who asked gets told.", changed = "1.8.0",
     seen = { "^%[orders%] offered on" } },
+  { id = "partyup", group = "The guild", title = "Party up", how = "Open the Party up tab. Tick what you can play (Tank, Healer, Damage). Guildies online within 2 levels show up under Tanks, Healers and Damage, with their zone (green when it's yours). Ask whispers them to group; Invite sends a party invite. When someone near your level logs in, chat tells you.", changed = "1.14.0",
+    seen = { "^%[party%] " }, err = { "party" } },
   { id = "newfolder", group = "The guild", title = "New folder: LastWatch-Guild", how = "Update the add-on. It now sits in AddOns\\LastWatch-Guild (still called Last Watch in game). Your settings and guild data are all still there. If the old AddOns\\LastWatch folder is still around, a box asks to turn it off; click Turn it off and reload. On the website, upload LastWatch-Guild.lua.", changed = "1.13.0" },
   { id = "flightad", group = "The guild", title = "Ad box in every new zone", how = "Officer: walk, ride, fly or port into a new zone. The ad box for that zone's General pops up; click Post it. A zone advertised in the last 30 minutes (by any officer) isn't asked again.", changed = "1.9.0", officer = true,
     seen = { "^%[announce%] .+: offering the ad" } },

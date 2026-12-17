@@ -64,6 +64,10 @@ local function CleanRecord(sender, r)
       if Num(slot, 1, 19) and type(item) == "string" and item:match("^%d+:?%d*$") then out.gear[slot] = item end
     end
   end
+  -- 1.14.0: what they can play while leveling (Party up tab).
+  if type(r.roles) == "table" then
+    out.roles = { tank = r.roles.tank == true or nil, heal = r.roles.heal == true or nil, dps = r.roles.dps == true or nil }
+  end
   if type(r.ready) == "table" then out.ready = { ony = r.ready.ony == true, fr = Num(r.ready.fr, 0, 1000) } end
   out.gearInfo = {}
   if type(r.gearInfo) == "table" then

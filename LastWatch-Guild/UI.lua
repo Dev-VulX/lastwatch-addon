@@ -443,7 +443,7 @@ end
 
 local function MakeWindow()
   local f = CreateFrame("Frame", "LastWatchFrame", UIParent, BT)
-  f:SetSize(800, 620)   -- 1.12.8: wider, so the Rules tab fits beside the others
+  f:SetSize(900, 620)   -- 1.14.0: wider again, so the Party up tab fits beside the others
   f:SetFrameStrata("HIGH")
   f:SetToplevel(true)
   Skin(f, NAVY, GOLDC, 16)
@@ -499,7 +499,7 @@ local function MakeWindow()
   -- Tabs
   f.tabs, f.pages = {}, {}
   -- Tab numbers stay the same as before (Officers is still 5); Orders is 6 but sits next to Find a crafter.
-  local tabNames = { "Find a crafter", "Members", "My character", "Raid", "Officers", "Orders", "Guild bank", "Rules" }
+  local tabNames = { "Find a crafter", "Members", "My character", "Raid", "Officers", "Orders", "Guild bank", "Rules", "Party up" }
   for i, label in ipairs(tabNames) do
     local t = Button(f, label, 92, function() currentTab = i; U.Refresh() end)
     t:SetPoint("TOPLEFT", 18, -70)
@@ -583,6 +583,7 @@ local function MakeWindow()
 
   -- Tab 4: Officers (announcements); built in OfficerUI.lua
   if U.BuildRaidPage then U.BuildRaidPage(f.pages[4]) end
+  if U.BuildPartyPage then U.BuildPartyPage(f.pages[9]) end
   if U.BuildOfficerTab then U.BuildOfficerTab(f.pages[5]) end
   if ns.OrdersUI then ns.OrdersUI.BuildPage(f.pages[6]) end
   if ns.BankUI then ns.BankUI.BuildPage(f.pages[7]) end
@@ -723,8 +724,8 @@ local function RefreshMembers()
   win.detailHolder:SetHeight(top + n * 18 + 8)
 end
 
--- Tabs left to right: Find a crafter, Orders, Guild bank, Members, My character, Raid, Rules, Officers (officers only).
-local TAB_ORDER = { 1, 6, 7, 2, 3, 4, 8, 5 }
+-- Tabs left to right: Find a crafter, Orders, Guild bank, Members, Party up, My character, Raid, Rules, Officers (officers only).
+local TAB_ORDER = { 1, 6, 7, 2, 9, 3, 4, 8, 5 }
 LayoutTabs = function()
   local x = 18
   for _, i in ipairs(TAB_ORDER) do
@@ -831,6 +832,8 @@ function U.Refresh()
     RefreshResults()
   elseif currentTab == 6 then
     if ns.OrdersUI then ns.OrdersUI.Refresh() end
+  elseif currentTab == 9 then
+    if U.RefreshParty then U.RefreshParty() end
   elseif currentTab == 7 then
     if ns.BankUI then ns.BankUI.Refresh() end
   elseif currentTab == 2 then
