@@ -64,21 +64,33 @@ local function Watch(name)
     if watch and watch.name == name then watch = nil; Fallback(name, "the game didn't answer") end
   end)
 end
+-- 1.13.3: while waiting on an invite, log every line the game says and every red error, so the
+-- report always shows the game's answer, whatever wording Forever uses.
+ns.On("UI_ERROR_MESSAGE", function(_, text)
+  if watch and text then ns.Log("invite", "game error while inviting " .. watch.name .. ": " .. tostring(text)); ns.Print("The game said: " .. tostring(text)) end
+end)
 ns.On("CHAT_MSG_SYSTEM", function(text)
   if not watch or not text then return end
+  ns.Log("invite", "game said while inviting " .. watch.name .. ": " .. tostring(text))
   for _, m in ipairs(watch.ok) do if m and text == m then
     ns.Log("invite", "guild invite confirmed: " .. text); ns.Print(watch.name .. " got your guild invite."); watch = nil; return
   end end
   for _, m in pairs(watch.bad) do if m and text == m then
     ns.Log("invite", "guild invite refused: " .. text); ns.Print("Guild invite: " .. text); watch = nil; return
   end end
+  -- Any other line that names them counts as the game's answer (wording differs between clients).
+  if text:lower():find(watch.name:lower(), 1, true) then
+    ns.Print("Guild invite: " .. text); watch = nil
+  end
 end)
 ns.On("ADDON_ACTION_BLOCKED", function(addon, fn)
+  ns.Log("invite", "game blocked an add-on action: " .. tostring(addon) .. " " .. tostring(fn))
   if watch and (addon == "LastWatch-Guild" or tostring(fn or ""):find("Invite")) then
     local name = watch.name; watch = nil; Fallback(name, "the game blocked it")
   end
 end)
 ns.On("ADDON_ACTION_FORBIDDEN", function(addon, fn)
+  ns.Log("invite", "game forbade an add-on action: " .. tostring(addon) .. " " .. tostring(fn))
   if watch and (addon == "LastWatch-Guild" or tostring(fn or ""):find("Invite")) then
     local name = watch.name; watch = nil; Fallback(name, "the game blocked it")
   end
@@ -146,7 +158,29 @@ local function Box()
   yes:SetScript("PreClick", function(self)
     ns.Log("invite", "Invite to guild clicked for " .. tostring(f.who) .. " (macro: " .. tostring(self:GetAttribute("macrotext")) .. ")")
   end)
+  -- 1.13.3: log the raw mouse press, so the report shows whether your click reached the button at all.
+  -- If the button's own click never runs, put /ginvite in the chat box so one Enter sends it.
+  yes:HookScript("OnMouseDown", function(self, button)
+    ns.Log("invite", "mouse down on Invite to guild (" .. tostring(button) .. ", enabled " .. tostring(self:IsEnabled()) .. ")")
+    self.lwFired = false
+  end)
+  yes:HookScript("OnMouseUp", function(self, button)
+    ns.Log("invite", "mouse up on Invite to guild (" .. tostring(button) .. ")")
+    local who = f.who
+    C_Timer.After(1.5, function()
+      if self.lwFired == false and who then
+        self.lwFired = nil
+        local name = (Ambiguate and Ambiguate(who, "none")) or who
+        ns.Log("invite", "the button's click never ran for " .. name)
+        Fallback(name, "the button didn't fire")
+        if not InCombatLockdown() then f:Hide() end
+        ShowNext()
+      end
+    end)
+  end)
   yes:SetScript("PostClick", function(self, button, down)
+    self.lwFired = true
+    ns.Log("invite", "Invite to guild ran (" .. tostring(button) .. (down and ", on press" or ", on release") .. ")")
     if self.lwDone == f.who then return end   -- act once per person
     self.lwDone = f.who
     local name = f.who and ((Ambiguate and Ambiguate(f.who, "none")) or f.who)
@@ -196,10 +230,14 @@ ShowNext = function()
   f.head:SetText("Invite " .. ns.Short(nxt.name) .. "?")
   f.msg:SetText("|cffaaaaaaThey whispered:|r \"" .. ns.Clean(nxt.text):sub(1, 80) .. "\"")
   ns.UI.ShowPrompt(f)
+  ns.Log("invite", "invite box shown for " .. nxt.name .. (f:IsShown() and "" or " (but it didn't appear)"))
   Ding()
 end
 
 ns.On("CHAT_MSG_WHISPER", function(text, sender)
+  if sender and sender ~= "" then
+    ns.Log("invite", "whisper from " .. sender .. (Wants(text) and " asks for an invite" or " (not an invite request)"))
+  end
   if not sender or sender == "" or not Wants(text) then return end
   if asked[sender] and GetTime() - asked[sender] < 60 then return end  -- same person twice in a minute
   asked[sender] = GetTime()
