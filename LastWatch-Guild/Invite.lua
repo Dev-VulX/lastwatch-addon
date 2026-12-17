@@ -78,7 +78,8 @@ ns.On("CHAT_MSG_SYSTEM", function(text)
     ns.Log("invite", "guild invite refused: " .. text); ns.Print("Guild invite: " .. text); watch = nil; return
   end end
   -- Any other line that names them counts as the game's answer (wording differs between clients).
-  if text:lower():find(watch.name:lower(), 1, true) then
+  local first = watch.name:match("^[^%s%-]+") or watch.name
+  if text:lower():find(first:lower(), 1, true) then
     ns.Print("Guild invite: " .. text); watch = nil
   end
 end)
@@ -203,6 +204,9 @@ local function Box()
   f.why = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
   f.why:SetPoint("BOTTOM", 0, 2); f.why:SetWidth(390); f.why:SetJustifyH("CENTER")
   f.no.tip = "Closes this without inviting them."
+  -- 1.13.5: a new frame starts out showing, so the first whisper after logging in got a blank box
+  -- (no name, no invite behind the button) and ShowNext thought one was already up. Start hidden.
+  f:Hide()
   I.box = f
   return f
 end
