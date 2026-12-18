@@ -79,7 +79,7 @@ local function Ask(e)
   local zone = GetRealZoneText and GetRealZoneText() or ""
   local msg = ("Hey! Want to group up? I'm level %d%s%s."):format(UnitLevel("player") or 0,
     #can > 0 and (" and can " .. table.concat(can, "/")) or "", zone ~= "" and (", in " .. zone) or "")
-  local ok, err = pcall(SendChatMessage, msg, "WHISPER", nil, name)
+  local ok, err = ns.Chat(msg, "WHISPER", name)
   ns.Log("party", (ok and "asked " or "couldn't ask ") .. name .. " to group" .. (ok and "" or (": " .. tostring(err))))
   ns.Print(ok and ("Asked " .. name .. " to group up.") or ("Couldn't whisper " .. name .. ": " .. tostring(err)))
 end

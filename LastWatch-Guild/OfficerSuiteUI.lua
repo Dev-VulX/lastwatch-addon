@@ -296,7 +296,7 @@ local function RefreshRanks()
   for _, it in ipairs(s.outdated) do it.why = "has " .. it.version .. ", newest is " .. ns.VERSION end
   List("Older add-on", s.outdated, "Everyone with the add-on is up to date.", function(it)
     return { { "Whisper", function()
-      local ok = pcall(SendChatMessage, "hey! there's a newer Last Watch add-on (" .. ns.VERSION .. ") at lastwatch.gg/addon", "WHISPER", nil, it.m.name)
+      local ok = ns.Chat("hey! there's a newer Last Watch add-on (" .. ns.VERSION .. ") at lastwatch.gg/addon", "WHISPER", it.m.name)
       ns.Log("officer", (ok and "nudged " or "couldn't whisper ") .. it.m.name)
     end, "Whispers them where to get the newest version.", 90 } }
   end)

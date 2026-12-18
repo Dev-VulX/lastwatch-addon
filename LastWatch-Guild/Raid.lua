@@ -407,8 +407,7 @@ R.BID_LABEL = { ms = "MS", msoh = "MS OH", os = "OS", alt = "ALT" }
 
 local function RaidSay(text)
   local chan = (IsInRaid and IsInRaid()) and "RAID" or "PARTY"
-  local ok = pcall(SendChatMessage, text, chan)
-  if not ok and C_ChatInfo and C_ChatInfo.SendChatMessage then ok = pcall(C_ChatInfo.SendChatMessage, text, chan) end
+  local ok = ns.Chat(text, chan)
   ns.Log("raid", (ok and "said in raid: " or "couldn't say in raid: ") .. text)
 end
 R.Say = RaidSay

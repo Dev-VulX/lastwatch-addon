@@ -1,0 +1,8 @@
+<Bindings>
+	<Binding name="LASTWATCH_HELP" header="LASTWATCH" category="ADDONS">
+		if LastWatch and LastWatch.Help then LastWatch.Help.Ask("hand") end
+	</Binding>
+	<Binding name="LASTWATCH_GANKED" category="ADDONS">
+		if LastWatch and LastWatch.Help then LastWatch.Help.Ask("gank") end
+	</Binding>
+</Bindings>

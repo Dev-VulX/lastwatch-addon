@@ -304,3 +304,21 @@ Built one step at a time; each step is tested in game before the next one starts
 - The officers' export adds `guildBank = { name, class, level, gold, items: [ { id, name, n, bags, bank, mail, quality, type, sub, ilvl, req } ], bankRead, ... }`.
 - The website's Guild Bank page shows it with Wowhead icons and tooltips (hover on a computer, tap for a pop-up on a phone).
 - Only officers' uploads update it. Without Stashwise, nothing changes and the page says it hasn't been stocked yet.
+
+## Guild life tab (1.15.0, Dec 17): finishing the guild tool list
+
+One new tab, Guild life, with a section per feature down the left. Shared lists ride on one small
+system (Board.lua): every add-on keeps a copy, changes go to the guild at once, and after logging in
+the add-ons fill each other in. Each list says which fields it has and who may change it.
+
+- **Help:** Need a hand, Elite quest, Getting ganked! Guildies with the add-on see it on screen with a
+  sound; also said in guild chat (switchable). Key Bindings > Last Watch. *(built)*
+- **Grudge List:** add your target; shared; a Grudge spotted (target, mouseover, nameplate) warns you and
+  tells the guild where. Remove: whoever added it or an officer. *(built)*
+- **Mentors:** volunteer checkbox; officers pick a mentor for each Recruit; both are told. *(built)*
+- **Onyxia tracker:** the Alliance chain, 16 steps, from the game's quest history; your step is shared;
+  guild list of everyone 50+. *(built)*
+- **Raid prep check:** your potions, flasks, elixirs, protection potions, resistances and durability;
+  officers check the whole raid by add-on whisper. *(built)*
+- Also fixed: every chat line now uses C_ChatInfo.SendChatMessage (Forever has no plain SendChatMessage),
+  which also fixes Party up's Ask, raid bid calls, the welcome whisper and the old-version nudge.

@@ -68,7 +68,7 @@ local function CleanRecord(sender, r)
   if type(r.roles) == "table" then
     out.roles = { tank = r.roles.tank == true or nil, heal = r.roles.heal == true or nil, dps = r.roles.dps == true or nil }
   end
-  if type(r.ready) == "table" then out.ready = { ony = r.ready.ony == true, fr = Num(r.ready.fr, 0, 1000) } end
+  if type(r.ready) == "table" then out.ready = { ony = r.ready.ony == true, fr = Num(r.ready.fr, 0, 1000), step = Num(r.ready.step, 0, 30) } end
   out.gearInfo = {}
   if type(r.gearInfo) == "table" then
     for slot, g in pairs(r.gearInfo) do

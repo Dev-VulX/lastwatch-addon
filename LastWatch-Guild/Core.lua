@@ -75,6 +75,14 @@ function ns.LearnFullName()
   end
 end
 
+-- Send a chat line. WoW Forever only has C_ChatInfo.SendChatMessage (the old global is gone),
+-- so every chat line goes through here. Returns ok, error.
+function ns.Chat(text, chatType, target)
+  local f = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
+  if not f then return false, "no chat function" end
+  return pcall(f, text, chatType, nil, target)
+end
+
 -- Strings we store or send never contain "|" (the chat escape character).
 function ns.Clean(s)
   if type(s) ~= "string" then return s end

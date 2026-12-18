@@ -443,7 +443,7 @@ end
 
 local function MakeWindow()
   local f = CreateFrame("Frame", "LastWatchFrame", UIParent, BT)
-  f:SetSize(900, 620)   -- 1.14.0: wider again, so the Party up tab fits beside the others
+  f:SetSize(960, 620)   -- 1.15.0: ten tabs now (Guild life added)
   f:SetFrameStrata("HIGH")
   f:SetToplevel(true)
   Skin(f, NAVY, GOLDC, 16)
@@ -499,9 +499,9 @@ local function MakeWindow()
   -- Tabs
   f.tabs, f.pages = {}, {}
   -- Tab numbers stay the same as before (Officers is still 5); Orders is 6 but sits next to Find a crafter.
-  local tabNames = { "Find a crafter", "Members", "My character", "Raid", "Officers", "Orders", "Guild bank", "Rules", "Party up" }
+  local tabNames = { "Find a crafter", "Members", "My character", "Raid", "Officers", "Orders", "Guild bank", "Rules", "Party up", "Guild life" }
   for i, label in ipairs(tabNames) do
-    local t = Button(f, label, 92, function() currentTab = i; U.Refresh() end)
+    local t = Button(f, label, 88, function() currentTab = i; U.Refresh() end)
     t:SetPoint("TOPLEFT", 18, -70)
     t.sel = t:CreateTexture(nil, "BACKGROUND", nil, 1)
     t.sel:SetColorTexture(GOLDC[1], GOLDC[2], GOLDC[3], 0.25)
@@ -584,6 +584,7 @@ local function MakeWindow()
   -- Tab 4: Officers (announcements); built in OfficerUI.lua
   if U.BuildRaidPage then U.BuildRaidPage(f.pages[4]) end
   if U.BuildPartyPage then U.BuildPartyPage(f.pages[9]) end
+  if U.BuildGuildLifePage then U.BuildGuildLifePage(f.pages[10]) end
   if U.BuildOfficerTab then U.BuildOfficerTab(f.pages[5]) end
   if ns.OrdersUI then ns.OrdersUI.BuildPage(f.pages[6]) end
   if ns.BankUI then ns.BankUI.BuildPage(f.pages[7]) end
@@ -725,12 +726,12 @@ local function RefreshMembers()
 end
 
 -- Tabs left to right: Find a crafter, Orders, Guild bank, Members, Party up, My character, Raid, Rules, Officers (officers only).
-local TAB_ORDER = { 1, 6, 7, 2, 9, 3, 4, 8, 5 }
+local TAB_ORDER = { 1, 6, 7, 2, 9, 10, 3, 4, 8, 5 }
 LayoutTabs = function()
   local x = 18
   for _, i in ipairs(TAB_ORDER) do
     local t = win.tabs[i]
-    if t:IsShown() then t:ClearAllPoints(); t:SetPoint("TOPLEFT", x, -70); x = x + 96 end
+    if t:IsShown() then t:ClearAllPoints(); t:SetPoint("TOPLEFT", x, -70); x = x + 92 end
   end
 end
 
@@ -832,6 +833,8 @@ function U.Refresh()
     RefreshResults()
   elseif currentTab == 6 then
     if ns.OrdersUI then ns.OrdersUI.Refresh() end
+  elseif currentTab == 10 then
+    if U.RefreshGuildLife then U.RefreshGuildLife() end
   elseif currentTab == 9 then
     if U.RefreshParty then U.RefreshParty() end
   elseif currentTab == 7 then

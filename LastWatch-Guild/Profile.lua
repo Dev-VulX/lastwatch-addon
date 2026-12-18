@@ -69,7 +69,8 @@ function P.UpdateBasics()
     return ok and n or 0
   end
   local okR, _, fr = pcall(UnitResistance, "player", 2)
-  r.ready = { ony = Count(16309) > 0, fr = (okR and tonumber(fr)) or nil }
+  r.ready = { ony = Count(16309) > 0, fr = (okR and tonumber(fr)) or nil,
+    step = ns.Ready and ns.Ready.OnyStep and ns.Ready.OnyStep() or nil }   -- 1.15.0: Onyxia chain step
   local gear, info = {}, {}
   for slot = 1, 19 do
     local link = GetInventoryItemLink("player", slot)

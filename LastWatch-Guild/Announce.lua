@@ -605,7 +605,7 @@ local function FlushCheers()
           if kind == "welcome" and DB().set.welcomeWhisper ~= false then
             ns.After(60, function()
               for _, n in ipairs(online) do
-                local ok = pcall(SendChatMessage, "Welcome to Last Watch! Discord: lastwatch.gg/discord · Website and handbook: lastwatch.gg · Raids and events start 6 PM Eastern.", "WHISPER", nil, n)
+                local ok = ns.Chat("Welcome to Last Watch! Discord: lastwatch.gg/discord · Website and handbook: lastwatch.gg · Raids and events start 6 PM Eastern.", "WHISPER", n)
                 ns.Log("announce", (ok and "whispered welcome kit to " or "couldn't whisper ") .. n)
               end
             end)
