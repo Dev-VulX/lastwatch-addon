@@ -37,6 +37,7 @@ D.serial, D.recent = 0, {}
 
 -- Record an error once, counting repeats.
 function ns.LogError(where, err)
+  do local R = _G.DevVulxErrors; if R and R.Caught then pcall(R.Caught, "LastWatch-Guild", "[" .. tostring(where) .. "] " .. tostring(err)) end end
   if not ns.db then return end
   local text = tostring(err)
   D.serial = D.serial + 1
