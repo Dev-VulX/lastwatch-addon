@@ -992,7 +992,7 @@ local function MakeDebug()
   how:SetJustifyH("LEFT"); how:SetSpacing(3)
   how:SetText("|cffd4af37To send this to Claude:|r type |cffd4af37/reload|r, then attach this file to the chat:\n" ..
     "|cffffffffWorld of Warcraft\\_forever_\\WTF\\Account\\<your account>\\SavedVariables\\LastWatch-Guild.lua|r\n" ..
-    "The whole report is saved in it. Or click Select all, press Ctrl+C, and paste it.")
+    "The whole report is saved in it. Or click in the box, press Ctrl+A, then Ctrl+C, and paste it.")
 
   local panel = CreateFrame("Frame", nil, f, BT)
   panel:SetPoint("TOPLEFT", 18, -140); panel:SetPoint("BOTTOMRIGHT", -18, 60)
@@ -1027,9 +1027,6 @@ local function MakeDebug()
   full:SetPoint("LEFT", clear, "RIGHT", 8, 0)
   full.tip = "Opens the add-on checkup and tries every feature of Last Watch, Tendwell and Stashwise, one at a time."
   f.dvxDebug = full
-  local sel = Button(f, "Select all", 120, function() f.box:SetFocus(); f.box:HighlightText() end)
-  sel:SetPoint("BOTTOMRIGHT", -18, 18)
-  sel.tip = "Selects the whole report. Then press Ctrl+C to copy it."
   return f
 end
 
