@@ -341,13 +341,28 @@ local function Payload()
   return ns.Serialize.Encode({ people = d.people, log = log, donations = don, bankBought = d.bankBought, bt = d.bt })
 end
 
+local lastShare = {}   -- officer -> { payload, at }: what we last sent them
 function O.Share(target)
   if not IsInGuild() or not O.CanSeeNotes() then return end
   local list = target and { target } or OnlineOfficers()
   if #list == 0 then return end
   local payload = Payload()
-  for _, who in ipairs(list) do ns.Comm.Send("V", payload, "WHISPER", who) end
-  ns.Log("officer", "shared officer data with " .. table.concat(list, ", "))
+  local sent, skipped = {}, 0
+  for _, who in ipairs(list) do
+    local last = lastShare[who]
+    if last and last.payload == payload and GetTime() - last.at < 300 then
+      skipped = skipped + 1   -- they already have exactly this, sent in the last 5 minutes
+    else
+      -- A newer copy replaces one still going out, so they never get two in a row.
+      local dropped = ns.Comm.Drop and ns.Comm.Drop(who, "V") or 0
+      if dropped > 0 then ns.Log("officer", "replaced an older copy still going out to " .. who .. " (" .. dropped .. " pieces)") end
+      ns.Comm.Send("V", payload, "WHISPER", who)
+      lastShare[who] = { payload = payload, at = GetTime() }
+      sent[#sent + 1] = who
+    end
+  end
+  if #sent > 0 then ns.Log("officer", "shared officer data with " .. table.concat(sent, ", ")) end
+  if skipped > 0 then ns.Log("officer", "skipped " .. skipped .. " officer(s) who already have this data") end
 end
 
 function O.Changed()

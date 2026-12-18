@@ -18,7 +18,61 @@ local buffers = {}
 local nextId = 0
 local pausedUntil = 0
 
+-- People who just logged off. Pieces for them are dropped instead of sent, so the game never
+-- answers each one with "<name> is not online." in your chat.
+local offline = {}       -- lower-case name -> GetTime() when we learned they'd gone
+local lastWhisper = {}   -- lower-case name -> GetTime() we last sent them a piece
+local OFFLINE_HOLD = 600 -- forget the mark after 10 minutes even if the roster never says they're back
+
 function C.On(kind, fn) handlers[kind] = fn end
+
+local function Key(name) return name and ns.Short(name):lower() or nil end
+
+-- Drop every piece still waiting for this person (all kinds, or just one kind). Returns how many.
+function C.Drop(target, kind)
+  local k = Key(target)
+  if not k then return 0 end
+  local n = 0
+  for i = #queue, 1, -1 do
+    local it = queue[i]
+    if it.channel == "WHISPER" and Key(it.target) == k and (not kind or it.kind == kind) then
+      table.remove(queue, i); n = n + 1
+    end
+  end
+  return n
+end
+
+-- Pieces still waiting for this person (optionally of one kind).
+function C.QueuedFor(target, kind)
+  local k, n = Key(target), 0
+  for _, it in ipairs(queue) do
+    if it.channel == "WHISPER" and Key(it.target) == k and (not kind or it.kind == kind) then n = n + 1 end
+  end
+  return n
+end
+
+function C.IsOffline(target)
+  local k = Key(target)
+  local at = k and offline[k]
+  if not at then return false end
+  if GetTime() - at > OFFLINE_HOLD then offline[k] = nil; return false end
+  return true
+end
+
+local function MarkOffline(name, why)
+  local k = Key(name)
+  if not k then return 0 end
+  local first = not offline[k]
+  offline[k] = GetTime()
+  local n = C.Drop(name)
+  if n > 0 or (first and why ~= "logged off") then ns.Log("comm", ns.Short(name) .. " went offline (" .. why .. "), dropped " .. n .. " pieces still queued for them") end
+  return n
+end
+
+local function MarkOnline(name)
+  local k = Key(name)
+  if k and offline[k] then offline[k] = nil; ns.Log("comm", ns.Short(name) .. " is back online, whispers to them allowed again") end
+end
 
 local function RawSend(text, channel, target)
   if C_ChatInfo and C_ChatInfo.SendAddonMessage then
@@ -37,6 +91,11 @@ end
 -- kind: one letter. payload: a string (already encoded).
 function C.Send(kind, payload, channel, target)
   if channel == "GUILD" and not IsInGuild() then return end
+  if channel == "WHISPER" then
+    if not target or C.IsOffline(target) then return end
+    local r = ns.Announce and ns.Announce.Roster and ns.Announce.Roster()[ns.Short(target)]
+    if r and r.online == false then return end
+  end
   payload = payload or ""
   nextId = (nextId % 999) + 1
   local n = math.max(1, math.ceil(#payload / CHUNK))
@@ -44,7 +103,7 @@ function C.Send(kind, payload, channel, target)
   for i = 1, n do
     local piece = payload:sub((i - 1) * CHUNK + 1, i * CHUNK)
     queue[#queue + 1] = { text = kind .. "~" .. nextId .. "~" .. i .. "~" .. n .. "~" .. piece,
-                          channel = channel, target = target, tries = 0 }
+                          channel = channel, target = target, kind = kind, tries = 0 }
   end
 end
 
@@ -55,6 +114,12 @@ local function Pump()
   if GetTime() < pausedUntil then return end
   if InCombatLockdown and InCombatLockdown() then return end
   local item = table.remove(queue, 1)
+  if item.channel == "WHISPER" then
+    if C.IsOffline(item.target) then C.Drop(item.target); return end
+    local r = ns.Announce and ns.Announce.Roster and ns.Announce.Roster()[ns.Short(item.target)]
+    if r and r.online == false then MarkOffline(item.target, "guild roster"); return end
+    lastWhisper[Key(item.target)] = { t = GetTime(), name = item.target }
+  end
   local ok, result = pcall(RawSend, item.text, item.channel, item.target)
   if ok and Succeeded(result) then return end
   item.tries = item.tries + 1
@@ -101,6 +166,94 @@ local function Sweep()
     if now - (b.time or 0) > STALE then buffers[key] = nil end
   end
 end
+
+---------------------------------------------------------------------------
+-- The game's "not online" answers
+---------------------------------------------------------------------------
+-- Turn a game message like "%s has gone offline." into a Lua pattern that captures the name.
+local function ToPattern(fmt)
+  if type(fmt) ~= "string" or not fmt:find("%%s") then return nil end
+  fmt = fmt:gsub("|Hplayer:%%s|h%[%%s%]|h", "%%s")          -- "|Hplayer:%s|h[%s]|h has gone offline."
+  local p = fmt:gsub("([%^%$%(%)%.%[%]%*%+%-%?])", "%%%1"):gsub("%%%%s", "(.-)")
+  return "^" .. p .. "$"
+end
+
+local NOT_ONLINE = {}     -- the answer to a whisper that couldn't be delivered
+local WENT_OFFLINE = {}   -- "X has gone offline." when a guildie logs off
+local CAME_ONLINE = {}    -- "X has come online."
+local function AddPat(list, p) if p then list[#list + 1] = p end end
+AddPat(NOT_ONLINE, ToPattern(_G.ERR_CHAT_PLAYER_NOT_FOUND_S))
+AddPat(NOT_ONLINE, "^(.-) is not online%.?$")
+AddPat(NOT_ONLINE, "^No player named '?(.-)'? is currently playing%.?$")
+AddPat(WENT_OFFLINE, ToPattern(_G.ERR_FRIEND_OFFLINE_S))
+AddPat(WENT_OFFLINE, "^(.-) has gone offline%.?$")
+AddPat(CAME_ONLINE, ToPattern(_G.ERR_FRIEND_ONLINE_SS))
+AddPat(CAME_ONLINE, "^|Hplayer:[^|]+|h%[(.-)%]|h has come online%.?$")
+AddPat(CAME_ONLINE, "^(.-) has come online%.?$")
+
+local function Match(list, msg)
+  for _, p in ipairs(list) do
+    local name = msg:match(p)
+    if name and name ~= "" then return (name:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("^%[", ""):gsub("%]$", "")) end
+  end
+end
+
+-- If we whispered this person in the last 30 seconds, the "not online" answer is ours:
+-- return the name we sent to. The game may give only the first name ("Eclaire") for
+-- "Eclaire Fizzgigg", or the reverse, so first names count as a match too.
+local function OurWhisper(name)
+  local k = Key(name)
+  if not k then return nil end
+  local w = lastWhisper[k]
+  if w and GetTime() - w.t < 30 then return w.name end
+  local first = k:match("^(%S+)")
+  for who, x in pairs(lastWhisper) do
+    if GetTime() - x.t < 30 and who:match("^(%S+)") == first then return x.name end
+  end
+  return nil
+end
+
+local hidden = 0
+local function Filter(_, _, msg, ...)
+  if type(msg) ~= "string" then return false end
+  local ok, hide = pcall(function()
+    local name = Match(NOT_ONLINE, msg)
+    local ours = name and OurWhisper(name)
+    if ours then
+      MarkOffline(ours, "the game said not online")
+      hidden = hidden + 1
+      return true
+    end
+    return false
+  end)
+  return ok and hide or false
+end
+function C.Hidden() return hidden end
+
+-- Not a filter: just watch for guildies logging off and on, and never hide those lines.
+ns.On("CHAT_MSG_SYSTEM", function(msg)
+  if type(msg) ~= "string" then return end
+  local gone = Match(WENT_OFFLINE, msg)
+  if gone then
+    MarkOffline(gone, "logged off")
+    return
+  end
+  local back = Match(CAME_ONLINE, msg)
+  if back then MarkOnline(back) end
+end)
+
+-- When the roster says someone is online again, let whispers to them through.
+ns.On("GUILD_ROSTER_UPDATE", function()
+  if not next(offline) or not ns.Announce or not ns.Announce.Roster then return end
+  local roster = ns.Announce.Roster()
+  for k, at in pairs(offline) do
+    for name, r in pairs(roster) do
+      if name:lower() == k and r.online and GetTime() - at > 20 then MarkOnline(name) end
+    end
+  end
+end)
+
+if ChatFrame_AddMessageEventFilter then ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", Filter) end
 
 ns.OnReady(function()
   if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then C_ChatInfo.RegisterAddonMessagePrefix(PREFIX)
