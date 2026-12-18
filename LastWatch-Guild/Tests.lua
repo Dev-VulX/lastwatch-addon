@@ -72,6 +72,8 @@ T.LIST = {
     seen = { "^%[prep%] asked the" }, err = { "prep" } },
   { id = "bounty", group = "Guild life", title = "Bounty board", how = "Officers: Guild life > Bounties, type a job, pick loot points if any, Post it. Members click I'll do it. When done, an officer picks the name under Mark done: a thank-you goes in guild chat and the points go on their standing.", changed = "1.16.0",
     seen = { "^%[board%] bounty " }, err = { "board bounty" } },
+  { id = "milestones", group = "Guild life", title = "Guild milestones", how = "Guild life > Milestones shows the guild's running totals: Horde slain, quests, bosses, epics, fish, miles and more. After an officer's upload they show on the website's Hall of Heroes too.", changed = "1.17.0",
+    err = { "milestones" } },
   { id = "runs", group = "Guild life", title = "Dungeon and raid sign-ups", how = "Guild life > Runs: pick a dungeon or raid, a day and time, Post the run. Guildies click Tank, Healer or Damage (click again to drop). Ten minutes before, everyone signed up is reminded; the leader's Invite everyone sends the party invites.", changed = "1.16.0",
     seen = { "^%[board%] run " }, err = { "board run", "run reminders" } },
   { id = "contests", group = "Guild life", title = "Contests", how = "Officers: Guild life > Contests, pick Fishing derby, Scavenger hunt (list the items) or Officer-scored, then Start it. Fish and found items count themselves; the leaderboard updates live. Announce winner posts the result in guild chat.", changed = "1.16.0",
@@ -110,6 +112,8 @@ T.LIST = {
     seen = { "^%[orders%] catch%-up" } },
 
   -- The website
+  { id = "weborders", group = "The website", title = "Crafting orders on the website", how = "Officer: /reload, then upload the add-on file on lastwatch.gg. The Crafters page now lists open crafting orders and how many orders each crafter has finished.", changed = "1.17.0", officer = true,
+    err = { "export" } },
   { id = "autosave", group = "The website", title = "Website copy kept fresh", how = "Just play. Every 5 minutes and when the roster changes, the website copy is saved.", changed = "1.5.2",
     seen = { "^%[upload%] .*saved website copy" }, err = { "upload" } },
   { id = "exportfile", group = "The website", title = "Export to file", how = "Click Export to file. The game reloads and the file is ready.", changed = "1.5.11",
@@ -156,6 +160,8 @@ T.LIST = {
     seen = { "^%[raid%] got standings revision" } },
 
   -- Announcements (officers)
+  { id = "postcode", group = "Announcements", title = "Posting order from the website", how = "Guild Leader: on lastwatch.gg, Officers' Quarters > In game, set the posting order and Save. Click Copy code. In game, Officers tab, paste it in Paste from the website and click Apply.", changed = "1.17.0", officer = true,
+    seen = { "^%[announce%] posting order set from the website" } },
   { id = "notetest", group = "Announcements", title = "Test button", how = "Officers tab: click Test. A note goes to guild chat every 5 seconds until you stop it.", changed = "1.5.9", officer = true,
     seen = { "^%[announce%] TEST posted" } },
   { id = "notes", group = "Announcements", title = "Rotating notes", how = "Leave it running. A note goes to guild chat about once an hour at most.", changed = "1.5.11", officer = true,

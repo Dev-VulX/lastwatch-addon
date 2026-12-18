@@ -691,6 +691,33 @@ ns.Comm.On("X", function(sender, payload)
   end
 end)
 
+-- 1.17.0: the posting order can be set on the website (Officers' Quarters, In game). The website gives a code:
+--   LWORDER Dave=Teren Featherbrow,Regon Chamberlyn;Laura=Eclaire Fizzgigg
+-- Pasting it here replaces the order. Guild leader only. Returns true, people count, or false, reason.
+function A.ApplyCode(text)
+  if (select(3, GetGuildInfo("player")) or 9) ~= 0 then return false, "only the guild leader changes the posting order" end
+  text = tostring(text or ""):gsub("^%s+", ""):gsub("%s+$", "")
+  local body = text:match("^LWORDER%s+(.+)$")
+  if not body then return false, "that isn't a posting order code from the website (it starts with LWORDER)" end
+  local order = {}
+  for part in body:gmatch("[^;]+") do
+    local who, chars = part:match("^%s*([^=]-)%s*=%s*(.-)%s*$")
+    if who and who ~= "" then
+      local list = {}
+      for c in chars:gmatch("[^,]+") do
+        c = c:gsub("^%s+", ""):gsub("%s+$", "")
+        if c ~= "" and #list < 12 then list[#list + 1] = ns.Clean(c):sub(1, 64) end
+      end
+      if #order < 20 then order[#order + 1] = { who = ns.Clean(who):sub(1, 30), chars = list } end
+    end
+  end
+  if #order == 0 then return false, "the code has nobody in it" end
+  DB().order = order
+  A.Changed()
+  ns.Log("announce", "posting order set from the website code, " .. #order .. " people")
+  return true, #order
+end
+
 function A.Changed()
   local a = DB()
   a.rev = (a.rev or 0) + 1

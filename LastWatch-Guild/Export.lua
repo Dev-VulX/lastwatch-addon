@@ -103,6 +103,57 @@ local function Characters(inGuild)
   return list
 end
 
+-- 1.17.0: the guild's running totals, added up from everyone's stats, for the Hall of Heroes.
+local function Milestones(roster, inGuild)
+  local t = { hordeSlain = 0, quests = 0, mobKills = 0, deaths = 0, miles = 0, gold = 0, dungeonBosses = 0,
+              raidBosses = 0, fish = 0, epicsWon = 0, level60 = 0, maxedProfessions = 0, members = #roster, counted = 0 }
+  for _, m in ipairs(roster) do if (m.level or 0) >= 60 then t.level60 = t.level60 + 1 end end
+  for name, r in pairs(ns.db.members) do
+    if inGuild[name] then
+      local s = r.stats
+      if s then
+        t.counted = t.counted + 1
+        t.hordeSlain = t.hordeSlain + math.max(0, (s.hk or 0) - (s.hkStart or s.hk or 0))
+        t.quests = t.quests + math.max(0, (s.quests or 0) - (s.questsStart or s.quests or 0))
+        t.mobKills = t.mobKills + (s.mobKills or 0)
+        t.deaths = t.deaths + (s.deathsTotal or 0)
+        for _, mi in pairs(s.miles or {}) do t.miles = t.miles + (tonumber(mi) or 0) end
+        t.gold = t.gold + (s.gold or 0)
+        t.dungeonBosses = t.dungeonBosses + (s.dungeonBosses or 0)
+        t.raidBosses = t.raidBosses + (s.raidBosses or 0)
+        t.fish = t.fish + (s.fish or 0)
+        t.epicsWon = t.epicsWon + (s.epicWins or 0)
+      end
+      for pname, p in pairs(r.profs or {}) do
+        local cap = (pname == "Lockpicking") and nil or 300
+        if cap and (p.skill or 0) >= cap then t.maxedProfessions = t.maxedProfessions + 1 end
+      end
+    end
+  end
+  t.miles = math.floor(t.miles)
+  t.gold = math.floor(t.gold / 10000)   -- whole gold
+  return t
+end
+E.Milestones = Milestones
+
+-- 1.17.0: crafting orders for the website (no private notes), and each crafter's finished-order count.
+local function Orders(inGuild)
+  local O = ns.Orders
+  local list = J.Array()
+  for _, o in pairs(O.All()) do
+    local s = O.State(o)
+    if s ~= "cancelled" and s ~= "expired" then
+      list[#list + 1] = { id = o.id, by = o.by, recipe = o.recipe, prof = o.prof, want = o.want, qty = o.qty,
+                          item = o.item, crafter = o.crafter, state = s, placed = Date(o.made), changed = Date(o.t),
+                          tip = (o.tip or 0) > 0 and math.floor(o.tip / 10000) or nil }
+    end
+  end
+  table.sort(list, function(a, b) return (a.placed or "") > (b.placed or "") end)
+  local counts = {}
+  for who, n in pairs(O.Counts()) do if inGuild[who] then counts[who] = n end end
+  return { list = list, made = counts }
+end
+
 function E.Build()
   local roster = Roster()
   local inGuild = {}
@@ -131,6 +182,20 @@ function E.Build()
   if ns.GuildBank and ns.GuildBank.MayShare() then
     local ok, gb = pcall(ns.GuildBank.Export)
     if ok then data.guildBank = gb elseif ns.LogError then ns.LogError("gbank", gb) end
+  end
+  -- 1.17.0: guild milestones, crafting orders and the guild chat posting order (officers' files).
+  if ns.IsOfficer() then
+    local ok, m = pcall(Milestones, roster, inGuild)
+    if ok then data.milestones = m elseif ns.LogError then ns.LogError("export", m) end
+    if ns.Orders then
+      local ok2, o = pcall(Orders, inGuild)
+      if ok2 then data.orders = o elseif ns.LogError then ns.LogError("export", o) end
+    end
+    if ns.Announce and ns.Announce.DB then
+      local po = J.Array()
+      for _, p in ipairs(ns.Announce.DB().order or {}) do po[#po + 1] = { who = p.who, chars = J.Array(p.chars or {}) } end
+      data.postOrder = po
+    end
   end
   -- Raid points and past raids (officers' copy), for the website's standings page later.
   if ns.Raid and ns.IsOfficer() then

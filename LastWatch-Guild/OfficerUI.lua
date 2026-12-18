@@ -278,5 +278,28 @@ function U.RefreshOfficer()
   end
   if isLeader then Place(ctl.addPerson, 0, 34); ctl.addPerson:Show() else ctl.addPerson:Hide() end
 
+  -- 1.17.0: paste the code from the website (Officers' Quarters, In game tab) to set the whole order at once.
+  if not ctl.paste then
+    local row = CreateFrame("Frame", nil, content); row:SetSize(W, 28)
+    row.label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    row.label:SetPoint("LEFT", 0, 0); row.label:SetText("Paste from the website:")
+    local b = CreateFrame("EditBox", nil, row, U.BT)
+    b:SetSize(W - 160 - 70, 24); b:SetPoint("LEFT", row.label, "RIGHT", 8, 0)
+    U.Skin(b, { 0, 0, 0, 0.6 }, U.GOLDC, 10)
+    b:SetFontObject(ChatFontNormal); b:SetTextInsets(8, 8, 0, 0); b:SetAutoFocus(false); b:SetMaxLetters(2000)
+    b:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+    local function Apply()
+      local ok, res = A().ApplyCode(b:GetText())
+      if ok then ns.Print("posting order set from the website: " .. res .. " people."); b:SetText(""); b:ClearFocus(); U.RefreshOfficer()
+      else ns.Print(res .. ".") end
+    end
+    b:SetScript("OnEnterPressed", Apply)
+    row.box = b
+    row.apply = U.Button(row, "Apply", 60, Apply); row.apply:SetPoint("LEFT", b, "RIGHT", 6, 0)
+    row.apply.tip = "Replaces the posting order with the one from lastwatch.gg"
+    ctl.paste = row
+  end
+  if isLeader then Place(ctl.paste, 0, 32); ctl.paste:Show() else ctl.paste:Hide() end
+
   content:SetHeight(-y + 20)
 end

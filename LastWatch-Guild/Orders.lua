@@ -299,12 +299,30 @@ end
 ---------------------------------------------------------------------------
 local heard = {}   -- id -> { rev, when } last heard on the guild channel (so we don't repeat what someone just sent)
 
+-- 1.17.0: every order a crafter finishes is counted for good (the order itself goes away after a week),
+-- so the website can show how many orders each crafter has made. Keyed by order id, so nothing counts twice.
+function O.Tally(o)
+  if not (o and o.id and o.crafter) then return end
+  if o.state ~= "made" and o.state ~= "done" then return end
+  ns.db.orderTally = ns.db.orderTally or {}
+  if not ns.db.orderTally[o.id] then ns.db.orderTally[o.id] = o.crafter end
+end
+
+-- { [crafter] = finished orders }
+function O.Counts()
+  local out = {}
+  for _, o in pairs(DB()) do O.Tally(o) end
+  for _, who in pairs(ns.db.orderTally or {}) do out[who] = (out[who] or 0) + 1 end
+  return out
+end
+
 local function Store(o, fromWire)
   local db = DB()
   local old = db[o.id]
   if old and not Newer(o, old) then return false end
   if Gone(o) then return false end
   db[o.id] = o
+  O.Tally(o)
   if fromWire then Tell(o, old) end
   if ns.RefreshWindow then ns.RefreshWindow() end
   if ns.OrdersUI and ns.OrdersUI.Changed then ns.OrdersUI.Changed() end
@@ -327,6 +345,7 @@ local function Change(o, fields, what)
   copy.t = math.max(time(), (o.t or 0))
   copy.last = fields.last or ns.Me()
   DB()[copy.id] = copy
+  O.Tally(copy)
   Send(copy)
   ns.Log("orders", what .. " " .. copy.id)
   if ns.RefreshWindow then ns.RefreshWindow() end
