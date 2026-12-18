@@ -64,7 +64,7 @@ local function Add(e)
   while #list > KEEP do table.remove(list, 1) end
   local what = L.Describe(e)
   if e.kind == "in" then
-    ns.Print(GREEN .. "guild bank:|r " .. e.who .. " put in " .. what .. ".")
+    ns.Print(GREEN .. "guild bank:|r " .. e.who .. " put in " .. what .. (e.by and (" (mailed in by " .. e.by .. ")") or "") .. ".")
   else
     ns.Print(GOLD .. "guild bank:|r " .. what .. " went out to " .. e.who .. ".")
   end
@@ -142,6 +142,33 @@ local function WatchAll(index)
   end
 end
 
+-- Gold or items handed to an officer for the guild and then mailed to the bank: the officer types the giver's
+-- name as the mail's subject, and the giver gets the credit (Dave, Dec 18 2026). Only an exact guild member's
+-- name counts: "Ottovon Kloppenstein", or just "Ottovon" when no one else in the guild has that first name
+-- ("from Ottovon" works too). A subject the game filled in by itself is the item's name, like "Light Leather",
+-- which is never a member's name, so that mail stays credited to whoever sent it.
+local function OnBehalf(subject, sender)
+  if type(subject) ~= "string" or not GetNumGuildMembers or not GetGuildRosterInfo then return nil end
+  local s = subject:gsub("^%s+", ""):gsub("%s+$", ""):gsub("^[Ff][Rr][Oo][Mm]%s+", ""):gsub("[%.!]+$", "")
+  if s == "" or #s > 40 then return nil end
+  s = s:lower()
+  local exact, byFirst, firstCount = nil, nil, 0
+  for i = 1, GetNumGuildMembers() do
+    local n = GetGuildRosterInfo(i)
+    if n then
+      n = ns.Short(n)
+      local low = n:lower()
+      if low == s then exact = n end
+      local first = low:match("^(%S+)")
+      if first == s then firstCount = firstCount + 1; byFirst = n end
+    end
+  end
+  local who = exact or (firstCount == 1 and byFirst) or nil
+  if who and who ~= sender then return who end
+  return nil
+end
+L.OnBehalf = OnBehalf
+
 -- Group what came from one sender into one ledger line.
 local function Confirm()
   if #pending == 0 then return end
@@ -151,11 +178,14 @@ local function Confirm()
     if p.item then gone = InboxCount(p.item.id) <= p.before - p.item.n
     else gone = InboxMoney() <= p.before - p.money end
     if gone then
-      local key = p.sender .. "|" .. (p.kind or "") .. "|" .. tostring(p.returned)
+      local giver = (p.kind ~= "auction" and not p.returned) and OnBehalf(p.subject, p.sender) or nil
+      local key = (giver or p.sender) .. "|" .. (p.kind or "") .. "|" .. tostring(p.returned)
       local e = bySender[key]
       if not e then
-        e = { kind = "in", via = p.kind == "auction" and "auction" or (p.returned and "returned" or "mail"), who = p.sender,
+        e = { kind = "in", via = p.kind == "auction" and "auction" or (p.returned and "returned" or "mail"), who = giver or p.sender,
+              by = giver and p.sender or nil,   -- who mailed it in for them
               note = p.subject and ns.Clean(p.subject:sub(1, 80)) or nil, items = {}, money = 0 }
+        if giver then ns.Log("ledger", "crediting " .. giver .. " (mailed in by " .. p.sender .. ", subject names them)") end
         bySender[key] = e
       end
       if p.item then

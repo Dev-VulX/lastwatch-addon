@@ -113,6 +113,8 @@ T.LIST = {
     seen = { "^%[orders%] catch%-up" } },
 
   -- The website
+  { id = "bankonbehalf", group = "The website", title = "Gold handed in for someone else", how = "Someone trades you gold for the guild. Mail it to the guild bank character with their name as the subject (like Ottovon, or Ottovon Kloppenstein). On the bank character, take it from the mailbox: chat says who gets the credit, and the website credits them, not you.", changed = "1.17.3",
+    seen = { "^%[ledger%] crediting " } },
   { id = "weborders", group = "The website", title = "Crafting orders on the website", how = "Officer: /reload, then upload the add-on file on lastwatch.gg. The Crafters page now lists open crafting orders and how many orders each crafter has finished.", changed = "1.17.0", officer = true,
     err = { "export" } },
   { id = "autosave", group = "The website", title = "Website copy kept fresh", how = "Just play. Every 5 minutes and when the roster changes, the website copy is saved.", changed = "1.5.2",

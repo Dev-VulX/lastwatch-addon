@@ -56,7 +56,7 @@ function GB.Export()
     for _, e in ipairs(ns.Ledger.Recent(300)) do
       local its = J.Array()
       for _, it in ipairs(e.items or {}) do its[#its + 1] = { id = it.id, n = it.n, name = it.name } end
-      ledger[#ledger + 1] = { id = e.id, date = Date(e.t), kind = e.kind, via = e.via, who = e.who, items = its, money = e.money or 0, note = e.note }
+      ledger[#ledger + 1] = { id = e.id, date = Date(e.t), kind = e.kind, via = e.via, who = e.who, by = e.by, items = its, money = e.money or 0, note = e.note }
     end
   end
   return { name = ns.Clean(b.name), class = b.class, level = b.level, gold = b.gold or 0, items = items, ledger = ledger,
