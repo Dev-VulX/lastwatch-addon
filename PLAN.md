@@ -322,3 +322,13 @@ the add-ons fill each other in. Each list says which fields it has and who may c
   officers check the whole raid by add-on whisper. *(built)*
 - Also fixed: every chat line now uses C_ChatInfo.SendChatMessage (Forever has no plain SendChatMessage),
   which also fixes Party up's Ask, raid bid calls, the welcome whisper and the old-version nudge.
+
+### 1.16.0 (Dec 17): the rest of the shared boards
+- **Bounties:** officers post a job (reward text, optional loot points); members click I'll do it; an officer
+  picks who did it under Mark done: thank-you in guild chat, points on their standing. *(built)*
+- **Runs (dungeon and raid sign-ups, group builder):** anyone posts a run (dungeon list with level ranges,
+  Forever raids, size, day and time, note). Tank / Healer / Damage buttons; spots fill leader first, then first
+  come first served; extras are backups. Reminder 10 minutes before; the leader's Invite everyone sends the
+  party invites (raid when more than five). *(built)*
+- **Contests:** fishing derby (fish counted from fishing loot), scavenger hunt (items checked in bags),
+  officer-scored (+1/-1). Live leaderboard; Announce winner posts it in guild chat. *(built)*

@@ -153,6 +153,30 @@ end
 
 function Bd.Remove(kind, id) return Bd.Write(kind, id, { gone = true }) end
 
+-- True when `new` and `old` are the same except for one key of one map field (like signups[name]).
+-- Used so a member can sign up or post their own score without being able to change anything else.
+local function Same(a, b)
+  if type(a) ~= type(b) then return false end
+  if type(a) ~= "table" then return a == b end
+  for k, v in pairs(a) do if not Same(v, b[k]) then return false end end
+  for k in pairs(b) do if a[k] == nil then return false end end
+  return true
+end
+function Bd.SameExcept(new, old, field, key)
+  if not old then return false end
+  local skip = { rev = true, t = true, last = true }
+  for k, v in pairs(new) do
+    if not skip[k] and k ~= field and not Same(v, old[k]) then return false end
+  end
+  for k in pairs(old) do
+    if not skip[k] and k ~= field and new[k] == nil then return false end
+  end
+  local nm, om = new[field] or {}, old[field] or {}
+  for k, v in pairs(nm) do if k ~= key and not Same(v, om[k]) then return false end end
+  for k in pairs(om) do if k ~= key and nm[k] == nil then return false end end
+  return true
+end
+
 -- A new id that starts with my name, so nobody can post in someone else's name.
 function Bd.NewId()
   return ns.Me() .. "#" .. time() .. "#" .. math.random(100, 999)
