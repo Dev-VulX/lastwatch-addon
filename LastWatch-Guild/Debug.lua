@@ -28,6 +28,7 @@ function ns.Log(cat, ...)
   local line = Stamp() .. " [" .. tostring(cat) .. "] " .. table.concat(parts, " ")
   local log = Store().log
   log[#log + 1] = line
+  do local R = _G.DevVulxErrors; if R and R.Note then pcall(R.Note, "LastWatch-Guild", line) end end
   if #log > MAX_LOG then table.remove(log, 1) end
   if ns.db.settings and ns.db.settings.debug then DEFAULT_CHAT_FRAME:AddMessage("|cff888888LW " .. line .. "|r") end
 end
