@@ -806,6 +806,78 @@ local function ChannelId(c)
   return nil
 end
 
+-- The next midnight, your own clock.
+function A.Midnight()
+  local t = date("*t")
+  t.hour, t.min, t.sec = 0, 0, 0
+  t.day = t.day + 1
+  return time(t)
+end
+local LONG_BREAK = 6 * 3600   -- logged off this long counts as a new day
+-- 1.17.7: at login, a "Done for today" from before midnight, or from before a long break, is over.
+function A.FreshDay()
+  local m = Mem()
+  local away = m.lastSeen and (time() - m.lastSeen) or 0
+  local quiet = (m.zoneQuietUntil or 0) > time() or (m.lastAd or 0) > time()
+  -- clicked on an earlier day (or by an older version, which kept no day): it's over too
+  local today = date("%Y-%m-%d")
+  if quiet and m.quietDay ~= today then away = LONG_BREAK end
+  if quiet and away >= LONG_BREAK then
+    m.zoneQuietUntil = nil
+    if (m.lastAd or 0) > time() then m.lastAd = 0 end
+    m.quietDay, m.askedStillDone = nil, nil
+    ns.Log("announce", "new day: Done for today is over, ads are back on")
+  end
+  m.lastSeen = time()
+end
+
+-- Is Done for today on right now?
+function A.QuietToday()
+  local m = Mem()
+  return (m.zoneQuietUntil or 0) > time() or (m.lastAd or 0) > time()
+end
+
+-- 1.17.7: you clicked Done for today, then advertised anyway. Asked once per Done for today, never otherwise.
+function A.AskStillDone()
+  if not A.QuietToday() or Mem().askedStillDone then return end
+  Mem().askedStillDone = true
+  local U = ns.UI
+  if not (U and U.Button and U.Skin) then return end
+  local f = A.stillDone
+  if not f then
+    f = CreateFrame("Frame", "LastWatchStillDone", UIParent, U.BT)
+    f:SetSize(400, 140); f:SetPoint("TOP", 0, -120); f:SetFrameStrata("DIALOG")
+    U.Skin(f, U.NAVY, U.GOLDC, 14)
+    f:SetMovable(true); f:EnableMouse(true); f:RegisterForDrag("LeftButton")
+    f:SetScript("OnDragStart", f.StartMoving); f:SetScript("OnDragStop", f.StopMovingOrSizing)
+    f.head = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    f.head:SetPoint("TOP", 0, -14)
+    f.head:SetTextColor(U.GOLDC[1], U.GOLDC[2], U.GOLDC[3])
+    f.head:SetText("Still done for today?")
+    f.msg = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    f.msg:SetPoint("TOP", 0, -42); f.msg:SetWidth(364); f.msg:SetJustifyH("CENTER")
+    f.msg:SetText("You clicked Done for today earlier, then advertised again.\nTurn the ad reminders back on?")
+    f.on = U.Button(f, "Turn ads back on", 150, function()
+      f:Hide()
+      local m = Mem()
+      m.zoneQuietUntil, m.quietDay = nil, nil
+      if (m.lastAd or 0) > time() then m.lastAd = time() end
+      ns.Log("announce", "ads back on (after Done for today)")
+      ns.Print("ad reminders are back on.")
+    end)
+    f.on:SetPoint("BOTTOMRIGHT", f, "BOTTOM", -4, 16)
+    f.on.tip = "The ad boxes come back as usual, starting with the next zone or the next timer."
+    f.done = U.Button(f, "Still done", 150, function()
+      f:Hide()
+      ns.Log("announce", "still done for today")
+    end)
+    f.done:SetPoint("BOTTOMLEFT", f, "BOTTOM", 4, 16)
+    f.done.tip = "Keeps the ad reminders off until midnight. You won't be asked again today."
+    A.stillDone = f
+  end
+  U.ShowPrompt(f)
+end
+
 local function NextAd()
   local list = {}
   for _, msg in ipairs(DB().messages) do if msg.on and msg.kind == "ad" and msg.text and msg.text ~= "" then list[#list + 1] = msg end end
@@ -993,6 +1065,8 @@ function A.AskAd(step)
           A.ExpectAd(rr.text, cc.label .. (cc.key == "General" and (" (" .. zone .. ")") or ""), Count, function()
             A.OfferAgain(rr.text, step, zone)
           end)
+          -- 1.17.7: advertising again after Done for today: ask once whether you're still done
+          if A.QuietToday() and not Mem().askedStillDone then ns.After(1, A.AskStillDone) end
         end
       end
       f:Hide()
@@ -1021,12 +1095,18 @@ function A.AskAd(step)
         return
       end
       if rr and rr.flight then Mem().adRound = nil end
-      Mem().zoneQuietUntil = time() + 20 * 3600
-      EndRound("done for today"); Mem().lastAd = time() + 20 * 3600
-      ns.Print("no more ad reminders today.")
+      -- 1.17.7: "today" ends at midnight (it used to last 20 hours, so a late-night click kept ads off
+      -- until the next evening). Logging off for 6 hours or more also starts a fresh day.
+      local untilAt = A.Midnight()
+      Mem().zoneQuietUntil = untilAt
+      Mem().quietDay = date("%Y-%m-%d")
+      Mem().askedStillDone = nil
+      EndRound("done for today"); Mem().lastAd = untilAt
+      ns.Log("announce", "done for today: ads off until midnight")
+      ns.Print("no more ad reminders today. They start again at midnight, or when you come back after a long break.")
     end)
     f.today:SetPoint("LEFT", f.skip, "RIGHT", 6, 0)
-    f.today.tip = "No more ad reminders for the rest of the day."
+    f.today.tip = "No more ad reminders until midnight (or until you come back after 6 hours or more away)."
     A.adAsk = f
   end
   f.step = step
@@ -1049,14 +1129,14 @@ function A.AskAd(step)
     f.msg:SetText("|cffd4af37\"|r" .. r.text .. "|cffd4af37\"|r" ..
       "\n\n|cffaaaaaaGoes to this zone's General chat. Not asked again here for 30 minutes.|r")
     f.today.label:SetText(r.taxi and "Not this flight" or "Done for today")
-    f.today.tip = r.taxi and "No more ad boxes until you land." or "No more zone ad boxes for the rest of the day."
+    f.today.tip = r.taxi and "No more ad boxes until you land." or "No more zone ad boxes until midnight (or until you come back after 6 hours or more away)."
     f.post.tip = "Posts the ad in this zone's General chat. Every officer's add-on then skips this zone for 30 minutes."
     f.skip.tip = "Skips this zone for 30 minutes. The next zone you go into asks again."
     U.ShowPrompt(f)
     return
   end
   f.today.label:SetText("Done for today")
-  f.today.tip = "No more ad reminders for the rest of the day."
+  f.today.tip = "No more ad reminders until midnight (or until you come back after 6 hours or more away)."
   f.post.tip = "Posts the ad in this one channel. The next channel comes up in 5 minutes."
   f.skip.tip = "Skips this channel. The next one still comes up in 5 minutes."
   local left = 0
@@ -1172,6 +1252,7 @@ local function Tick()
 end
 
 ns.On("GUILD_ROSTER_UPDATE", function() ns.Debounce("announce roster", 1, ReadRoster) end)
+ns.On("PLAYER_LOGOUT", function() Mem().lastSeen = time() end)
 
 -- After Post it: watch chat for our own ad. If it doesn't show up, say so instead of failing quietly.
 -- The match is loose (case, spaces, punctuation and color codes ignored), and if the game hides chat
@@ -1281,6 +1362,9 @@ end)
 
 ns.OnReady(function()
   DB(); Mem()
+  ns.Safe("fresh day", A.FreshDay)
+  -- remember when you were last on, for the long-break check above
+  C_Timer.NewTicker(60, ns.Guard("last seen", function() Mem().lastSeen = time() end))
   readyAt = GetTime() + 90
   C_Timer.NewTicker(60, ns.Guard("roster refresh", function() ns.RequestRoster() end))
   C_Timer.NewTicker(60, ns.Guard("presence", function() if ns.IsOfficer() and IsInGuild() then ns.Comm.Send("P", "", "GUILD") end end))
