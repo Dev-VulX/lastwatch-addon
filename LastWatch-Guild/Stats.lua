@@ -260,7 +260,7 @@ local function DuelPattern(fmt)
 end
 local DUELS = { DuelPattern(DUEL_WINNER_KNOCKOUT) or false, DuelPattern(DUEL_WINNER_RETREAT) or false }
 ns.On("CHAT_MSG_SYSTEM", function(msg)
-  if type(msg) ~= "string" then return end
+  if type(msg) ~= "string" or (issecretvalue and issecretvalue(msg)) then return end -- 1.17.6: secret lines in 1.60.1
   for _, dp in ipairs(DUELS) do
     if dp then
       local a, b = msg:match(dp.pat)

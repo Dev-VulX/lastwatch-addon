@@ -215,7 +215,7 @@ end
 
 local hidden = 0
 local function Filter(_, _, msg, ...)
-  if type(msg) ~= "string" then return false end
+  if type(msg) ~= "string" or (issecretvalue and issecretvalue(msg)) then return false end
   local ok, hide = pcall(function()
     local name = Match(NOT_ONLINE, msg)
     local ours = name and OurWhisper(name)
@@ -232,7 +232,7 @@ function C.Hidden() return hidden end
 
 -- Not a filter: just watch for guildies logging off and on, and never hide those lines.
 ns.On("CHAT_MSG_SYSTEM", function(msg)
-  if type(msg) ~= "string" then return end
+  if type(msg) ~= "string" or (issecretvalue and issecretvalue(msg)) then return end -- 1.17.6: secret lines in 1.60.1
   local gone = Match(WENT_OFFLINE, msg)
   if gone then
     MarkOffline(gone, "logged off")
