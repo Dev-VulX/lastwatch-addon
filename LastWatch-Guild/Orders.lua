@@ -593,6 +593,12 @@ C.On("O", function(sender, payload, channel)
   if not ns.Sync.InGuild(sender) then return end
   local o = Clean(S.Decode(payload))
   if not o then ns.Log("orders", "ignored a bad order from " .. sender); return end
+  -- 1.18.3: the name inside the message has to be the player who sent it. Copies passed along at
+  -- login catch-up are taken only from officers. Stops a tampered add-on changing someone's order.
+  local who = ns.Short(sender)
+  if who ~= o.last and not IsOfficerName(who) then
+    ns.Log("orders", "ignored order " .. o.id .. ": changed by " .. tostring(o.last) .. " but sent by " .. tostring(who)); return
+  end
   if channel == "GUILD" then heard[o.id] = { rev = o.rev, when = GetTime() } end
   -- Placing orders in bulk isn't allowed: at most 10 open orders per person.
   if o.rev == 1 and o.state == "open" and not DB()[o.id] and O.OpenCount(o.by) >= O.MAX_OPEN_PER_PERSON then

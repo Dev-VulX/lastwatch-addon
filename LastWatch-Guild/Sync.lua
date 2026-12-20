@@ -53,6 +53,7 @@ local function CleanRecord(sender, r)
   local out = {
     name = sender,
     class = Str(r.class, 20), className = Str(r.className, 30), race = Str(r.race, 30),
+    sex = (r.sex == 2 or r.sex == 3) and r.sex or nil,
     level = Num(r.level, 1, 100), addon = Str(r.addon, 20), main = Str(r.main, 40),
     mainPicked = (r.mainPicked == true and true) or (r.mainPicked == false and false) or nil,
     t = Num(r.t, 0, 4102444800) or 0,

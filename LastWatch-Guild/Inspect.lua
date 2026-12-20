@@ -118,7 +118,7 @@ local function Save(unit, name)
   local old = ns.db.members[name]
   if old and old.addon then return true end
   ns.db.members[name] = {
-    name = name, class = classFile, className = className, race = (UnitRace(unit)), level = UnitLevel(unit),
+    name = name, class = classFile, className = className, race = (UnitRace(unit)), sex = (UnitSex and UnitSex(unit)), level = UnitLevel(unit),
     gear = gear, gearInfo = info, profs = {}, t = time(), source = "inspect", inspectedBy = ns.Me(),
   }
   I.status[name] = nil

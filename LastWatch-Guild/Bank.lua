@@ -341,6 +341,11 @@ C.On("U", function(sender, payload)
   local ok, t = pcall(S.Decode, payload)
   local r = ok and CleanReq(t)
   if not r then ns.Log("gbank", "ignored a bad request from " .. sender); return end
+  -- 1.18.3: the name inside has to be whoever sent it, unless an officer is passing it along.
+  local who = ns.Short(sender)
+  if who ~= r.last and not IsOfficerName(who) then
+    ns.Log("gbank", "ignored request " .. r.id .. ": changed by " .. tostring(r.last) .. " but sent by " .. tostring(who)); return
+  end
   Store(r, true)
 end)
 

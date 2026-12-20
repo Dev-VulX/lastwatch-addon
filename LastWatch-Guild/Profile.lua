@@ -56,6 +56,9 @@ function P.UpdateBasics()
   local className, classFile = UnitClass("player")
   local raceName = UnitRace("player")
   r.class, r.className, r.race = classFile, className, raceName
+  -- 1.18.3: gender (the game's UnitSex: 2 male, 3 female) for the website's stand-in pictures
+  local sex = UnitSex and UnitSex("player")
+  r.sex = (sex == 2 or sex == 3) and sex or r.sex
   r.level = UnitLevel("player")
   r.addon = ns.VERSION
   r.main = P.MainFor(r.name)
@@ -398,7 +401,7 @@ ns.OnRename(function(old, new)
     -- Both exist: the full-name record holds everything from earlier sessions (recipes, stats).
     -- Fold in what this session gathered under the first name, without losing anything.
     local o, r = m[old], m[new]
-    for _, k in ipairs({ "class", "className", "race", "level", "addon", "main", "gear", "gearInfo", "ready", "t" }) do
+    for _, k in ipairs({ "class", "className", "race", "sex", "level", "addon", "main", "gear", "gearInfo", "ready", "t" }) do
       if o[k] ~= nil then r[k] = o[k] end
     end
     r.profs = r.profs or {}

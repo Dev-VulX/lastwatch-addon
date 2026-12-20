@@ -38,6 +38,9 @@ T.LIST = {
     seen = { "^%[stats%] .* working" }, err = { "stats", "combat log", "potion" } },
   { id = "gamestats", group = "Your character", title = "Game statistics and gold", how = "Open My character and scroll down. A Gold section and a Game statistics list show numbers that match the Statistics tab of your Achievements window.", changed = "1.18.0",
     seen = { "^%[gamestats%] working" }, err = { "gamestats", "game stats", "GetStatistic" } },
+  { id = "gender", group = "Your character", title = "Gender sent to the website", how = "Upload your saved file on lastwatch.gg. Characters with no picture of their own show the stand-in for their race and gender once those pictures are added.", changed = "1.18.3" },
+  { id = "ordersender", group = "Guild life", title = "Orders and bank requests still sync", how = "Place a crafting order or ask the guild bank for something. Another member or officer sees it, and when they change it you see the change.", changed = "1.18.3",
+    err = { "but sent by" } },
   { id = "epics", group = "Your character", title = "Epic loot noticed", how = "Win an epic. The add-on notes it (and cheers, if shout-outs are on).", changed = "1.1.0",
     seen = { "^%[stats%] won an epic" } },
 

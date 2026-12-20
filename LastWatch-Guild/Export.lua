@@ -102,7 +102,7 @@ local function Characters(inGuild)
                               name = gi and gi.n, quality = gi and gi.q, ilvl = gi and gi.l }
         end
       end
-      list[#list + 1] = { name = name, class = r.className, race = r.race, level = r.level, altOf = r.main,
+      list[#list + 1] = { name = name, class = r.className, race = r.race, gender = r.sex, level = r.level, altOf = r.main,
                           gear = gear, addon = r.addon, updated = Date(r.t),
                           source = r.source == "inspect" and "inspect" or nil, inspectedBy = r.inspectedBy,
                           stats = (r.stats and ns.Stats) and J.Array(ns.Stats.Rows(r.stats)) or nil,
