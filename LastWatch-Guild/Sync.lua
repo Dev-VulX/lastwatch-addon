@@ -81,7 +81,15 @@ local function CleanRecord(sender, r)
   if type(r.stats) == "table" then
     local st = {}
     for k, v in pairs(r.stats) do
-      if type(k) == "string" and #k <= 20 then
+      -- 1.18.0: the game's own statistics, { [statistic id] = number }, and which of them are money.
+      if (k == "game" or k == "gameMoney") and type(v) == "table" then
+        local sub, n = {}, 0
+        for id, num in pairs(v) do
+          if n >= 500 then break end
+          if Num(id, 1, 1000000) and type(num) == "number" and num >= 0 and num < 1e12 then sub[math.floor(id)] = num; n = n + 1 end
+        end
+        st[k] = sub
+      elseif type(k) == "string" and #k <= 20 then
         if type(v) == "number" and v >= 0 and v < 1e12 then st[k] = v
         elseif type(v) == "string" and k == "lastEpic" then st[k] = ns.Clean(v:sub(1, 80))
         elseif type(v) == "table" and k == "snaps" then

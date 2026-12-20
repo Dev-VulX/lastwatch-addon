@@ -413,7 +413,8 @@ ns.OnRename(function(old, new)
     if o.stats then
       if not r.stats then r.stats = o.stats else
         local a, b = r.stats, o.stats
-        local LATEST = { played = true, quests = true, hk = true }
+        local LATEST = { played = true, quests = true, hk = true, wallet = true, gameAt = true }
+        if type(b.game) == "table" and (b.gameAt or 0) >= (a.gameAt or 0) then a.game, a.gameMoney = b.game, b.gameMoney end
         local FIRST = { since = true, levelStart = true, hkStart = true, questsStart = true, epicBase = true }
         for k, v in pairs(b) do
           if type(v) == "number" then
@@ -421,6 +422,7 @@ ns.OnRename(function(old, new)
             elseif FIRST[k] then a[k] = a[k] and math.min(a[k], v) or v
             elseif k == "lastEpicAt" or k == "fullEpic" then a[k] = a[k] or v
             else a[k] = (a[k] or 0) + v end
+          elseif k == "game" or k == "gameMoney" then -- handled above
           elseif type(v) == "table" and (k == "mobTypes" or k == "deaths" or k == "miles") then
             a[k] = a[k] or {}
             for kk, vv in pairs(v) do if type(vv) == "number" then a[k][kk] = (a[k][kk] or 0) + vv end end

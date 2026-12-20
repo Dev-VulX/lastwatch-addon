@@ -50,6 +50,10 @@ profiles, stats and crafting list. Downloads come from this repository's release
   - PvP: honorable kills (lifetime, from the game), duels won and lost
   - Also: time played, quests completed, gold looted, potions drunk, fish caught, flight paths taken,
     hearthstone uses, jumps, times resurrected, dungeon clears
+  - **Game statistics (1.18.0, Dave Dec 20):** everything on the game's own Statistics page, read by name
+    (no fixed list of statistic numbers), lifetime: gold acquired and from where, most gold ever owned, gold
+    spent, quests, kills, deaths, professions and more, plus gold carried. Gold goes in the Stats boxes on the
+    website; the full list sits folded under them (All game statistics). Idea from Forever IRS (wowplayer95).
 - **Character sheets on the website (Dec 10):** click a name on the Roster page for a sheet laid out like the
   in-game character panel: gear in its slots (names, quality colors and item levels from the add-on; icons and
   tooltips from Wowhead's WoW Forever database), professions with skill bars, main and alts. Stats join the sheet

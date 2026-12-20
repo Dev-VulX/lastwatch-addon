@@ -323,6 +323,7 @@ function St.Rows(s)
   R("Life", "Times resurrected", s.rezzes)
   R("Life", "Dungeon bosses", s.dungeonBosses)
   R("Life", "Raid bosses", s.raidBosses)
+  if ns.GameStats then for _, g in ipairs(ns.GameStats.GoldRows(s)) do rows[#rows + 1] = g end end
   R("Loot", "Epics won", s.epicWins)
   R("Loot", "Latest epic", s.lastEpic)
   R("Loot", "Fully epicked out", s.fullEpic and date("%b %d, %Y", s.fullEpic) or nil)

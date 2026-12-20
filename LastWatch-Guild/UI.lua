@@ -148,6 +148,16 @@ local function MineText()
       lines[#lines + 1] = "   " .. row.label .. ": |cffffffff" .. row.value .. "|r"
     end
   end
+  local all = ns.GameStats and ns.GameStats.All(r.stats) or {}
+  if #all > 0 then
+    lines[#lines + 1] = " "
+    lines[#lines + 1] = GOLD .. "Game statistics|r" .. GREY .. "   lifetime, from the game's own Statistics page|r"
+    local group
+    for _, st in ipairs(all) do
+      if st.group ~= group then group = st.group; lines[#lines + 1] = GREY .. group .. "|r" end
+      lines[#lines + 1] = "   " .. st.label .. ": |cffffffff" .. st.value .. "|r"
+    end
+  end
   for k, note in pairs(ns.Profile.scanNote or {}) do
     if note.text and not (r.profs or {})[k] then lines[#lines + 1] = "|cffffd100" .. note.text .. "|r" end
   end

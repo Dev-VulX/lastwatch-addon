@@ -36,6 +36,8 @@ T.LIST = {
   { id = "main", group = "Your character", title = "Main and alts", how = "Type /lw main on your main. Your alts show \"alt of\" your main in Members.", changed = "1.0.0" },
   { id = "stats", group = "Your character", title = "Stats counting", how = "Play a while: kill things, travel, die once. My character shows the counts going up.", changed = "1.4.3",
     seen = { "^%[stats%] .* working" }, err = { "stats", "combat log", "potion" } },
+  { id = "gamestats", group = "Your character", title = "Game statistics and gold", how = "Open My character and scroll down. A Gold section and a Game statistics list show numbers that match the Statistics tab of your Achievements window.", changed = "1.18.0",
+    seen = { "^%[gamestats%] working" }, err = { "gamestats", "game stats", "GetStatistic" } },
   { id = "epics", group = "Your character", title = "Epic loot noticed", how = "Win an epic. The add-on notes it (and cheers, if shout-outs are on).", changed = "1.1.0",
     seen = { "^%[stats%] won an epic" } },
 

@@ -78,6 +78,16 @@ local function Crafters(inGuild)
   return list
 end
 
+-- 1.18.0: every statistic the game keeps for the character, grouped the way the game groups them.
+local function GameStats(s)
+  if not (s and ns.GameStats) then return nil end
+  local all = ns.GameStats.All(s)
+  if #all == 0 then return nil end
+  local list = J.Array()
+  for _, st in ipairs(all) do list[#list + 1] = { group = st.group, label = st.label, value = st.value, n = st.n, money = st.money or nil } end
+  return list
+end
+
 local function Characters(inGuild)
   local list = J.Array()
   for name, r in pairs(ns.db.members) do
@@ -96,7 +106,8 @@ local function Characters(inGuild)
                           gear = gear, addon = r.addon, updated = Date(r.t),
                           source = r.source == "inspect" and "inspect" or nil, inspectedBy = r.inspectedBy,
                           stats = (r.stats and ns.Stats) and J.Array(ns.Stats.Rows(r.stats)) or nil,
-                          statsSince = r.stats and Date(r.stats.since) or nil }
+                          statsSince = r.stats and Date(r.stats.since) or nil,
+                          gameStats = GameStats(r.stats), gameStatsAt = r.stats and Date(r.stats.gameAt) or nil }
     end
   end
   table.sort(list, function(a, b) return a.name < b.name end)

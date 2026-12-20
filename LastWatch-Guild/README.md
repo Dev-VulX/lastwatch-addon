@@ -31,6 +31,11 @@ Click the shield by your minimap (or the game's add-on button) to open the Last 
 - **Advertise now always works:** a deliberate click isn't blocked by the 30-minute rule; the box tells you when the ad last went out there.
 - **One question box at a time:** the message of the day, recruiting ads, invites, donations and the officers' summary
   never pile on top of each other. The next one shows after you answer the first.
+- **Gold and game statistics (1.18.0):** My character shows a **Gold** section (gold carried, total gold acquired,
+  most gold ever owned, gold from quests, looting, auctions and the rest the game keeps) and, further down, every
+  number on the game's own Statistics page (Achievements window), grouped the way the game groups them. Each
+  member's add-on reads only its own character, and the numbers go to officers and onto each member's character
+  sheet on lastwatch.gg (Stats, then **All game statistics**). Inspired by the Forever IRS add-on by wowplayer95.
 - **Members:** everyone in the guild, with **Compare with me** to see your stats side by side at the same hours played. Click a name to see their level, rank, main or alts, professions and gear
   (hover an item for its tooltip). Members without the add-on show their roster info.
 - **Officers** (officers only): guild announcements: rotating notes, message of the day, calendar reminders,

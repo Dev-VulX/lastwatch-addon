@@ -82,6 +82,17 @@ local function Steps()
     table.sort(src)
     return #rows .. " stat rows; " .. table.concat(src, "; ")
   end)
+  Add("Game statistics (Statistics page)", function()
+    local G = ns.GameStats
+    local ok = G.Read()
+    local r = ns.Profile.Mine()
+    local n, money = 0, 0
+    for id in pairs((r.stats and r.stats.game) or {}) do n = n + 1; if r.stats.gameMoney and r.stats.gameMoney[id] then money = money + 1 end end
+    if not ok then return false, G.status end
+    if n == 0 then return false, "the game listed its statistics but none had a number: " .. G.status end
+    local sample = G.All(r.stats)[1]
+    return n .. " statistics read, " .. money .. " of them gold" .. (sample and (" (first: " .. sample.label .. " = " .. sample.value .. ")") or "")
+  end)
   Add("Item details from the game", function()
     local name = ns.ItemInfo(6948)
     if not name then return false, "no name for the Hearthstone yet (the game may still be loading item data)" end
