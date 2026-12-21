@@ -93,6 +93,15 @@ local function Steps()
     local sample = G.All(r.stats)[1]
     return n .. " statistics read, " .. money .. " of them gold" .. (sample and (" (first: " .. sample.label .. " = " .. sample.value .. ")") or "")
   end)
+  Add("Character sheet (Strength, armor, crit...)", function()
+    local v, miss = ns.Sheet.ReadNow()
+    local n = 0
+    for _ in pairs(v) do n = n + 1 end
+    ns.Sheet.Read("checkup")
+    if n == 0 then return false, "the game gave no character sheet numbers" end
+    return n .. " numbers (Strength " .. tostring(v.str) .. ", Stamina " .. tostring(v.sta) .. ", armor " .. tostring(v.armor) .. ", health " .. tostring(v.hp) .. ")" ..
+      (#miss > 0 and ("; couldn't read: " .. table.concat(miss, ", ")) or "") .. "; " .. ns.Sheet.status
+  end)
   Add("Item details from the game", function()
     local name = ns.ItemInfo(6948)
     if not name then return false, "no name for the Hearthstone yet (the game may still be loading item data)" end

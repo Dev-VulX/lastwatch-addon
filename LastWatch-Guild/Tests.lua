@@ -38,6 +38,8 @@ T.LIST = {
     seen = { "^%[stats%] .* working" }, err = { "stats", "combat log", "potion" } },
   { id = "gamestats", group = "Your character", title = "Game statistics and gold", how = "Open My character and scroll down. A Gold section and a Game statistics list show numbers that match the Statistics tab of your Achievements window.", changed = "1.18.0",
     seen = { "^%[gamestats%] working" }, err = { "gamestats", "game stats", "GetStatistic" } },
+  { id = "sheet", group = "Your character", title = "Character sheet numbers", how = "Open My character. A Character sheet section shows Strength, Agility, Stamina, Intellect, Spirit, armor, health, mana, attack power, crit, defense and resistances that match the game's own character panel (C). Swap a piece of gear: they update within a few seconds. After your next upload they show on your character sheet on lastwatch.gg.", changed = "1.20.0",
+    seen = { "^%[sheet%] read %d+ numbers" }, err = { "sheet", "character sheet" } },
   { id = "look", group = "Getting started", title = "New look on every window", how = "Open the Last Watch window, the debug window and a pop-up. They're deep blue-purple with a thin pale edge and a gold title, flat buttons, square check boxes and a plain X to close. Everything still clicks and types the same.", changed = "1.19.0",
     seen = { "^%[skin%] styled" }, err = { "skin" } },
   { id = "gender", group = "Your character", title = "Gender sent to the website", how = "Upload your saved file on lastwatch.gg. Characters with no picture of their own show the stand-in for their race and gender once those pictures are added.", changed = "1.18.3" },

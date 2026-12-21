@@ -2,7 +2,7 @@
 ## Title: |cffd4af37Last Watch|r
 ## Notes: The Last Watch guild add-on: profiles, crafters and the website export.
 ## Author: Last Watch
-## Version: 1.19.1
+## Version: 1.20.0
 ## SavedVariables: LastWatchGuildDB, LastWatchDB, LastWatchGuildErrors
 ## OptionalDeps: Stashwise
 ## IconTexture: Interface\Icons\INV_Shield_06
@@ -21,6 +21,7 @@ Sync.lua
 Inspect.lua
 Stats.lua
 GameStats.lua
+Sheet.lua
 Announce.lua
 Json.lua
 Export.lua

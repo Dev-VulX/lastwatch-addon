@@ -36,6 +36,12 @@ Click the shield by your minimap (or the game's add-on button) to open the Last 
   number on the game's own Statistics page (Achievements window), grouped the way the game groups them. Each
   member's add-on reads only its own character, and the numbers go to officers and onto each member's character
   sheet on lastwatch.gg (Stats, then **All game statistics**). Inspired by the Forever IRS add-on by wowplayer95.
+- **Character sheet (1.20.0):** My character shows the numbers from the game's own character panel: Strength,
+  Agility, Stamina, Intellect, Spirit, armor, health, mana and mana regen, melee damage, speed, attack power, hit
+  and crit, ranged attack power and crit, spell damage, healing, hit and crit, defense, dodge, parry, block and
+  resistances. They're read at login, whenever your gear, level or talents change, and every 5 minutes. Buffs
+  change the numbers, so the add-on keeps your least-buffed reading until your gear changes. Druid forms and
+  combat are skipped. They go to officers and onto your character sheet on lastwatch.gg with the next upload.
 - **Members:** everyone in the guild, with **Compare with me** to see your stats side by side at the same hours played. Click a name to see their level, rank, main or alts, professions and gear
   (hover an item for its tooltip). Members without the add-on show their roster info.
 - **Officers** (officers only): guild announcements: rotating notes, message of the day, calendar reminders,

@@ -118,6 +118,19 @@ end)
 ---------------------------------------------------------------------------
 -- Your character summary
 ---------------------------------------------------------------------------
+-- 1.20.0: the character sheet numbers, grouped like the game's character panel.
+local function SheetLines(lines, r)
+  local rows = ns.Sheet and ns.Sheet.Rows(r.sheet) or {}
+  if #rows == 0 then return end
+  lines[#lines + 1] = " "
+  lines[#lines + 1] = GOLD .. "Character sheet|r" .. GREY .. "   read " .. date("%b %d %H:%M", r.sheet.at or time()) .. "|r"
+  local group
+  for _, row in ipairs(rows) do
+    if row.group ~= group then group = row.group; lines[#lines + 1] = GREY .. group .. "|r" end
+    lines[#lines + 1] = "   " .. row.label .. ": |cffffffff" .. row.value .. "|r"
+  end
+end
+
 local function MineText()
   local r = ns.Profile.Mine()
   local lines = { GOLD .. r.name .. "|r, level " .. (r.level or "?") .. " " .. (r.race or "") .. " " .. (r.className or "") }
@@ -138,6 +151,7 @@ local function MineText()
     if note and note.text then lines[#lines + 1] = "    |cffffd100" .. note.text .. "|r" end
   end
   if unopened then lines[#lines + 1] = GREY .. "Open each profession window once so the guild can see your recipes.|r" end
+  SheetLines(lines, r)
   local rows = ns.Stats and ns.Stats.Rows(r.stats) or {}
   if #rows > 0 then
     lines[#lines + 1] = " "
@@ -391,6 +405,7 @@ local function MemberText(m)
     lines[#lines + 1] = pname .. "  " .. (p.skill or "?") .. (p.max and ("/" .. p.max) or "") ..
       (n > 0 and (GREY .. "   " .. n .. (n == 1 and " recipe" or " recipes") .. "|r") or "")
   end
+  SheetLines(lines, r)
   local srows = ns.Stats and ns.Stats.Rows(r.stats) or {}
   if #srows > 0 then
     lines[#lines + 1] = " "

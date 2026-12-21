@@ -54,6 +54,10 @@ profiles, stats and crafting list. Downloads come from this repository's release
     (no fixed list of statistic numbers), lifetime: gold acquired and from where, most gold ever owned, gold
     spent, quests, kills, deaths, professions and more, plus gold carried. Gold goes in the Stats boxes on the
     website; the full list sits folded under them (All game statistics). Idea from Forever IRS (wowplayer95).
+- **Character sheet numbers (1.20.0, Dave Dec 21):** Strength, Agility, Stamina, Intellect, Spirit, armor, health,
+  mana, regen, melee, ranged, spell, defense and resistances, read from the game for your own character (inspecting
+  can't see them). Least-buffed reading kept until gear, level or talents change; skipped in druid forms and combat.
+  Exported as `sheet: [ { group, label, value, key, n } ]` plus `sheetAt`, shown on the website's character sheet.
 - **Character sheets on the website (Dec 10):** click a name on the Roster page for a sheet laid out like the
   in-game character panel: gear in its slots (names, quality colors and item levels from the add-on; icons and
   tooltips from Wowhead's WoW Forever database), professions with skill bars, main and alts. Stats join the sheet

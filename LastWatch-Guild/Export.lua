@@ -88,6 +88,16 @@ local function GameStats(s)
   return list
 end
 
+-- 1.20.0: the character panel's numbers, in the panel's order: [ { group, label, value, key, n } ].
+local function Sheet(sh)
+  if not (sh and ns.Sheet) then return nil end
+  local rows = ns.Sheet.Rows(sh)
+  if #rows == 0 then return nil end
+  local list = J.Array()
+  for _, row in ipairs(rows) do list[#list + 1] = { group = row.group, label = row.label, value = row.value, key = row.key, n = row.n } end
+  return list
+end
+
 local function Characters(inGuild)
   local list = J.Array()
   for name, r in pairs(ns.db.members) do
@@ -107,7 +117,8 @@ local function Characters(inGuild)
                           source = r.source == "inspect" and "inspect" or nil, inspectedBy = r.inspectedBy,
                           stats = (r.stats and ns.Stats) and J.Array(ns.Stats.Rows(r.stats)) or nil,
                           statsSince = r.stats and Date(r.stats.since) or nil,
-                          gameStats = GameStats(r.stats), gameStatsAt = r.stats and Date(r.stats.gameAt) or nil }
+                          gameStats = GameStats(r.stats), gameStatsAt = r.stats and Date(r.stats.gameAt) or nil,
+                          sheet = Sheet(r.sheet), sheetAt = type(r.sheet) == "table" and Date(r.sheet.at) or nil }
     end
   end
   table.sort(list, function(a, b) return a.name < b.name end)

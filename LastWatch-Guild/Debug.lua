@@ -100,6 +100,11 @@ local FUNCTIONS = {
   "UnitPosition", "C_Map.GetBestMapForUnit", "C_Map.GetPlayerMapPosition", "IsFlying", "UnitOnTaxi", "IsMounted", "IsSwimming",
   "GetNumGroupMembers", "IsInRaid", "GetRaidRosterInfo", "C_PartyInfo.GetLootMethod", "GetLootMethod", "GetMasterLootCandidate",
   "C_LootHistory.GetItem", "GetLootSlotLink", "C_TooltipInfo.GetHyperlink", "GetTargetTradeMoney", "GetTradeTargetItemInfo", "GetTradeTargetItemLink", "C_GuildInfo.Promote", "GuildPromote", "GuildControlGetNumRanks", "GetGuildRosterMOTD", "C_Item.GetItemCount", "UnitResistance", "C_Item.GetItemInfoInstant", "SendChatMessage", "C_ChatInfo.SendChatMessage", "IsInInstance", "GetInstanceInfo", "C_EncounterJournal.GetEncounterInfo",
+  -- Character sheet (1.20.0)
+  "UnitStat", "UnitArmor", "UnitHealthMax", "UnitPowerMax", "UnitPowerType", "GetManaRegen", "UnitDamage", "UnitAttackSpeed",
+  "UnitAttackPower", "UnitRangedAttackPower", "GetHitModifier", "GetCritChance", "GetRangedCritChance", "GetSpellBonusDamage",
+  "GetSpellBonusHealing", "GetSpellHitModifier", "GetSpellCritChance", "UnitDefense", "GetDodgeChance", "GetParryChance",
+  "GetBlockChance", "GetShapeshiftForm", "UnitCharacterPoints", "C_UnitAuras.GetAuraDataByIndex", "UnitBuff",
   "GetMoney", "GetPVPLifetimeStats", "GetQuestsCompleted", "C_QuestLog.GetAllCompletedQuestIDs", "RequestTimePlayed",
   "CopyToClipboard", "C_AddOns.GetAddOnMetadata", "UnitGUID", "UnitIsInMyGuild", "CheckInteractDistance",
   -- Crafting orders (1.6.0)
@@ -115,7 +120,7 @@ local EVENTS = {
   "QUEST_TURNED_IN", "TAXIMAP_OPENED", "PLAYER_CONTROL_LOST", "PLAYER_CONTROL_GAINED", "DUEL_FINISHED",
   "ENCOUNTER_START", "ENCOUNTER_END", "BOSS_KILL", "LOOT_OPENED", "TRADE_SHOW", "TRADE_ACCEPT_UPDATE", "UI_INFO_MESSAGE", "START_LOOT_ROLL", "GROUP_ROSTER_UPDATE",
   "GUILD_MOTD", "CALENDAR_UPDATE_EVENT_LIST", "GUILDBANKLOG_UPDATE", "TRADE_ACCEPT_UPDATE", "TRADE_MONEY_CHANGED",
-  "CHAT_MSG_SYSTEM", "TIME_PLAYED_MSG", "UNIT_SPELLCAST_SUCCEEDED", "PLAYER_LEVEL_UP", "MAIL_SHOW", "MAIL_CLOSED", "BAG_UPDATE_DELAYED",
+  "CHAT_MSG_SYSTEM", "TIME_PLAYED_MSG", "UNIT_SPELLCAST_SUCCEEDED", "PLAYER_LEVEL_UP", "CHARACTER_POINTS_CHANGED", "UPDATE_SHAPESHIFT_FORM", "PLAYER_REGEN_ENABLED", "MAIL_SHOW", "MAIL_CLOSED", "BAG_UPDATE_DELAYED",
 }
 
 function D.RunChecks()
