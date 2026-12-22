@@ -154,6 +154,10 @@ T.LIST = {
     seen = { "^%[ledger%] %a+ trade " } },
   { id = "gbmail", group = "Guild bank", title = "Mail it", how = "On the bank character at a mailbox: Requests > Mail it fills in the mail and attaches a stack.", changed = "1.11.0", officer = true,
     seen = { "^%[orders%] filled mail to .*#" } },
+  { id = "update", group = "The website", title = "New version notice", how = "Be on an older version while a guildie has a newer one. Within a minute of logging in, one line in your chat says a new version is out.", changed = "1.21.0",
+    seen = { "^%[update%] told" }, err = { "update" } },
+  { id = "updatewhisper", group = "The website", title = "Whisper to older versions", how = "Be the officer who posts for the guild, out of dungeons. A guildie online with a version before 1.21.0 gets one whisper about the update, at most every 3 days.", changed = "1.21.0", officer = true,
+    seen = { "^%[update%] whispered" } },
   { id = "wowup", group = "The website", title = "WowUp updates", how = "Install from github.com/Dev-VulX/lastwatch-addon in WowUp. It sees new versions.", changed = "1.5.5" },
 
   -- Raids

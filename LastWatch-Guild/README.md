@@ -42,6 +42,9 @@ Click the shield by your minimap (or the game's add-on button) to open the Last 
   resistances. They're read at login, whenever your gear, level or talents change, and every 5 minutes. Buffs
   change the numbers, so the add-on keeps your least-buffed reading until your gear changes. Druid forms and
   combat are skipped. They go to officers and onto your character sheet on lastwatch.gg with the next upload.
+- **New version notice (1.21.0):** when a guildie has a newer version than you, one line in your own chat says so, with
+  where to get it. Once per login. People on versions before 1.21.0 get one whisper instead, sent by the add-on of
+  the officer who's posting for the guild, at most once every 3 days.
 - **Members:** everyone in the guild, with **Compare with me** to see your stats side by side at the same hours played. Click a name to see their level, rank, main or alts, professions and gear
   (hover an item for its tooltip). Members without the add-on show their roster info.
 - **Officers** (officers only): guild announcements: rotating notes, message of the day, calendar reminders,
