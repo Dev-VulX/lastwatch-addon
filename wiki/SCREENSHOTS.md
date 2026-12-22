@@ -1,6 +1,6 @@
 # Screenshots still to take
 
-Put each one in `wiki/images/` under the name shown, then swap the matching hidden `screenshot` comment on its page for the picture. This list isn't published to the wiki.
+On the Wiki tab, edit the page, and drag the picture in where the matching hidden `screenshot` comment is. Pages edited there are never overwritten. This list isn't published to the wiki.
 
 - [ ] 01 `main-window.png` (Home, The Main Window)
 - [ ] 02 `find-a-crafter.png` (Find a Crafter)

@@ -55,7 +55,7 @@ them together when Dave says so.
   Corporals can read officer notes, what they do in the tab stays on their own computer: raid points, bounties, contests,
   mentor pairs, bank answers and announcement settings. That matters for a raid leader who's a Sergeant. Use one rule in both places
   (Core.lua `IsOfficer`; Announce, Board, Bank, Orders and Officer check rank 0-1 on their own). Officer notes stay Captains and up.
-- **Wiki:** update the pages in `wiki/` in the same update as any button, box or tab that changes. They go to the Wiki tab by themselves.
+- **Wiki:** update the pages in `wiki/` in the same update as any button, box or tab that changes. They go to the Wiki tab by themselves, except pages edited there (to add pictures), which are left alone.
 
 ## Ground rules
 

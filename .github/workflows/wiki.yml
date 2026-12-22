@@ -1,9 +1,13 @@
 name: Publish wiki
-# The wiki's pages live in wiki/. Every push that changes them copies them to the repository's Wiki tab.
+# The wiki's pages live in wiki/. This copies them to the repository's Wiki tab:
+#   * all of them, the moment the wiki's first page is made on GitHub
+#   * after that, whichever ones change in wiki/
+# A page edited on the Wiki tab itself (to add a picture, say) is never overwritten, and nothing is ever deleted there.
 on:
   push:
     branches: [main]
     paths: ['wiki/**', '.github/workflows/wiki.yml']
+  gollum:
   workflow_dispatch:
 permissions:
   contents: write
@@ -13,12 +17,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Copy the pages to the wiki
         env:
           GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
         run: |
-          git clone "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" out
-          rsync -a --delete --exclude .git --exclude SCREENSHOTS.md wiki/ out/
+          if ! git clone -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" out; then
+            echo "::notice::The wiki has no first page yet. Make one on the Wiki tab and this runs by itself."
+            exit 0
+          fi
+          bash .github/publish-wiki.sh out
           cd out
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
