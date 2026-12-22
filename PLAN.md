@@ -34,6 +34,19 @@ them together when Dave says so.
 - **No personal names in this file either:** it's public. Goes with the posting order change above, and covers the
   copy inside the add-on folder.
 
+- **Guild bank gold comes from the real guild bank (Dave, Dec 22; wants to build this that night):**
+  - The bank character stays, with its link and its items. It no longer holds gold, so stop counting or showing its
+    gold as the guild's.
+  - No bank tab has been bought yet, so there are no guild bank items to track. For now it's gold only: the balance,
+    and the game's own Money Log (who put in or took out how much). Tabs and items come later.
+  - An officer can fix a log entry: change who gets the credit, and add a note saying where the gold came from
+    (for example, a blue sold from a guild run). Fixes stay put when the log is read again.
+  - First two fixes to enter are in Dave's private notes, not here (this file is public).
+  - Show it in the bank tab and on the website's Guild Bank page, desktop and phone. Donor thanks and the bank fund
+    total should use these numbers too, without counting gold twice that was already credited through the bank character.
+  - To check in game first: whether WoW Forever lets add-ons read the balance and Money Log, and whether that only
+    works with the guild bank window open. The game keeps only recent entries, so save them as they're seen.
+
 ## Ground rules
 
 - Add-ons can't go online. Everything reaches the website through an officer's export.
