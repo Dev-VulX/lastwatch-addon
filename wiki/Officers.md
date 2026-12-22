@@ -1,0 +1,78 @@
+# Officers
+
+Shows only if your rank can read officer notes. Six sections: **Roster**, **Ranks & trials**, **Donations**, **Activity**, **Announcements** (on [its own page](Announcements)) and **Tests**.
+
+> **Who counts as an officer?** The tab shows for any rank that can read officer notes. Shared changes, like announcements, standings, bounties and bank answers, are only accepted by other people's add-ons from the guild's top two ranks: Watch Commander and Captain.
+
+## Roster
+
+<!-- screenshot 26: officers-roster.png -->
+
+| Control | What it does |
+|---|---|
+| **Find a name** (text box) | Narrows the list. |
+| **All ranks** (drop-down) | One rank. |
+| **All classes** (drop-down) | One class. |
+| **By rank** (drop-down) | Sort by rank, name, level or last online. |
+| **Away 30+ days** (tick box) | Only people who haven't been on in 30 days. |
+| **Mains only** (tick box) | Hides alts. |
+| **No add-on** (tick box) | Only people who don't have the add-on. |
+
+The last column is their add-on version, red if it's old. Click anyone for their card.
+
+### The member card
+
+<!-- screenshot 27: officers-card.png -->
+
+Level, rank, time in the guild, trial status, raids in the last four weeks, main, add-on version, Onyxia attunement and fire resistance.
+
+| Control | What it does |
+|---|---|
+| **Joined (YYYY-MM-DD)** (text box) | The game doesn't tell add-ons when someone joined. Type the real date and press Enter. Anniversaries and trials use it. |
+| **Promote** / **Demote** | Opens the game's guild window. Right-click the person there and pick it. The game doesn't let add-ons change ranks. |
+| **Add a note** (text box) and **Add** | Officer notes, up to 200 letters. Only Captains and up see them. They never go to the website or to the member. |
+
+## Ranks & trials
+
+<!-- screenshot 28: officers-ranks.png -->
+
+Suggestions only. Nobody is ever moved or removed automatically.
+
+| List | Who's on it | Buttons |
+|---|---|---|
+| **Trials up for review** | Recruits here 14 days or more | **Reviewed** marks it done and adds a note. **Promote** opens the guild window. |
+| **Ready for Vanguard** | Sentinels at level 60 with 30 days in the guild | **Promote** |
+| **Away 30+ days** | Anyone who hasn't logged in for 30 days | **Noted** adds a note that someone followed up. |
+| **Older add-on** | Anyone on an old version | **Whisper** sends them where to update, right away. |
+
+Click a person's line to open their card.
+
+## Donations
+
+<!-- screenshot 29: officers-donations.png -->
+
+| Control | What it does |
+|---|---|
+| **Pick the guild bank** (drop-down) | Which of your characters is the guild bank. Needs Stashwise 0.4. It's the same setting as in Stashwise. |
+| **The guild bank has been bought** (tick box) | Turns off the 100 gold progress bar. Donations are still recorded. |
+| **x** on a donation | Removes it, for a mistake or an ordinary trade. |
+
+When a guild member trades an officer gold or items, a box asks whether it was for the guild. If you say yes, it's listed here, counts toward the fund, and the person is thanked in guild chat without amounts. The **thank-you list** at the bottom is names only.
+
+## Activity
+
+<!-- screenshot 30: officers-activity.png -->
+
+- **Joins, leaves and rank changes**, newest first
+- **When people are online**, the average for each hour of the day by your clock. It's counted every 10 minutes while an officer is on, so give it a few days.
+
+There's nothing to click.
+
+## Tests
+
+| Button | What it does |
+|---|---|
+| **Run all** | Tries every feature of Last Watch, Tendwell and Stashwise. A red dot means there are saved errors. |
+| **Test checklist** | Every feature and whether it's been tried. |
+
+Both are explained in [Testing and errors](Testing-and-Errors).

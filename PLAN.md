@@ -50,6 +50,13 @@ them together when Dave says so.
   - To check in game first: whether WoW Forever lets add-ons read the balance and Money Log, and whether that only
     works with the guild bank window open. The game keeps only recent entries, so save them as they're seen.
 
+- **Officer ranks don't match (found Dec 22):** the Officers tab and buttons show for any rank that can read officer
+  notes, but other add-ons only accept shared changes from the top two ranks (Watch Commander, Captain). If Sergeants or
+  Corporals can read officer notes, what they do in the tab stays on their own computer: raid points, bounties, contests,
+  mentor pairs, bank answers and announcement settings. That matters for a raid leader who's a Sergeant. Use one rule in both places
+  (Core.lua `IsOfficer`; Announce, Board, Bank, Orders and Officer check rank 0-1 on their own). Officer notes stay Captains and up.
+- **Wiki:** update the pages in `wiki/` in the same update as any button, box or tab that changes. They go to the Wiki tab by themselves.
+
 ## Ground rules
 
 - Add-ons can't go online. Everything reaches the website through an officer's export.
