@@ -39,9 +39,12 @@ them together when Dave says so.
     gold as the guild's.
   - No bank tab has been bought yet, so there are no guild bank items to track. For now it's gold only: the balance,
     and the game's own Money Log (who put in or took out how much). Tabs and items come later.
+  - Opening the Money Log is what updates it: the add-on then saves who gave how much and how much gold is in the bank,
+    and keeps a running total for each giver. Opening it again must not count the same entry twice.
   - An officer can fix a log entry: change who gets the credit, and add a note saying where the gold came from
     (for example, a blue sold from a guild run). Fixes stay put when the log is read again.
-  - First two fixes to enter are in Dave's private notes, not here (this file is public).
+  - The website updates from this with the regular upload.
+  - The first entries and fixes to check against are in Dave's private notes, not here (this file is public).
   - Show it in the bank tab and on the website's Guild Bank page, desktop and phone. Donor thanks and the bank fund
     total should use these numbers too, without counting gold twice that was already credited through the bank character.
   - To check in game first: whether WoW Forever lets add-ons read the balance and Money Log, and whether that only
