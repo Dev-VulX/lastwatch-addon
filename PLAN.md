@@ -5,6 +5,16 @@ It's recommended, not required: nothing in the guild needs it, but it powers the
 profiles, stats and crafting list. Downloads come from this repository's releases, and the
 **Download** button on lastwatch.gg/addon/ always points at the newest one.
 
+## Next update (saved up, not built yet)
+
+Rule (Dave, Dec 22, 2026): don't release small changes one at a time. Add them here, and build and release
+them together when Dave says so.
+
+- **Close the whisper window after automatic whispers:** Dave uses messenger-style whisper windows. When the add-on
+  whispers someone by itself (the update notice), the window shouldn't stay open on his screen; it should open
+  normally if they answer. To check: which whisper-window add-on or game setting he uses. The game's own pop-out
+  whisper windows open from CHAT_MSG_WHISPER_INFORM without asking the chat filters.
+
 ## Ground rules
 
 - Add-ons can't go online. Everything reaches the website through an officer's export.
