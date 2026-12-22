@@ -14,6 +14,20 @@ them together when Dave says so.
   whispers someone by itself (the update notice), the window shouldn't stay open on his screen; it should open
   normally if they answer. To check: which whisper-window add-on or game setting he uses. The game's own pop-out
   whisper windows open from CHAT_MSG_WHISPER_INFORM without asking the chat filters.
+- **Posting order by guild rank, all automatic (Dave, Dec 22):** no personal names anywhere in the add-on, and nothing
+  to set up. The highest guild rank online with the add-on posts; the next rank down takes over automatically.
+  Same rank: alphabetical by character name, so every add-on picks the same person (as it does now).
+  - Announce.lua: drop the built-in list of people (`DEFAULTS.order`), `Priority` goes by the roster's rank only,
+    remove `ApplyCode` (LWORDER). Delete the order already saved on people's computers, and ignore one sent by an
+    older version, or the old names come back.
+  - OfficerUI.lua: remove the name boxes, Add a person and Paste from the website. Show the order as a read-only
+    list (character and rank, who's posting now).
+  - Export.lua: stop sending `postOrder`. Website, same day: remove the posting order editor and its code from
+    Officers' Quarters > In game, desktop and phone.
+  - Tests.lua: retire "Posting order from the website", add a rank order check. Take the personal names out of its
+    how-to text ("Laura works") too, and out of the code comments.
+  - Test with old and new versions online together: both must pick the same poster, so nothing posts twice.
+  - Replaces the "Only one poster" order and "Dave manages it" further down.
 
 ## Ground rules
 
