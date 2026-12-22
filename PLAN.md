@@ -28,6 +28,11 @@ them together when Dave says so.
     how-to text ("Laura works") too, and out of the code comments.
   - Test with old and new versions online together: both must pick the same poster, so nothing posts twice.
   - Replaces the "Only one poster" order and "Dave manages it" further down.
+- **Only listen to guildies (security check, Dec 22):** one check in `Receive` (Comm.lua) that drops whispered add-on
+  messages from anyone not on the guild roster, except people in your own group (raid prep and bids). Also cap how
+  many half-received messages are kept per person.
+- **No personal names in this file either:** it's public. Goes with the posting order change above, and covers the
+  copy inside the add-on folder.
 
 ## Ground rules
 
