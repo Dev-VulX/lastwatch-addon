@@ -38,6 +38,15 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
     go to: who, who kicked them, when. No pings. The Windows uploader makes that automatic, but only once the owner's own game saves
     (reload or logout). So it isn't instant, and nothing posts while the owner is offline.
   - Website half goes in dev-vulx/lastwatch-site (app/addon.php, app/lib.php). Debugger lines on both halves, and a Tests checklist entry.
+- **Notes keep their old versions** (asked for Dec 23, 2026: "If someone edits a member's or officer's note, the old version is kept").
+  - The guild's own notes on the roster, public and officer: compare at each roster look, keep old text, new text and when. The game
+    doesn't say who changed one. An officer's add-on can note its own change (hook the set-note calls), otherwise "someone".
+  - The private notes in the Last Watch window (Watch Commander and Captains only): `O.DeleteNote` wipes the text today. Keep it, with who
+    deleted it and when. Old versions follow the same rule as the note: officer notes never reach a rank that can't read them.
+
+STILL TALKING, DON'T BUILD (Dec 23, 2026: he said stop and talk first, for everything above too). Ideas offered for the paper trail, waiting on his picks:
+rank changes with who did it, who invited each member, loot point changes, guild bank withdrawals and changed credit, message of the day.
+
 - Items in the guild bank come once the first tab is bought: read the tab, show it on the shelves.
 
 ## 1.27.0 (Dec 23, 2026)
