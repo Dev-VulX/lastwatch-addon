@@ -24,6 +24,8 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
   compared with the last look. Only ever adds: no edit, no delete, no message for either. Two copies of one event merge (time overlap),
   each keeps its own where they disagree on who. Officers swap one sum per month and send only the months that differ.
 - Officer notes and private notes go to Captains and up only. A Sergeant's or Corporal's copy never has them.
+- **People, not characters** (asked for Dec 23, 2026): officers see how many people are in the guild, alts and the bank character left
+  out, on top of Officers > Roster and at the bottom of the window. `U.PeopleLine`, from `A.People`.
 - Kicked = on the blacklist by itself (`B.Kicked`). Not when it was the alt of someone who's still in the guild. Taken off stays off.
 - Kicks and leaves: one line in officer chat from the highest rank online with 1.28.0, once another officer is on to read it.
   The Watch Commander gets a private pink line, a sound and a box, on any of his characters, not for his own kicks.

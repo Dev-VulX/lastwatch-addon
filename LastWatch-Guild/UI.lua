@@ -882,7 +882,8 @@ function U.Refresh()
     end
   end
   local users = CountUsers()
-  win.status:SetText(users .. (users == 1 and " member has" or " members have") .. " the add-on")
+  local people = U.PeopleLine and U.PeopleLine(true)   -- officers: how many people, alts left out
+  win.status:SetText((people and (people .. "  ·  ") or "") .. users .. (users == 1 and " member has" or " members have") .. " the add-on")
   if ns.CanExport() then win.exportButton:Show() else win.exportButton:Hide() end
   win.mmCheck:SetChecked(not ns.db.settings.hideMinimap)
   local errs = ns.db.debug and ns.db.debug.errors

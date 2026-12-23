@@ -8,6 +8,8 @@ For the Watch Commander, Captains, Sergeants and Corporals. Seven sections: **Ro
 
 <!-- screenshot 26: officers-roster.png -->
 
+The line at the top is how many **people** are in the guild. Alts and the guild's bank character aren't counted. It also shows at the bottom of the window, for officers only. An alt of someone without the add-on can't be told apart, so it counts as a person.
+
 | Control | What it does |
 |---|---|
 | **Find a name** (text box) | Narrows the list. |

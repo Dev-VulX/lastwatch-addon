@@ -168,6 +168,21 @@ end
 ---------------------------------------------------------------------------
 -- Roster
 ---------------------------------------------------------------------------
+-- "74 people in the guild  (12 alts not counted, 6 to go to 80)"
+function U.PeopleLine(short)
+  local A = ns.Announce
+  if not ns.IsOfficer() or not A or not A.People then return nil end
+  local people, alts, bank = A.People()
+  if not people then return nil end
+  alts = (alts or 0) - (bank or 0)
+  local goal = A.DB().set.adGoal or 80
+  local text = GOLD .. people .. "|r" .. (people == 1 and " person" or " people") .. (short and "" or " in the guild")
+  local more = {}
+  if alts > 0 then more[1] = alts .. (alts == 1 and " alt" or " alts") .. " not counted" end
+  if goal > 0 and not short then more[#more + 1] = people < goal and ((goal - people) .. " to go to " .. goal) or ("goal of " .. goal .. " reached") end
+  return text .. (#more > 0 and (GREY .. "  (" .. table.concat(more, ", ") .. ")|r") or "")
+end
+
 local filter = { text = "", rank = nil, class = nil, inactive = false, mains = false, noAddon = false, sort = "rank" }
 
 local function RefreshRoster()
@@ -202,6 +217,10 @@ local function RefreshRoster()
     c.mains = Chk("Mains only", "mains")
     c.noAddon = Chk("No add-on", "noAddon")
   end
+  -- 1.28.0: people, not characters: someone's alts and the bank character don't count (Announce.lua, A.People).
+  c.people = c.people or Text(V.content, "GameFontNormalLarge")
+  c.people:SetText(U.PeopleLine() or (GREY .. "Counting...|r"))
+  Place(c.people, 4, 26)
   c.hint:SetShown(c.search:GetText() == "")
   Place(c.search, 0, 0)
   c.rank.label:SetText(filter.rank or "All ranks"); c.rank:ClearAllPoints(); c.rank:SetPoint("LEFT", c.search, "RIGHT", 6, 0); c.rank:Show()
