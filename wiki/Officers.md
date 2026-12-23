@@ -1,6 +1,6 @@
 # Officers
 
-For the Watch Commander, Captains, Sergeants and Corporals. Six sections: **Roster**, **Ranks & trials**, **Donations**, **Activity**, **Announcements** (on [its own page](Announcements)) and **Tests**.
+For the Watch Commander, Captains, Sergeants and Corporals. Seven sections: **Roster**, **Ranks & trials**, **Donations**, **Activity**, **Blacklist**, **Announcements** (on [its own page](Announcements)) and **Tests**.
 
 > **Who counts as an officer?** Those four ranks, and nothing else. What any of them changes, like announcements, standings, bounties and bank answers, reaches everyone's add-on. Officer notes, join dates and the donations list are shared between Captains and up only.
 
@@ -69,6 +69,23 @@ When a guild member trades an officer gold or items, a box asks whether it was f
 - **When people are online**, the average for each hour of the day by your clock. It's counted every 10 minutes while an officer is on, so give it a few days.
 
 There's nothing to click.
+
+## Blacklist
+
+<!-- screenshot 43: officers-blacklist.png -->
+
+People who shouldn't be in Last Watch. All four officer ranks can see it and change it, and every officer's add-on has the same list. Members never get it, and it never goes to the website.
+
+| Control | What it does |
+|---|---|
+| **First and last name** (text box) | Who. First names aren't unique, so a first name alone only gives a "could be". |
+| **Why** (text box) | The reason, up to 160 letters. Required: nobody goes on the list without one. Every officer sees it. |
+| **Add** | Puts them on the list. If they're already on it, it changes the reason. |
+| **Find on the list** (text box) | Shows up once there are more than five. Searches names and reasons. |
+| Click a person | Fills in the boxes so you can change the reason. |
+| **Remove**, then **Sure?** | Takes them off every officer's list. |
+
+If someone on the list joins, a [box tells you](Pop-Ups#blacklist). If you invite one, a line in your own chat says so. Their member card says it too. Nobody is ever removed automatically.
 
 ## Tests
 

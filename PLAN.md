@@ -11,6 +11,13 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
 
 - Nothing waiting. (Items in the guild bank come once the first tab is bought: read the tab, show it on the shelves.)
 
+## 1.24.0 (Dec 23, 2026)
+
+- **Officers' blacklist** (Blacklist.lua, Officers > Blacklist). Any officer adds, changes or takes off; a reason is required. Shared officer
+  to officer by whisper (message `k`), never to members, never in the website export. A box when someone on it is in the guild, a chat line
+  if you invite one, a line on the member card. No automatic removal. Names never go in this repository: it's public.
+- To test in game: the three blacklist entries on the Tests checklist.
+
 ## 1.23.1 (Dec 23, 2026)
 
 - **Guild emblem** (Media/Crest.tga, Media/CrestRound.tga, Core.lua `ns.SetCrest`) on the minimap button, window headers and

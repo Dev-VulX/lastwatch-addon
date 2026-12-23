@@ -41,6 +41,10 @@ If the game drops the ad, the box comes back and says so.
 
 After a guild member trades you something. **Yes, for the guild** records it. **No, just a trade** doesn't.
 
+### Blacklist
+
+Someone on the [blacklist](Officers#blacklist) is in the guild. It shows who, why, and who added them. **Open the blacklist** takes you there. **Close** closes it. It shows once for each time they join.
+
 ### Today for officers
 
 <!-- screenshot 37: popup-digest.png -->
