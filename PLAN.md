@@ -9,7 +9,14 @@ profiles, stats and crafting list. Downloads come from this repository's release
 
 Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, and build and release them together.
 
-- Nothing waiting. (Items in the guild bank come once the first tab is bought: read the tab, show it on the shelves.)
+- **1.27.0, built, not released:**
+  - Ad boxes only come up while the guild has fewer than 80 people (`adGoal`, shared). Announce.lua `A.People`, `A.NeedPeople`: one
+    player's characters are one person, the bank character is nobody. Alts of someone without the add-on can't be told apart. Advertise
+    now still works at any number. If the roster isn't loaded, no box.
+  - The ad box switch is each officer's own now (`PERSONAL`): not sent, and ignored from older versions.
+  - Everything starts off on a new install. Saved notes, messages and switches are never changed by an update (`KeepSaved`).
+  - To test in game: "Ad box only when we need people" and "Your settings survive the update" on the Tests checklist.
+- (Items in the guild bank come once the first tab is bought: read the tab, show it on the shelves.)
 
 ## 1.26.0 (Dec 23, 2026)
 

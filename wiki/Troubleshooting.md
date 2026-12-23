@@ -28,7 +28,7 @@ Forever blocks add-ons from sending guild invites. Type `/ginvite Name`.
 Your rank needs permission to edit it.
 
 **The ad boxes stopped.**
-You probably clicked **Done for today**. They come back at midnight, or after 6 hours logged off. **Advertise now** always works.
+Either the guild has enough people (see **Recruiting ads** under Officers > Announcements), your ad box is switched off there, or you clicked **Done for today**. That one ends at midnight, or after 6 hours logged off. **Advertise now** always works.
 
 **My miles don't go up in dungeons.**
 The game doesn't give add-ons your position there.

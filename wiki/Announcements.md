@@ -47,14 +47,15 @@ Ticked notes post by themselves when at least one other officer is online: one a
 
 | Tick box | Starts | What it does |
 |---|---|---|
-| **Rotating notes in guild chat** | On | Posts your notes, spaced out by the timers. |
+| **Rotating notes in guild chat** | Off | Posts your notes, spaced out by the timers. |
 | **Send notes as a private pop-up** | Off | Add-on users see notes in a small box and nothing goes in guild chat. |
-| **Rotate the message of the day** | On | Offers the next one when it's due. You click Set it, because the game needs a real click. |
-| **Calendar reminders** | On | Guild events the day before, about three hours before, and half an hour before. |
-| **Welcome new members in guild chat** | On | One friendly line once they're online. Several people joining together get one line. |
-| **Also whisper new members** | On | The Discord and website links, a minute after the welcome. |
-| **Shout-outs** | On | Level 60, first and second epics, every slot epic, guild anniversaries. |
-| **Recruiting ads** | On | Shows you the ad boxes. |
+| **Rotate the message of the day** | Off | Offers the next one when it's due. You click Set it, because the game needs a real click. |
+| **Calendar reminders** | Off | Guild events the day before, about three hours before, and half an hour before. |
+| **Welcome new members in guild chat** | Off | One friendly line once they're online. Several people joining together get one line. |
+| **Also whisper new members** | Off | The Discord and website links, a minute after the welcome. |
+| **Shout-outs** | Off | Level 60, first and second epics, every slot epic, guild anniversaries, thanks for donations. |
+
+These start off on a new install, and officers share them: if one officer switches notes on, they're on for the guild. A new officer's add-on picks up the current settings from another officer. Updating the add-on never changes your notes, messages or switches.
 
 ## Timers
 
@@ -88,3 +89,12 @@ Forever only lets add-ons post in public chat from a real click, so a box asks e
 - **On a timer**, General and then Guild Recruitment 5 minutes later
 
 It leaves out zones more than 5 levels above our highest member, zones any officer advertised in during the last 30 minutes (or whatever the last timer says), and anywhere you're in a fight. Nothing goes in Trade chat. The box itself is explained in [Pop-ups](Pop-Ups#recruiting-ad).
+
+**Only when we need people.** Under **Officers > Announcements > Recruiting ads**:
+
+| Setting | Starts at | What it does |
+|---|---|---|
+| **Show me the ad box** | Off | Your own choice. It doesn't change anything for the other officers. |
+| **People is enough** | 80 | Once the guild has this many people, no ad box comes up. When it drops below, the box comes back. 0 means always advertise. |
+
+The line under it shows the count right now. Alts don't count, and neither does the bank character. The add-on knows someone's alts from their own add-on, so an alt of somebody who doesn't use it still counts as a person. **Advertise now** still works at any number.

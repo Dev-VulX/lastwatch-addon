@@ -36,10 +36,23 @@ local DEFAULTS = {
     motdHours = 4,          -- message of the day changes this often
     adMin = 30,             -- after an ad has gone to every channel once, rest this long
     adStepMin = 5,          -- minutes between channels inside one round (General, then Guild Recruitment)
-    ads = true,
-    notes = true, motd = true, calendar = true, welcomes = true, welcomeWhisper = true, shoutouts = true, privateNotes = false,
+    adGoal = 80,            -- people we want in the guild, alts not counted: at this many, no ad boxes (0 = no limit)
+    -- 1.27.0: a brand-new install starts with everything off; officers switch on what they want.
+    -- Settings that are already saved are never touched (see KeepSaved).
+    ads = false,            -- your own choice: never shared with the other officers
+    notes = false, motd = false, calendar = false, welcomes = false, welcomeWhisper = false, shoutouts = false, privateNotes = false,
   },
 }
+-- What a missing switch meant before 1.27.0. Only used for settings saved by an older version, so nothing
+-- that was running quietly stops after an update.
+local BEFORE_127 = { ads = true, notes = true, motd = true, calendar = true, welcomes = true, welcomeWhisper = true, shoutouts = true }
+local function KeepSaved(a)
+  if a.keep127 then return end
+  a.keep127 = true
+  for k, v in pairs(BEFORE_127) do if a.set[k] == nil then a.set[k] = v end end
+end
+-- Each officer's own switches. Not sent, and ignored when an older version sends them.
+local PERSONAL = { ads = true }
 
 local function Copy(t) if type(t) ~= "table" then return t end local o = {} for k, v in pairs(t) do o[k] = Copy(v) end return o end
 
@@ -67,8 +80,9 @@ local function Loose(t) return (tostring(t or ""):lower():gsub("\226\128\153", "
 
 local function DB()
   local a = ns.db.announce
-  if not a then a = Copy(DEFAULTS); ns.db.announce = a end
+  if not a then a = Copy(DEFAULTS); a.keep127 = true; ns.db.announce = a end
   a.set = a.set or {}
+  KeepSaved(a)
   a.set.adChannels = nil  -- 1.5.13 setting, replaced by rounds
   for k, v in pairs(DEFAULTS.set) do if a.set[k] == nil then a.set[k] = v end end
   a.messages = a.messages or Copy(DEFAULTS.messages)
@@ -714,7 +728,9 @@ end)
 -- What goes to the other officers. The empty order is for versions before 1.22.0 (see DB above).
 function A.Payload()
   local a = DB()
-  return ns.Serialize.Encode({ rev = a.rev, by = a.by, messages = a.messages, order = {}, set = a.set, nextId = a.nextId })
+  local set = {}
+  for k, v in pairs(a.set) do if not PERSONAL[k] then set[k] = v end end
+  return ns.Serialize.Encode({ rev = a.rev, by = a.by, messages = a.messages, order = {}, set = set, nextId = a.nextId })
 end
 
 -- An older version still had (or just sent) a posting order with names in it: send everyone an empty one.
@@ -751,7 +767,7 @@ ns.Comm.On("S", function(sender, payload)
   a.messages, a.rev, a.by = msgs, t.rev, sender
   if type(t.nextId) == "number" then a.nextId = math.max(a.nextId or 0, t.nextId) end
   if type(t.set) == "table" then
-    for k, v in pairs(DEFAULTS.set) do if type(t.set[k]) == type(v) then a.set[k] = t.set[k] end end
+    for k, v in pairs(DEFAULTS.set) do if not PERSONAL[k] and type(t.set[k]) == type(v) then a.set[k] = t.set[k] end end
   end
   ns.Log("announce", "got settings revision " .. t.rev .. " from " .. sender)
   if type(t.order) == "table" and next(t.order) then
@@ -1158,6 +1174,47 @@ function A.AskAd(step)
   U.ShowPrompt(f)
 end
 
+---------------------------------------------------------------------------
+-- 1.27.0: how many people are in the guild. Someone's alts don't count: every character that belongs to the
+-- same player is one person (from their own add-on, see Profile.lua), and the guild's bank character is nobody.
+-- An alt of someone without the add-on can't be told apart, so it still counts as a person.
+-- Returns people, characters left out; or nil while the roster is still loading.
+---------------------------------------------------------------------------
+function A.People()
+  local total = GetNumGuildMembers() or 0
+  if total == 0 then return nil end
+  local mine, myMain = {}, ns.Profile.Main()
+  for _, n in ipairs(ns.Profile.MyCharacters()) do mine[n] = true end
+  local seen, people, unread = {}, 0, 0
+  for i = 1, total do
+    local name = ns.Short((GetGuildRosterInfo(i)))
+    if not name then unread = unread + 1   -- the game didn't give this one: count it as a person
+    elseif not (ns.Money and ns.Money.IsBanker(name)) then
+      local r = ns.db.members[name]
+      local who = mine[name] and myMain or r and r.main or name
+      if not seen[who] then seen[who] = true; people = people + 1 end
+    end
+  end
+  if unread == total then return nil end
+  people = people + unread
+  return people, total - people
+end
+
+-- Do we need people? True only when the count is known and under the goal. Also returns the count and the goal.
+local lastNeed
+function A.NeedPeople()
+  local goal = DB().set.adGoal or 80
+  local people, alts = A.People()
+  if goal <= 0 then return true, people, goal, alts end
+  if not people then return false, nil, goal end
+  local need = people < goal
+  if need ~= lastNeed then
+    lastNeed = need
+    ns.Log("announce", "guild has " .. people .. " people (" .. alts .. " alts not counted), goal " .. goal .. ": " .. (need and "ad boxes on" or "ad boxes hold off"))
+  end
+  return need, people, goal, alts
+end
+
 local function StartRound(force)
   local msg = NextAd()
   if not msg then return false end
@@ -1207,6 +1264,8 @@ function A.AdvertiseNow()
   if A.adAsk and A.adAsk:IsShown() then return end
   -- Advertise now is a deliberate click, so the 30-minute rule doesn't block it (the box says when it last went out).
   if not StartRound(true) then ns.Print("nothing to post: you're not in General or Guild Recruitment here."); return end
+  local need, people, goal = A.NeedPeople()
+  if not need and people then ns.Print("we already have " .. people .. " people (the goal is " .. goal .. "), but you asked, so here it is.") end
   local r = Mem().adRound
   A.AskAd(r.step)
 end
@@ -1219,6 +1278,11 @@ local function TryAd()
   if A.adAsk and A.adAsk:IsShown() then return end
   if (A.motdAsk and A.motdAsk:IsShown()) then return end
   local r = m.adRound
+  -- Enough people already: no box. (A round you started with Advertise now carries on.)
+  if not (r and r.force) and not A.NeedPeople() then
+    if r and A.People() then EndRound("the guild has enough people") end
+    return
+  end
   if not r then
     if time() - m.lastAd < (set.adMin or 30) * 60 then return end
     if not StartRound() then return end
@@ -1307,6 +1371,7 @@ end)
 local zonePending
 local function FlightAd(tries)
   if not (IsInGuild() and ns.IsOfficer() and DB().set.ads) then return end
+  if not A.NeedPeople() then return end
   local taxi = UnitOnTaxi and UnitOnTaxi("player")
   if taxi and A.quietFlight then return end
   if not taxi and (Mem().zoneQuietUntil or 0) > time() then return end
