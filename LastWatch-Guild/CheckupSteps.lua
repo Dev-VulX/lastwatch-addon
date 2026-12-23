@@ -151,6 +151,11 @@ local function Steps()
     for _, p in ipairs(ns.Announce.OrderList()) do names[#names + 1] = p.name .. " (" .. tostring(p.rank) .. (p.posting and ", posting" or "") .. ")" end
     return #names .. " officers: " .. table.concat(names, ", ", 1, math.min(6, #names))
   end)
+  Add("Count the people in the guild", function()
+    local need, people, goal, alts = ns.Announce.NeedPeople()
+    if not people then return false, "the guild roster isn't loaded" end
+    return people .. " people, " .. alts .. " alts not counted, goal " .. goal .. ": ad boxes " .. (need and "allowed" or "held off")
+  end)
   Add("Read the guild calendar", function()
     if not (C_Calendar and C_DateAndTime and C_DateAndTime.GetCurrentCalendarTime) then return "SKIP", "no calendar for add-ons" end
     local now = C_DateAndTime.GetCurrentCalendarTime()

@@ -211,6 +211,17 @@ function D.Report()
   Add("  events blocked: " .. (#r.blockedEvents > 0 and table.concat(r.blockedEvents, "; ") or "none"))
   for _, f in ipairs(r.facts or {}) do Add("  " .. f) end
   Add("")
+  Add("ANNOUNCEMENTS")
+  local okA, whyA = pcall(function()
+    local A = ns.Announce
+    local set, on = A.DB().set, {}
+    for _, k in ipairs({ "ads", "notes", "privateNotes", "motd", "calendar", "welcomes", "welcomeWhisper", "shoutouts" }) do on[#on + 1] = k .. " " .. (set[k] and "on" or "off") end
+    Add("  switches: " .. table.concat(on, ", ") .. "; settings revision " .. tostring(A.DB().rev))
+    local need, people, goal, alts = A.NeedPeople()
+    Add("  people: " .. (people and (people .. ", alts not counted: " .. alts) or "roster not loaded") .. "; goal " .. tostring(goal) .. "; ad boxes allowed: " .. tostring(need))
+  end)
+  if not okA then Add("  couldn't read: " .. tostring(whyA)) end
+  Add("")
   Add("PROFESSION WINDOWS")
   local any = false
   for k, n in pairs(ns.Profile.scanNote or {}) do any = true; Add("  " .. k .. ": " .. tostring(n.text or "read fine")) end

@@ -141,9 +141,9 @@ local TOGGLES = {
   { key = "calendar", label = "Calendar reminders (guild events)" },
   { key = "welcomes", label = "Welcome new members in guild chat (bundled, on time)" },
   { key = "welcomeWhisper", label = "Also whisper new members the Discord and website links, a minute after the welcome" },
-  { key = "shoutouts", label = "Shout-outs: level 60, first and second epics, fully epicked out, anniversaries" },
-  { key = "ads", label = "Recruiting ads: General, then Guild Recruitment, 5 minutes apart" },
+  { key = "shoutouts", label = "Shout-outs: level 60, first and second epics, fully epicked out, anniversaries, donation thanks" },
 }
+local GOAL = { key = "adGoal", label = "people is enough: no ad boxes from there on (0 = always advertise)", min = 0, max = 1000 }
 
 ---------------------------------------------------------------------------
 -- Officer notes (OfficerNotes.lua): [on] [text............] [Post now] [x]
@@ -223,6 +223,51 @@ end
 ---------------------------------------------------------------------------
 -- Filling it in
 ---------------------------------------------------------------------------
+-- [number] what it does
+local function NumberRow(i, n, value)
+  local row = numbers[i]
+  if not row then
+    row = CreateFrame("Frame", nil, content); row:SetSize(W, 28)
+    row.box = Box(row, 60, function(self, t)
+      local v = tonumber(t)
+      if v then A().DB().set[n.key] = math.max(n.min, math.min(n.max, math.floor(v))) end
+      Changed()
+    end)
+    row.box:SetPoint("LEFT", 0, 0); row.box:SetNumeric(true)
+    row.label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    row.label:SetPoint("LEFT", row.box, "RIGHT", 8, 0); row.label:SetWidth(W - 70); row.label:SetJustifyH("LEFT")
+    row.label:SetText(n.label)
+    numbers[i] = row
+  end
+  if not row.box:HasFocus() then row.box:SetText(tostring(value)) end
+  Place(row, 0, 30); row:Show()
+end
+
+-- Your own ad boxes, and how many people the guild has
+local function RecruitingSection(a)
+  H(6, "Recruiting ads")
+  Note(7, "The box is your own choice: ticking it changes nothing for the other officers. It only comes up while we have fewer people than the number below. Alts we know of don't count.")
+  if not ctl.ads then
+    ctl.ads = CreateFrame("CheckButton", nil, content, "UICheckButtonTemplate"); ctl.ads:SetSize(24, 24)
+    local t = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    t:SetPoint("LEFT", ctl.ads, "RIGHT", 4, 0); t:SetText("Show me the ad box: General, then Guild Recruitment, 5 minutes apart")
+    ctl.ads:SetScript("OnClick", function(self)
+      A().DB().set.ads = self:GetChecked() and true or false   -- not shared, so no new settings revision
+      ns.Log("announce", "your ad boxes switched " .. (self:GetChecked() and "on" or "off"))
+      U.RefreshOfficer()
+    end)
+  end
+  ctl.ads:SetChecked(a.set.ads and true or false); Place(ctl.ads, 0, 30)
+  NumberRow("goal", GOAL, a.set.adGoal)
+  local need, people, goal, alts = A().NeedPeople()
+  local line = not people and (GREY .. "Counting: the guild roster is still loading.|r")
+    or (GOLD .. people .. " people|r right now, not counting " .. alts .. (alts == 1 and " alt" or " alts") .. ". " ..
+        (goal <= 0 and "No limit set." or need and ((goal - people) .. " to go, so the ad box comes up.") or "That's enough, so the ad box stays away."))
+  if people and not a.set.ads then line = line .. " " .. GREY .. "(Your ad box is off.)|r" end
+  Note(8, line)
+  y = y - 8
+end
+
 function U.RefreshOfficer()
   if not content or not page:IsShown() then return end
   local a = A().DB()
@@ -289,8 +334,11 @@ function U.RefreshOfficer()
 
   OfficerNotesSection()
 
+  RecruitingSection(a)
+
   -- Switches
   H(2, "Switches")
+  Note(9, "These are for the whole guild, so they're shared by all officers. On a new install they all start off.")
   for i, t in ipairs(TOGGLES) do
     local c = toggles[i]
     if not c then c = Check(content, t.label, nil, function(v) A().DB().set[t.key] = v end); toggles[i] = c end
@@ -303,22 +351,7 @@ function U.RefreshOfficer()
   H(3, "Timers")
   Note(2, "These are hard limits: nothing posts sooner, whatever the smart timing would like. Welcomes and shout-outs aren't held up by them; they're bundled instead.")
   for i, n in ipairs(NUMBERS) do
-    local row = numbers[i]
-    if not row then
-      row = CreateFrame("Frame", nil, content); row:SetSize(W, 28)
-      row.box = Box(row, 60, function(self, t)
-        local v = tonumber(t)
-        if v then A().DB().set[n.key] = math.max(n.min, math.min(n.max, math.floor(v))) end
-        Changed()
-      end)
-      row.box:SetPoint("LEFT", 0, 0); row.box:SetNumeric(true)
-      row.label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-      row.label:SetPoint("LEFT", row.box, "RIGHT", 8, 0); row.label:SetWidth(W - 70); row.label:SetJustifyH("LEFT")
-      row.label:SetText(n.label)
-      numbers[i] = row
-    end
-    if not row.box:HasFocus() then row.box:SetText(tostring(a.set[n.key])) end
-    Place(row, 0, 30); row:Show()
+    NumberRow(i, n, a.set[n.key])
   end
   y = y - 8
 
