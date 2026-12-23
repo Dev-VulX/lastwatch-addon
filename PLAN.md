@@ -71,6 +71,21 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
   - Build and test in stages: 1) the record, member history, joins, leaves, kicks, blacklist and ranks; 2) notes and message of the
     day; 3) loot points and bank. One release to members at the end. Checklist entries and debugger lines for each.
 
+- **Who plays together** (asked for Dec 23, 2026: "if we've got five people in Sunken Temple, they're probably in our guild. Can we keep
+  up with who plays together?"). Not started. Two sources, kept apart:
+  - **Sure:** a member with the add-on is in a group with guildies. Their add-on knows the exact group (`GROUP_ROSTER_UPDATE`,
+    `GetInstanceInfo`), so it records who, where and how long. One person with the add-on covers everyone in that group. Two
+    add-ons in the same group must end up as one entry.
+  - **Likely:** the guild roster gives each online member's zone (`GetGuildRosterInfo`, field 7, not read today). Two or more guildies in
+    the same dungeon at the same time, seen on at least two looks a few minutes apart, counts as probably together. Dungeons and raids
+    only: sharing an open zone or a city means nothing. More than five in a five-person dungeon is more than one group. Needs one
+    officer's add-on online. A sure record replaces a likely one for the same people and time.
+  - Shows: recent dungeon groups, who each person plays with most (alts count as their main), and members who haven't grouped with
+    anyone in the guild yet. That last list is for officers only. Always say "probably" on likely ones.
+  - Website: could go in the Monday officer report later (groups that ran, people who haven't found a group).
+  - To check in game: that Forever's roster gives the zone, what it says inside a dungeon, and how often it refreshes. Debugger line for
+    each group seen and which source it came from. Tests checklist entry.
+
 DON'T BUILD YET (Dec 23, 2026): he said stop and talk first. Wait for him to say go.
 
 - Items in the guild bank come once the first tab is bought: read the tab, show it on the shelves.
