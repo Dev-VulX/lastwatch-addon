@@ -9,7 +9,19 @@ profiles, stats and crafting list. Downloads come from this repository's release
 
 Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, and build and release them together.
 
-- Nothing waiting. (Items in the guild bank come once the first tab is bought: read the tab, show it on the shelves.)
+- **Anyone kicked from the guild goes on the blacklist by itself** (asked for Dec 23, 2026: "It should just happen"). No box, no click.
+  - Notice it live from the guild's kick message (`ERR_GUILD_REMOVE_SS`: who was kicked, who did it). Someone leaving on their own
+    (`ERR_GUILD_LEAVE_S`) never counts.
+  - Catch up from the guild's event log (`QueryGuildEventLog` / `GetGuildEventInfo`, type "remove") when an officer logs in, for kicks
+    while no officer's add-on was on. Only kicks from after this version is installed, so old clean-ups don't land on the list.
+  - Reason filled in: "Kicked from the guild by <name>, <date>". An officer can change it later. If they're already on the list, keep the
+    reason that's there.
+  - `B.Add` looks up the ID and alts from the roster: read them before the roster drops the person. Several officers will see the same
+    kick, so all of them must end up with one entry.
+  - Taken off the list by an officer stays off: the event log must not put them back for the same kick.
+  - Debugger: log each kick seen, where it came from (message or event log) and what was done. Add a Tests checklist entry.
+  - To check in game: that Forever sends both the message and the event log, and how a surname looks in them.
+- Items in the guild bank come once the first tab is bought: read the tab, show it on the shelves.
 
 ## 1.27.0 (Dec 23, 2026)
 
