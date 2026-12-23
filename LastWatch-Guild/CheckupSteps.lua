@@ -263,6 +263,11 @@ local function Steps()
     return "bank fund " .. tostring(O.Money(O.BankFund())) .. ", " .. #(O.DigestItems() or {}) .. " summary items"
   end)
 
+  Add("Officer tools: blacklist", function()
+    if not Officer() then return NotOfficer() end
+    return #ns.Blacklist.List() .. " on the list, " .. #ns.Blacklist.InGuild() .. " of them in the guild"
+  end)
+
   -- Every window and tab
   Add("Main window opens", function()
     local f = _G.LastWatchFrame
@@ -274,7 +279,7 @@ local function Steps()
   for i, label in ipairs(tabs) do
     Add("Tab: " .. label, function() U.ShowTab(i) end, { wait = 0.4 })
   end
-  for i, label in ipairs({ "Roster", "Ranks & trials", "Donations", "Activity", "Announcements" }) do
+  for i, label in pairs({ "Roster", "Ranks & trials", "Donations", "Activity", "Announcements", [7] = "Blacklist" }) do
     Add("Officers tab: " .. label, function()
       if not Officer() then return NotOfficer() end
       U.ShowTab(5); U.OfficerSection(i)

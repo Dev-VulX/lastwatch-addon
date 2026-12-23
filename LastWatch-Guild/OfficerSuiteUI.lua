@@ -39,7 +39,8 @@ end
 ---------------------------------------------------------------------------
 -- The Officers tab: a row of section buttons, each section a scrolling page
 ---------------------------------------------------------------------------
-local SECTIONS = { "Roster", "Ranks & trials", "Donations", "Activity", "Announcements", "Tests" }
+local SECTIONS = { "Roster", "Ranks & trials", "Donations", "Activity", "Announcements", "Tests", "Blacklist" }
+local ORDER = { 1, 2, 3, 4, 7, 5, 6 }   -- how the buttons sit, left to right (Tests last)
 local section = 1
 local views, subButtons = {}, {}
 
@@ -62,11 +63,13 @@ function U.BuildOfficerTab(p)
   for i, label in ipairs(SECTIONS) do
     local b = U.Button(p, label, i == 2 and 110 or (i == 5 and 118 or (i == 6 and 70 or 84)), function() section = i; U.RefreshOfficerTab() end)
     b:SetHeight(24)
-    if i == 1 then b:SetPoint("TOPLEFT", 18, -4) else b:SetPoint("LEFT", subButtons[i - 1], "RIGHT", 4, 0) end
     b.sel = b:CreateTexture(nil, "BACKGROUND", nil, 1)
     b.sel:SetColorTexture(U.GOLDC[1], U.GOLDC[2], U.GOLDC[3], 0.25)
     b.sel:SetPoint("TOPLEFT", 3, -3); b.sel:SetPoint("BOTTOMRIGHT", -3, 3)
     subButtons[i] = b
+  end
+  for at, i in ipairs(ORDER) do
+    if at == 1 then subButtons[i]:SetPoint("TOPLEFT", 18, -4) else subButtons[i]:SetPoint("LEFT", subButtons[ORDER[at - 1]], "RIGHT", 4, 0) end
   end
   for i = 1, 4 do views[i] = ScrollView(p) end
   local ann = CreateFrame("Frame", nil, p)
@@ -74,6 +77,7 @@ function U.BuildOfficerTab(p)
   views[5] = ann
   if U.BuildOfficerPage then U.BuildOfficerPage(ann) end
   views[6] = U.BuildTestsSection(p)
+  views[7] = ScrollView(p)
 end
 
 -- 1.12.8: Tests live here now, officers only (they used to be two buttons at the top of the window for everyone).
@@ -419,6 +423,103 @@ local function RefreshActivity()
   Finish()
 end
 
+---------------------------------------------------------------------------
+-- Blacklist (Blacklist.lua): any officer can add or take off, every officer's add-on has the same list
+---------------------------------------------------------------------------
+local sureKey   -- the entry whose Remove has been clicked once
+function U.RefreshBlacklist()
+  Begin(views[7])
+  local BL, c = ns.Blacklist, V.ctl
+  H("Blacklist")
+  Note("People who shouldn't be in Last Watch. If one of them joins, or you invite one, officers get told. Nobody is removed automatically.\n" ..
+    GREY .. "Only officers see this list. It never goes to members or to the website.|r")
+  if not c.name then
+    local function Hinted(width, hint, max)
+      local b = Box(V.content, width)
+      b:SetMaxLetters(max)
+      b.hint = Text(V.content, "GameFontDisableSmall"); b.hint:SetPoint("LEFT", b, "LEFT", 10, 0); b.hint:SetText(hint)
+      b:SetScript("OnTextChanged", function(self) self.hint:SetShown(self:GetText() == "") end)
+      return b
+    end
+    c.name = Hinted(170, "First and last name", 40)
+    c.why = Hinted(236, "Why (other officers see this)", 160)
+    local function AddThem()
+      local ok, what = BL.Add(c.name:GetText(), c.why:GetText())
+      if not ok then c.said = RED .. what .. "|r"
+      else
+        c.said = GREEN .. (what == "added" and "Added." or "Already on the list. Reason updated.") .. "|r"
+        c.name:SetText(""); c.why:SetText(""); c.name:ClearFocus(); c.why:ClearFocus()
+      end
+      local said = c.said
+      ns.After(8, function() if c.said == said then c.said = nil; if section == 7 then U.RefreshOfficerTab() end end end)
+      U.RefreshOfficerTab()
+    end
+    c.add = U.Button(V.content, "Add", 76, AddThem)
+    c.add:SetHeight(24)
+    c.add.tip = "Puts them on the list and shares it with every officer online. Officers who are away get it when they're on with one of you."
+    c.name:SetScript("OnEnterPressed", function() c.why:SetFocus() end)
+    c.name:SetScript("OnTabPressed", function() c.why:SetFocus() end)
+    c.why:SetScript("OnTabPressed", function() c.name:SetFocus() end)
+    c.why:SetScript("OnEnterPressed", AddThem)
+    c.find = Hinted(170, "Find on the list", 40)
+    c.find:SetScript("OnTextChanged", function(self) self.hint:SetShown(self:GetText() == ""); U.RefreshOfficerTab() end)
+  end
+  Place(c.name, 0, 0)
+  c.why:ClearAllPoints(); c.why:SetPoint("LEFT", c.name, "RIGHT", 6, 0); c.why:Show()
+  c.add:ClearAllPoints(); c.add:SetPoint("LEFT", c.why, "RIGHT", 6, 0); c.add:Show()
+  y = y - 32
+  Note(c.said or (GREY .. "Type the whole name. First names aren't unique, so one alone only gives a \"could be\".|r"))
+
+  local all, list = BL.List(), BL.List(c.find:GetText())
+  local inGuild = {}
+  for _, x in ipairs(BL.InGuild()) do inGuild[x.e.name] = x end
+  H("On the list (" .. #all .. ")")
+  c.find:SetShown(#all > 5 or c.find:GetText() ~= "")
+  c.find.hint:SetShown(c.find:IsShown() and c.find:GetText() == "")
+  if c.find:IsShown() then Place(c.find, 0, 32) end
+  for i, e in ipairs(list) do
+    local r = Row(i, function() c.name:SetText(e.name); c.why:SetText(e.why or "") end)
+    r:SetHeight(38)
+    r.name = rawget(r, "name") or Text(r, "GameFontNormal")
+    r.name:SetPoint("TOPLEFT", 4, -4); r.name:SetWidth(W - 100); r.name:SetWordWrap(false)
+    local x = inGuild[e.name]
+    r.name:SetText("|cffffffff" .. e.name .. "|r" .. (x and ("  " .. RED .. (x.sure and "in the guild now" or ("could be " .. x.m.name)) .. "|r") or "") ..
+      "  " .. GREY .. First(e.by) .. ", " .. date("%m/%d/%y", e.at) .. "|r")
+    r.why = rawget(r, "why") or Text(r, "GameFontHighlightSmall")
+    r.why:SetPoint("TOPLEFT", r.name, "BOTTOMLEFT", 0, -3); r.why:SetWidth(W - 100); r.why:SetWordWrap(false)
+    r.why:SetText(e.why or (GREY .. "No reason written down. Click to add one.|r"))
+    r:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+      GameTooltip:AddLine(e.name)
+      GameTooltip:AddLine(e.why or "No reason written down.", 1, 1, 1, true)
+      GameTooltip:AddLine("Click to change the reason.", 0.6, 0.6, 0.6)
+      GameTooltip:Show()
+    end)
+    r:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    r.del = rawget(r, "del") or U.Button(r, "Remove", 80, function(self)
+      local n = self.who
+      if sureKey ~= n then
+        sureKey = n
+        ns.After(5, function() if sureKey == n then sureKey = nil; if section == 7 then U.RefreshOfficerTab() end end end)
+      else
+        sureKey = nil
+        local ok, why = BL.Remove(n)
+        c.said = ok and (GREEN .. n .. " is off the list.|r") or (RED .. tostring(why) .. "|r")
+      end
+      U.RefreshOfficerTab()
+    end)
+    r.del:SetHeight(22); r.del:ClearAllPoints(); r.del:SetPoint("RIGHT", -4, 0)
+    r.del.who = e.name
+    r.del.label:SetText(sureKey == e.name and "Sure?" or "Remove")
+    r.del.tip = "Takes them off every officer's list. Click twice."
+    Place(r, 0, 42)
+  end
+  for i = #list + 1, #V.rows do V.rows[i]:Hide() end
+  if #all == 0 then Note(GREY .. "Nobody. Let's keep it that way.|r")
+  elseif #list == 0 then Note(GREY .. "Nobody on the list matches that.|r") end
+  Finish()
+end
+
 function U.OfficerSection(i) section = i; U.RefreshOfficerTab() end
 
 function U.RefreshOfficerTab()
@@ -429,6 +530,7 @@ function U.RefreshOfficerTab()
   elseif section == 2 then RefreshRanks()
   elseif section == 3 then RefreshDonations()
   elseif section == 4 then RefreshActivity()
+  elseif section == 7 then U.RefreshBlacklist()
   elseif U.RefreshOfficer then U.RefreshOfficer() end
 end
 
@@ -493,6 +595,10 @@ function U.ShowOfficerCard(name)
   lines[#lines + 1] = GOLD .. "Add-on:|r " .. (rec.addon or (GREY .. "not installed|r"))
   if rec.ready then
     lines[#lines + 1] = GOLD .. "Onyxia attunement:|r " .. (rec.ready.ony and (GREEN .. "yes|r") or "no") .. GREY .. "   |r" .. GOLD .. "Fire resistance:|r " .. (rec.ready.fr or "?")
+  end
+  local bad, sure = ns.Blacklist.Find(name)
+  if bad and ns.IsOfficer() then
+    lines[#lines + 1] = RED .. (sure and "On the blacklist:" or ("Could be " .. bad.name .. " on the blacklist:")) .. "|r " .. ns.Blacklist.Describe(bad)
   end
   card.info:SetText(table.concat(lines, "\n"))
   local top = -44 - card.info:GetStringHeight() - 22
@@ -580,4 +686,42 @@ function ns.ShowDigest(items)
   digest.text:SetText(table.concat(t, "\n"))
   digest:SetHeight(digest.text:GetStringHeight() + 86)
   ns.UI.ShowPrompt(digest)
+end
+
+-- Someone on the blacklist is in the guild.
+local alertBox
+function ns.ShowBlacklistAlert(list)
+  if not alertBox then
+    local f = CreateFrame("Frame", "LastWatchBlacklistAlert", UIParent, U.BT)
+    alertBox = f
+    f:SetSize(420, 160); f:SetPoint("TOP", 0, -160); f:SetFrameStrata("DIALOG")
+    U.Skin(f, U.NAVY, U.GOLDC, 14)
+    f:SetMovable(true); f:EnableMouse(true); f:RegisterForDrag("LeftButton")
+    f:SetScript("OnDragStart", f.StartMoving); f:SetScript("OnDragStop", f.StopMovingOrSizing)
+    f:SetScript("OnHide", function(self) self.list = nil end)
+    f.title = Text(f, "GameFontNormal"); f.title:SetPoint("TOPLEFT", 14, -12); f.title:SetText("Last Watch: blacklist")
+    f.text = Text(f, "GameFontHighlight"); f.text:SetPoint("TOPLEFT", 14, -34); f.text:SetWidth(392); f.text:SetSpacing(4)
+    f.open = U.Button(f, "Open the blacklist", 160, function()
+      f:Hide(); section = 7
+      if not (LastWatchFrame and LastWatchFrame:IsShown()) then ns.ToggleWindow() end
+      U.ShowTab(5)
+    end)
+    f.open:SetPoint("BOTTOMLEFT", 14, 12)
+    f.close = U.Button(f, "Close", 80, function() f:Hide() end)
+    f.close:SetPoint("LEFT", f.open, "RIGHT", 8, 0)
+  end
+  -- Another one while the box is still up: show them together.
+  alertBox.list = alertBox.list or {}
+  for _, x in ipairs(list) do table.insert(alertBox.list, x) end
+  local t = {}
+  for i = 1, math.min(5, #alertBox.list) do
+    local x = alertBox.list[i]
+    t[i] = RED .. x.m.name .. "|r " .. (x.sure and "is in the guild and on the blacklist" or ("is in the guild and could be " .. x.e.name .. " on the blacklist (same first name)")) ..
+      ": " .. ns.Blacklist.Describe(x.e)
+  end
+  if #alertBox.list > 5 then t[#t + 1] = "And " .. (#alertBox.list - 5) .. " more." end
+  t[#t + 1] = GREY .. "Nobody is removed automatically. That's done in the game's guild window.|r"
+  alertBox.text:SetText(table.concat(t, "\n"))
+  alertBox:SetHeight(alertBox.text:GetStringHeight() + 86)
+  U.ShowPrompt(alertBox)
 end

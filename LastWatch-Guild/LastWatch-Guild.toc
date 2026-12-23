@@ -40,6 +40,7 @@ Contests.lua
 Milestones.lua
 OfficerUI.lua
 Officer.lua
+Blacklist.lua
 Invite.lua
 Update.lua
 OfficerSuiteUI.lua
