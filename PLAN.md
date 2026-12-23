@@ -9,11 +9,14 @@ profiles, stats and crafting list. Downloads come from this repository's release
 
 Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, and build and release them together.
 
-- **BUILT on the `next-update` branch as 1.26.0, not released yet (Dec 23): officer notes** (OfficerNotes.lua, Officers > Announcements).
+- Nothing waiting. (Items in the guild bank come once the first tab is bought: read the tab, show it on the shelves.)
+
+## 1.26.0 (Dec 23, 2026)
+
+- **Officer notes** (OfficerNotes.lua, Officers > Announcements).
   Reminders posted in officer chat. Kept out of the shared `messages` list on purpose: that goes to every member, and older versions post
   kinds they don't know in guild chat. Own message `o`, officer to officer by whisper. Highest rank online with 1.26.0 posts. To check in
   game: that the game lets the add-on post in officer chat without a click.
-- (Items in the guild bank come once the first tab is bought: read the tab, show it on the shelves.)
 
 ## 1.25.0 (Dec 23, 2026)
 
