@@ -43,6 +43,8 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
     doesn't say who changed one. An officer's add-on can note its own change (hook the set-note calls), otherwise "someone".
   - The private notes in the Last Watch window (Watch Commander and Captains only): `O.DeleteNote` wipes the text today. Keep it, with who
     deleted it and when. Old versions follow the same rule as the note: officer notes never reach a rank that can't read them.
+  - The notes on Officers > Announcements too, which nothing covered yet: officer notes (`N.SetText` and `N.Remove` drop the old text) and
+    the guild's rotating notes. Keep the old text, who changed or deleted it and when. Officer notes' history stays officer to officer.
 
 - **Someone leaves the guild: say so in officer chat** (asked for Dec 23, 2026: "We're managing the guild better. We're not just mass
   recruiting"). In the game's officer chat, one line, from one add-on only (the same highest-rank-online rule OfficerNotes.lua uses):
