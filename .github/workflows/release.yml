@@ -22,13 +22,16 @@ jobs:
           # WowUp also shows the file name as the version, so the version goes in the name or it never sees updates.
           cp LastWatch.zip "LastWatch-$VERSION-forever.zip"
           unzip -l LastWatch.zip | head -5
+          # release.json (BigWigs packager format) tells WowUp and the WowUp Hub which zip is for which game
+          printf '{"releases":[{"name":"Last Watch Guild","version":"%s","filename":"LastWatch-%s-forever.zip","nolib":false,"metadata":[{"flavor":"forever","interface":16001}]}]}\n' "$VERSION" "$VERSION" > release.json
+          cat release.json
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="v$VERSION"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" LastWatch.zip "LastWatch-$VERSION-forever.zip" --clobber
+            gh release upload "$TAG" LastWatch.zip "LastWatch-$VERSION-forever.zip" release.json --clobber
           else
-            gh release create "$TAG" LastWatch.zip "LastWatch-$VERSION-forever.zip" --title "Last Watch Guild $VERSION" --notes "Unzip straight into World of Warcraft\\_forever_\\Interface\\AddOns." --latest
+            gh release create "$TAG" LastWatch.zip "LastWatch-$VERSION-forever.zip" release.json --title "Last Watch Guild $VERSION" --notes "Unzip straight into World of Warcraft\\_forever_\\Interface\\AddOns." --latest
           fi
