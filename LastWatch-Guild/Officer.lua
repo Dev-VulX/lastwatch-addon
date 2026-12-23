@@ -194,12 +194,39 @@ end
 ---------------------------------------------------------------------------
 local function AddLog(kind, name, from, to)
   local d = DB()
-  local key = kind .. ":" .. name .. ":" .. tostring(to or "") .. ":" .. Today()
+  local base = kind .. ":" .. name .. ":" .. tostring(to or "") .. ":" .. Today()
+  -- Once a day each, unless something else happened to them in between: joined, quit and rejoined the same day is
+  -- three lines. The number counts up the same way in every officer's add-on, so sharing doesn't double them.
+  local key, n, since = base, 1, false
+  for _, e in ipairs(d.log) do
+    if e.name == name then
+      if e.key == key then since = false
+      elseif e.kind ~= kind then since = true end
+      if since then
+        local used
+        for _, x in ipairs(d.log) do if x.key == key then used = true; break end end
+        if used then n = n + 1; key = base .. ":" .. n; since = false end
+      end
+    end
+  end
   for _, e in ipairs(d.log) do if e.key == key then return end end
   table.insert(d.log, { key = key, at = time(), kind = kind, name = name, from = from, to = to })
   while #d.log > 500 do table.remove(d.log, 1) end
   ns.Log("officer", kind .. ": " .. name .. (to and (" -> " .. to) or ""))
   O.Changed()
+end
+
+-- The log without people who quit and came back: a leave drops off once they rejoin (the rejoin still shows).
+-- Nothing is deleted, so if they quit for good later, that one shows.
+function O.LogShown()
+  local d, here, back, out = DB(), {}, {}, {}
+  for _, m in ipairs(O.Roster()) do here[m.name] = true end
+  for i = #d.log, 1, -1 do
+    local e = d.log[i]
+    if e.kind == "join" then back[e.name] = true end
+    if not (e.kind == "leave" and (here[e.name] or back[e.name])) then table.insert(out, 1, e) end
+  end
+  return out
 end
 
 local function ReadChanges()

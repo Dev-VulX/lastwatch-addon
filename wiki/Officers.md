@@ -63,7 +63,7 @@ When a guild member trades an officer gold or items, a box asks whether it was f
 
 <!-- screenshot 30: officers-activity.png -->
 
-- **Joins, leaves and rank changes**, newest first
+- **Joins, leaves and rank changes**, newest first. Someone who quits and comes back no longer shows as having left
 - **When people are online**, the average for each hour of the day by your clock. It's counted every 10 minutes while an officer is on, so give it a few days.
 
 There's nothing to click.

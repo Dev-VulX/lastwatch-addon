@@ -33,6 +33,8 @@ them together when Dave says so.
   - Only listens to guildies (Comm.lua `Trusted`), and keeps at most 20 half-received messages per person.
   - Now called Last Watch Guild, because another public add-on is called Last Watch. The folder stays LastWatch-Guild.
   - When it's released: change the add-on's name on the website's Guild add-on page, desktop and phone.
+  - Officers > Activity: a leave drops off once the person rejoins, and a join, quit and rejoin on the same day is all
+    recorded (Officer.lua `O.LogShown`, `AddLog`). The website already does this (live Dec 22).
   - To test in game: window opens in the guild; whispered data still arrives (Members tab fills in); a character in
     another guild gets the "only works for Last Watch" line. Debug shows "Last Watch: true/false".
 - **No personal names in this file either:** it's public. Goes with the posting order change above, and covers the

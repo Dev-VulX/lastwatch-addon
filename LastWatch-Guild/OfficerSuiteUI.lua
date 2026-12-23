@@ -391,8 +391,9 @@ local function RefreshActivity()
   local d = O().DB()
   H("Joins, leaves and rank changes")
   local lines = {}
-  for i = #d.log, math.max(1, #d.log - 40), -1 do
-    local e = d.log[i]
+  local log = O().LogShown()
+  for i = #log, math.max(1, #log - 40), -1 do
+    local e = log[i]
     lines[#lines + 1] = GREY .. date("%m/%d", e.at) .. "|r  " .. First(e.name) .. " " .. (KIND[e.kind] or e.kind) .. (e.to and (e.kind ~= "join" and (" to " .. e.to) or "") or "")
   end
   Note(#lines > 0 and table.concat(lines, "\n") or (GREY .. "Nothing yet. Changes show up here from now on, seen by any officer's add-on.|r"))
