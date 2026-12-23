@@ -47,6 +47,7 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
 - **Someone leaves the guild: say so in officer chat** (asked for Dec 23, 2026: "We're managing the guild better. We're not just mass
   recruiting"). In the game's officer chat, one line, from one add-on only (the same highest-rank-online rule OfficerNotes.lua uses):
   "<name> left the guild. Level 24 priest, with us 9 days, Recruit." Add when they were last on if it's known. A kick says who did it instead.
+  - Also posted in the officers' Discord channel, the same way and with the same timing as the kicks.
   - Several leave at once: one line with all the names. Someone's alt: say whose. Left while no officer was on: the next officer's
     add-on says it, once.
   - The join, leave and rank log is kept for good (it stops at 500 entries today). Check how much that adds to the saved file.
@@ -65,7 +66,7 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
   - **Message of the day:** the old text is kept whenever it changes. The game doesn't say who changed it, unless the add-on did.
   - Existing log entries are carried over, marked as from before (no "who").
   - Note text that only some ranks can read keeps that limit inside the history.
-  - Officers' Discord channel: kicks, promotions and demotions only, so it stays readable. Everything else stays in the add-on.
+  - Officers' Discord channel: kicks and leaves only (his pick, Dec 23, 2026). Everything else, rank changes included, stays in the add-on.
   - Never in the public website data. The event log is short, so read it often while an officer is on. Watch the size of the saved file.
   - Build and test in stages: 1) the record, member history, joins, leaves, kicks, blacklist and ranks; 2) notes and message of the
     day; 3) loot points and bank. One release to members at the end. Checklist entries and debugger lines for each.
