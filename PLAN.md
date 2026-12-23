@@ -21,16 +21,17 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
   - Taken off the list by an officer stays off: the event log must not put them back for the same kick.
   - Debugger: log each kick seen, where it came from (message or event log) and what was done. Add a Tests checklist entry.
   - To check in game: that Forever sends both the message and the event log, and how a surname looks in them.
-- **Every kick is saved, and the Watch Commander gets a private message about it** (asked for Dec 23, 2026). Officers don't have to report it.
+- **Every kick is saved, the Watch Commander gets a private message in game, and it's posted in the officers' Discord channel** (asked for
+  Dec 23, 2026; no Discord DM, the officers' channel is for all officers to see). Officers don't have to report it.
   - Kick record, kept apart from the blacklist so taking someone off the list doesn't erase it: who, level, class, rank, who kicked them,
     when. Shared officer to officer like the blacklist, one record per kick. Shown under Officers > Activity.
   - In game: the add-on of whoever did the kick (or the first officer's add-on that saw it) whispers the Watch Commander by rank, never by
     name: "Last Watch: <kicker> removed <name> from the guild." If nobody of that rank is online, their own add-on shows it as a private line and a box at
     next login, from the shared record or the guild's event log. Told once per kick, never about their own kicks.
-  - In Discord: an add-on can't reach the internet, so this goes through the website. Kicks since the last upload go in the saved file for
-    the owner only (never public, not on the activity feed), and the site sends the owner a DM with `discord_dm()` after the upload, once
-    per kick. The Windows uploader makes that automatic, but only once the owner's own game saves (reload or logout). So it isn't instant,
-    and nothing comes while the owner is offline.
+  - In Discord: an add-on can't reach the internet, so this goes through the website. Kicks since the last upload go in the saved file
+    (never public, not on the activity feed), and the site posts each one once in the private officers' channel, the same one applications
+    go to: who, who kicked them, when. No pings. The Windows uploader makes that automatic, but only once the owner's own game saves
+    (reload or logout). So it isn't instant, and nothing posts while the owner is offline.
   - Website half goes in dev-vulx/lastwatch-site (app/addon.php, app/lib.php). Debugger lines on both halves, and a Tests checklist entry.
 - Items in the guild bank come once the first tab is bought: read the tab, show it on the shelves.
 
