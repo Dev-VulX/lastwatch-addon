@@ -225,6 +225,8 @@ T.LIST = {
     seen = { "^%[blacklist%] got the list from" } },
   { id = "blackalert", group = "Officer suite", title = "Told when someone on the blacklist joins", how = "Put a guildie who isn't an officer on the list for a minute (let them know). A box says they're in the guild. Take them off again afterward.", changed = "1.24.0", officer = true,
     seen = { "^%[blacklist%] in the guild: " } },
+  { id = "blackbefore", group = "Officer suite", title = "Blacklist warns before the invite", how = "With a friend on the list for a minute: type /ginvite and their full name but don't press Enter, have them whisper you, put your mouse on them, target them, and group up. Each one warns you on screen and in chat (once every 10 minutes for the same one).", changed = "1.25.0", officer = true,
+    seen = { "^%[blacklist%] warned " } },
   { id = "blackinvite", group = "Officer suite", title = "Blacklist: a member invites someone on it", how = "With an officer online, a regular member (both on 1.25.0) invites someone on the list. The officer's chat says who invited whom and why they're on it. The member's chat only says the officers asked that they not be invited.", changed = "1.25.0", officer = true,
     seen = { "^%[blacklist%] .+ invited .+, who's on the list" } },
   { id = "blackcard", group = "Officer suite", title = "Blacklist from a member card", how = "Officers > Roster, click a regular member, click Blacklist. The blacklist opens with their name filled in and waits for a reason. (Don't click Add.)", changed = "1.25.0", officer = true },

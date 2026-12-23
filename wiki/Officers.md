@@ -86,6 +86,8 @@ People who shouldn't be in Last Watch. All four officer ranks can see it and cha
 | Click a person | Fills in the boxes so you can change the reason. |
 | **Remove**, then **Sure?** | Takes them off every officer's list. |
 
+You're warned on screen and in chat when someone on the list **whispers you**, is **under your mouse or targeted**, **joins your group**, or when you've **typed /ginvite and their name** but haven't pressed Enter. If the game only gives the add-on a first name, it says "maybe".
+
 If someone on the list joins, a [box tells you](Pop-Ups#blacklist). If you invite one, a line in your own chat says so. If a regular member with the add-on invites one, every officer online is told who did, and the member sees a line saying the officers asked that they not be invited, without the reason. Their member card says it too.
 
 If they were ever in the guild with the list running, it also remembers their linked alts and recognizes them after a name change. Nobody is ever removed automatically.

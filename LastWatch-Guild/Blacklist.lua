@@ -10,7 +10,8 @@
 -- regular member invites someone, their add-on asks the officers online. Only that one name is ever answered.
 --
 -- Messages:
---   c  a member's add-on: "I just invited this person" (whisper to officers online)
+--   c  a member's add-on: "I just invited this person", or with a ? in front, "I'm typing an invite for this
+--      person" (whisper to officers online)
 --   v  an officer's add-on: "that one's on the list" (whisper back to that member, no reason given)
 --   k  { all = true when it's the whole list, hi = true when asking for theirs back, l = { entries } } (whisper)
 
@@ -303,14 +304,17 @@ local function InvitePattern()
   return invited
 end
 local asked = {}      -- names I invited and asked the officers about: lower-case name -> GetTime()
+local invitedAt = {}  -- when the invite really went out
+local toldNo = {}     -- when an officer last answered about them
 local checks = {}     -- member -> { times they asked }, so nobody can fish for names on the list
 ns.On("CHAT_MSG_SYSTEM", function(msg)
   if type(msg) ~= "string" or (issecretvalue and issecretvalue(msg)) or not IsInGuild() then return end
   local k, who = Key(msg:match(InvitePattern()))
   if not k then return end
   if not ns.IsOfficer() then
-    if asked[k] and GetTime() - asked[k] < 60 then return end
-    asked[k] = GetTime()
+    if invitedAt[k] and GetTime() - invitedAt[k] < 60 then return end
+    invitedAt[k] = GetTime()
+    if not toldNo[k] or GetTime() - toldNo[k] > 120 then asked[k] = GetTime() end   -- already told while typing: no second line
     for i, o in ipairs(Officers()) do if i <= 5 then C.Send("c", who, "WHISPER", o) end end
     return
   end
@@ -325,11 +329,16 @@ C.On("c", function(sender, payload)
   local mine = checks[sender] or {}
   checks[sender] = mine
   while mine[1] and GetTime() - mine[1] > 600 do table.remove(mine, 1) end
-  if #mine >= 8 then return end
+  if #mine >= 12 then return end
   mine[#mine + 1] = GetTime()
-  local _, who = Key(payload)
+  local typing = tostring(payload):sub(1, 1) == "?"
+  local _, who = Key((tostring(payload):gsub("^%?", "")))
   local e, sure, how = B.Find(who)
   if not e then return end
+  if typing then   -- not invited yet: just answer
+    if sure then C.Send("v", who, "WHISPER", sender) end
+    return
+  end
   ns.Print("|cffff6060Blacklist:|r " .. sender .. " just invited " .. who .. ", " .. B.Say(e, how) .. ": " .. B.Describe(e))
   ns.Log("blacklist", sender .. " invited " .. who .. ", who's on the list")
   if sure then C.Send("v", who, "WHISPER", sender) end   -- a "could be" stays between officers
@@ -338,9 +347,116 @@ end)
 C.On("v", function(sender, payload)
   local k, who = Key(payload)
   if not k or not asked[k] or GetTime() - asked[k] > 120 or not ns.IsOfficerName(sender) then return end
-  asked[k] = nil   -- one line, however many officers answer
+  asked[k], toldNo[k] = nil, GetTime()   -- one line, however many officers answer
   ns.Print("|cffff6060Hold on:|r the officers have asked that " .. who .. " not be invited to Last Watch. " .. sender .. " can tell you more.")
   ns.Log("blacklist", "told by " .. sender .. " not to invite " .. who)
+end)
+
+---------------------------------------------------------------------------
+-- Before the invite: they whisper you, they're in front of you, they join your group, or you're typing /ginvite
+---------------------------------------------------------------------------
+local AGAIN = 600        -- seconds before the same warning can show again
+local warned = {}        -- kind and name -> GetTime()
+
+local function Plain(v)  -- the game hides some names from add-ons in fights and instances
+  if type(v) ~= "string" or (issecretvalue and issecretvalue(v)) or v == "" then return nil end
+  return v
+end
+
+local function Warn(kind, who, what, e, how, always)
+  local key = kind .. ":" .. who:lower()
+  if not always and warned[key] and GetTime() - warned[key] < AGAIN then return end
+  warned[key] = GetTime()
+  ns.Print("|cffff6060Blacklist:|r " .. what .. " " .. who .. ", " .. B.Say(e, how) .. ": " .. B.Describe(e))
+  if RaidNotice_AddMessage and RaidWarningFrame then
+    pcall(RaidNotice_AddMessage, RaidWarningFrame, "Blacklist: " .. (how == "first" and "maybe " or "") .. e.name,
+      (ChatTypeInfo and ChatTypeInfo.RAID_WARNING) or { r = 1, g = 0.3, b = 0.1 })
+  end
+  if PlaySound and SOUNDKIT then pcall(PlaySound, SOUNDKIT.RAID_WARNING or 8959) end
+  ns.Log("blacklist", "warned (" .. kind .. "): " .. who)
+end
+
+-- Only who it's from. What they wrote is never looked at.
+ns.On("CHAT_MSG_WHISPER", function(_, from, _, _, _, _, _, _, _, _, _, id)
+  from = Plain(from)
+  if not from or not next(DB()) or not ns.IsOfficer() then return end
+  local e, _, how = B.Find(from, Plain(id))
+  if e then Warn("whisper", ns.Short(from), "that whisper is from", e, how) end
+end)
+
+-- Units often give only a first name, so go by the character's ID first, then the full name (the game's
+-- tooltip has it when the mouse is on them). With only a first name to go on, it's a "maybe".
+local function CheckUnit(unit, kind, what, tip)
+  if not next(DB()) or not ns.IsOfficer() then return end
+  if not (UnitExists(unit) and UnitIsPlayer(unit)) or (UnitIsEnemy and UnitIsEnemy("player", unit)) then return end
+  local name, id = Plain((UnitName(unit))), Plain(UnitGUID and UnitGUID(unit))
+  if not name or (id and UnitGUID and id == Plain(UnitGUID("player"))) then return end
+  name = ns.Short(name)
+  local e, sure, how = B.Find(name, id)
+  if not (e and sure) and tip then
+    local full = GameTooltipTextLeft1 and Plain(GameTooltipTextLeft1:GetText())
+    full = full and full:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):lower()
+    if full then
+      for _, x in ipairs(B.List()) do
+        if x.name:find(" ") and full:find(x.name:lower(), 1, true) then e, how, name = x, "name", x.name; break end
+      end
+    end
+  elseif not e and not name:find(" ") then
+    for _, x in ipairs(B.List()) do
+      if x.name:lower():match("^(%S+)") == name:lower() then e, how = x, "first"; break end
+    end
+  end
+  if e then Warn(kind, name, what, e, how) end
+end
+ns.On("PLAYER_TARGET_CHANGED", function() CheckUnit("target", "near", "you've targeted") end)
+ns.On("UPDATE_MOUSEOVER_UNIT", function()
+  if next(DB()) then ns.After(0.05, function() CheckUnit("mouseover", "near", "that's", true) end) end
+end)
+ns.On("GROUP_ROSTER_UPDATE", function()
+  ns.Debounce("blacklist group", 2, function()
+    local raid = IsInRaid and IsInRaid()
+    for i = 1, raid and 40 or 4 do CheckUnit((raid and "raid" or "party") .. i, "group", "in your group:") end
+  end)
+end)
+
+-- Typing "/ginvite Pip Longname" (or shift-clicking the name in): said before you press Enter.
+local INVITE = { ["/ginvite"] = true, ["/gi"] = true, ["/ginv"] = true, ["/guildinvite"] = true }
+local function TypedName(text)
+  local cmd, name = text:match("^(/%S+)%s+(.+)$")
+  if not cmd then return nil end
+  cmd = cmd:lower()
+  local ok = INVITE[cmd]
+  for i = 1, 10 do local s = _G["SLASH_GUILD_INVITE" .. i]; if type(s) == "string" and s:lower() == cmd then ok = true end end
+  return ok and name or nil
+end
+local lastTyped
+local function Typed(box)
+  local text = Plain(box:GetText())
+  if not text or text:sub(1, 1) ~= "/" then lastTyped = nil; return end
+  local k, who = Key(TypedName(text))
+  if not k or not IsInGuild() then return end
+  if ns.IsOfficer() then
+    local e, sure, how = B.Find(who)
+    if not e then lastTyped = nil; return end
+    -- "could be" would go off halfway through typing someone else's name, so only the sure ones here
+    if sure and lastTyped ~= k then lastTyped = k; Warn("typing", who, "don't press Enter yet. You're about to invite", e, how, true) end
+  elseif k:find(" ") then
+    -- Members' add-ons don't have the list, so ask an officer's once the name has stopped changing.
+    ns.Debounce("blacklist typing", 0.8, function()
+      if lastTyped == k then return end
+      local _, now = pcall(box.GetText, box)
+      if Key(TypedName(Plain(now) or "")) ~= k then return end
+      lastTyped = k
+      asked[k] = GetTime()
+      for i, o in ipairs(Officers()) do if i <= 5 then C.Send("c", "?" .. who, "WHISPER", o) end end
+    end)
+  end
+end
+ns.OnReady(function()
+  for i = 1, NUM_CHAT_WINDOWS or 10 do
+    local box = _G["ChatFrame" .. i .. "EditBox"]
+    if box and box.HookScript then box:HookScript("OnTextChanged", function(self) ns.Safe("blacklist typing", Typed, self) end) end
+  end
 end)
 
 ns.On("GUILD_ROSTER_UPDATE", function() ns.Debounce("blacklist roster", 3, function() Look() end) end)
