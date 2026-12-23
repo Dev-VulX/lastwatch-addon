@@ -107,7 +107,7 @@ local FUNCTIONS = {
   "GetSpellBonusHealing", "GetSpellHitModifier", "GetSpellCritChance", "UnitDefense", "GetDodgeChance", "GetParryChance",
   "GetBlockChance", "GetShapeshiftForm", "UnitCharacterPoints", "C_UnitAuras.GetAuraDataByIndex", "UnitBuff",
   "GetMoney", "GetPVPLifetimeStats", "GetQuestsCompleted", "C_QuestLog.GetAllCompletedQuestIDs", "RequestTimePlayed",
-  "CopyToClipboard", "C_AddOns.GetAddOnMetadata", "UnitGUID", "UnitIsInMyGuild", "CheckInteractDistance",
+  "CopyToClipboard", "C_AddOns.GetAddOnMetadata", "UnitGUID", "GetPlayerInfoByGUID", "UnitSex", "UnitRace", "UnitIsInMyGuild", "CheckInteractDistance",
   -- Crafting orders (1.6.0)
   "MailFrameTab_OnClick", "SendMailNameEditBox", "SendMailSubjectEditBox", "ClickSendMailItemButton",
   "C_Container.PickupContainerItem", "C_Container.GetContainerItemID", "C_Container.GetContainerNumSlots", "ChatFrame_SendTell", "C_Item.GetItemIconByID",
@@ -155,6 +155,14 @@ function D.RunChecks()
     return r and (r.offered .. " / " .. r.sent .. " / " .. r.got .. "; officers online with the add-on: " .. (who ~= "" and who or "none")) or "not loaded"
   end)
   Fact("roster row 1 field 17 (id)", function() local t = { GetGuildRosterInfo(1) }; return type(t[17]) .. ":" .. tostring(t[17]) end)
+  Fact("race and gender from an ID", function()
+    local t = { GetGuildRosterInfo(1) }
+    if not GetPlayerInfoByGUID then return "GetPlayerInfoByGUID is missing" end
+    if type(t[17]) ~= "string" then return "no ID to ask with" end
+    local _, _, race, _, sex = GetPlayerInfoByGUID(t[17])
+    return tostring(race) .. " / " .. tostring(sex)
+  end)
+  Fact("race and gender known", function() local k = ns.Looks; return k.known .. " of " .. k.total .. " (no ID: " .. k.noId .. ", not seen yet: " .. k.unseen .. ")" end)
   Fact("roster row 1 field 11 (class)", function() local t = { GetGuildRosterInfo(1) }; return tostring(t[11]) end)
   Fact("UnitGUID(player)", function() return UnitGUID("player") end)
   Fact("professions", function()

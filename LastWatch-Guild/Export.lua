@@ -31,11 +31,13 @@ local function Roster()
     if name then
       local short = ns.Short(name)
       local known = ns.db.members[short]
+      local race, sex
+      if ns.Looks then race, sex = ns.Looks.For(short) end   -- 1.23.0: for the website's stand-in pictures
       list[#list + 1] = {
         name = short, rank = rankName, rankIndex = rankIndex, level = level, class = classDisplay,
         online = online and true or false, lastSeenDays = online and 0 or DaysSince(i),
         addon = known and known.addon or nil, altOf = known and known.main or nil,
-        mainPicked = known and known.mainPicked,
+        mainPicked = known and known.mainPicked, race = race, gender = sex,
       }
     end
   end

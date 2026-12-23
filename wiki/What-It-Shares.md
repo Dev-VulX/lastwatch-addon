@@ -2,7 +2,7 @@
 
 ## What other people's add-ons get
 
-**Everyone in the guild with the add-on:** each character's level, gear, professions, recipes, character sheet, stats, roles and alts. Also crafting orders, the guild bank's contents, ledger, gold and Money Log, bank requests, raid points, announcement settings, runs, bounties, contests, mentors and the Grudge List.
+**Everyone in the guild with the add-on:** each character's level, race and gender, gear, professions, recipes, character sheet, stats, roles and alts. Also crafting orders, the guild bank's contents, ledger, gold and Money Log, bank requests, raid points, announcement settings, runs, bounties, contests, mentors and the Grudge List.
 
 **Captains and up only:** officer notes, join dates, the donations list with amounts, and the join and leave log. These go by add-on whisper from one to another, so members' add-ons never receive them.
 

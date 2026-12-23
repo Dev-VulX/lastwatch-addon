@@ -9,12 +9,14 @@ profiles, stats and crafting list. Downloads come from this repository's release
 
 Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, and build and release them together.
 
-- **Gender for every guildie** (Dec 23, 2026). The website's stand-in pictures need race and gender. Sheets saved before
-  1.18.3 have no gender, so those members still show the crest. Read it from the roster:
-  `GetGuildRosterInfo` field 17 is the player's GUID, and `GetPlayerInfoByGUID` gives race and sex for anyone the game has
-  seen. Fill in `race` and `sex` on saved members when they're missing, never overwrite what a member's own add-on sent.
-  Log it in Debug, and add a Tests checklist entry. Check in game first that Forever still returns the GUID and sex.
-- (Items in the guild bank come once the first tab is bought: read the tab, show it on the shelves.)
+- Nothing waiting. (Items in the guild bank come once the first tab is bought: read the tab, show it on the shelves.)
+
+## 1.23.0 (Dec 23, 2026)
+
+- **Race and gender for every guildie** (Inspect.lua `ns.Looks`), for the website's stand-in pictures. From the roster's
+  player ID (`GetPlayerInfoByGUID`) and from anyone standing nearby. Kept in `db.looks`, apart from members' own sheets.
+  Exported on the roster (`race`, `gender`). The site keeps the last known value if a later upload has a blank.
+- To test in game: "Stand-in pictures for everyone" on the Tests checklist. The Debug report shows what the game answers.
 
 ## 1.22.0 (Dec 22, 2026)
 
