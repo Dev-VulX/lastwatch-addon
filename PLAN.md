@@ -9,7 +9,9 @@ profiles, stats and crafting list. Downloads come from this repository's release
 
 Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, and build and release them together.
 
-- Nothing waiting. (Items in the guild bank come once the first tab is bought: read the tab, show it on the shelves.)
+- **BUILT on the `next-update` branch as 1.23.0, not released yet (Dec 22):** our own emblem (Art/Emblem.tga, Art/Icon.tga) instead of the game's
+  stock shield: main, Debug, Tests and Website export windows, minimap button, AddOns list. New art files need a full game restart, not /reload.
+- (Later: items in the guild bank come once the first tab is bought: read the tab, show it on the shelves.)
 
 ## 1.22.0 (Dec 22, 2026)
 

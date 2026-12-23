@@ -22,6 +22,7 @@ T.LIST = {
     seen = { "^%[login%] version" }, err = { "startup" } },
   { id = "minimap", group = "Getting started", title = "Minimap shield opens the window", how = "Click the shield by the minimap. The window opens every time, with either mouse button, including the very first click after you log in.", changed = "1.13.1",
     seen = { "^%[minimap%] .* click: window was closed, now open" } },
+  { id = "emblem", group = "Getting started", title = "Our emblem", how = "The blue and gold Last Watch shield shows on the main window, the minimap button, and the game's AddOns list. A green square means the game was only reloaded: close it all the way and start it again.", changed = "1.23.0" },
   { id = "fullname", group = "Getting started", title = "Knows your full name", how = "Log in while in the guild. The window shows your full name (with surname).", changed = "1.0.10",
     seen = { "^%[name%] full name is" } },
   { id = "tests", group = "Getting started", title = "This checklist", how = "Open it from the Tests button in the window, or type /lw tests.", changed = "1.5.10" },
@@ -482,11 +483,10 @@ local function MakeWindow()
   tinsert(UISpecialFrames, "LastWatchTestsFrame")
 
   local crest = f:CreateTexture(nil, "ARTWORK")
-  crest:SetTexture("Interface\\Icons\\INV_Shield_06")
-  crest:SetSize(40, 40); crest:SetPoint("TOPLEFT", 18, -14)
-  if crest.SetTexCoord then crest:SetTexCoord(0.07, 0.93, 0.07, 0.93) end
+  crest:SetTexture("Interface\\AddOns\\LastWatch-Guild\\Art\\Emblem")   -- our own emblem
+  crest:SetSize(48, 48); crest:SetPoint("TOPLEFT", 14, -10)
   local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
-  title:SetPoint("TOPLEFT", crest, "TOPRIGHT", 12, -2)
+  title:SetPoint("TOPLEFT", crest, "TOPRIGHT", 8, -6)
   title:SetTextColor(U.GOLDC[1], U.GOLDC[2], U.GOLDC[3])
   title:SetText("Test checklist")
   local sub = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

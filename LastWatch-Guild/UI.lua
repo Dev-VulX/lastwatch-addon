@@ -489,11 +489,10 @@ local function MakeWindow()
 
   -- Header
   local crest = f:CreateTexture(nil, "ARTWORK")
-  crest:SetTexture("Interface\\Icons\\INV_Shield_06")
-  crest:SetSize(40, 40); crest:SetPoint("TOPLEFT", 18, -14)
-  if crest.SetTexCoord then crest:SetTexCoord(0.07, 0.93, 0.07, 0.93) end
+  crest:SetTexture("Interface\\AddOns\\LastWatch-Guild\\Art\\Emblem")   -- our own emblem
+  crest:SetSize(48, 48); crest:SetPoint("TOPLEFT", 14, -10)
   local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
-  title:SetPoint("TOPLEFT", crest, "TOPRIGHT", 12, -2)
+  title:SetPoint("TOPLEFT", crest, "TOPRIGHT", 8, -6)
   title:SetTextColor(GOLDC[1], GOLDC[2], GOLDC[3])
   title:SetText("Last Watch Guild")
   local sub = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
@@ -927,7 +926,7 @@ local function MakeMinimapButton()
   b:SetFrameStrata("MEDIUM"); b:SetFrameLevel(8)
   b:RegisterForDrag("LeftButton")
   local icon = b:CreateTexture(nil, "BACKGROUND")
-  icon:SetTexture("Interface\\Icons\\INV_Shield_06")
+  icon:SetTexture("Interface\\AddOns\\LastWatch-Guild\\Art\\Icon")
   icon:SetSize(20, 20); icon:SetPoint("TOPLEFT", 7, -5)
   local border = b:CreateTexture(nil, "OVERLAY")
   border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
@@ -1004,11 +1003,10 @@ local function MakeDebug()
   tinsert(UISpecialFrames, "LastWatchDebugFrame")
 
   local crest = f:CreateTexture(nil, "ARTWORK")
-  crest:SetTexture("Interface\\Icons\\INV_Shield_06")
-  crest:SetSize(40, 40); crest:SetPoint("TOPLEFT", 18, -14)
-  if crest.SetTexCoord then crest:SetTexCoord(0.07, 0.93, 0.07, 0.93) end
+  crest:SetTexture("Interface\\AddOns\\LastWatch-Guild\\Art\\Emblem")   -- our own emblem
+  crest:SetSize(48, 48); crest:SetPoint("TOPLEFT", 14, -10)
   local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
-  title:SetPoint("TOPLEFT", crest, "TOPRIGHT", 12, -2)
+  title:SetPoint("TOPLEFT", crest, "TOPRIGHT", 8, -6)
   title:SetTextColor(GOLDC[1], GOLDC[2], GOLDC[3])
   title:SetText("Debug report")
   local sub = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
