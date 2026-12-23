@@ -25,6 +25,13 @@ local function DB()
 end
 B.DB = DB
 
+-- A reason is required, always. "x" or "..." doesn't count as one.
+local function Reason(v)
+  v = ns.Clean(type(v) == "string" and v or ""):gsub("%c", " "):gsub("%s+", " "):gsub("^ ", ""):gsub(" $", ""):sub(1, 160)
+  local _, letters = v:gsub("[%w\128-\255]", "")
+  return letters >= 3 and v or nil
+end
+
 local function Tidy(v, max)
   if type(v) ~= "string" then return nil end
   v = ns.Clean(v):gsub("%c", " "):gsub("%s+", " "):gsub("^ ", ""):gsub(" $", "")
@@ -64,7 +71,7 @@ function B.Find(name)
 end
 
 function B.Describe(e)
-  return (e.why or "no reason written down") .. " (added by " .. tostring(e.by) .. ", " .. date("%b %d, %Y", e.at) .. ")"
+  return tostring(e.why) .. " (added by " .. tostring(e.by) .. ", " .. date("%b %d, %Y", e.at) .. ")"
 end
 
 ---------------------------------------------------------------------------
@@ -105,8 +112,8 @@ local function Put(k, e)
   if ns.RefreshWindow then ns.RefreshWindow() end
 end
 
--- Adds someone, or changes the reason if they're already on it (no new reason keeps the old one).
--- Returns true, or nil and what went wrong.
+-- Adds someone, or changes the reason if they're already on it. There has to be a reason.
+-- Returns true, or nil and what went wrong ("why" as a third value when it's the reason that's missing).
 function B.Add(name, why)
   if not ns.IsOfficer() then return nil, "The blacklist is for officers." end
   local k, shown = Key(name)
@@ -119,6 +126,8 @@ function B.Add(name, why)
       shown = m.name   -- spelled the way the game does
     end
   end
+  why = Reason(why)
+  if not why then return nil, "Say why. Nobody goes on the blacklist without a reason.", "why" end
   local old = DB()[k]
   local live = old and not old.gone and old or nil
   if not live then
@@ -128,7 +137,7 @@ function B.Add(name, why)
   end
   -- As typed; a name typed all in small letters gets its capitals.
   if shown == shown:lower() then shown = shown:gsub("^%l", string.upper):gsub(" %l", string.upper) end
-  Put(k, { name = shown, why = Tidy(why, 160) or (live and live.why) or nil, by = live and live.by or ns.Me(), at = live and live.at or time(),
+  Put(k, { name = shown, why = why, by = live and live.by or ns.Me(), at = live and live.at or time(),
     t = math.max(time(), old and old.t + 1 or 0), last = ns.Me() })
   ns.Log("blacklist", (live and "changed " or "added ") .. shown)
   Look()
@@ -154,7 +163,9 @@ local function Take(r)
   local k, name = Key(r.name)
   local at, t, by, last = Num(r.at), Num(r.t), Tidy(r.by, 40), Tidy(r.last, 40)
   if not (k and at and t and by and last) then return false end
-  local e = { name = name, why = r.gone ~= true and Tidy(r.why, 160) or nil, by = by, at = at, t = t, last = last, gone = r.gone == true or nil }
+  local why = r.gone ~= true and Reason(r.why) or nil
+  if not why and r.gone ~= true then return false end   -- no reason, not on the list
+  local e = { name = name, why = why, by = by, at = at, t = t, last = last, gone = r.gone == true or nil }
   local old = DB()[k]
   if not Newer(e, old) then return false end
   if not old then

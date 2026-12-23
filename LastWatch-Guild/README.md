@@ -51,7 +51,7 @@ Click the shield by your minimap (or the game's add-on button) to open the Last 
 - **Officers** (officers only): guild announcements: rotating notes, message of the day, calendar reminders,
   welcomes and shout-outs, and timers. The highest guild rank online with the add-on does the posting, all by itself.
   Officers are Watch Commander, Captain, Sergeant and Corporal. Officer notes are for Captains and up.
-- **Blacklist (1.23.0, officers only):** Officers > Blacklist. Type a first and last name and why, click **Add**. Every officer's add-on
+- **Blacklist (1.23.0, officers only):** Officers > Blacklist. Type a first and last name and why (a reason is required), click **Add**. Every officer's add-on
   gets the same list, and any officer can change it. If someone on it joins the guild, a box tells officers; if you invite one, your chat
   says so. Nobody is removed automatically. It never goes to members or to the website.
 - **Rules tab:** the Last Watch guild rules, word for word from the Handbook on lastwatch.gg: the code, guild chat and Discord, out in the world, the guild bank, and how problems are handled.

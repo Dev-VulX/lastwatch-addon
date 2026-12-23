@@ -12,7 +12,7 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
 - **BUILT on the `next-update` branch as 1.23.0, not released yet (Dec 22):** our own emblem (Art/Emblem.tga, Art/Icon.tga) instead of the game's
   stock shield: main, Debug, Tests and Website export windows, minimap button, AddOns list. New art files need a full game restart, not /reload.
 - **BUILT on the `next-update` branch, part of 1.23.0 (Dec 23): officers' blacklist** (Blacklist.lua, Officers > Blacklist). Any officer adds or
-  takes off; shared officer to officer by whisper (message `k`), never to members, never in the website export. A box when someone on it is in
+  takes off; a reason is required; shared officer to officer by whisper (message `k`), never to members, never in the website export. A box when someone on it is in
   the guild, a chat line if you invite one, a line on the member card. No automatic removal. Names never go in this repository: it's public.
 - (Later: items in the guild bank come once the first tab is bought: read the tab, show it on the shelves.)
 

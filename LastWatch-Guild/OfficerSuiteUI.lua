@@ -442,10 +442,12 @@ function U.RefreshBlacklist()
       return b
     end
     c.name = Hinted(170, "First and last name", 40)
-    c.why = Hinted(236, "Why (other officers see this)", 160)
+    c.why = Hinted(236, "Why (required)", 160)
     local function AddThem()
-      local ok, what = BL.Add(c.name:GetText(), c.why:GetText())
-      if not ok then c.said = RED .. what .. "|r"
+      local ok, what, field = BL.Add(c.name:GetText(), c.why:GetText())
+      if not ok then
+        c.said = RED .. what .. "|r"
+        if field == "why" then c.why:SetFocus() else c.name:SetFocus() end
       else
         c.said = GREEN .. (what == "added" and "Added." or "Already on the list. Reason updated.") .. "|r"
         c.name:SetText(""); c.why:SetText(""); c.name:ClearFocus(); c.why:ClearFocus()
@@ -468,7 +470,7 @@ function U.RefreshBlacklist()
   c.why:ClearAllPoints(); c.why:SetPoint("LEFT", c.name, "RIGHT", 6, 0); c.why:Show()
   c.add:ClearAllPoints(); c.add:SetPoint("LEFT", c.why, "RIGHT", 6, 0); c.add:Show()
   y = y - 32
-  Note(c.said or (GREY .. "Type the whole name. First names aren't unique, so one alone only gives a \"could be\".|r"))
+  Note(c.said or (GREY .. "You need a name and a reason, and every officer sees the reason. Type the whole name: first names aren't unique, so one alone only gives a \"could be\".|r"))
 
   local all, list = BL.List(), BL.List(c.find:GetText())
   local inGuild = {}
@@ -487,11 +489,11 @@ function U.RefreshBlacklist()
       "  " .. GREY .. First(e.by) .. ", " .. date("%m/%d/%y", e.at) .. "|r")
     r.why = rawget(r, "why") or Text(r, "GameFontHighlightSmall")
     r.why:SetPoint("TOPLEFT", r.name, "BOTTOMLEFT", 0, -3); r.why:SetWidth(W - 100); r.why:SetWordWrap(false)
-    r.why:SetText(e.why or (GREY .. "No reason written down. Click to add one.|r"))
+    r.why:SetText(e.why or "")
     r:SetScript("OnEnter", function(self)
       GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
       GameTooltip:AddLine(e.name)
-      GameTooltip:AddLine(e.why or "No reason written down.", 1, 1, 1, true)
+      GameTooltip:AddLine(e.why or "", 1, 1, 1, true)
       GameTooltip:AddLine("Click to change the reason.", 0.6, 0.6, 0.6)
       GameTooltip:Show()
     end)

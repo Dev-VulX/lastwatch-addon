@@ -217,7 +217,7 @@ T.LIST = {
     seen = { "^%[officer%] officer data from" }, err = { "officer merge" } },
   { id = "offlinestop", group = "Officer suite", title = "No \"not online\" spam when someone logs off", how = "Be online with another officer. Right after you log in, have them log off or switch characters. Your chat shows no \"... is not online\" lines, and the Debug log says \"went offline, dropped N pieces\".", changed = "1.17.4", officer = true,
     seen = { "^%[comm%] .+ went offline" }, err = { "comm" } },
-  { id = "blacklist", group = "Officer suite", title = "Blacklist: add and take off", how = "Officers > Blacklist: type a first and last name and why, click Add. They show in the list. Click them to change the reason. Click Remove twice and they're gone.", changed = "1.23.0", officer = true,
+  { id = "blacklist", group = "Officer suite", title = "Blacklist: add and take off", how = "Officers > Blacklist: type a first and last name and click Add with no reason: it says no and asks why. Give a reason and click Add. They show in the list. Click them to change the reason. Click Remove twice and they're gone.", changed = "1.23.0", officer = true,
     seen = { "^%[blacklist%] added " }, err = { "blacklist" } },
   { id = "blackshare", group = "Officer suite", title = "Blacklist reaches the other officers", how = "Two officers online with 1.23.0: one adds a name, the other sees it within a minute. A regular member never sees a Blacklist button.", changed = "1.23.0", officer = true,
     seen = { "^%[blacklist%] got the list from" } },

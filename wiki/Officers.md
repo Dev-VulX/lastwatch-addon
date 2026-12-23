@@ -79,7 +79,7 @@ People who shouldn't be in Last Watch. All four officer ranks can see it and cha
 | Control | What it does |
 |---|---|
 | **First and last name** (text box) | Who. First names aren't unique, so a first name alone only gives a "could be". |
-| **Why** (text box) | The reason, up to 160 letters. Every officer sees it. |
+| **Why** (text box) | The reason, up to 160 letters. Required: nobody goes on the list without one. Every officer sees it. |
 | **Add** | Puts them on the list. If they're already on it, it changes the reason. |
 | **Find on the list** (text box) | Shows up once there are more than five. Searches names and reasons. |
 | Click a person | Fills in the boxes so you can change the reason. |
