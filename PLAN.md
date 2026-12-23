@@ -44,6 +44,13 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
   - The private notes in the Last Watch window (Watch Commander and Captains only): `O.DeleteNote` wipes the text today. Keep it, with who
     deleted it and when. Old versions follow the same rule as the note: officer notes never reach a rank that can't read them.
 
+- **Someone leaves the guild: say so in officer chat** (asked for Dec 23, 2026: "We're managing the guild better. We're not just mass
+  recruiting"). In the game's officer chat, one line, from one add-on only (the same highest-rank-online rule OfficerNotes.lua uses):
+  "<name> left the guild. Level 24 priest, with us 9 days, Recruit." Add when they were last on if it's known. A kick says who did it instead.
+  - Several leave at once: one line with all the names. Someone's alt: say whose. Left while no officer was on: the next officer's
+    add-on says it, once.
+  - The join, leave and rank log is kept for good (it stops at 500 entries today). Check how much that adds to the saved file.
+
 STILL TALKING, DON'T BUILD (Dec 23, 2026: he said stop and talk first, for everything above too). Ideas offered for the paper trail, waiting on his picks:
 rank changes with who did it, who invited each member, loot point changes, guild bank withdrawals and changed credit, message of the day.
 
