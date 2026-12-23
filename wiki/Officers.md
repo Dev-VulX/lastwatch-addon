@@ -30,6 +30,7 @@ Level, rank, time in the guild, trial status, raids in the last four weeks, main
 |---|---|
 | **Joined (YYYY-MM-DD)** (text box) | The game doesn't tell add-ons when someone joined. Type the real date and press Enter. Anniversaries and trials use it. |
 | **Promote** / **Demote** | Opens the game's guild window. Right-click the person there and pick it. The game doesn't let add-ons change ranks. |
+| **Blacklist** | Opens the [blacklist](#blacklist) with their name filled in. You still have to say why. Not shown for officers. |
 | **Add a note** (text box) and **Add** | Officer notes, up to 200 letters. Only Captains and up see them. They never go to the website or to the member. |
 
 ## Ranks & trials
@@ -85,7 +86,9 @@ People who shouldn't be in Last Watch. All four officer ranks can see it and cha
 | Click a person | Fills in the boxes so you can change the reason. |
 | **Remove**, then **Sure?** | Takes them off every officer's list. |
 
-If someone on the list joins, a [box tells you](Pop-Ups#blacklist). If you invite one, a line in your own chat says so. Their member card says it too. Nobody is ever removed automatically.
+If someone on the list joins, a [box tells you](Pop-Ups#blacklist). If you invite one, a line in your own chat says so. If a regular member with the add-on invites one, every officer online is told who did, and the member sees a line saying the officers asked that they not be invited, without the reason. Their member card says it too.
+
+If they were ever in the guild with the list running, it also remembers their linked alts and recognizes them after a name change. Nobody is ever removed automatically.
 
 ## Tests
 

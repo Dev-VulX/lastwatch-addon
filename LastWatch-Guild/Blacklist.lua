@@ -6,7 +6,12 @@
 --   * If someone on the list joins the guild, or you invite them, officers are told. Nobody is removed automatically.
 --   * No names are ever written in the add-on itself: anyone can download it. The list lives in officers' saved files.
 --
--- Message:
+-- 1.25.0: also knows their alts and a changed name (from what the add-on saw while they were in the guild), and when a
+-- regular member invites someone, their add-on asks the officers online. Only that one name is ever answered.
+--
+-- Messages:
+--   c  a member's add-on: "I just invited this person" (whisper to officers online)
+--   v  an officer's add-on: "that one's on the list" (whisper back to that member, no reason given)
 --   k  { all = true when it's the whole list, hi = true when asking for theirs back, l = { entries } } (whisper)
 
 local _, ns = ...
@@ -17,7 +22,8 @@ ns.Blacklist = B
 
 local MAX, BATCH = 500, 60                -- entries kept, entries in one message
 
--- key -> { name, why, by, at = when added, t = last change, last = who changed it, gone }
+-- key -> { name, why, by, at = when added, t = last change, last = who changed it, gone,
+--         id = the game's ID for the character, alts = { names } (both only if they were ever seen in the guild) }
 -- Entries taken off stay as a marker (gone), so an officer who was away can't bring them back by accident.
 local function DB()
   ns.db.blacklist = ns.db.blacklist or {}
@@ -58,16 +64,48 @@ function B.List(find)
   return out
 end
 
--- The entry for this person, and whether it's certain. An entry with only a first name matches anyone with
--- that first name, but only as a "could be": first names aren't unique in WoW Forever.
-function B.Find(name)
-  local k = Key(name)
+-- Their other characters, as linked by their own add-on. Officers are never counted.
+local function MainOf(name) return ns.Raid and ns.Raid.Main and ns.Raid.Main(name) or name end
+local function AltsOf(name)
+  local out, main = {}, MainOf(name)
+  for n in pairs(ns.db.members) do
+    if n ~= name and MainOf(n) == main and not ns.IsOfficerName(n) then out[#out + 1] = n end
+  end
+  if main ~= name and not ns.db.members[main] and not ns.IsOfficerName(main) then out[#out + 1] = main end
+  table.sort(out)
+  while #out > 15 do table.remove(out) end
+  return out
+end
+
+-- The entry for this person, whether it's certain, and how we know: "name", "id" (same character, new name),
+-- "alt" or "first". An entry with only a first name matches anyone with that first name, but only as a
+-- "could be": first names aren't unique in WoW Forever.
+function B.Find(name, id)
+  local k, shown = Key(name)
   if not k then return nil end
   local e = DB()[k]
-  if e and not e.gone then return e, true end
+  if e and not e.gone then return e, true, "name" end
+  local main = MainOf(shown)
+  local alt
+  for _, x in pairs(DB()) do
+    if not x.gone then
+      if id and x.id == id then return x, true, "id" end
+      for _, a in ipairs(x.alts or {}) do if a:lower() == k then alt = x end end
+      if not alt and ns.db.members[shown] and x.name:find(" ") and MainOf(x.name) == main then alt = x end
+    end
+  end
+  if alt and not ns.IsOfficerName(shown) then return alt, true, "alt" end
   local first = k:match("^(%S+) ")
   e = first and DB()[first]
-  if e and not e.gone then return e, false end
+  if e and not e.gone then return e, false, "first" end
+end
+
+-- "Pip is" ... the rest of the sentence.
+function B.Say(e, how)
+  if how == "id" then return "on the blacklist under an old name, " .. e.name end
+  if how == "alt" then return "an alt of " .. e.name .. ", who's on the blacklist" end
+  if how == "first" then return "maybe " .. e.name .. " from the blacklist (same first name)" end
+  return "on the blacklist"
 end
 
 function B.Describe(e)
@@ -137,7 +175,11 @@ function B.Add(name, why)
   end
   -- As typed; a name typed all in small letters gets its capitals.
   if shown == shown:lower() then shown = shown:gsub("^%l", string.upper):gsub(" %l", string.upper) end
-  Put(k, { name = shown, why = why, by = live and live.by or ns.Me(), at = live and live.at or time(),
+  local id = live and live.id or nil
+  for _, m in ipairs(ns.Officer.Roster()) do if m.name == shown then id = m.guid or id end end
+  local alts = AltsOf(shown)
+  if #alts == 0 then alts = live and live.alts or nil end
+  Put(k, { name = shown, id = id, alts = alts, why = why, by = live and live.by or ns.Me(), at = live and live.at or time(),
     t = math.max(time(), old and old.t + 1 or 0), last = ns.Me() })
   ns.Log("blacklist", (live and "changed " or "added ") .. shown)
   Look()
@@ -165,7 +207,14 @@ local function Take(r)
   if not (k and at and t and by and last) then return false end
   local why = r.gone ~= true and Reason(r.why) or nil
   if not why and r.gone ~= true then return false end   -- no reason, not on the list
-  local e = { name = name, why = why, by = by, at = at, t = t, last = last, gone = r.gone == true or nil }
+  local alts
+  if r.gone ~= true and type(r.alts) == "table" then
+    for i = 1, math.min(#r.alts, 15) do
+      local _, n = Key(r.alts[i])
+      if n then alts = alts or {}; alts[#alts + 1] = n end
+    end
+  end
+  local e = { name = name, id = r.gone ~= true and Tidy(r.id, 60) or nil, alts = alts, why = why, by = by, at = at, t = t, last = last, gone = r.gone == true or nil }
   local old = DB()[k]
   if not Newer(e, old) then return false end
   if not old then
@@ -211,8 +260,8 @@ function B.InGuild()
   local out = {}
   if not next(DB()) then return out end
   for _, m in ipairs(ns.Officer.Roster()) do
-    local e, sure = B.Find(m.name)
-    if e then out[#out + 1] = { m = m, e = e, sure = sure } end
+    local e, sure, how = B.Find(m.name, m.guid)
+    if e then out[#out + 1] = { m = m, e = e, sure = sure, how = how } end
   end
   return out
 end
@@ -224,6 +273,16 @@ Look = function()
   local told, here, new = ns.db.blacklistTold, {}, {}
   for _, x in ipairs(B.InGuild()) do
     here[x.m.name] = true
+    -- Someone put on the list before 1.25.0, or before they joined: note who they are while they're here.
+    if x.how == "name" and not x.e.id and x.m.guid then
+      local e = {}
+      for k, v in pairs(x.e) do e[k] = v end
+      e.id, e.t, e.last = x.m.guid, math.max(time(), e.t + 1), ns.Me()
+      local alts = AltsOf(x.m.name)
+      if #alts > 0 then e.alts = alts end
+      Put((Key(e.name)), e)
+      x.e = e
+    end
     if not told[x.m.name] then told[x.m.name] = time(); new[#new + 1] = x end
   end
   for name in pairs(told) do if not here[name] then told[name] = nil end end
@@ -243,14 +302,45 @@ local function InvitePattern()
   end
   return invited
 end
+local asked = {}      -- names I invited and asked the officers about: lower-case name -> GetTime()
+local checks = {}     -- member -> { times they asked }, so nobody can fish for names on the list
 ns.On("CHAT_MSG_SYSTEM", function(msg)
-  if type(msg) ~= "string" or (issecretvalue and issecretvalue(msg)) or not ns.IsOfficer() then return end
-  local who = msg:match(InvitePattern())
-  local e, sure = B.Find(who)
+  if type(msg) ~= "string" or (issecretvalue and issecretvalue(msg)) or not IsInGuild() then return end
+  local k, who = Key(msg:match(InvitePattern()))
+  if not k then return end
+  if not ns.IsOfficer() then
+    if asked[k] and GetTime() - asked[k] < 60 then return end
+    asked[k] = GetTime()
+    for i, o in ipairs(Officers()) do if i <= 5 then C.Send("c", who, "WHISPER", o) end end
+    return
+  end
+  local e, _, how = B.Find(who)
   if not e then return end
-  ns.Print("|cffff6060Careful:|r you just invited " .. who .. ", " .. (sure and "who's on the officers' blacklist: " or
-    ("and someone called " .. e.name .. " is on the officers' blacklist: ")) .. B.Describe(e))
+  ns.Print("|cffff6060Careful:|r you just invited " .. who .. ", " .. B.Say(e, how) .. ": " .. B.Describe(e))
   ns.Log("blacklist", "invited " .. who .. ", who's on the list")
+end)
+
+C.On("c", function(sender, payload)
+  if not ns.IsOfficer() or not ns.Sync.InGuild(sender) then return end
+  local mine = checks[sender] or {}
+  checks[sender] = mine
+  while mine[1] and GetTime() - mine[1] > 600 do table.remove(mine, 1) end
+  if #mine >= 8 then return end
+  mine[#mine + 1] = GetTime()
+  local _, who = Key(payload)
+  local e, sure, how = B.Find(who)
+  if not e then return end
+  ns.Print("|cffff6060Blacklist:|r " .. sender .. " just invited " .. who .. ", " .. B.Say(e, how) .. ": " .. B.Describe(e))
+  ns.Log("blacklist", sender .. " invited " .. who .. ", who's on the list")
+  if sure then C.Send("v", who, "WHISPER", sender) end   -- a "could be" stays between officers
+end)
+
+C.On("v", function(sender, payload)
+  local k, who = Key(payload)
+  if not k or not asked[k] or GetTime() - asked[k] > 120 or not ns.IsOfficerName(sender) then return end
+  asked[k] = nil   -- one line, however many officers answer
+  ns.Print("|cffff6060Hold on:|r the officers have asked that " .. who .. " not be invited to Last Watch. " .. sender .. " can tell you more.")
+  ns.Log("blacklist", "told by " .. sender .. " not to invite " .. who)
 end)
 
 ns.On("GUILD_ROSTER_UPDATE", function() ns.Debounce("blacklist roster", 3, function() Look() end) end)
