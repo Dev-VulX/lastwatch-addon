@@ -45,3 +45,4 @@ On the Wiki tab, edit the page, and drag the picture in where the matching hidde
 - [ ] 41 `test-checklist.png` (Testing and Errors)
 - [ ] 42 `debug-report.png` (Testing and Errors)
 - [ ] 43 `officers-blacklist.png` (Officers; use a made-up name, the wiki is public)
+- [ ] 44 `announcements-officer-notes.png` (Announcements)

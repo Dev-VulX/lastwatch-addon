@@ -146,6 +146,81 @@ local TOGGLES = {
 }
 
 ---------------------------------------------------------------------------
+-- Officer notes (OfficerNotes.lua): [on] [text............] [Post now] [x]
+---------------------------------------------------------------------------
+local onRows, onCtl, sureId = {}, {}, nil
+local function NoteRow(i)
+  local r = onRows[i]
+  if r then return r end
+  local ON = ns.OfficerNotes
+  r = CreateFrame("Frame", nil, content); r:SetSize(W, 28)
+  r.on = CreateFrame("CheckButton", nil, r, "UICheckButtonTemplate"); r.on:SetSize(24, 24); r.on:SetPoint("LEFT", 0, 0)
+  r.on:SetScript("OnClick", function(self) ON.SetOn(r.id, self:GetChecked()) end)
+  r.text = Box(r, W - 26 - 124, function(self, text) ON.SetText(self.noteId or r.id, text); U.RefreshOfficer() end)
+  r.text:SetMaxLetters(ON.MAXLEN)
+  r.text:SetScript("OnEditFocusGained", function(self) self.noteId = r.id end)   -- the list can move while you type
+  r.text:SetPoint("LEFT", 26, 0)
+  r.post = U.Button(r, "Post now", 74, function()
+    if ON.Post(r.id) then ns.Print("posted in officer chat.") else ns.Print("couldn't post that in officer chat.") end
+  end)
+  r.post:SetHeight(24); r.post:SetPoint("LEFT", r.text, "RIGHT", 4, 0)
+  r.post.tip = "Says it in officer chat right now."
+  r.del = Small(r, "x", function()
+    if sureId == r.id then sureId = nil; ON.Remove(r.id)
+    else
+      local id = r.id
+      sureId = id
+      ns.After(5, function() if sureId == id then sureId = nil; U.RefreshOfficer() end end)
+    end
+    U.RefreshOfficer()
+  end, "Deletes this note for every officer. Click twice.")
+  r.del:SetWidth(42); r.del:SetPoint("LEFT", r.post, "RIGHT", 2, 0)
+  onRows[i] = r
+  return r
+end
+
+local function OfficerNotesSection()
+  local ON = ns.OfficerNotes
+  H(5, "Officer notes")
+  Note(5, "Reminders for officers. These go in officer chat, never guild chat, and only officers' add-ons have them. Ticked ones post by themselves when another officer is on: one an hour at most, and the same one once a day at most. Edit a line and press Enter.")
+  if not onCtl.box then
+    local function AddIt()
+      local ok, why = ON.Add(onCtl.box:GetText())
+      if ok then onCtl.box:SetText(""); onCtl.box:ClearFocus() else ns.Print(why) end
+      U.RefreshOfficer()
+    end
+    onCtl.box = CreateFrame("EditBox", nil, content, U.BT)
+    local b = onCtl.box
+    b:SetSize(W - 154, 24)
+    U.Skin(b, { 0, 0, 0, 0.6 }, U.GOLDC, 10)
+    b:SetFontObject(ChatFontNormal); b:SetTextInsets(8, 8, 0, 0); b:SetAutoFocus(false); b:SetMaxLetters(ON.MAXLEN)
+    b.hint = content:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    b.hint:SetPoint("LEFT", b, "LEFT", 10, 0); b.hint:SetText("Type or paste a note for the officers")
+    b:SetScript("OnTextChanged", function(self) self.hint:SetShown(self:GetText() == "") end)
+    b:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+    b:SetScript("OnEnterPressed", AddIt)
+    onCtl.add = U.Button(content, "Add officer note", 146, AddIt)
+    onCtl.add:SetHeight(24)
+    onCtl.add.tip = "Adds it to every officer's list, switched on. To say it right away too, click Post now next to it."
+  end
+  Place(onCtl.box, 0, 0)
+  onCtl.add:ClearAllPoints(); onCtl.add:SetPoint("LEFT", onCtl.box, "RIGHT", 6, 0)
+  y = y - 32
+  local list = ON.List()
+  for i, n in ipairs(list) do
+    local r = NoteRow(i)
+    r.id = n.id
+    r.on:SetChecked(n.on)
+    if not r.text:HasFocus() then r.text:SetText(n.text or ""); r.text:SetCursorPosition(0) end
+    r.del.label:SetText(sureId == n.id and "Sure?" or "x")
+    Place(r, 0, 30); r:Show()
+  end
+  for i = #list + 1, #onRows do onRows[i]:Hide() end
+  if #list == 0 then Note(6, "None yet.") elseif notes[6] then notes[6]:Hide() end
+  y = y - 10
+end
+
+---------------------------------------------------------------------------
 -- Filling it in
 ---------------------------------------------------------------------------
 function U.RefreshOfficer()
@@ -159,7 +234,7 @@ function U.RefreshOfficer()
   y = -4 - status:GetStringHeight() - 14
 
   -- Messages
-  H(1, "Messages")
+  H(1, "Messages for the guild")
   Note(1, "Notes go in guild chat with smart timing. Messages of the day rotate on their own timer (128 characters at most). Ads are recruiting posts for public chat: a box pops up and you click Post it. Edit a line and press Enter.")
   for i, msg in ipairs(a.messages) do
     local r = MessageRow(i)
@@ -211,6 +286,8 @@ function U.RefreshOfficer()
   ctl.testNote:ClearAllPoints(); ctl.testNote:SetPoint("LEFT", ctl.test, "RIGHT", 10, 0)
   ctl.testNote:SetText(testing and "|cffff8040Testing: a note every 5 seconds|r" or (GREY .. "Real timers stay as they are.|r"))
   y = y - 40
+
+  OfficerNotesSection()
 
   -- Switches
   H(2, "Switches")

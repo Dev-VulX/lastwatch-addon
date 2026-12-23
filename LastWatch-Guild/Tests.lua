@@ -192,6 +192,8 @@ T.LIST = {
   { id = "rankorder", group = "Announcements", title = "Posting order by guild rank", how = "Officers > Announcements, scroll to Posting order. Every officer is listed by guild rank with nothing to type in, and the highest one online with the add-on says posting now.", changed = "1.22.0", officer = true },
   { id = "notetest", group = "Announcements", title = "Test button", how = "Officers tab: click Test. A note goes to guild chat every 5 seconds until you stop it.", changed = "1.5.9", officer = true,
     seen = { "^%[announce%] TEST posted" } },
+  { id = "officernotes", group = "Announcements", title = "Officer notes", how = "Officers > Announcements > Officer notes: type one, click Add officer note, then Post now. It shows in officer chat and nowhere else. Another officer on 1.26.0 sees it in their list. Leave it ticked and it posts again by itself another day.", changed = "1.26.0", officer = true,
+    seen = { "^%[officernotes%] posted: " }, err = { "officernotes" } },
   { id = "notes", group = "Announcements", title = "Rotating notes", how = "Leave it running. A note goes to guild chat about once an hour at most.", changed = "1.5.11", officer = true,
     seen = { "^%[announce%] posted note" }, err = { "notes" } },
   { id = "motd", group = "Announcements", title = "Message of the day", how = "Officers tab: click Set it. The guild message of the day changes.", changed = "1.12.20", officer = true,

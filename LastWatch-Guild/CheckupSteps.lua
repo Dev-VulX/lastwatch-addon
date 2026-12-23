@@ -263,6 +263,10 @@ local function Steps()
     return "bank fund " .. tostring(O.Money(O.BankFund())) .. ", " .. #(O.DigestItems() or {}) .. " summary items"
   end)
 
+  Add("Officer tools: officer notes", function()
+    if not Officer() then return NotOfficer() end
+    return #ns.OfficerNotes.List() .. " notes, posting: " .. tostring(ns.OfficerNotes.Poster())
+  end)
   Add("Officer tools: blacklist", function()
     if not Officer() then return NotOfficer() end
     return #ns.Blacklist.List() .. " on the list, " .. #ns.Blacklist.InGuild() .. " of them in the guild"
