@@ -31,7 +31,7 @@ local function Tidy(v, max)
   if v == "" then return nil end
   return v:sub(1, max)
 end
--- "  peack   BOO-Realm" and "Peack Boo" are the same person.
+-- Extra spaces and capitals don't matter: "  pip   LONGNAME" and "Pip Longname" are the same person.
 local function Key(name)
   name = Tidy(name, 40)
   name = name and Tidy(ns.Short(name), 40)
