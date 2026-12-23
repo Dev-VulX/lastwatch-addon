@@ -192,3 +192,97 @@ ns.OnRename(function(old, new)
     if r.inspectedBy == old then r.inspectedBy = new end
   end
 end)
+
+---------------------------------------------------------------------------
+-- 1.23.0: race and gender for everyone on the roster, for the website's stand-in pictures.
+-- Two ways, both silent: the roster gives each member's ID and the game turns that into a race and
+-- gender for anyone it has seen lately, and anyone standing nearby can simply be looked at.
+-- Kept apart from people's own saved sheets, so nothing a member sent about themselves is changed.
+---------------------------------------------------------------------------
+local K = { found = 0, noId = 0, unseen = 0, known = 0, total = 0 }
+ns.Looks = K
+local FRESH = 7 * 86400        -- look someone up again after a week (barber shops exist)
+local lastRead = 0
+local seenUnit = {}            -- IDs already looked at this session
+
+-- WoW Forever can hand add-ons "secret" values in some places. Treat those as unknown.
+local function Plain(v)
+  if issecretvalue and issecretvalue(v) then return nil end
+  return v
+end
+
+local function Store() ns.db.looks = ns.db.looks or {}; return ns.db.looks end
+
+local function Keep(name, race, sex)
+  race, sex = Plain(race), Plain(sex)
+  if type(name) ~= "string" or type(race) ~= "string" or race == "" or (sex ~= 2 and sex ~= 3) then return false end
+  local db, old = Store(), Store()[name]
+  if not old or old.race ~= race or old.sex ~= sex then K.found = K.found + 1 end
+  db[name] = { race = ns.Clean(race), sex = sex, t = time() }
+  return true
+end
+
+-- What we know about someone: their own sheet first, then what the game told us.
+function K.For(name)
+  local r, l = ns.db.members[name], Store()[name]
+  return (r and r.race) or (l and l.race), (r and (r.sex == 2 or r.sex == 3) and r.sex) or (l and l.sex)
+end
+
+function K.ReadRoster()
+  if not IsInGuild() or (InCombatLockdown and InCombatLockdown()) then return end
+  local n = GetNumGuildMembers() or 0
+  if n == 0 then return end
+  lastRead = GetTime()
+  local before, db = K.found, Store()
+  local noId, unseen, known = 0, 0, 0
+  for i = 1, n do
+    local name, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, guid = GetGuildRosterInfo(i)
+    name = ns.Short(Plain(name))
+    if name then
+      local l = db[name]
+      if not l or time() - (l.t or 0) > FRESH then
+        guid = Plain(guid)
+        if type(guid) ~= "string" or guid == "" then noId = noId + 1
+        else
+          -- class, CLASS, race (as shown), RACE, gender, name, realm. Empty until the game has seen them;
+          -- asking makes it fetch them, so the next pass gets more.
+          local ok, _, _, race, _, sex = pcall(GetPlayerInfoByGUID, guid)
+          if not (ok and Keep(name, race, sex)) then unseen = unseen + 1 end
+        end
+      end
+      local race, sex = K.For(name)
+      if race and sex then known = known + 1 end
+    end
+  end
+  local changed = known ~= K.known or noId ~= K.noId or n ~= K.total
+  K.noId, K.unseen, K.known, K.total = noId, unseen, known, n
+  if changed or K.found ~= before then
+    ns.Log("looks", ("race and gender known for %d of %d guildies (%d new, %d without an ID, %d the game hasn't seen yet)")
+      :format(known, n, K.found - before, noId, unseen))
+  end
+end
+
+function K.LookAround()
+  if not IsInGuild() or (InCombatLockdown and InCombatLockdown()) or not UnitSex then return end
+  for _, unit in ipairs(UNITS) do
+    if UnitExists(unit) and UnitIsPlayer(unit) then
+      local guid = Plain(UnitGUID(unit))
+      if guid and not seenUnit[guid] and (not UnitIsInMyGuild or UnitIsInMyGuild(unit)) then
+        seenUnit[guid] = true
+        local name = FullName(unit)
+        if name then Keep(name, (UnitRace(unit)), UnitSex(unit)) end
+      end
+    end
+  end
+end
+
+ns.On("GUILD_ROSTER_UPDATE", function()
+  if GetTime() - lastRead > 30 then ns.Debounce("looks", 3, K.ReadRoster) end
+end)
+ns.OnReady(function()
+  for _, t in ipairs({ 15, 30 }) do ns.After(t, K.ReadRoster) end
+  C_Timer.NewTicker(10, function()
+    if ns.Safe then ns.Safe("looks", K.LookAround) else pcall(K.LookAround) end
+    if K.known < K.total and GetTime() - lastRead > 120 then if ns.Safe then ns.Safe("looks", K.ReadRoster) else pcall(K.ReadRoster) end end
+  end)
+end)

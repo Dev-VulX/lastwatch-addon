@@ -9,12 +9,26 @@ profiles, stats and crafting list. Downloads come from this repository's release
 
 Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, and build and release them together.
 
-- **BUILT on the `next-update` branch as 1.23.0, not released yet (Dec 22):** our own emblem (Art/Emblem.tga, Art/Icon.tga) instead of the game's
-  stock shield: main, Debug, Tests and Website export windows, minimap button, AddOns list. New art files need a full game restart, not /reload.
-- **BUILT on the `next-update` branch, part of 1.23.0 (Dec 23): officers' blacklist** (Blacklist.lua, Officers > Blacklist). Any officer adds or
-  takes off; a reason is required; shared officer to officer by whisper (message `k`), never to members, never in the website export. A box when someone on it is in
-  the guild, a chat line if you invite one, a line on the member card. No automatic removal. Names never go in this repository: it's public.
-- (Later: items in the guild bank come once the first tab is bought: read the tab, show it on the shelves.)
+- Nothing waiting. (Items in the guild bank come once the first tab is bought: read the tab, show it on the shelves.)
+
+## 1.24.0 (Dec 23, 2026)
+
+- **Officers' blacklist** (Blacklist.lua, Officers > Blacklist). Any officer adds, changes or takes off; a reason is required. Shared officer
+  to officer by whisper (message `k`), never to members, never in the website export. A box when someone on it is in the guild, a chat line
+  if you invite one, a line on the member card. No automatic removal. Names never go in this repository: it's public.
+- To test in game: the three blacklist entries on the Tests checklist.
+
+## 1.23.1 (Dec 23, 2026)
+
+- **Guild emblem** (Media/Crest.tga, Media/CrestRound.tga, Core.lua `ns.SetCrest`) on the minimap button, window headers and
+  AddOns list. Made from the website's crest.png. New files need a full game restart; the stock shield stands in until then.
+
+## 1.23.0 (Dec 23, 2026)
+
+- **Race and gender for every guildie** (Inspect.lua `ns.Looks`), for the website's stand-in pictures. From the roster's
+  player ID (`GetPlayerInfoByGUID`) and from anyone standing nearby. Kept in `db.looks`, apart from members' own sheets.
+  Exported on the roster (`race`, `gender`). The site keeps the last known value if a later upload has a blank.
+- To test in game: "Stand-in pictures for everyone" on the Tests checklist. The Debug report shows what the game answers.
 
 ## 1.22.0 (Dec 22, 2026)
 

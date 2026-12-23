@@ -31,11 +31,13 @@ local function Roster()
     if name then
       local short = ns.Short(name)
       local known = ns.db.members[short]
+      local race, sex
+      if ns.Looks then race, sex = ns.Looks.For(short) end   -- 1.23.0: for the website's stand-in pictures
       list[#list + 1] = {
         name = short, rank = rankName, rankIndex = rankIndex, level = level, class = classDisplay,
         online = online and true or false, lastSeenDays = online and 0 or DaysSince(i),
         addon = known and known.addon or nil, altOf = known and known.main or nil,
-        mainPicked = known and known.mainPicked,
+        mainPicked = known and known.mainPicked, race = race, gender = sex,
       }
     end
   end
@@ -262,10 +264,10 @@ local function MakeWindow()
   tinsert(UISpecialFrames, "LastWatchExportFrame")
 
   local crest = f:CreateTexture(nil, "ARTWORK")
-  crest:SetTexture("Interface\\AddOns\\LastWatch-Guild\\Art\\Emblem")   -- our own emblem
-  crest:SetSize(48, 48); crest:SetPoint("TOPLEFT", 14, -10)
+  ns.SetCrest(crest)
+  crest:SetSize(40, 40); crest:SetPoint("TOPLEFT", 18, -14)
   local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
-  title:SetPoint("TOPLEFT", crest, "TOPRIGHT", 8, -6)
+  title:SetPoint("TOPLEFT", crest, "TOPRIGHT", 12, -2)
   title:SetTextColor(GOLDC[1], GOLDC[2], GOLDC[3])
   title:SetText("Website export")
   local sub = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

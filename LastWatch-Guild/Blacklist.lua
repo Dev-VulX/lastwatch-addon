@@ -1,4 +1,4 @@
--- Last Watch: the officers' blacklist. (1.23.0)
+-- Last Watch: the officers' blacklist. (1.24.0)
 -- People who shouldn't be in the guild, with the reason and who added them. Any officer (Corporal and up, by guild
 -- rank) can add someone or take them off, and every officer's add-on keeps the same list.
 --   * It goes officer to officer by add-on whisper only. Members' add-ons never get it, and it's never part of the

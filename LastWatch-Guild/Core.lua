@@ -9,6 +9,19 @@ local function Meta(field)
 end
 ns.VERSION = Meta("Version") or "?"
 
+-- 1.23.1: the guild's own emblem (Media folder) instead of one of the game's stock shields.
+-- New picture files only load after the game restarts, so until then the old shield stands in.
+local MEDIA = "Interface\\AddOns\\" .. ADDON .. "\\Media\\"
+function ns.SetCrest(tex, round)
+  local ok, loaded = pcall(tex.SetTexture, tex, MEDIA .. (round and "CrestRound.tga" or "Crest.tga"))
+  if not ok or loaded == false then
+    tex:SetTexture("Interface\\Icons\\INV_Shield_06")
+    if ns.Log then ns.Log("emblem", "guild emblem not loaded yet, restart the game to see it") end
+    return false
+  end
+  return true
+end
+
 ---------------------------------------------------------------------------
 -- Printing
 ---------------------------------------------------------------------------

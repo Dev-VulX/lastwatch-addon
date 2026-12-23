@@ -22,7 +22,6 @@ T.LIST = {
     seen = { "^%[login%] version" }, err = { "startup" } },
   { id = "minimap", group = "Getting started", title = "Minimap shield opens the window", how = "Click the shield by the minimap. The window opens every time, with either mouse button, including the very first click after you log in.", changed = "1.13.1",
     seen = { "^%[minimap%] .* click: window was closed, now open" } },
-  { id = "emblem", group = "Getting started", title = "Our emblem", how = "The blue and gold Last Watch shield shows on the main window, the minimap button, and the game's AddOns list. A green square means the game was only reloaded: close it all the way and start it again.", changed = "1.23.0" },
   { id = "fullname", group = "Getting started", title = "Knows your full name", how = "Log in while in the guild. The window shows your full name (with surname).", changed = "1.0.10",
     seen = { "^%[name%] full name is" } },
   { id = "tests", group = "Getting started", title = "This checklist", how = "Open it from the Tests button in the window, or type /lw tests.", changed = "1.5.10" },
@@ -41,9 +40,12 @@ T.LIST = {
     seen = { "^%[gamestats%] working" }, err = { "gamestats", "game stats", "GetStatistic" } },
   { id = "sheet", group = "Your character", title = "Character sheet numbers", how = "Open My character. A Character sheet section shows Strength, Agility, Stamina, Intellect, Spirit, armor, health, mana, attack power, crit, defense and resistances that match the game's own character panel (C). Swap a piece of gear: they update within a few seconds. After your next upload they show on your character sheet on lastwatch.gg.", changed = "1.20.0",
     seen = { "^%[sheet%] read %d+ numbers" }, err = { "sheet", "character sheet" } },
+  { id = "emblem", group = "Getting started", title = "Guild emblem", how = "Restart the game after updating (a reload isn't enough for new pictures). The minimap button, the top of the Last Watch windows and the game's AddOns list show the guild's blue and gold shield.", changed = "1.23.1",
+    err = { "emblem" } },
   { id = "look", group = "Getting started", title = "New look on every window", how = "Open the Last Watch window, the debug window and a pop-up. They're deep blue-purple with a thin pale edge and a gold title, flat buttons, square check boxes and a plain X to close. Everything still clicks and types the same.", changed = "1.19.0",
     seen = { "^%[skin%] styled" }, err = { "skin" } },
-  { id = "gender", group = "Your character", title = "Gender sent to the website", how = "Upload your saved file on lastwatch.gg. Characters with no picture of their own show the stand-in for their race and gender once those pictures are added.", changed = "1.18.3" },
+  { id = "gender", group = "The website", title = "Stand-in pictures for everyone", how = "Stay logged in for a minute, then open the debug window: a [looks] line says how many guildies' race and gender are known. Upload your saved file on lastwatch.gg. Guildies with no picture of their own show the stand-in for their race and gender, even without the add-on.", changed = "1.23.0",
+    seen = { "^%[looks%] race and gender known for [1-9]" }, err = { "looks" } },
   { id = "ordersender", group = "Crafting orders", title = "Orders and bank requests still sync", how = "Place a crafting order or ask the guild bank for something. Another member or officer sees it, and when they change it you see the change.", changed = "1.18.3",
     err = { "but sent by" } },
   { id = "epics", group = "Your character", title = "Epic loot noticed", how = "Win an epic. The add-on notes it (and cheers, if shout-outs are on).", changed = "1.1.0",
@@ -217,11 +219,11 @@ T.LIST = {
     seen = { "^%[officer%] officer data from" }, err = { "officer merge" } },
   { id = "offlinestop", group = "Officer suite", title = "No \"not online\" spam when someone logs off", how = "Be online with another officer. Right after you log in, have them log off or switch characters. Your chat shows no \"... is not online\" lines, and the Debug log says \"went offline, dropped N pieces\".", changed = "1.17.4", officer = true,
     seen = { "^%[comm%] .+ went offline" }, err = { "comm" } },
-  { id = "blacklist", group = "Officer suite", title = "Blacklist: add and take off", how = "Officers > Blacklist: type a first and last name and click Add with no reason: it says no and asks why. Give a reason and click Add. They show in the list. Click them to change the reason. Click Remove twice and they're gone.", changed = "1.23.0", officer = true,
+  { id = "blacklist", group = "Officer suite", title = "Blacklist: add and take off", how = "Officers > Blacklist: type a first and last name and click Add with no reason: it says no and asks why. Give a reason and click Add. They show in the list. Click them to change the reason. Click Remove twice and they're gone.", changed = "1.24.0", officer = true,
     seen = { "^%[blacklist%] added " }, err = { "blacklist" } },
-  { id = "blackshare", group = "Officer suite", title = "Blacklist reaches the other officers", how = "Two officers online with 1.23.0: one adds a name, the other sees it within a minute. A regular member never sees a Blacklist button.", changed = "1.23.0", officer = true,
+  { id = "blackshare", group = "Officer suite", title = "Blacklist reaches the other officers", how = "Two officers online with 1.24.0: one adds a name, the other sees it within a minute. A regular member never sees a Blacklist button.", changed = "1.24.0", officer = true,
     seen = { "^%[blacklist%] got the list from" } },
-  { id = "blackalert", group = "Officer suite", title = "Told when someone on the blacklist joins", how = "Put a guildie who isn't an officer on the list for a minute (let them know). A box says they're in the guild. Take them off again afterward.", changed = "1.23.0", officer = true,
+  { id = "blackalert", group = "Officer suite", title = "Told when someone on the blacklist joins", how = "Put a guildie who isn't an officer on the list for a minute (let them know). A box says they're in the guild. Take them off again afterward.", changed = "1.24.0", officer = true,
     seen = { "^%[blacklist%] in the guild: " } },
   { id = "officerranks", group = "Officer suite", title = "Sergeants and Corporals count", how = "On a Sergeant or Corporal: the Officers tab shows. Change an announcement or award raid points; a Captain's add-on gets it. Officer notes stay Captains and up.", changed = "1.22.0", officer = true },
   { id = "digest", group = "Officer suite", title = "Officer digest", how = "Log in as an officer. A short list of what needs attention shows in chat.", changed = "1.4.0", officer = true,
@@ -489,10 +491,10 @@ local function MakeWindow()
   tinsert(UISpecialFrames, "LastWatchTestsFrame")
 
   local crest = f:CreateTexture(nil, "ARTWORK")
-  crest:SetTexture("Interface\\AddOns\\LastWatch-Guild\\Art\\Emblem")   -- our own emblem
-  crest:SetSize(48, 48); crest:SetPoint("TOPLEFT", 14, -10)
+  ns.SetCrest(crest)
+  crest:SetSize(40, 40); crest:SetPoint("TOPLEFT", 18, -14)
   local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
-  title:SetPoint("TOPLEFT", crest, "TOPRIGHT", 8, -6)
+  title:SetPoint("TOPLEFT", crest, "TOPRIGHT", 12, -2)
   title:SetTextColor(U.GOLDC[1], U.GOLDC[2], U.GOLDC[3])
   title:SetText("Test checklist")
   local sub = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
