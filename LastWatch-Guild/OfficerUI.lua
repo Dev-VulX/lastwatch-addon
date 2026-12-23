@@ -1,4 +1,4 @@
--- Last Watch: the Officers tab. Announcements: messages, timers, switches and the posting order.
+-- Last Watch: the Officers tab. Announcements: messages, timers, switches, and who's posting.
 -- Changes are shared with the other officers' add-ons straight away.
 
 local _, ns = ...
@@ -109,30 +109,18 @@ local function MessageRow(i)
   return r
 end
 
--- One person in the posting order: [Name] [characters, comma separated...] [^] [v] [x]
-local function PersonRow(i)
+-- One officer in the posting order, read-only: 1. Name  rank  what they're doing
+local function OrderRow(i)
   local r = people[i]
   if r then return r end
-  r = CreateFrame("Frame", nil, content); r:SetSize(W, 28)
-  r.num = r:CreateFontString(nil, "OVERLAY", "GameFontNormal"); r.num:SetPoint("LEFT", 2, 0); r.num:SetWidth(18)
-  r.who = Box(r, 90, function(_, t) r.p.who = ns.Clean(t):sub(1, 30); Changed() end)
-  r.who:SetPoint("LEFT", 22, 0)
-  r.chars = Box(r, W - 22 - 94 - 92, function(_, t)
-    local list = {}
-    for c in tostring(t):gmatch("[^,]+") do c = c:gsub("^%s+", ""):gsub("%s+$", ""); if c ~= "" then list[#list + 1] = ns.Clean(c):sub(1, 64) end end
-    r.p.chars = list; Changed()
-  end)
-  r.chars:SetPoint("LEFT", r.who, "RIGHT", 4, 0)
-  local function Move(d)
-    local list = A().DB().order
-    local j = r.index + d
-    if j < 1 or j > #list then return end
-    list[r.index], list[j] = list[j], list[r.index]; Changed()
+  r = CreateFrame("Frame", nil, content); r:SetSize(W, 20)
+  local function Col(x, w)
+    local t = r:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    t:SetPoint("LEFT", x, 0); t:SetWidth(w); t:SetJustifyH("LEFT")
+    if t.SetWordWrap then t:SetWordWrap(false) end
+    return t
   end
-  r.up = Small(r, "^", function() Move(-1) end, "Move up"); r.up:SetPoint("LEFT", r.chars, "RIGHT", 4, 0)
-  r.down = Small(r, "v", function() Move(1) end, "Move down"); r.down:SetPoint("LEFT", r.up, "RIGHT", 2, 0)
-  r.del = Small(r, "x", function() table.remove(A().DB().order, r.index); Changed() end, "Remove this person")
-  r.del:SetPoint("LEFT", r.down, "RIGHT", 2, 0)
+  r.num, r.name, r.rank, r.state = Col(4, 24), Col(30, 190), Col(224, 120), Col(348, 148)
   people[i] = r
   return r
 end
@@ -165,7 +153,6 @@ function U.RefreshOfficer()
   local a = A().DB()
   local poster = A().Poster()
   local canMotd = CanEditMOTD and CanEditMOTD()
-  local isLeader = (select(3, GetGuildInfo("player")) or 9) == 0
   status:SetText(GOLD .. "Posting now:|r " .. (poster and (poster .. (poster == ns.Me() and GREY .. " (you)|r" or "")) or GREY .. "nobody|r") ..
     "\n" .. GREY .. "Settings revision " .. (a.rev or 0) .. (a.by and (" by " .. a.by) or "") .. ". Changes go to the other officers right away.|r" ..
     (canMotd and "" or ("\n|cffff8040This character can't set the message of the day, so it won't rotate it.|r")))
@@ -258,48 +245,21 @@ function U.RefreshOfficer()
   end
   y = y - 8
 
-  -- Posting order
+  -- Posting order: worked out from guild ranks, nothing to set up
   H(4, "Posting order")
-  Note(3, "The highest person online with the add-on does the posting; the next in line takes over automatically. List each person's characters, separated by commas, so alts count for the right person. Everyone not listed follows by guild rank." ..
-    (isLeader and "" or "\n|cffff8040Only the guild leader changes the posting order.|r"))
-  for i, p in ipairs(a.order) do
-    local r = PersonRow(i)
-    r.index, r.p = i, p
-    r.num:SetText(i .. ".")
-    if not r.who:HasFocus() then r.who:SetText(p.who or "") end
-    if not r.chars:HasFocus() then r.chars:SetText(table.concat(p.chars or {}, ", ")) end
-    for _, w in ipairs({ r.who, r.chars }) do w:EnableMouse(isLeader) end
-    for _, b in ipairs({ r.up, r.down, r.del }) do if isLeader then b:Show() else b:Hide() end end
-    Place(r, 0, 30); r:Show()
+  Note(3, "Goes by guild rank by itself. The highest rank online with the add-on does the posting, and the next one takes over when they log off. Same rank: alphabetical by name. To change who posts, change ranks in the guild.")
+  local list = A().OrderList()
+  local shown = math.min(#list, 25)
+  for i = 1, shown do
+    local p, r = list[i], OrderRow(i)
+    r.num:SetText(GREY .. i .. ".|r")
+    r.name:SetText((p.online and "" or GREY) .. p.name .. (p.online and "" or "|r"))
+    r.rank:SetText(GREY .. (p.rank or "") .. "|r")
+    r.state:SetText(p.posting and "|cff40ff40posting now|r" or p.addon and (GOLD .. "ready to take over|r") or p.online and (GREY .. "online, no add-on|r") or (GREY .. "offline|r"))
+    Place(r, 0, 20); r:Show()
   end
-  for i = #a.order + 1, #people do people[i]:Hide() end
-  if not ctl.addPerson then
-    ctl.addPerson = U.Button(content, "Add a person", 130, function() table.insert(A().DB().order, { who = "Name", chars = {} }); Changed() end)
-  end
-  if isLeader then Place(ctl.addPerson, 0, 34); ctl.addPerson:Show() else ctl.addPerson:Hide() end
-
-  -- 1.17.0: paste the code from the website (Officers' Quarters, In game tab) to set the whole order at once.
-  if not ctl.paste then
-    local row = CreateFrame("Frame", nil, content); row:SetSize(W, 28)
-    row.label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    row.label:SetPoint("LEFT", 0, 0); row.label:SetText("Paste from the website:")
-    local b = CreateFrame("EditBox", nil, row, U.BT)
-    b:SetSize(W - 160 - 70, 24); b:SetPoint("LEFT", row.label, "RIGHT", 8, 0)
-    U.Skin(b, { 0, 0, 0, 0.6 }, U.GOLDC, 10)
-    b:SetFontObject(ChatFontNormal); b:SetTextInsets(8, 8, 0, 0); b:SetAutoFocus(false); b:SetMaxLetters(2000)
-    b:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
-    local function Apply()
-      local ok, res = A().ApplyCode(b:GetText())
-      if ok then ns.Print("posting order set from the website: " .. res .. " people."); b:SetText(""); b:ClearFocus(); U.RefreshOfficer()
-      else ns.Print(res .. ".") end
-    end
-    b:SetScript("OnEnterPressed", Apply)
-    row.box = b
-    row.apply = U.Button(row, "Apply", 60, Apply); row.apply:SetPoint("LEFT", b, "RIGHT", 6, 0)
-    row.apply.tip = "Replaces the posting order with the one from lastwatch.gg"
-    ctl.paste = row
-  end
-  if isLeader then Place(ctl.paste, 0, 32); ctl.paste:Show() else ctl.paste:Hide() end
+  for i = shown + 1, #people do people[i]:Hide() end
+  if shown == 0 then Note(4, GREY .. "The guild roster is still loading.|r") elseif notes[4] then notes[4]:Hide() end
 
   content:SetHeight(-y + 20)
 end

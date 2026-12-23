@@ -69,6 +69,9 @@ local function Add(e)
   else
     ns.Print(GOLD .. "guild bank:|r " .. what .. " went out to " .. e.who .. ".")
   end
+  if e.kind == "in" and e.via ~= "auction" and (e.money or 0) > 0 then
+    ns.Print("|cffffb840that gold still has to go in the guild bank.|r After you deposit it, open Guild bank > Gold log, click Fix and credit " .. e.who .. ".")
+  end
   ns.Log("ledger", e.kind .. " " .. e.via .. " " .. e.who .. ": " .. what)
   if ns.Export and ns.Export.SaveUpload then ns.Debounce("ledgerUpload", 10, function() ns.Export.SaveUpload("ledger") end) end
   if ns.Bank and ns.Bank.ShareShelves then ns.Debounce("gbankShare", 30, function() ns.Bank.ShareShelves("ledger") end) end
@@ -144,9 +147,9 @@ local function WatchAll(index)
 end
 
 -- Gold or items handed to an officer for the guild and then mailed to the bank: the officer types the giver's
--- name as the mail's subject, and the giver gets the credit (Dave, Dec 18 2026). Only an exact guild member's
--- name counts: "Ottovon Kloppenstein", or just "Ottovon" when no one else in the guild has that first name
--- ("from Ottovon" works too). A subject the game filled in by itself is the item's name, like "Light Leather",
+-- name as the mail's subject, and the giver gets the credit. Only an exact guild member's
+-- name counts: "Pip Longname", or just "Pip" when no one else in the guild has that first name
+-- ("from Pip" works too). A subject the game filled in by itself is the item's name, like "Light Leather",
 -- which is never a member's name, so that mail stays credited to whoever sent it.
 local function OnBehalf(subject, sender)
   if type(subject) ~= "string" or not GetNumGuildMembers or not GetGuildRosterInfo then return nil end

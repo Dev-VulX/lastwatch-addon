@@ -1,6 +1,6 @@
 # Guild bank
 
-The guild keeps its items on one bank character. This tab shows everyone what's there and lets you ask for it.
+The guild's gold is in the game's guild bank. Its items are on one bank character until we buy the first guild bank tab. This tab shows everyone both, and lets you ask for items.
 
 <!-- screenshot 06: guild-bank-shelves.png -->
 
@@ -8,11 +8,11 @@ The guild keeps its items on one bank character. This tab shows everyone what's 
 
 | Control | What it does |
 |---|---|
-| **View** (drop-down) | **Shelves**, **Requests**, or **Gifts** (officers see **Ledger** instead). |
+| **View** (drop-down) | **Shelves**, **Requests**, **Gold log**, **Gold givers**, or **Gifts** (officers see **Ledger** instead). |
 | **Search the shelves** (text box) | Finds items by name. |
 | **Every shelf** (drop-down) | One kind of item: consumables, trade goods, reagents, recipes, weapons, armor, bags, ammo, quest items, other. |
 
-The line underneath shows the banker's name, their gold, how many kinds of items there are, and when they were last counted.
+The line underneath shows the banker's name, how many kinds of items there are, when they were last counted, and the gold in the guild bank.
 
 ## Shelves
 
@@ -44,9 +44,24 @@ Members see their own. Officers see everyone's.
 | **Cancel** | You | Takes your request back while it's waiting. |
 | **Got it** | You | Click once it's in your bags. |
 
+## Gold log and Gold givers
+
+**Gold log** is the guild bank's own Money Log, saved for good (the game only keeps the newest entries). **Gold givers** adds up what everyone has put in.
+
+**To update it (officers):** open the guild bank and click its **Money Log**. That's all. Opening it again never counts anything twice. Everyone with the add-on gets it, and lastwatch.gg does with the next upload.
+
+**Fix** (officers) is for when the log's name isn't the whole story, like gold you deposited for somebody else:
+
+| Control | What it does |
+|---|---|
+| **Whose gold?** (text box) | Who gets the credit. A first name is enough if only one guild member has it. |
+| **Where it came from** (text box) | Optional, like "a blue sold from a guild run". Everyone can see it. |
+| **Save** | Keeps the fix, even when the log is read again. |
+| **Undo the fix** | Goes back to what the game says. |
+
 ## Gifts and the Ledger
 
-**Gifts** lists everyone who has put something in. Gold amounts aren't shown. **Ledger**, for officers, shows everything in and everything out, with amounts.
+These are for items. **Gifts** lists everyone who has put something in. **Ledger**, for officers, shows everything in and everything out.
 
 The ledger is written on the bank character:
 
@@ -54,6 +69,8 @@ The ledger is written on the bank character:
 - **Mailing** something from the bank counts as going out to that person.
 - A **trade** counts both ways.
 - Auction House sales and returned mail are labelled as what they are.
+
+**Gold mailed to the bank character** still has to go in the guild bank. The add-on reminds you when you take it out of the mail.
 
 **Mailing something in for someone else?** Put their name as the mail's subject and they get the credit. It has to match a guild member's name.
 

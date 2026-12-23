@@ -2,7 +2,7 @@
 
 ## What other people's add-ons get
 
-**Everyone in the guild with the add-on:** each character's level, gear, professions, recipes, character sheet, stats, roles and alts. Also crafting orders, the guild bank's contents and ledger, bank requests, raid points, announcement settings, runs, bounties, contests, mentors and the Grudge List.
+**Everyone in the guild with the add-on:** each character's level, gear, professions, recipes, character sheet, stats, roles and alts. Also crafting orders, the guild bank's contents, ledger, gold and Money Log, bank requests, raid points, announcement settings, runs, bounties, contests, mentors and the Grudge List.
 
 **Captains and up only:** officer notes, join dates, the donations list with amounts, and the join and leave log. These go by add-on whisper from one to another, so members' add-ons never receive them.
 
@@ -27,5 +27,7 @@ Most of these need a click from you. Announcements and welcomes run by themselve
 - Whispers: **Ask** on Party up, **Whisper** on Older add-on, the welcome to new members, and an update notice to people on versions before 1.21.0 (sent by the posting officer's add-on, at most every 3 days)
 - Raid or party chat: bids and loot results
 - Public chat: recruiting ads, one click each
+
+If you use messenger-style whisper windows, the ones these automatic whispers open are closed again. If the person answers, the window opens as usual.
 
 It never sends mail, gold or items. It fills the mail in and you press Send.

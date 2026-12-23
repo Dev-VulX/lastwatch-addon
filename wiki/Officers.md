@@ -1,8 +1,8 @@
 # Officers
 
-Shows only if your rank can read officer notes. Six sections: **Roster**, **Ranks & trials**, **Donations**, **Activity**, **Announcements** (on [its own page](Announcements)) and **Tests**.
+For the Watch Commander, Captains, Sergeants and Corporals. Six sections: **Roster**, **Ranks & trials**, **Donations**, **Activity**, **Announcements** (on [its own page](Announcements)) and **Tests**.
 
-> **Who counts as an officer?** The tab shows for any rank that can read officer notes. Shared changes, like announcements, standings, bounties and bank answers, are only accepted by other people's add-ons from the guild's top two ranks: Watch Commander and Captain.
+> **Who counts as an officer?** Those four ranks, and nothing else. What any of them changes, like announcements, standings, bounties and bank answers, reaches everyone's add-on. Officer notes, join dates and the donations list are shared between Captains and up only.
 
 ## Roster
 
@@ -54,10 +54,12 @@ Click a person's line to open their card.
 | Control | What it does |
 |---|---|
 | **Pick the guild bank** (drop-down) | Which of your characters is the guild bank. Needs Stashwise 0.4. It's the same setting as in Stashwise. |
-| **The guild bank has been bought** (tick box) | Turns off the 100 gold progress bar. Donations are still recorded. |
+| **The first guild bank tab has been bought** (tick box) | Turns off the 100 gold progress bar. Ticks itself once the bank has a tab. |
 | **x** on a donation | Removes it, for a mistake or an ordinary trade. |
 
-When a guild member trades an officer gold or items, a box asks whether it was for the guild. If you say yes, it's listed here, counts toward the fund, and the person is thanked in guild chat without amounts. The **thank-you list** at the bottom is names only.
+The **fund** is the gold that's really in the guild bank, from the last time an officer opened it (see [Guild bank](Guild-Bank#gold-log-and-gold-givers)).
+
+When a guild member trades an officer gold or items, a box asks whether it was for the guild. If you say yes, it's listed here, and the person is thanked in guild chat without amounts. The **thank-you list** at the bottom is names only.
 
 ## Activity
 

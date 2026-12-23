@@ -4,16 +4,14 @@
 --   * Rotating guild chat notes with smart timing and hard timers
 --   * Welcomes and shout-outs (level 60, first and second epics, fully epicked out, guild anniversaries),
 --     on time and bundled, never queued behind the timers
--- Only one add-on posts: the highest person in the posting order who is online with the add-on.
--- Officers' add-ons share the messages, settings, order and "who has seen what".
+-- Only one add-on posts: the highest guild rank online with the add-on (same rank: alphabetical).
+-- Officers' add-ons share the messages, settings and "who has seen what".
 
 local _, ns = ...
 local IsInGuild = ns.InGuild              -- Last Watch only (Core.lua)
 local GetNumGuildMembers = ns.GuildCount   -- Last Watch only (Core.lua)
 local A = {}
 ns.Announce = A
-
-local OFFICER_RANKS = 1     -- rank index 0 (Watch Commander) and 1 (Captain) can change the shared settings
 
 ---------------------------------------------------------------------------
 -- Shared settings (synced between officers by revision number)
@@ -29,12 +27,6 @@ local DEFAULTS = {
     { id = 6, kind = "ad", on = true, text = "Last Watch (Alliance, WoW Forever) is recruiting all classes! Raids, PvP, dungeons and good company, 18+. lastwatch.gg" },
   },
   nextId = 7,
-  -- Posting order: each entry is one person and their characters, highest first.
-  order = {
-    { who = "Dave", chars = { "Teren Featherbrow", "Regon Chamberlyn" } },
-    { who = "Laura", chars = { "Eclaire Fizzgigg" } },
-    { who = "Ron", chars = { "Mack Buzzard" } },
-  },
   set = {
     noteGapMin = 60,        -- rotating notes at least this far apart (hard timer)
     anyGapMin = 5,          -- announcements at least this far from any other add-on post (hard timer)
@@ -54,21 +46,21 @@ local function Copy(t) if type(t) ~= "table" then return t end local o = {} for 
 local OLD_AD = "Last Watch (Alliance, WoW Forever) is recruiting all classes! Raids, PvP, dungeons and good company, 18+. lastwatch.gg"
 local AD_2 = "<Last Watch> is recruiting! Other guilds chase world firsts. We're here for what made classic great: the people. Still friends with folks we met in 2005, and making new ones. Raids, PvP, 18+. Whisper me or visit lastwatch.gg"
 local AD_3 = "<Last Watch> is a brand-new guild, recruiting now! Started by friends who met in 2005, built for what made classic great: the people. Join early and help shape it. Raids, PvP, 18+. Whisper me or visit lastwatch.gg"
--- 1.8.2: Dave's ad, word for word, with "a new guild" added so a small roster is no surprise
+-- 1.8.2: "a new guild" added so a small roster is no surprise
 local AD_4 = "<Last Watch>, a new guild, is recruiting! Other guilds chase world firsts. We're here for what made classic great: the people. Still friends with folks we met in 2005, and making new ones. Raids, PvP, 18+. Whisper me or visit lastwatch.gg"
 local AD_5 = "<Last Watch>, a new guild, is recruiting! Other guilds chase world firsts. We're here for what made classic great: the people. Still friends with folks we met in 2005, and making new ones. Raids and PvP. Whisper me or visit lastwatch.gg"
 local AD_6 = "<Last Watch> is recruiting! Other guilds chase world firsts. We're here for what made classic great: the people. Friends since 2005, making new ones. 20+ members, raids, PvP. Now's the time to get in on the ground floor! Whisper me or visit lastwatch.gg"
 local AD_7 = "<Last Watch> is recruiting! Other guilds chase world firsts. We're here for what made classic great: the people. Friends since 2005, making new ones. Raids, PvP. Get in on the ground floor: 20+ members and growing fast! Whisper me or visit lastwatch.gg"
 local AD_8 = "<Last Watch> is recruiting! Other guilds chase world firsts. We chase what made classic great: the people. Friends since 2005, always room for more. 20+ strong and growing fast. Get in on the ground floor! Raids and PvP. Whisper me or visit lastwatch.gg"
--- 1.12.21: Dave's own trim of AD_4 (18+ taken out by hand), seen in game Dec 16; it was kept as a custom ad, so it never updated
+-- 1.12.21: a trim of AD_4 (18+ taken out by hand), seen in game Dec 16; it was kept as a custom ad, so it never updated
 local AD_4B = "<Last Watch>, a new guild, is recruiting! Other guilds chase world firsts. We're here for what made classic great: the people. Still friends with folks we met in 2005, and making new ones. Raids, PvP, Whisper me or visit lastwatch.gg"
 -- 1.12.19: "Raids and PvP" dropped while the guild is still leveling. 238 letters (chat allows 255).
 local AD_9 = "<Last Watch> is recruiting! Other guilds chase world firsts. We chase what made classic great: the people. Friends since 2005, always room for more. 20+ strong and growing fast. Get in on the ground floor! Whisper me or visit lastwatch.gg"
--- 1.18.1: Dave, Dec 20: no "we chase"; other guilds chase world firsts, we concentrate on the people.
+-- 1.18.1: no "we chase"; other guilds chase world firsts, we concentrate on the people.
 local AD_10 = "<Last Watch> is recruiting! While other guilds are chasing world firsts, we're concentrating on what matters: the people. Friends since 2005, always room for more. 20+ strong and growing fast. Get in on the ground floor! Whisper me or visit lastwatch.gg"
--- 1.18.2: Dave's own wording, Dec 20.
+-- 1.18.2: new wording, Dec 20.
 local AD_11 = "<Last Watch> is recruiting! While other guilds are chasing world firsts, we're concentrating on what matters: the people. 60+ strong and growing fast. Get in while you can. Whisper me or visit lastwatch.gg"
--- 1.19.1: Dave's pick, Dec 20 evening (71 members). 227 letters (chat allows 255).
+-- 1.19.1: Dec 20 evening (71 members). 227 letters (chat allows 255).
 local AD_TEXT = "<Last Watch> is recruiting! While other guilds are chasing world firsts, we're concentrating on what matters: the people. 70+ strong and still growing. Dungeon runs, world PvP, raids on the way. Whisper me or visit lastwatch.gg"
 
 local function Loose(t) return (tostring(t or ""):lower():gsub("\226\128\153", "'"):gsub("[^%w]", "")) end
@@ -80,7 +72,13 @@ local function DB()
   a.set.adChannels = nil  -- 1.5.13 setting, replaced by rounds
   for k, v in pairs(DEFAULTS.set) do if a.set[k] == nil then a.set[k] = v end end
   a.messages = a.messages or Copy(DEFAULTS.messages)
-  a.order = a.order or Copy(DEFAULTS.order)
+  -- 1.22.0: the posting order goes by guild rank alone. A list saved by an older version is thrown away, and
+  -- "clearOrder" makes a top officer's add-on send everyone an empty one: older versions then go by rank too,
+  -- so old and new add-ons always pick the same poster.
+  if a.order ~= nil then
+    if type(a.order) == "table" and next(a.order) then a.clearOrder = true end
+    a.order = nil
+  end
   a.nextId = a.nextId or 100
   -- Older settings have no recruiting ad yet: add one.
   local hasAd = false
@@ -155,21 +153,18 @@ local function ReadRoster()
 end
 A.Roster = function() return roster end
 
-local function OfficerRank(name) local r = roster[name]; return r and r.rankIndex and r.rankIndex <= OFFICER_RANKS end
+local function OfficerRank(name) local r = roster[name]; return r ~= nil and ns.IsOfficerRank(r.rank, r.rankIndex) end
 A.IsOfficerName = OfficerRank
 
 ---------------------------------------------------------------------------
--- Who posts: the highest person in the order who is online with the add-on
+-- Who posts: the highest guild rank online with the add-on. Nothing to set up. Same rank: alphabetical by
+-- character name, so every add-on picks the same person. When they log off, the next one takes over.
 ---------------------------------------------------------------------------
 local present = {}   -- name -> time we last heard from their add-on
 
 local function Priority(name)
-  local order = DB().order
-  for i, p in ipairs(order) do
-    for _, c in ipairs(p.chars or {}) do if c == name then return i, p.who end end
-  end
   local r = roster[name]
-  return #order + 1 + (r and r.rankIndex or 99), nil
+  return r and r.rankIndex or 99
 end
 
 function A.Poster()
@@ -188,7 +183,24 @@ function A.Poster()
 end
 function A.AmPoster() return A.Poster() == ns.Me() end
 
--- Other officers (Captain and up, by rank, so new officers count automatically)
+-- Every officer in posting order, for the Officers tab: { name, rank, online, addon, posting }
+function A.OrderList()
+  local out, now, poster = {}, GetTime(), A.Poster()
+  for name, r in pairs(roster) do
+    if OfficerRank(name) then
+      out[#out + 1] = { name = name, rank = r.rank, online = r.online, posting = name == poster,
+                        addon = name == ns.Me() or (r.online and present[name] and now - present[name] < 150) or false }
+    end
+  end
+  table.sort(out, function(a, b)
+    local pa, pb = Priority(a.name), Priority(b.name)
+    if pa ~= pb then return pa < pb end
+    return a.name < b.name
+  end)
+  return out
+end
+
+-- Other officers (by guild rank, so new officers count automatically)
 -- who are online with the add-on right now.
 function A.OfficersOnline()
   local out, now = {}, GetTime()
@@ -613,7 +625,7 @@ local function FlushCheers()
           if kind == "welcome" and DB().set.welcomeWhisper ~= false then
             ns.After(60, function()
               for _, n in ipairs(online) do
-                local ok = ns.Chat("Welcome to Last Watch! Discord: lastwatch.gg/discord · Website and handbook: lastwatch.gg · Raids and events start 6 PM Eastern.", "WHISPER", n)
+                local ok = ns.AutoWhisper("Welcome to Last Watch! Discord: lastwatch.gg/discord · Website and handbook: lastwatch.gg · Raids and events start 6 PM Eastern.", n)
                 ns.Log("announce", (ok and "whispered welcome kit to " or "couldn't whisper ") .. n)
               end
             end)
@@ -659,7 +671,7 @@ end
 -- Sharing between officers
 --   P  "I'm here" (every minute)
 --   X  "I just posted kind:id"
---   S  the shared settings (messages, order, timers), newest revision wins
+--   S  the shared settings (messages, switches, timers), newest revision wins
 ---------------------------------------------------------------------------
 ns.Comm.On("P", function(sender) present[sender] = GetTime() end)
 ns.Comm.On("X", function(sender, payload)
@@ -699,39 +711,28 @@ ns.Comm.On("X", function(sender, payload)
   end
 end)
 
--- 1.17.0: the posting order can be set on the website (Officers' Quarters, In game). The website gives a code:
---   LWORDER Dave=Teren Featherbrow,Regon Chamberlyn;Laura=Eclaire Fizzgigg
--- Pasting it here replaces the order. Guild leader only. Returns true, people count, or false, reason.
-function A.ApplyCode(text)
-  if (select(3, GetGuildInfo("player")) or 9) ~= 0 then return false, "only the guild leader changes the posting order" end
-  text = tostring(text or ""):gsub("^%s+", ""):gsub("%s+$", "")
-  local body = text:match("^LWORDER%s+(.+)$")
-  if not body then return false, "that isn't a posting order code from the website (it starts with LWORDER)" end
-  local order = {}
-  for part in body:gmatch("[^;]+") do
-    local who, chars = part:match("^%s*([^=]-)%s*=%s*(.-)%s*$")
-    if who and who ~= "" then
-      local list = {}
-      for c in chars:gmatch("[^,]+") do
-        c = c:gsub("^%s+", ""):gsub("%s+$", "")
-        if c ~= "" and #list < 12 then list[#list + 1] = ns.Clean(c):sub(1, 64) end
-      end
-      if #order < 20 then order[#order + 1] = { who = ns.Clean(who):sub(1, 30), chars = list } end
-    end
-  end
-  if #order == 0 then return false, "the code has nobody in it" end
-  DB().order = order
+-- What goes to the other officers. The empty order is for versions before 1.22.0 (see DB above).
+function A.Payload()
+  local a = DB()
+  return ns.Serialize.Encode({ rev = a.rev, by = a.by, messages = a.messages, order = {}, set = a.set, nextId = a.nextId })
+end
+
+-- An older version still had (or just sent) a posting order with names in it: send everyone an empty one.
+-- Only the top two ranks do it, because that's who older versions listen to.
+function A.ClearOldOrder()
+  local a = DB()
+  local _, _, rank = GetGuildInfo("player")
+  if not a.clearOrder or not IsInGuild() or type(rank) ~= "number" or rank > 1 then return end
+  a.clearOrder = nil
+  ns.Log("announce", "told older add-ons to go by guild rank too")
   A.Changed()
-  ns.Log("announce", "posting order set from the website code, " .. #order .. " people")
-  return true, #order
 end
 
 function A.Changed()
   local a = DB()
   a.rev = (a.rev or 0) + 1
   a.by = ns.Me()
-  local copy = { rev = a.rev, by = a.by, messages = a.messages, order = a.order, set = a.set, nextId = a.nextId }
-  ns.Comm.Send("S", ns.Serialize.Encode(copy), "GUILD")
+  ns.Comm.Send("S", A.Payload(), "GUILD")
   ns.Log("announce", "shared settings revision " .. a.rev)
 end
 
@@ -747,20 +748,16 @@ ns.Comm.On("S", function(sender, payload)
       msgs[#msgs + 1] = { id = msg.id, kind = (msg.kind == "motd" or msg.kind == "ad") and msg.kind or "note", on = msg.on and true or false, text = ns.Clean(msg.text):sub(1, 250) }
     end
   end
-  local order = {}
-  for _, p in ipairs(type(t.order) == "table" and t.order or {}) do
-    if type(p) == "table" and type(p.chars) == "table" then
-      local chars = {}
-      for _, c in ipairs(p.chars) do if type(c) == "string" then chars[#chars + 1] = ns.Clean(c):sub(1, 64) end end
-      order[#order + 1] = { who = type(p.who) == "string" and ns.Clean(p.who):sub(1, 30) or nil, chars = chars }
-    end
-  end
-  a.messages, a.order, a.rev, a.by = msgs, order, t.rev, sender
+  a.messages, a.rev, a.by = msgs, t.rev, sender
   if type(t.nextId) == "number" then a.nextId = math.max(a.nextId or 0, t.nextId) end
   if type(t.set) == "table" then
     for k, v in pairs(DEFAULTS.set) do if type(t.set[k]) == type(v) then a.set[k] = t.set[k] end end
   end
   ns.Log("announce", "got settings revision " .. t.rev .. " from " .. sender)
+  if type(t.order) == "table" and next(t.order) then
+    a.clearOrder = true
+    ns.After(5 + math.random() * 20, A.ClearOldOrder)
+  end
   if ns.RefreshWindow then ns.RefreshWindow() end
 end)
 
@@ -770,8 +767,7 @@ ns.Comm.On("Q", function(sender, payload)
   local theirs = tonumber(payload) or 0
   if (DB().rev or 0) > theirs then
     ns.After(math.random() * 5, function()
-      local a = DB()
-      ns.Comm.Send("S", ns.Serialize.Encode({ rev = a.rev, by = a.by, messages = a.messages, order = a.order, set = a.set, nextId = a.nextId }), "WHISPER", sender)
+      ns.Comm.Send("S", A.Payload(), "WHISPER", sender)
     end)
   end
 end)
@@ -1385,6 +1381,7 @@ ns.OnReady(function()
     if IsInGuild() then
       if ns.IsOfficer() then ns.Comm.Send("P", "", "GUILD") end
       ns.Comm.Send("Q", tostring(DB().rev or 0), "GUILD")
+      ns.After(30 + math.random() * 20, A.ClearOldOrder)   -- after any newer settings have come in
     end
     if C_Calendar and C_Calendar.OpenCalendar then pcall(C_Calendar.OpenCalendar) end
   end)

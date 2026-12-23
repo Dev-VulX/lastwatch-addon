@@ -20,7 +20,7 @@ end
 
 local function Stamp() return date("%m-%d %H:%M:%S") end
 
--- ns.Log("inspect", "asked for Eclaire's gear")
+-- ns.Log("inspect", "asked for Pip's gear")
 function ns.Log(cat, ...)
   if not ns.db then return end
   local parts = {}
@@ -95,6 +95,7 @@ local FUNCTIONS = {
   "GuildSetMOTD", "GetGuildRosterMOTD", "CanEditMOTD", "GuildRosterSetOfficerNote", "GuildRosterSetPublicNote",
   "GuildInvite", "C_GuildInfo.Invite", "GuildPromote", "GuildDemote", "GuildUninvite", "C_GuildInfo.RemoveFromGuild",
   "GetGuildRosterLastOnline", "GetGuildBankTransaction", "GetNumGuildBankTransactions", "GetGuildBankMoneyTransaction",
+  "GetNumGuildBankMoneyTransactions", "GetGuildBankMoney", "GetNumGuildBankTabs", "QueryGuildBankLog", "FCF_Close",
   "C_Calendar.OpenCalendar", "C_Calendar.GetNumDayEvents", "C_Calendar.GetDayEvent", "C_DateAndTime.GetCurrentCalendarTime",
   "CombatLogGetCurrentEventInfo", "C_CombatLog.GetCurrentEventInfo", "issecretvalue", "GetStatistic", "GetComparisonStatistic",
   "UnitPosition", "C_Map.GetBestMapForUnit", "C_Map.GetPlayerMapPosition", "IsFlying", "UnitOnTaxi", "IsMounted", "IsSwimming",

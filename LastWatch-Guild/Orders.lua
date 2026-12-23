@@ -59,18 +59,9 @@ O.Mine = Mine
 
 function O.IsMe(name) return name ~= nil and Mine()[name] == true end
 
--- Guild rank index for a name (0 = Guild Leader). nil when the roster doesn't know them.
-local function RankIndex(name)
-  if not IsInGuild() then return nil end
-  for i = 1, (GetNumGuildMembers() or 0) do
-    local n, _, rankIndex = GetGuildRosterInfo(i)
-    if n and ns.Short(n) == name then return rankIndex end
-  end
-end
 local function IsOfficerName(name)
   if O.IsMe(name) then return ns.IsOfficer() end
-  local r = RankIndex(name)
-  return r ~= nil and r <= 1
+  return ns.IsOfficerName(name)
 end
 
 -- Which of my characters can make this recipe? (Returns the first one found, or nil.)

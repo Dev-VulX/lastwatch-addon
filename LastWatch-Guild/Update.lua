@@ -6,7 +6,7 @@
 --
 -- Versions before 1.21.0 can't do that, so one officer's add-on whispers those people instead:
 --   F  "I whispered <name> about the update"  -- so no other officer's add-on whispers them too
--- Only the officer who's posting for the guild (Officers tab order) does it, only to people whose
+-- Only the officer who's posting for the guild (highest guild rank online) does it, only to people whose
 -- own add-on said this session that it's that old, and at most once every 3 days per person.
 
 local _, ns = ...
@@ -94,7 +94,7 @@ function U.WhisperNext()
         if not asked[name] then asked[name] = true; C.Send("R", "", "WHISPER", name); return end
       else
         Told()[name] = time()
-        local ok = ns.Chat("Hey! There's a new version of the Last Watch add-on (" .. ns.VERSION .. "). Update it in WowUp or at lastwatch.gg/addon. After this one, it'll tell you about updates by itself.", "WHISPER", name)
+        local ok = ns.AutoWhisper("Hey! There's a new version of the Last Watch Guild add-on (" .. ns.VERSION .. "). Update it in WowUp or at lastwatch.gg/addon. After this one, it'll tell you about updates by itself.", name)
         ns.Log("update", (ok and "whispered " or "couldn't whisper ") .. name .. " (has " .. v .. ")")
         if ok then C.Send("F", name, "GUILD") end
         return

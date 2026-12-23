@@ -16,6 +16,7 @@ Debug.lua
 Checkup.lua
 Serialize.lua
 Comm.lua
+AutoWhisper.lua
 Profile.lua
 Sync.lua
 Inspect.lua
@@ -26,6 +27,7 @@ Announce.lua
 Json.lua
 Export.lua
 GuildBank.lua
+MoneyLog.lua
 UI.lua
 PartyUp.lua
 Board.lua

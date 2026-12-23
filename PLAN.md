@@ -7,61 +7,26 @@ profiles, stats and crafting list. Downloads come from this repository's release
 
 ## Next update (saved up, not built yet)
 
-Rule (Dave, Dec 22, 2026): don't release small changes one at a time. Add them here, and build and release
-them together when Dave says so.
+Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, and build and release them together.
 
-- **Close the whisper window after automatic whispers:** Dave uses messenger-style whisper windows. When the add-on
-  whispers someone by itself (the update notice), the window shouldn't stay open on his screen; it should open
-  normally if they answer. To check: which whisper-window add-on or game setting he uses. The game's own pop-out
-  whisper windows open from CHAT_MSG_WHISPER_INFORM without asking the chat filters.
-- **Posting order by guild rank, all automatic (Dave, Dec 22):** no personal names anywhere in the add-on, and nothing
-  to set up. The highest guild rank online with the add-on posts; the next rank down takes over automatically.
-  Same rank: alphabetical by character name, so every add-on picks the same person (as it does now).
-  - Announce.lua: drop the built-in list of people (`DEFAULTS.order`), `Priority` goes by the roster's rank only,
-    remove `ApplyCode` (LWORDER). Delete the order already saved on people's computers, and ignore one sent by an
-    older version, or the old names come back.
-  - OfficerUI.lua: remove the name boxes, Add a person and Paste from the website. Show the order as a read-only
-    list (character and rank, who's posting now).
-  - Export.lua: stop sending `postOrder`. Website, same day: remove the posting order editor and its code from
-    Officers' Quarters > In game, desktop and phone.
-  - Tests.lua: retire "Posting order from the website", add a rank order check. Take the personal names out of its
-    how-to text ("Laura works") too, and out of the code comments.
-  - Test with old and new versions online together: both must pick the same poster, so nothing posts twice.
-  - Replaces the "Only one poster" order and "Dave manages it" further down.
-- **BUILT on the `next-update` branch as 1.22.0, not released yet (Dec 22):**
-  - Only works in Last Watch (Core.lua `ns.InGuild`, `ns.GuildCount`): in any other guild it sends, hears and saves nothing.
-  - Only listens to guildies (Comm.lua `Trusted`), and keeps at most 20 half-received messages per person.
-  - Now called Last Watch Guild, because another public add-on is called Last Watch. The folder stays LastWatch-Guild.
-  - When it's released: change the add-on's name on the website's Guild add-on page, desktop and phone.
-  - Officers > Activity: a leave drops off once the person rejoins, and a join, quit and rejoin on the same day is all
-    recorded (Officer.lua `O.LogShown`, `AddLog`). The website already does this (live Dec 22).
-  - To test in game: window opens in the guild; whispered data still arrives (Members tab fills in); a character in
-    another guild gets the "only works for Last Watch" line. Debug shows "Last Watch: true/false".
-- **No personal names in this file either:** it's public. Goes with the posting order change above, and covers the
-  copy inside the add-on folder.
+- Nothing waiting. (Items in the guild bank come once the first tab is bought: read the tab, show it on the shelves.)
 
-- **Guild bank gold comes from the real guild bank (Dave, Dec 22; wants to build this that night):**
-  - The bank character stays, with its link and its items. It no longer holds gold, so stop counting or showing its
-    gold as the guild's.
-  - No bank tab has been bought yet, so there are no guild bank items to track. For now it's gold only: the balance,
-    and the game's own Money Log (who put in or took out how much). Tabs and items come later.
-  - Opening the Money Log is what updates it: the add-on then saves who gave how much and how much gold is in the bank,
-    and keeps a running total for each giver. Opening it again must not count the same entry twice.
-  - An officer can fix a log entry: change who gets the credit, and add a note saying where the gold came from
-    (for example, a blue sold from a guild run). Fixes stay put when the log is read again.
-  - The website updates from this with the regular upload.
-  - The first entries and fixes to check against are in Dave's private notes, not here (this file is public).
-  - Show it in the bank tab and on the website's Guild Bank page, desktop and phone. Donor thanks and the bank fund
-    total should use these numbers too, without counting gold twice that was already credited through the bank character.
-  - To check in game first: whether WoW Forever lets add-ons read the balance and Money Log, and whether that only
-    works with the guild bank window open. The game keeps only recent entries, so save them as they're seen.
+## 1.22.0 (Dec 22, 2026)
 
-- **Officer ranks don't match (found Dec 22):** the Officers tab and buttons show for any rank that can read officer
-  notes, but other add-ons only accept shared changes from the top two ranks (Watch Commander, Captain). If Sergeants or
-  Corporals can read officer notes, what they do in the tab stays on their own computer: raid points, bounties, contests,
-  mentor pairs, bank answers and announcement settings. That matters for a raid leader who's a Sergeant. Use one rule in both places
-  (Core.lua `IsOfficer`; Announce, Board, Bank, Orders and Officer check rank 0-1 on their own). Officer notes stay Captains and up.
-- **Wiki:** update the pages in `wiki/` in the same update as any button, box or tab that changes. They go to the Wiki tab by themselves, except pages edited there (to add pictures), which are left alone.
+- **Only works in Last Watch** (Core.lua `ns.InGuild`, `ns.GuildCount`) and **only listens to guildies** (Comm.lua `Trusted`).
+- **Called Last Watch Guild**, because another public add-on is called Last Watch. The folder stays LastWatch-Guild.
+- **Posting order by guild rank** (Announce.lua `Priority`, `OrderList`): nothing to set up, no names anywhere. Same rank:
+  alphabetical. Versions before 1.22.0 still have a saved list, so a top-two-rank add-on sends everyone an empty one
+  (`ClearOldOrder`); they then go by rank too, and old and new pick the same poster.
+- **One officer rule** (Core.lua `ns.IsOfficerRank`): Watch Commander, Captain, Sergeant, Corporal, by rank. Everything that
+  checks an officer uses it. Officer notes, join dates and donation amounts stay Captains and up.
+- **Guild bank gold** (MoneyLog.lua): balance and Money Log from the real guild bank. Entries have no ID in the game, so
+  they're matched by name, kind, amount and time. Officers fix who gets the credit and where it came from. Shared with
+  messages `g` and `y`, exported as `guildMoney = { gold, read, tabs, log: [ { id, date, kind, type, who, by, money, from } ] }`.
+  The fund is the balance; the bank character's gold no longer counts. Buying the first tab ends the fund.
+- **Automatic whispers close their window** (AutoWhisper.lua): the game's pop-out windows and WIM's.
+- **Activity:** a leave drops off once the person rejoins.
+- To test in game: the 1.22.0 entries on the Tests checklist.
 
 ## Ground rules
 
@@ -70,13 +35,13 @@ them together when Dave says so.
 - Light on performance. Nothing that slows the game down.
 - Forever restricts some add-on features inside dungeons and raids. Test everything there.
 
-## Test checklist (1.5.10, Dave, Dec 11)
+## Test checklist (1.5.10, Dec 11)
 
 - Every feature is on a checklist in the add-on (Tests button, or `/lw tests`), grouped the way the window is.
 - It keeps itself up to date: when the add-on's activity log shows a feature doing its job, the feature is marked
-  Seen working; when it errors, it's marked Error. Dave can click Works or Broken (Broken saves the last few log lines).
+  Seen working; when it errors, it's marked Error. you can click Works or Broken (Broken saves the last few log lines).
 - Each feature lists the version that last changed it. A result from an older version goes back to Retest.
-- Results are saved in LastWatch-Guild.lua and added to the Debug report, so Dave and Claude can go through it together.
+- Results are saved in LastWatch-Guild.lua and added to the Debug report, so we can go through it together.
 - New features get a checklist entry when they're added, and a feature's version is bumped whenever it changes.
 
 ## For every member
@@ -108,26 +73,26 @@ them together when Dave says so.
   - PvP: honorable kills (lifetime, from the game), duels won and lost
   - Also: time played, quests completed, gold looted, potions drunk, fish caught, flight paths taken,
     hearthstone uses, jumps, times resurrected, dungeon clears
-  - **Game statistics (1.18.0, Dave Dec 20):** everything on the game's own Statistics page, read by name
+  - **Game statistics (1.18.0, Dec 20):** everything on the game's own Statistics page, read by name
     (no fixed list of statistic numbers), lifetime: gold acquired and from where, most gold ever owned, gold
     spent, quests, kills, deaths, professions and more, plus gold carried. Gold goes in the Stats boxes on the
     website; the full list sits folded under them (All game statistics). Idea from Forever IRS (wowplayer95).
-- **New version notice (1.21.0, Dave Dec 22):** guildies' add-ons compare versions; anyone behind gets one line in
+- **New version notice (1.21.0, Dec 22):** guildies' add-ons compare versions; anyone behind gets one line in
   their own chat per login. Versions before 1.21.0 get a whisper from the posting officer's add-on (max every 3 days).
-- **Character sheet numbers (1.20.0, Dave Dec 21):** Strength, Agility, Stamina, Intellect, Spirit, armor, health,
+- **Character sheet numbers (1.20.0, Dec 21):** Strength, Agility, Stamina, Intellect, Spirit, armor, health,
   mana, regen, melee, ranged, spell, defense and resistances, read from the game for your own character (inspecting
   can't see them). Least-buffed reading kept until gear, level or talents change; skipped in druid forms and combat.
   Exported as `sheet: [ { group, label, value, key, n } ]` plus `sheetAt`, shown on the website's character sheet.
 - **Character sheets on the website (Dec 10):** click a name on the Roster page for a sheet laid out like the
   in-game character panel: gear in its slots (names, quality colors and item levels from the add-on; icons and
   tooltips from Wowhead's WoW Forever database), professions with skill bars, main and alts. Stats join the sheet
-  once they're tracked. Dave shares everything on his own sheet, stats included.
+  once they're tracked.
 - **Inspecting members without the add-on (Dec 10):** when one is close enough to inspect (group, target, mouse-over,
   or nearby name plate), the add-on quietly inspects them and saves their gear with the date and who saw it.
   Out of combat only, never while you're inspecting someone yourself, at most once every 6 hours per person.
   Their own add-on always takes over once they install it. Professions can't be seen by inspecting.
 - **Stat sync:** members' stats quietly sync to any officer online at the same time, so nobody uploads anything.
-- **Officer relay (1.7.0, Dave, Dec 13):** officers' add-ons trade everything each has collected, so the uploader has the whole guild. Officer = Captain rank and up, by rank only, never by name; new officers join automatically. Members only ever send their own data.
+- **Officer relay (1.7.0, Dec 13):** officers' add-ons trade everything each has collected, so the uploader has the whole guild. Officer = Corporal and up, by rank only, never by name; new officers join automatically. Members only ever send their own data.
 - **Raid standing:** see your own attendance and loot points in game.
 
 ## For officers
@@ -145,7 +110,7 @@ them together when Dave says so.
 - **Calendar reminders:** reads the in-game guild calendar and posts reminders in guild chat, for example
   "Raid tonight at 6 PM Eastern, invites at 5:45" a few hours ahead, and "Dungeon night tomorrow."
 - **Rotating guild chat notes:** one note about once an hour at most: news, requirements, links to the website.
-- **Smart timing (Dave, Dec 10):** the add-on watches who's online and decides how often each message goes out.
+- **Smart timing (Dec 10):** the add-on watches who's online and decides how often each message goes out.
   - Keeps a memory of each member: when they came online, how long they've been on, and how many times each
     message was posted while they were online ("seen" means they were online for it; the game can't tell if
     someone actually read it).
@@ -155,30 +120,23 @@ them together when Dave says so.
   - Someone who just logged in gets a few minutes to settle in before a message goes out for them.
   - Officers' add-ons share the memory, so it doesn't reset when a different officer is the one posting.
   - Officers can set the limits (how many times is "seen enough", the shortest and longest wait) in the officer window.
-  - **Hard timer, no matter what (Dave, Dec 10):** a fixed minimum wait between messages that nothing can override,
+  - **Hard timer, no matter what (Dec 10):** a fixed minimum wait between messages that nothing can override,
     not the smart timing, not a room full of people who haven't seen it. Rotating notes: at least 1 hour apart.
     Announcements (rotating notes, calendar reminders, donation thank-yous) never go out within 5 minutes of anything
-    else the add-on posted; if one is due, it waits. Dave can change both timers in the officer window.
+    else the add-on posted; if one is due, it waits. Officers can change both timers in the officer window.
   - **Welcomes and shout-outs are on time, not queued:** they answer someone being there, so they never wait behind
     the timer. Instead they're bundled: after the first new arrival (or level 60, anniversary, epic) the add-on waits
     a minute or two to collect anyone else, then sends one line for all of them. Nobody is welcomed late or twice.
 - **Officer window:** add, edit, reorder and switch off messages in game. Officers' add-ons share the list with each other.
 - **Only one poster:** when several officers are online, their add-ons agree on one of them to post,
-  so nothing appears twice. Who posts follows a set order:
-  1. Dave
-  2. Laura
-  3. Ron
-  4. Everyone else, by guild rank, highest first. Ties go alphabetically by name, so every add-on picks the same person.
-- **Automatic hand-off:** the highest person in that order who is online takes over. If someone higher logs in,
-  they take over right away. If the poster logs off, the next person in line picks it up with no gap and no repeats.
-  The order is not built into the add-on. Dave manages it, with each person's characters grouped together so
-  alts count for the right person, either in the add-on's officer window or in Officers' Quarters on the website.
-  Changes made in game ride along in the officer export to the website. Changes made on the website come back
-  to the game as a short settings code you copy from the website and paste into the officer window.
+  so nothing appears twice. Who posts goes by guild rank, highest first. Ties go alphabetically by name, so every
+  add-on picks the same person.
+- **Automatic hand-off:** the highest rank online takes over. If someone higher logs in, they take over right away.
+  If the poster logs off, the next person picks it up with no gap and no repeats. Nothing to set up anywhere.
 - **Needs someone online:** posting only happens while an officer with the add-on is logged in.
 - **Private pop-ups (option):** reminders can show privately to members who have the add-on instead of in guild chat.
 
-## Officer suite (all in, per Dave: recommended options unless noted in the decisions below)
+## Officer suite (all in: recommended options unless noted in the decisions below)
 
 One officer window that makes running the guild easier. Officer data is shared between officers'
 add-ons, so nothing lives on one computer and nothing is lost if someone quits.
@@ -198,7 +156,7 @@ the add-on does the prep and the officer confirms.
 - **Applicants and trials:** track invite dates and trial periods; remind officers when a trial is due for review.
 - **New member welcome (decided):**
   - The add-on notices new names on the roster and marks them "not welcomed yet."
-  - The welcome comes from whoever is posting announcements (same order: Dave, Laura, Ron, then by rank).
+  - The welcome comes from whoever is posting announcements (highest guild rank online).
   - Only members who are online get welcomed. Offline new members wait until they first log in.
   - One to three online: welcomed by name ("Hey, I see we've got some new members. Welcome, Pip and Vael!").
   - More than three: no names ("Hey, I see we've got some new members. Welcome to Last Watch!").
@@ -261,7 +219,7 @@ the add-on does the prep and the officer confirms.
 - **Officer notes and warnings:** visible to all officers (Captains and up). Never shown to the member.
 - **Shout-outs** (same casual, human style as the welcomes, only while the person is online):
   guild anniversaries, hitting level 60, and early epics (below).
-- **Epic loot (Dave, Dec 10):** the add-on keeps track of who wins epics, and is smart about cheering.
+- **Epic loot (Dec 10):** the add-on keeps track of who wins epics, and is smart about cheering.
   - Each member's add-on counts the epics they already own (worn and in bags) the first time it runs, so someone
     who is already "epicked out" never gets a "first epic!" cheer.
   - Only gear counts: weapons, armor, rings, trinkets and the like. Mounts, recipes, quest items and bags don't.
@@ -269,8 +227,8 @@ the add-on does the prep and the officer confirms.
     After that it stays quiet. Officers can change how many get cheered.
   - Counted from the game's own loot notices ("You receive loot: ..."), never from anyone's chat. In raids the
     officer's add-on also sees who looted what, so members without the add-on are counted there too.
-  - **Fully epicked out (Dave, Dec 10):** one big celebration the moment someone's last slot turns epic
-    ("Mack is officially epicked out! every slot purple"). Counts every armor, jewelry and weapon slot
+  - **Fully epicked out (Dec 10):** one big celebration the moment someone's last slot turns epic
+    ("Pip is officially epicked out! every slot purple"). Counts every armor, jewelry and weapon slot
     (a two-hander covers the off hand). Shirt and tabard don't count. The ranged/relic slot counts for hunters only,
     since other classes rarely find an epic one. Celebrated once per character, never again.
     Needs the member's own add-on, since only it can see what they're wearing.
@@ -302,24 +260,23 @@ Built one step at a time; each step is tested in game before the next one starts
 
 1. **1.0 Foundation:** character, gear and professions; every recipe known; sharing between members' add-ons;
    "who can make this?" in game; the officer website export. *(done, tested in game Dec 10)*
-2. **1.1 Stats:** kills, deaths, miles traveled and the rest of the stats list. *(built, Dave testing)*
+2. **1.1 Stats:** kills, deaths, miles traveled and the rest of the stats list. *(built, being tested)*
    - Every stat has its own source and a backup when the game blocks one (combat log, map position); the
      debugger records which sources work.
-   - **Compare by hours with the add-on (Dave, Dec 10):** the add-on counts hours played with it installed and saves
+   - **Compare by hours with the add-on (Dec 10):** the add-on counts hours played with it installed and saves
      snapshots (every hour for the first day, then every 5, then every 25). The Compare window (Members tab) shows
      you and another member side by side after the same number of hours, with a slider, or both right now.
      Only counts since install, so it's fair; the game only gives lifetime totals for honorable kills, quests,
      time played and level.
-3. **1.2 Guild announcements:** message of the day rotation, calendar reminders, welcomes and shout-outs, the posting order. *(built, waiting for Dave's in-game test)*
+3. **1.2 Guild announcements:** message of the day rotation, calendar reminders, welcomes and shout-outs, the posting order. *(built, waiting for an in-game test)*
    - Officers tab in the window: messages (add, edit, switch on/off, reorder, note or message of the day), switches,
-     timers, and the posting order (only the guild leader edits the order). Shared with officers' add-ons by revision.
-   - Poster: highest in the order among officers online with the add-on; listens 90 seconds after login before
+     and timers. Shared with officers' add-ons by revision.
+   - Poster: highest guild rank among officers online with the add-on; listens 90 seconds after login before
      posting; hand-off within about 2 minutes when the poster leaves. Every post is announced to the other
      officers' add-ons so cheers, reminders and seen counts are never repeated.
    - Epic cheers use each member's own add-on data (epics owned at install, epics won since, fully epicked out).
    - Guild anniversaries count from the day the add-on first saw someone on the roster (the game doesn't give join dates).
-   - Not yet: setting the posting order from the website's Officers' Quarters (planned with the officer suite).
-4. **1.3 Raids:** attendance, bosses, loot and EP/GP standings, following the Loot Rules page. *(built, Dave testing)*
+4. **1.3 Raids:** attendance, bosses, loot and EP/GP standings, following the Loot Rules page. *(built, being tested)*
    - Starts on its own when an officer who leads or assists the raid zones in; Start raid / End raid on the Raid tab.
    - On-time check at 5:50 PM (the raid leader's clock), late without notice marked automatically, no-shows and standby by drop-down, swapped out keeps everything.
    - Boss EP by instance (Barrow Deeps 75, Hyjal 45, Onyxia 200), stayed-to-end 50, progression 100 per full hour on never-killed bosses when called, tanks and healers +20%.
@@ -327,7 +284,7 @@ Built one step at a time; each step is tested in game before the next one starts
    - Weekly 10% decay on Tuesdays (GP floor 100). Standings shared with officers (newest revision wins, never over a raid in progress) and a summary to everyone, so raiders see their own points.
    - Adjustments with reasons, change log, past raids; standings and raids in the website export.
    - If the game hides raid chat in combat, the Raid tab says so and bids can be added by hand.
-5. **1.4 Officer suite:** *(built, Dave testing)* in the Officers tab, with sections Roster, Ranks & trials, Donations, Activity and Announcements.
+5. **1.4 Officer suite:** *(built, being tested)* in the Officers tab, with sections Roster, Ranks & trials, Donations, Activity and Announcements.
    - Roster manager: search, rank, class, away 30+ days, mains only, no add-on; sort by rank, name, level or last online; add-on version in red when old.
    - Member card for officers: time in the guild (join date editable, since the game doesn't tell add-ons), trial status, raids in the last 4 weeks, alt of, add-on version, raid readiness (Drakefire Amulet, fire resistance), promote and demote buttons, officer notes (Captains and up only).
    - Ranks & trials: trials up for review (14 days), ready for Vanguard (60 + 30 days, attendance shown), away 30+ days (flag only), older add-ons with a whisper nudge.
@@ -339,7 +296,7 @@ Built one step at a time; each step is tested in game before the next one starts
    - Members: "I'll be late tonight" button on the Raid tab (counts as late with notice).
    - Not yet: sign-ups and group builder (the game calendar covers sign-ups for now), guild bank log (no bank yet), website pages for standings, donors and the bank fund (the data is already in the export).
 
-6. **1.6 Crafting orders (Dave, Dec 13):** like Dragonflight's crafting orders, inside Last Watch. *(built, waiting for Dave's in-game test)*
+6. **1.6 Crafting orders (Dec 13):** like Dragonflight's crafting orders, inside Last Watch. *(built, waiting for an in-game test)*
    - Find a crafter results are clickable. Clicking one opens the order window: the item (with its tooltip), what it takes for
      the amount you pick, with how many you have in bags and bank (green enough, red short), and who can make it.
    - The order: how many (1 to 20), who makes it (anyone who can, or one crafter by name, online dot shown),
@@ -361,15 +318,15 @@ Built one step at a time; each step is tested in game before the next one starts
 - Each finished version is published as a GitHub release with a zip file.
 - The website's Download button links to the newest release, so it never needs updating by hand.
 
-- **1.8.0 (Dave, Dec 14):** crafting requests ("wanted"): post a need in your own words, optional profession; crafters with it are told and answer with I can make it (pick a recipe or Something else), then it's a normal order; Let go turns it back into a request. Also: question boxes (MOTD, recruiting ad, invite, donation, officers' summary) queue so only one shows at a time (Dave saw MOTD and the recruiting ad open on top of each other).
+- **1.8.0 (Dec 14):** crafting requests ("wanted"): post a need in your own words, optional profession; crafters with it are told and answer with I can make it (pick a recipe or Something else), then it's a normal order; Let go turns it back into a request. Also: question boxes (MOTD, recruiting ad, invite, donation, officers' summary) queue so only one shows at a time (MOTD and the recruiting ad used to open on top of each other).
 
 ## Guild bank page (1.10.0, Dec 15)
 
-- Blizzard's guild bank isn't something Last Watch has, so one character is the guild bank.
+- The guild bank has no tab for items yet, so one character holds the guild's items. Gold is in the real guild bank (1.22.0).
 - Stashwise (0.4+) already tracks every character's bags, bank, mail and gold. It has a small read-only door,
   `StashwiseAPI`, that Last Watch uses: which character is the bank, everything it holds, when its bank was last read.
 - Pick the bank character in Last Watch (Officers > Donations) or in Stashwise (Settings). It's one setting.
-- The officers' export adds `guildBank = { name, class, level, gold, items: [ { id, name, n, bags, bank, mail, quality, type, sub, ilvl, req } ], bankRead, ... }`.
+- The officers' export adds `guildBank = { name, class, level, items: [ { id, name, n, bags, bank, mail, quality, type, sub, ilvl, req } ], bankRead, ... }`.
 - The website's Guild Bank page shows it with Wowhead icons and tooltips (hover on a computer, tap for a pop-up on a phone).
 - Only officers' uploads update it. Without Stashwise, nothing changes and the page says it hasn't been stocked yet.
 

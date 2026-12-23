@@ -4,7 +4,7 @@
 
 <!-- screenshot 31: announcements-messages.png -->
 
-**Only one officer's add-on posts at a time.** The top line says whose. If they log off, the next one takes over within a couple of minutes. Changes made here go to the other officers' add-ons right away.
+**Only one officer's add-on posts at a time.** It's the highest guild rank online, and the top line says who. If they log off, the next one takes over within a couple of minutes. Changes made here go to the other officers' add-ons right away.
 
 ## Messages
 
@@ -62,15 +62,7 @@ Welcomes and shout-outs don't wait for the timers. They wait a minute and a half
 
 ## Posting order
 
-Who posts first when several officers are on. Anyone not listed follows by guild rank. Only the guild leader can change it.
-
-| Control | What it does |
-|---|---|
-| **Name** (text box) | The person. |
-| **Characters** (text box) | All their characters, separated by commas. |
-| **^**, **v**, **x** | Move up, move down, remove. |
-| **Add a person** | Adds a line. |
-| **Paste from the website** (text box) and **Apply** | Replaces the whole order with a code from Officers' Quarters on lastwatch.gg. |
+A list of every officer, highest guild rank first, with who's posting now. There's nothing to set up: the highest rank online with the add-on posts, and the next one takes over when they log off. Two people with the same rank go alphabetically. To change who posts, change ranks in the guild.
 
 ## Recruiting ads
 

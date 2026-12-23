@@ -49,11 +49,13 @@ Click the shield by your minimap (or the game's add-on button) to open the Last 
 - **Members:** everyone in the guild, with **Compare with me** to see your stats side by side at the same hours played. Click a name to see their level, rank, main or alts, professions and gear
   (hover an item for its tooltip). Members without the add-on show their roster info.
 - **Officers** (officers only): guild announcements: rotating notes, message of the day, calendar reminders,
-  welcomes and shout-outs, timers, and the posting order.
+  welcomes and shout-outs, and timers. The highest guild rank online with the add-on does the posting, all by itself.
+  Officers are Watch Commander, Captain, Sergeant and Corporal. Officer notes are for Captains and up.
 - **Rules tab:** the Last Watch guild rules, word for word from the Handbook on lastwatch.gg: the code, guild chat and Discord, out in the world, the guild bank, and how problems are handled.
 - **Guild bank tab:** everything in the guild bank, for everyone in Last Watch with the add-on: search it, pick a shelf, hover an item for its tooltip. Click **Ask** to request some: every officer online gets told right away (or as soon as one logs in), and you get a message when it's on its way. Officers answer on **Requests** with **Sent it**, **Can't** or **Mail it** (fills in the mail on the bank character).
 - **Guild bank ledger:** things only go into the guild bank by mail, so on the bank character every letter it opens is written down as a deposit from whoever sent it, and every letter it sends (or trade it makes) as a withdrawal. Officers see the whole ledger on Guild bank > Ledger; everyone else sees Gifts, the thank-you list of who put things in. It goes up to lastwatch.gg with your next upload.
-- **Guild bank page** (officers, with Stashwise 0.4 or newer): Officers tab > Donations, pick which character is the guild bank (or pick it on Stashwise's Settings tab). Log in on that character and open its bank once. From then on everything it holds (bags, bank, mail and gold) goes on the Guild Bank page of lastwatch.gg with your next upload, together with the roster and everything else.
+- **Guild bank gold (1.22.0):** open the guild bank and its Money Log, and the add-on saves how much gold is in the bank and who put in how much. It never counts an entry twice, however often you open it. **Guild bank > Gold log** shows every entry and **Gold givers** adds it all up. Wrong name, or worth saying where the gold came from? Officers click **Fix**; fixes stay put. It goes to everyone with the add-on, and to lastwatch.gg with the next upload.
+- **Guild bank page** (officers, with Stashwise 0.4 or newer): Officers tab > Donations, pick which character is the guild bank (or pick it on Stashwise's Settings tab). Log in on that character and open its bank once. From then on everything it holds (bags, bank and mail) goes on the Guild Bank page of lastwatch.gg with your next upload, together with the roster and everything else.
 - **My character:** your professions and recipes, **Update my character**, and a **Main character** drop-down
   that marks your other characters as alts.
 
@@ -77,7 +79,7 @@ each holds the whole report, and the last 10 runs are kept. `/checkup` opens it 
 `LastWatch-Guild.lua` and printed at the bottom of the Debug report, so one file shows exactly what has been tested.
 
 **Officers pass data along:** every member's add-on sends their own character (level, gear, professions, recipes, stats)
-to the guild. Officers' add-ons (Captain rank and up, decided by rank alone, so new officers are included the moment
+to the guild. Officers' add-ons (Corporal rank and up, decided by rank alone, so new officers are included the moment
 they're promoted) also trade everything they've collected with each other in the background. A member's data reaches
 whoever uploads as long as any officer was online with them once. Only officers pass along other people's data, so a
 member can't send in someone else's. It's spread out slowly so it never gets in the way.
@@ -90,4 +92,4 @@ See [PLAN.md](PLAN.md) for everything planned.
 
 ## Errors get saved
 
-An error recorder ships in all of Dave's add-ons (Last Watch, Tendwell, Stashwise, Handiwork, See You Soon, Chat Scribe). Any error one of them hits is saved with the add-on, version, message, where it happened and how often, in that add-on's own file in `WTF\Account\<account>\SavedVariables`. The first time a new error happens, a small notice pops up with a **Show errors** button; to copy the list, click in the window and press Ctrl+A, then Ctrl+C.
+An error recorder ships in the whole family of add-ons (Last Watch, Tendwell, Stashwise, Handiwork, See You Soon, Chat Scribe). Any error one of them hits is saved with the add-on, version, message, where it happened and how often, in that add-on's own file in `WTF\Account\<account>\SavedVariables`. The first time a new error happens, a small notice pops up with a **Show errors** button; to copy the list, click in the window and press Ctrl+A, then Ctrl+C.

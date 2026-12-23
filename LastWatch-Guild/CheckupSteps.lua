@@ -52,7 +52,7 @@ local function Steps()
     return r.present .. " functions present, " .. #r.missing .. " missing, " .. #r.blockedEvents .. " events blocked"
   end)
   Add("Saving format (pack and unpack)", function()
-    local sample = { name = "Teren Featherbrow", level = 27, profs = { Alchemy = { skill = 104 } }, list = { 1, 2, 3 } }
+    local sample = { name = "Pip Longname", level = 27, profs = { Alchemy = { skill = 104 } }, list = { 1, 2, 3 } }
     local back = ns.Serialize.Decode(ns.Serialize.Encode(sample))
     if type(back) ~= "table" or back.name ~= sample.name or back.level ~= 27 or not (back.profs and back.profs.Alchemy) then
       return false, "the data didn't come back the same"
@@ -145,6 +145,12 @@ local function Steps()
     if not Officer() then return NotOfficer() end
     return "poster: " .. tostring(ns.Announce.Poster()) .. (ns.Announce.AmPoster() and " (you)" or "")
   end)
+  Add("Posting order by guild rank", function()
+    if not Officer() then return NotOfficer() end
+    local names = {}
+    for _, p in ipairs(ns.Announce.OrderList()) do names[#names + 1] = p.name .. " (" .. tostring(p.rank) .. (p.posting and ", posting" or "") .. ")" end
+    return #names .. " officers: " .. table.concat(names, ", ", 1, math.min(6, #names))
+  end)
   Add("Read the guild calendar", function()
     if not (C_Calendar and C_DateAndTime and C_DateAndTime.GetCurrentCalendarTime) then return "SKIP", "no calendar for add-ons" end
     local now = C_DateAndTime.GetCurrentCalendarTime()
@@ -177,7 +183,7 @@ local function Steps()
     local key = ns.GuildBank.PickedKey()
     if not key then return "SKIP", "no guild bank character picked" end
     local gb = ns.GuildBank.Export()
-    return tostring(key) .. ": " .. (gb and (#gb.items .. " kinds of items, " .. tostring(gb.gold) .. " copper") or "nothing read yet")
+    return tostring(key) .. ": " .. (gb and (#gb.items .. " kinds of items") or "nothing read yet")
   end)
 
   -- Guild bank
@@ -190,6 +196,16 @@ local function Steps()
     local recent = ns.Ledger.Recent(5)
     local first = recent[1] and ns.Ledger.Describe(recent[1])
     return #recent .. " recent entries" .. (first and ("; newest: " .. tostring(first)) or "")
+  end)
+  Add("Guild bank gold and Money Log", function()
+    local M = ns.Money
+    if not (GetNumGuildBankMoneyTransactions and GetGuildBankMoneyTransaction and QueryGuildBankLog) then return false, "the game doesn't give add-ons the Money Log" end
+    if not M.Known() then return "SKIP", "nobody has opened the guild bank with this version yet" end
+    return ns.Ledger.MoneyText(M.Gold()) .. " in the bank, " .. #M.All() .. " log entries, " .. #M.Givers() .. " givers, read " .. date("%b %d %H:%M", M.DB().read)
+  end)
+  Add("Whisper windows the add-on can close", function()
+    ns.Whispers._Windows("nobody")
+    return "the game's setting is " .. tostring(GetCVar and GetCVar("whisperMode")) .. (_G.WIM and "; WIM is on" or "")
   end)
   Add("Share the bank shelves with the guild (one message)", function()
     if not Officer() then return NotOfficer() end
@@ -309,6 +325,6 @@ CU.Register({
   onDone = function(e)
     ns.Log("checkup", string.format("finished: %d checks, %d OK, %d problems, %d skipped", e.total, e.ok, e.fail + e.error + e.blocked, e.skip))
   end,
-  -- 1.12.22: no Test all button on pop-ups or other windows (Dave); it lives in the main window and Officers > Tests.
+  -- 1.12.22: no Test all button on pop-ups or other windows ; it lives in the main window and Officers > Tests.
   frames = {},
 })

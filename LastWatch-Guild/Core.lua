@@ -32,7 +32,7 @@ function ns.Short(name)
   return (name:match("^([^%-]+)")) or name
 end
 
--- WoW Forever characters can have a surname ("Teren Featherbrow"). The game's UnitName gives
+-- WoW Forever characters can have a surname ("Pip Longname"). The game's UnitName gives
 -- only the first part, but the guild roster and add-on messages use the full name, so we learn
 -- ours from the roster and use that everywhere.
 local fullName
@@ -160,7 +160,7 @@ local readyList = {}
 function ns.OnReady(fn) table.insert(readyList, fn) end
 
 -- 1.13.0: the add-on's folder is now LastWatch-Guild and its data LastWatchGuildDB, so another
--- add-on that happens to be called "Last Watch" can never overwrite ours. It's still called Last Watch.
+-- add-on that happens to be called "Last Watch" can never overwrite ours. Since 1.22.0 it's called Last Watch Guild.
 -- The old data (LastWatchDB) is brought over once, if it's ours, and then dropped.
 local function OldDataIsOurs(t)
   return type(t) == "table" and type(t.members) == "table" and type(t.settings) == "table"
@@ -272,17 +272,33 @@ function ns.RequestRoster()
   elseif GuildRoster then GuildRoster() end
 end
 
--- Officers are anyone who can read officer notes (Captains and up).
+-- Who counts as an officer: Watch Commander, Captain, Sergeant and Corporal. One rule for everything, by guild
+-- rank alone, so your own add-on and everyone else's always agree. (It used to be "can read officer notes" for
+-- yourself but the top two ranks for others, so what a Sergeant did in the Officers tab stayed on their computer.)
+-- Officer notes, join dates and donation amounts still go to Captains and up only (Officer.lua).
+local OFFICER_RANKS = { ["watch commander"] = true, captain = true, sergeant = true, corporal = true }
+function ns.IsOfficerRank(rankName, rankIndex)
+  if type(rankIndex) == "number" and rankIndex <= 1 then return true end
+  return type(rankName) == "string" and OFFICER_RANKS[rankName:lower()] == true
+end
 function ns.IsOfficer()
   if not ns.InGuild() then return false end
-  if C_GuildInfo and C_GuildInfo.CanViewOfficerNote then return C_GuildInfo.CanViewOfficerNote() and true or false end
-  if CanViewOfficerNote then return CanViewOfficerNote() and true or false end
-  local _, _, rankIndex = GetGuildInfo("player")
-  return rankIndex ~= nil and rankIndex <= 1
+  local _, rankName, rankIndex = GetGuildInfo("player")
+  return ns.IsOfficerRank(rankName, rankIndex)
+end
+-- The same rule for anyone else, from the guild roster.
+function ns.IsOfficerName(name)
+  if not name then return false end
+  if name == ns.Me() then return ns.IsOfficer() end
+  for i = 1, ns.GuildCount() do
+    local n, rankName, rankIndex = GetGuildRosterInfo(i)
+    if n and ns.Short(n) == name then return ns.IsOfficerRank(rankName, rankIndex) end
+  end
+  return false
 end
 
 -- Officers can export from any of their characters, alts included.
--- The add-on remembers which of your characters are officers (Captains and up).
+-- The add-on remembers which of your characters are officers.
 function ns.CanExport()
   ns.db.account = ns.db.account or { chars = {} }
   local acct = ns.db.account

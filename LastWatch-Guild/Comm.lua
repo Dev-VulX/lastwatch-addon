@@ -239,8 +239,8 @@ local function Match(list, msg)
 end
 
 -- If we whispered this person in the last 30 seconds, the "not online" answer is ours:
--- return the name we sent to. The game may give only the first name ("Eclaire") for
--- "Eclaire Fizzgigg", or the reverse, so first names count as a match too.
+-- return the name we sent to. The game may give only the first name ("Pip") for
+-- "Pip Longname", or the reverse, so first names count as a match too.
 local function OurWhisper(name)
   local k = Key(name)
   if not k then return nil end

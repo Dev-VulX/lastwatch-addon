@@ -1,6 +1,8 @@
 -- Last Watch: the Guild bank tab and the "Ask for this" window.
 --   * Shelves: everything on the guild bank character, with search and a shelf picker.
 --     Hover an item for its tooltip; click Ask to request it.
+--   * Gold log: what the game's guild bank Money Log says, saved for good. Officers can fix an entry.
+--   * Gold givers: everyone who has put gold in, added up.
 --   * Requests: everyone's bank requests. Officers get Mail it, Sent it and Can't; the asker gets Cancel and Got it.
 
 local _, ns = ...
@@ -12,7 +14,7 @@ local function U() return ns.UI end
 local function B() return ns.Bank end
 
 local page, view, shelf, query = nil, "shelves", false, ""
-local askForm
+local askForm, fixForm
 
 local function Label(parent, text, font)
   local fs = parent:CreateFontString(nil, "OVERLAY", font or "GameFontNormal")
@@ -127,6 +129,68 @@ function BU.SendAsk()
 end
 
 ---------------------------------------------------------------------------
+-- Officers: the "Fix this entry" window for the gold log
+---------------------------------------------------------------------------
+local function MakeFixForm()
+  local f = CreateFrame("Frame", "LastWatchMoneyFix", UIParent, U().BT)
+  f:SetSize(440, 270)
+  f:SetPoint("CENTER", 40, 40)
+  f:SetFrameStrata("DIALOG"); f:SetToplevel(true)
+  U().Skin(f, U().NAVY, U().GOLDC, 16)
+  f:SetMovable(true); f:EnableMouse(true); f:RegisterForDrag("LeftButton")
+  f:SetScript("OnDragStart", f.StartMoving); f:SetScript("OnDragStop", f.StopMovingOrSizing)
+  f:SetClampedToScreen(true)
+  tinsert(UISpecialFrames, "LastWatchMoneyFix")
+  local close = CreateFrame("Button", nil, f, "UIPanelCloseButton"); close:SetPoint("TOPRIGHT", -6, -6)
+  f.title = Label(f, "Fix this entry", "GameFontNormalLarge"); f.title:SetPoint("TOPLEFT", 20, -18)
+  f.sub = Label(f, "", "GameFontHighlightSmall"); f.sub:SetPoint("TOPLEFT", f.title, "BOTTOMLEFT", 0, -6); f.sub:SetWidth(390)
+  U().Divider(f, -70)
+  f.whoLabel = Label(f, "Whose gold?"); f.whoLabel:SetPoint("TOPLEFT", 22, -88)
+  f.who = Box(f, 256, false); f.who:SetPoint("TOPLEFT", 160, -82); f.who:SetMaxLetters(40)
+  local h1 = Label(f, "They get the credit. A first name is enough.", "GameFontDisableSmall"); h1:SetPoint("TOPLEFT", f.who, "BOTTOMLEFT", 2, -4)
+  local noteLabel = Label(f, "Where it came from"); noteLabel:SetPoint("TOPLEFT", 22, -138)
+  f.note = Box(f, 256, false); f.note:SetPoint("TOPLEFT", 160, -132); f.note:SetMaxLetters(80)
+  local h2 = Label(f, "Optional. Everyone can see it, here and on lastwatch.gg.", "GameFontDisableSmall"); h2:SetPoint("TOPLEFT", f.note, "BOTTOMLEFT", 2, -4)
+  f.err = Label(f, "", "GameFontNormalSmall"); f.err:SetPoint("TOPLEFT", 22, -188); f.err:SetPoint("RIGHT", -22, 0); f.err:SetTextColor(1, 0.4, 0.4)
+  local save = U().Button(f, "Save", 120, function() BU.SaveFix() end)
+  save:SetPoint("BOTTOMLEFT", 18, 18)
+  save.tip = "The fix stays when the Money Log is read again, and goes to the other officers and the website."
+  f.undo = U().Button(f, "Undo the fix", 130, function() f.who:SetText(""); f.note:SetText(""); BU.SaveFix() end)
+  f.undo:SetPoint("LEFT", save, "RIGHT", 8, 0)
+  f.undo.tip = "Goes back to what the game says."
+  local cancel = U().Button(f, "Never mind", 120, function() f:Hide() end)
+  cancel:SetPoint("BOTTOMRIGHT", -18, 18)
+  f.who:SetScript("OnEnterPressed", function() f.note:SetFocus() end)
+  f.note:SetScript("OnEnterPressed", function(self) self:ClearFocus(); BU.SaveFix() end)
+  return f
+end
+
+-- For the offline tests.
+function BU.SetView(v) view = v; BU.Refresh() end
+
+function BU.OpenFix(e)
+  if not ns.IsOfficer() then return end
+  fixForm = fixForm or MakeFixForm()
+  local M, f = ns.Money, fixForm
+  f.id = e.id
+  local out = M.Kind(e) == "out"
+  f.whoLabel:SetText(out and "Who took it?" or "Whose gold?")
+  f.sub:SetText("The game says " .. GOLD .. M.Raw(e) .. "|r " .. (out and "took out " or "put in ") .. Money(e.m) .. " on " .. date("%b %d", e.t) .. ".")
+  f.who:SetText(M.Who(e)); f.note:SetText(M.Note(e) or ""); f.err:SetText("")
+  if M.IsFixed(e) then f.undo:Show() else f.undo:Hide() end
+  f:Show()
+  f.who:SetFocus(); f.who:HighlightText()
+  ns.Log("money", "opened the fix window for " .. e.id)
+end
+
+function BU.SaveFix()
+  local ok, err = ns.Money.Fix(fixForm.id, fixForm.who:GetText(), fixForm.note:GetText())
+  if not ok then fixForm.err:SetText(err or "Couldn't save it."); return end
+  fixForm:Hide()
+  BU.Refresh()
+end
+
+---------------------------------------------------------------------------
 -- The tab
 ---------------------------------------------------------------------------
 local ROW_H = 44
@@ -181,10 +245,11 @@ function BU.BuildPage(p)
   page = p
   p.viewDrop = U().Dropdown(p, 150, function()
     return { { label = "Shelves", value = "shelves", current = view == "shelves" }, { label = "Requests", value = "requests", current = view == "requests" },
+             { label = "Gold log", value = "gold", current = view == "gold" }, { label = "Gold givers", value = "givers", current = view == "givers" },
              { label = ns.IsOfficer() and "Ledger" or "Gifts", value = "ledger", current = view == "ledger" } }
   end, function(v) view = v; BU.Refresh() end)
   p.viewDrop:SetPoint("TOPLEFT", 20, -6)
-  p.viewDrop.tip = "Shelves: what's in the guild bank. Requests: what people have asked for. Ledger: who put what in and what went out."
+  p.viewDrop.tip = "Shelves: what's in the guild bank. Requests: what people have asked for. Gold log: gold in and out of the guild bank. Gold givers: who has given how much. Ledger: who put which items in and what went out."
   p.search = U().SearchBox(p, 200, "Search the shelves", function(text) query = (text or ""):lower(); BU.Refresh() end)
   p.search:SetPoint("LEFT", p.viewDrop, "RIGHT", 10, 0)
   p.shelfDrop = U().Dropdown(p, 150, function()
@@ -256,15 +321,15 @@ end
 function BU.Refresh()
   if not page or not page:IsShown() then return end
   local Bk = B()
-  page.viewDrop.label:SetText(view == "requests" and "Requests" or (view == "ledger" and (ns.IsOfficer() and "Ledger" or "Gifts")) or "Shelves")
+  page.viewDrop.label:SetText(view == "requests" and "Requests" or view == "gold" and "Gold log" or view == "givers" and "Gold givers" or (view == "ledger" and (ns.IsOfficer() and "Ledger" or "Gifts")) or "Shelves")
   page.shelfDrop.label:SetText(shelf and (NICE[shelf] or shelf) or "Every shelf")
   local n = 0
   if view == "shelves" then
     page.search:Show(); page.shelfDrop:Show()
     local list, s = ShelvesRows()
     if s then
-      page.info:SetText("Banker " .. GOLD .. s.name .. "|r  ·  " .. Money(s.gold) .. "  ·  " .. #s.items .. " kinds of items" ..
-        GREY .. "  ·  counted " .. date("%b %d, %I:%M %p", s.at) .. "|r")
+      page.info:SetText("Banker " .. GOLD .. s.name .. "|r  ·  " .. #s.items .. " kinds of items" ..
+        GREY .. "  ·  counted " .. date("%b %d, %I:%M %p", s.at) .. "|r" .. (ns.Money.Known() and ("  ·  " .. Money(ns.Money.Gold()) .. GREY .. " in the guild bank|r") or ""))
     else
       page.info:SetText(GREY .. "The shelves haven't reached you yet. They come from an officer with the add-on and Stashwise.|r")
     end
@@ -283,14 +348,19 @@ function BU.Refresh()
     if n == 0 then
       page.empty:SetText(GREY .. (s and "Nothing on the shelves matches that." or "Nothing to show yet.") .. "|r"); page.empty:Show()
     else page.empty:Hide() end
+  elseif view == "gold" or view == "givers" then
+    n = BU.GoldRows()
   elseif view == "ledger" then
     page.search:Hide(); page.shelfDrop:Hide()
     local officer = ns.IsOfficer()
     local list = BU.LedgerEntries()
-    page.info:SetText(GREY .. (officer and "Everything that came into the guild bank and everything that went out, newest first."
-      or "Everyone who has put something in the guild bank. Thank you!") .. "|r")
+    page.info:SetText(GREY .. (officer and "Every item that came to the banker and everything that went out, newest first."
+      or "Everyone who has given items to the guild bank. Thank you!") .. "|r")
     for _, e in ipairs(list) do
-      if officer or e.k == "in" then
+      -- Gold is in the guild bank now, so its log is the one that counts (Gold log). Gold that only passed
+      -- through the bank character isn't shown twice.
+      local gold = not ns.Money.Known() and (e.m or 0) or 0
+      if (officer or e.k == "in") and (#e.i > 0 or gold > 0) then
         n = n + 1
         local r = page.rows[n] or MakeRow(n)
         local first = e.i[1]
@@ -303,7 +373,7 @@ function BU.Refresh()
           local name, q = Info(it.id)
           parts[#parts + 1] = (it.n > 1 and ("|cffffffff" .. it.n .. "|r ") or "") .. QColor(q) .. (name or ("item " .. it.id)) .. "|r"
         end
-        if (e.m or 0) > 0 then parts[#parts + 1] = officer and Money(e.m) or (GOLD .. "gold|r") end
+        if gold > 0 then parts[#parts + 1] = officer and Money(gold) or (GOLD .. "gold|r") end
         local what = table.concat(parts, ", ")
         r.title:SetText(e.k == "in" and (GREEN .. e.w .. "|r put in " .. what) or (what .. " went out to " .. GOLD .. e.w .. "|r"))
         local via = ({ mail = "by mail", trade = "in a trade", auction = "Auction House sale", returned = "returned mail" })[e.v] or e.v
@@ -350,6 +420,47 @@ function BU.Refresh()
   end
   for i = n + 1, #page.rows do page.rows[i]:Hide(); page.rows[i].item = nil end
   page.holder:SetHeight(math.max(100, n * ROW_H))
+end
+
+-- The gold log, or everyone who gave gold added up. Returns how many rows it used.
+local COIN = "Interface\\Icons\\INV_Misc_Coin_01"
+local WHAT = { withdraw = "took out", withdrawForTab = "took out", repair = "used for repairs", buyTab = "bought a guild bank tab for",
+               buyRename = "paid for a guild rename:", refundRename = "got a guild rename refunded:", depositSummary = "put in", deposit = "put in" }
+function BU.GoldRows()
+  local M, officer, n = ns.Money, ns.IsOfficer(), 0
+  page.search:Hide(); page.shelfDrop:Hide()
+  if M.Known() then
+    page.info:SetText(Money(M.Gold()) .. " in the guild bank" .. GREY .. "  ·  read " .. date("%b %d, %I:%M %p", M.DB().read) ..
+      (view == "gold" and (officer and "  ·  wrong name? Click Fix" or "") or "  ·  thank you, everyone!") .. "|r")
+  else
+    page.info:SetText(GREY .. "The gold in the guild bank.|r")
+  end
+  local function Put(title, line2)
+    n = n + 1
+    local r = page.rows[n] or MakeRow(n)
+    r.item, r.extra = nil, nil
+    r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -(n - 1) * ROW_H)
+    r.icon:SetTexture(COIN); r.count:SetText("")
+    r.title:SetText(title); r.line2:SetText(GREY .. line2 .. "|r")
+    SetButtons(r, {}); r:SetAlpha(1); r:Show()
+    return r
+  end
+  if view == "gold" then
+    for _, e in ipairs(M.Recent(200)) do
+      local out, who, raw, note = M.Kind(e) == "out", M.Who(e), M.Raw(e), M.Note(e)
+      local r = Put((out and GOLD or GREEN) .. who .. "|r " .. (WHAT[e.v] or (out and "took out" or "put in")) .. " " .. Money(e.m),
+        date("%b %d, %I %p", e.t) .. (who ~= raw and ("  ·  " .. (out and "taken out" or "handed in") .. " by " .. raw) or "") .. (note and ("  ·  " .. note) or ""))
+      if officer then SetButtons(r, { { "Fix", function() BU.OpenFix(e) end, "Wrong name, or worth saying where the gold came from? Fix it here.", 60 } }) end
+    end
+  else
+    for _, g in ipairs(M.Givers()) do
+      Put(GREEN .. g.who .. "|r has given " .. Money(g.m), (g.n == 1 and "once" or (g.n .. " times")) .. "  ·  last on " .. date("%b %d", g.last))
+    end
+  end
+  if n == 0 then
+    page.empty:SetText(GREY .. "Nothing here yet. It fills in once an officer with the add-on opens the guild bank and its Money Log.|r"); page.empty:Show()
+  else page.empty:Hide() end
+  return n
 end
 
 -- The ledger, newest first, in the shared shape { t, k, v, w, i = { {id, n} }, m }.

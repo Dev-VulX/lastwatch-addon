@@ -47,17 +47,9 @@ local function Mine()
 end
 function B.IsMe(name) return name ~= nil and Mine()[name] == true end
 
-local function RankIndex(name)
-  if not IsInGuild() then return nil end
-  for i = 1, (GetNumGuildMembers() or 0) do
-    local n, _, rankIndex = GetGuildRosterInfo(i)
-    if n and ns.Short(n) == name then return rankIndex end
-  end
-end
 local function IsOfficerName(name)
   if B.IsMe(name) then return ns.IsOfficer() end
-  local r = RankIndex(name)
-  return r ~= nil and r <= 1
+  return ns.IsOfficerName(name)
 end
 B.IsOfficerName = IsOfficerName
 
@@ -77,6 +69,7 @@ end
 -- "at" is when the banker's things were last read, so everyone keeps the freshest copy.
 
 -- Built from Stashwise, if this account has the guild bank character.
+-- 1.22.0: "gold" is what's in the real guild bank (MoneyLog.lua), not what the bank character carries.
 local function FromStashwise()
   local gb = ns.GuildBank and ns.GuildBank.Status()
   if type(gb) ~= "table" then return nil end
@@ -94,7 +87,7 @@ local function FromStashwise()
       at = math.max(at, e.t or 0)
     end
   end
-  return { at = at, by = ns.Me(), name = ns.Clean(gb.name), gold = gb.gold or 0, bankRead = gb.bankRead, items = items, ledger = ledger }
+  return { at = at, by = ns.Me(), name = ns.Clean(gb.name), gold = ns.Money.Gold(), bankRead = gb.bankRead, items = items, ledger = ledger }
 end
 
 local function Num(v, lo, hi) if type(v) == "number" and v >= lo and v <= hi then return math.floor(v) end end

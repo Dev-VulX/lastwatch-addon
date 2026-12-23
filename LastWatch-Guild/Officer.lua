@@ -296,7 +296,10 @@ function O.RecordDonation(t)
   O.Changed()
 end
 
+-- The fund is the gold in the real guild bank, once anyone has read it. Before that, what officers wrote down.
+-- Never both: gold handed to an officer or mailed to the bank character ends up in the guild bank anyway.
 function O.BankFund()
+  if ns.Money and ns.Money.Known() then return ns.Money.Gold() end
   local total = 0
   for _, x in ipairs(DB().donations) do if not x.gone and not x.spent then total = total + (x.copper or 0) end end
   return total
@@ -310,6 +313,15 @@ function O.Money(c)
   if s > 0 then t[#t + 1] = s .. "s" end
   if cc > 0 or #t == 0 then t[#t + 1] = cc .. "c" end
   return table.concat(t, " ")
+end
+
+-- Everyone who has given something, names only: trades to officers and gold in the guild bank.
+function O.Donors()
+  local names, seen = {}, {}
+  local function Add(n) if n and not seen[n] and not (ns.Money and ns.Money.IsBanker(n)) then seen[n] = true; names[#names + 1] = n end end
+  for _, x in ipairs(DB().donations) do if not x.gone then Add(x.from) end end
+  if ns.Money then for _, g in ipairs(ns.Money.Givers()) do if g.who ~= "Someone" then Add(g.who) end end end
+  return names
 end
 
 -- Whoever is posting announcements thanks donors (names only, no amounts) while they're online.

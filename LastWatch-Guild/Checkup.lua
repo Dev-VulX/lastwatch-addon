@@ -13,7 +13,7 @@
 -- saved file, so any one of those files carries everything. "Save for Claude" reloads to write them.
 
 local V = 3   -- 2: the Debug button became "Test all" and starts the run straight away
-              -- 3: no Test all buttons on pop-ups or windows (Dave, 1.12.22); it stays in Officers > Tests
+              -- 3: no Test all buttons on pop-ups or windows (1.12.22); it stays in Officers > Tests
 local C = _G.DevVulxCheckup
 if C and (C.v or 0) >= V then return end
 C = C or {}

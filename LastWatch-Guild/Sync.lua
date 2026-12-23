@@ -252,7 +252,7 @@ end)
 -- Officer relay
 -- Officers' add-ons trade everything each has collected, so a member's data reaches
 -- whoever uploads, as long as any officer was online with them once.
--- "Officer" means Captain rank and up on the guild roster, so it grows with the guild.
+-- "Officer" goes by guild rank (ns.IsOfficerRank in Core.lua), so it grows with the guild.
 ---------------------------------------------------------------------------
 local RELAY_EVERY = 900     -- seconds between offering our list to the same officer
 local BATCH = 6             -- records asked for at a time, so normal messages aren't held up
@@ -264,7 +264,7 @@ Y.relay = { sent = 0, got = 0, offered = 0 }
 local function IsOfficerName(name)
   return ns.Announce and ns.Announce.IsOfficerName and ns.Announce.IsOfficerName(name) and true or false
 end
--- Strictly by rank: you and the other side must both be Captain or above on the guild roster.
+-- Strictly by rank: you and the other side must both hold an officer rank on the guild roster.
 local function IAmOfficer()
   if ns.Announce and ns.Announce.Roster and ns.Announce.Roster()[ns.Me()] then return IsOfficerName(ns.Me()) end
   return ns.IsOfficer()

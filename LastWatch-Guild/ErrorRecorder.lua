@@ -1,4 +1,4 @@
--- Error recorder, shared by all of Dave's add-ons (Last Watch, Tendwell, Stashwise, Handiwork,
+-- Error recorder, shared by the whole family of add-ons (Last Watch, Tendwell, Stashwise, Handiwork,
 -- See You Soon, Chat Scribe). The same file ships in each one and loads first, so it catches
 -- errors even while the rest of the add-on is still loading.
 --
@@ -53,7 +53,7 @@ if (R.version or 0) <= VERSION then
   end
 
   -- Which add-on an error came from: the add-on named in the message (where it broke) wins;
-  -- only if the message names none, the stack is searched, one of Dave's beating any other.
+  -- only if the message names none, the stack is searched, one of ours beating any other.
   function R.Whose(...)
     for i = 1, select("#", ...) do
       local text = select(i, ...)
@@ -69,7 +69,7 @@ if (R.version or 0) <= VERSION then
     return nil
   end
 
-  -- The saved table for one of Dave's add-ons (only once the game has loaded its saved data).
+  -- The saved table for one of our add-ons (only once the game has loaded its saved data).
   local function Store(addon)
     local sv = addon and R.svNames[addon]
     if not sv or not R.loaded[addon] then return nil end
@@ -277,7 +277,7 @@ if (R.version or 0) <= VERSION then
     local lines = {}
     local all = R.All()
     local game = GetBuildInfo and select(1, GetBuildInfo()) or "?"
-    lines[#lines + 1] = "Errors saved by Dave's add-ons (game version " .. game .. ", " .. date("%Y-%m-%d %H:%M") .. ")"
+    lines[#lines + 1] = "Errors saved by Last Watch and its sister add-ons (game version " .. game .. ", " .. date("%Y-%m-%d %H:%M") .. ")"
     lines[#lines + 1] = ""
     if #all == 0 then lines[#lines + 1] = "No errors saved. Everything's running clean."; lines[#lines + 1] = "" end
     for _, e in ipairs(all) do

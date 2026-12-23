@@ -1,7 +1,7 @@
 -- Invite on whisper: removed in 1.13.7.
 -- WoW Forever blocks add-ons from sending guild invites in every way (direct calls, secure /ginvite
 -- buttons, saved macros, text put in the chat box). Only a /ginvite you type yourself works, so the
--- pop-up could never do its job, and Dave asked for it gone. This file now only cleans up the
+-- pop-up could never do its job, so it was taken out. This file now only cleans up the
 -- "LW Invite" macro that 1.13.6 made.
 local _, ns = ...
 

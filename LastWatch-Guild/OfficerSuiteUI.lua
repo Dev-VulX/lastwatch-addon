@@ -296,7 +296,7 @@ local function RefreshRanks()
   for _, it in ipairs(s.outdated) do it.why = "has " .. it.version .. ", newest is " .. ns.VERSION end
   List("Older add-on", s.outdated, "Everyone with the add-on is up to date.", function(it)
     return { { "Whisper", function()
-      local ok = ns.Chat("hey! there's a newer Last Watch add-on (" .. ns.VERSION .. ") at lastwatch.gg/addon", "WHISPER", it.m.name)
+      local ok = ns.AutoWhisper("hey! there's a newer Last Watch Guild add-on (" .. ns.VERSION .. ") at lastwatch.gg/addon", it.m.name)
       ns.Log("officer", (ok and "nudged " or "couldn't whisper ") .. it.m.name)
     end, "Whispers them where to get the newest version.", 90 } }
   end)
@@ -317,7 +317,7 @@ local function RefreshDonations()
   local gb, why = ns.GuildBank and ns.GuildBank.Status()
   if gb then
     local api = ns.GuildBank.API()
-    Note(GOLD .. tostring(gb.name) .. "|r holds " .. #(gb.items or {}) .. " kinds of items and " .. O().Money(gb.gold or 0) .. ". " ..
+    Note(GOLD .. tostring(gb.name) .. "|r holds " .. #(gb.items or {}) .. " kinds of items. " ..
       (gb.bankRead and (GREY .. "Bank last read " .. date("%b %d, %I:%M %p", gb.bankRead) .. ".|r") or "|cffff8040Its bank hasn't been read yet: log in on it and open the bank once.|r") ..
       GREY .. "\nEverything on it goes on the Guild Bank page of lastwatch.gg with your next upload.|r")
   else
@@ -342,16 +342,19 @@ local function RefreshDonations()
   H("Guild bank fund")
   local fund = O().BankFund()
   if d.bankBought then
-    Note("The guild bank is bought. New gold donations are still recorded here.")
+    Note("The guild bank has its first tab. " .. GOLD .. O().Money(fund) .. "|r in the bank.")
   else
     local pct = math.min(100, math.floor(fund / O().BANK_GOAL * 100))
     local bars = math.floor(pct / 5)
     Note(GOLD .. O().Money(fund) .. "|r of 100g  " .. GREEN .. string.rep("|", bars) .. "|r" .. GREY .. string.rep("|", 20 - bars) .. "|r  " .. pct .. "%")
   end
+  local M = ns.Money
+  Note(GREY .. (M.Known() and ("That's the gold in the guild bank, read " .. date("%b %d, %I:%M %p", M.DB().read) .. ". Who gave what is on the Guild bank tab, under Gold log.")
+    or "Open the guild bank and click its Money Log once: the fund then shows the gold that's really in the bank.") .. "|r")
   if not c.bought then
     c.bought = CreateFrame("CheckButton", nil, V.content, "UICheckButtonTemplate"); c.bought:SetSize(22, 22)
     c.boughtText = Text(V.content, "GameFontHighlightSmall"); c.boughtText:SetPoint("LEFT", c.bought, "RIGHT", 2, 0)
-    c.boughtText:SetText("The guild bank has been bought")
+    c.boughtText:SetText("The first guild bank tab has been bought")
     c.bought:SetScript("OnClick", function(self) local dd = O().DB(); dd.bankBought, dd.bt = self:GetChecked() and true or false, time(); O().Changed() end)
   end
   c.bought:SetChecked(d.bankBought); Place(c.bought, 0, 30)
@@ -375,8 +378,8 @@ local function RefreshDonations()
   for i = n + 1, #V.rows do V.rows[i]:Hide() end
   if n == 0 then Note(GREY .. "None yet.|r") end
   -- Thank-you list (names only)
-  local names, seen = {}, {}
-  for _, x in ipairs(d.donations) do if not x.gone and not seen[x.from] then seen[x.from] = true; names[#names + 1] = First(x.from) end end
+  local names = {}
+  for i, n in ipairs(O().Donors()) do names[i] = First(n) end
   H("Thank-you list")
   Note(#names > 0 and table.concat(names, ", ") or (GREY .. "Empty for now.|r"))
   Finish()

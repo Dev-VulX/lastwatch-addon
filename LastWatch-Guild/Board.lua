@@ -31,18 +31,7 @@ end
 local function Str(v, max) if type(v) == "string" and v ~= "" then return ns.Clean(v:sub(1, max)) end end
 local function Num(v, lo, hi) if type(v) == "number" and v >= lo and v <= hi then return math.floor(v) end end
 
--- Rank index for a guild member (0 = Guild Leader); nil if not on the roster.
-local function RankIndex(name)
-  for i = 1, (GetNumGuildMembers() or 0) do
-    local n, _, ri = GetGuildRosterInfo(i)
-    if n and ns.Short(n) == name then return ri end
-  end
-end
-function Bd.IsOfficerName(name)
-  if name == ns.Me() then return ns.IsOfficer() end
-  local r = RankIndex(name)
-  return r ~= nil and r <= 1
-end
+function Bd.IsOfficerName(name) return ns.IsOfficerName(name) end
 
 -- spec = {
 --   fields = { field = { "s", maxLen } | { "n", lo, hi } | { "b" } | { "list", maxItems, maxLen } },

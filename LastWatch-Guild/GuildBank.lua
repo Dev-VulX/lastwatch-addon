@@ -1,6 +1,7 @@
 -- Last Watch: the guild bank page on lastwatch.gg.
--- Blizzard's guild bank isn't something we have, so one character is the guild bank.
--- Stashwise already keeps track of every character's bags, bank, mail and gold;
+-- The guild bank has no tab for items yet, so one character looks after the guild's items.
+-- The guild's gold is in the real guild bank (MoneyLog.lua), so this character's own gold isn't counted.
+-- Stashwise already keeps track of every character's bags, bank and mail;
 -- Last Watch asks it what the guild bank character holds and adds that to the
 -- officers' website export, so it goes up with the roster and everything else.
 
@@ -48,7 +49,7 @@ function GB.Export()
                           type = itemType and ns.Clean(itemType) or nil, sub = subType and ns.Clean(subType) or nil }
   end
   -- Only log it when something changed (the website copy is rebuilt often).
-  local line = "export: " .. tostring(b.name) .. ", " .. #items .. " kinds of items, " .. tostring(b.gold or 0) .. " copper" ..
+  local line = "export: " .. tostring(b.name) .. ", " .. #items .. " kinds of items" ..
     (missing > 0 and (", " .. missing .. " item details still loading") or "")
   if line ~= GB.lastLine then GB.lastLine = line; ns.Log("gbank", line) end
   local ledger = J.Array()
@@ -59,7 +60,7 @@ function GB.Export()
       ledger[#ledger + 1] = { id = e.id, date = Date(e.t), kind = e.kind, via = e.via, who = e.who, by = e.by, items = its, money = e.money or 0, note = e.note }
     end
   end
-  return { name = ns.Clean(b.name), class = b.class, level = b.level, gold = b.gold or 0, items = items, ledger = ledger,
+  return { name = ns.Clean(b.name), class = b.class, level = b.level, items = items, ledger = ledger,
            bagsRead = Date(b.bagsRead), bankRead = Date(b.bankRead), mailRead = Date(b.mailRead), seen = Date(b.seen) }
 end
 

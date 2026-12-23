@@ -193,32 +193,31 @@ function E.Build()
   -- Guild bank fund, donor names (no amounts) and the join and leave log, for the website.
   if ns.Officer and ns.IsOfficer() then
     local od = ns.Officer.DB()
-    local donors, seen = {}, {}
-    for _, x in ipairs(od.donations) do if not x.gone and not seen[x.from] then seen[x.from] = true; donors[#donors + 1] = x.from end end
+    local donors = ns.Officer.Donors()
     local log = {}
     for i = math.max(1, #od.log - 100), #od.log do local e = od.log[i]; log[#log + 1] = { date = Date(e.at), kind = e.kind, name = e.name, rank = e.to } end
     data.bank = { fund = ns.Officer.BankFund(), goal = ns.Officer.BANK_GOAL, bought = od.bankBought and true or false }
     data.donors = J.Array(donors)
     data.joinLog = J.Array(log)
   end
-  -- The guild bank character's bags, bank, mail and gold, from Stashwise. Officers add it, and so does
+  -- The guild bank character's bags, bank and mail, from Stashwise. Officers add it, and so does
   -- the bank character itself (1.13.2), so opening the bank on it is enough to put it on the website.
   if ns.GuildBank and ns.GuildBank.MayShare() then
     local ok, gb = pcall(ns.GuildBank.Export)
     if ok then data.guildBank = gb elseif ns.LogError then ns.LogError("gbank", gb) end
   end
-  -- 1.17.0: guild milestones, crafting orders and the guild chat posting order (officers' files).
+  -- 1.22.0: the gold in the real guild bank and its Money Log.
+  if ns.Money and ns.IsOfficer() then
+    local ok, gm = pcall(ns.Money.Export)
+    if ok then data.guildMoney = gm elseif ns.LogError then ns.LogError("money", gm) end
+  end
+  -- 1.17.0: guild milestones and crafting orders (officers' files).
   if ns.IsOfficer() then
     local ok, m = pcall(Milestones, roster, inGuild)
     if ok then data.milestones = m elseif ns.LogError then ns.LogError("export", m) end
     if ns.Orders then
       local ok2, o = pcall(Orders, inGuild)
       if ok2 then data.orders = o elseif ns.LogError then ns.LogError("export", o) end
-    end
-    if ns.Announce and ns.Announce.DB then
-      local po = J.Array()
-      for _, p in ipairs(ns.Announce.DB().order or {}) do po[#po + 1] = { who = p.who, chars = J.Array(p.chars or {}) } end
-      data.postOrder = po
     end
   end
   -- Raid points and past raids (officers' copy), for the website's standings page later.
