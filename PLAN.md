@@ -25,6 +25,11 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
   Dec 23, 2026; no Discord DM, the officers' channel is for all officers to see). Officers don't have to report it.
   - Kick record, kept apart from the blacklist so taking someone off the list doesn't erase it: who, level, class, rank, who kicked them,
     when. Shared officer to officer like the blacklist, one record per kick. Shown under Officers > Activity.
+  - **Kick records can't be deleted or changed by anyone** (asked for Dec 23, 2026: officers can delete a post in the Discord channel, so
+    the add-on's copy is the one he checks against). No delete or edit button, and no message that removes or rewrites one: sharing only
+    ever adds, and a copy missing a record gets it back from the others. If two copies of a record differ, keep the first one
+    received and log it in the debugger. Old records aren't trimmed. Taking someone off the blacklist leaves the kick record alone, and the
+    blacklist removal is recorded too (who took them off, when).
   - In game: the add-on of whoever did the kick (or the first officer's add-on that saw it) whispers the Watch Commander by rank, never by
     name: "Last Watch: <kicker> removed <name> from the guild." If nobody of that rank is online, their own add-on shows it as a private line and a box at
     next login, from the shared record or the guild's event log. Told once per kick, never about their own kicks.
