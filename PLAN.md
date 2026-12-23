@@ -51,8 +51,26 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
     add-on says it, once.
   - The join, leave and rank log is kept for good (it stops at 500 entries today). Check how much that adds to the saved file.
 
-STILL TALKING, DON'T BUILD (Dec 23, 2026: he said stop and talk first, for everything above too). Ideas offered for the paper trail, waiting on his picks:
-rank changes with who did it, who invited each member, loot point changes, guild bank withdrawals and changed credit, message of the day.
+- **The paper trail** (agreed Dec 23, 2026: "write them all in"). One permanent record that every part below writes to, shared officer to
+  officer. Same rules as the kick records: it only ever adds, nobody can edit or delete, a missing entry comes back from another officer.
+  - **One history per member, built first.** Click someone (they can have left): joined, who invited them, promotions, demotions, note
+    changes, loot points, donations, left or kicked, blacklist. In order, with dates. A new name keeps the old history (character ID),
+    and alts link to their main. A list of past members too, so someone who comes back is one click away.
+  - **Who invited who**, from the guild's event log (type "invite", then "join"). Also a list by inviter: who they brought in, who stayed.
+  - **Rank changes say who did it**, from the event log or the game's promote and demote messages.
+  - **Loot points:** every change by hand, award, taken-back award and decay, with who, why, before and after. `R.Adjust` already saves
+    who and why, but only in that officer's copy: share it, and check what else changes points without a line.
+  - **Guild bank:** withdrawals, repairs and tab purchases from the Money Log are kept for good, and each change of who gets credit
+    keeps the credit before it, who changed it and when (`M.Fix` overwrites today).
+  - **Message of the day:** the old text is kept whenever it changes. The game doesn't say who changed it, unless the add-on did.
+  - Existing log entries are carried over, marked as from before (no "who").
+  - Note text that only some ranks can read keeps that limit inside the history.
+  - Officers' Discord channel: kicks, promotions and demotions only, so it stays readable. Everything else stays in the add-on.
+  - Never in the public website data. The event log is short, so read it often while an officer is on. Watch the size of the saved file.
+  - Build and test in stages: 1) the record, member history, joins, leaves, kicks, blacklist and ranks; 2) notes and message of the
+    day; 3) loot points and bank. One release to members at the end. Checklist entries and debugger lines for each.
+
+DON'T BUILD YET (Dec 23, 2026): he said stop and talk first. Wait for him to say go.
 
 - Items in the guild bank come once the first tab is bought: read the tab, show it on the shelves.
 
