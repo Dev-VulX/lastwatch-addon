@@ -189,7 +189,12 @@ end
 function O.DeleteNote(name, id)
   local p = DB().people[name]
   if not p or not p.notes then return end
-  for _, n in ipairs(p.notes) do if n.id == id then n.gone = true; n.text = ""; n.at = time() end end
+  for _, n in ipairs(p.notes) do
+    if n.id == id and not n.gone then
+      if ns.Records then ns.Records.Note("lnote", name, { old = n.text, new = "", from = n.by }) end   -- the words stay in the record
+      n.gone = true; n.text = ""; n.at = time()
+    end
+  end
   O.Changed()
 end
 

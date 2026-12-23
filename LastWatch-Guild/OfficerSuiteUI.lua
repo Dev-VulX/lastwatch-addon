@@ -390,20 +390,69 @@ local function RefreshDonations()
 end
 
 ---------------------------------------------------------------------------
--- Activity: join and leave log, play times
+-- Activity: the permanent record, play times
 ---------------------------------------------------------------------------
-local KIND = { join = GREEN .. "joined|r", leave = RED .. "left|r", promote = GOLD .. "promoted|r", demote = GREY .. "demoted|r" }
+-- 1.28.0: the permanent record (Records.lua). Click anyone for their whole history, past members too.
+local function Q(t) return (t == nil or t == "") and (GREY .. "nothing|r") or ("\"" .. t .. "\"") end
+local function By(e) return e.by and (GREY .. " by |r" .. e.by) or "" end
+-- What happened, without the name in front.
+local function What(e)
+  local k = e.k
+  if k == "join" then return GREEN .. "joined|r" .. (e.by and (GREY .. ", invited by |r" .. e.by) or "")
+  elseif k == "leave" then return RED .. (e.u and "gone from the guild|r" .. GREY .. " (left or removed, nobody saw)|r" or "left|r")
+  elseif k == "kick" then return RED .. "kicked|r" .. By(e)
+  elseif k == "promote" then return GOLD .. "promoted|r" .. (e.to and (" to " .. e.to) or "") .. By(e)
+  elseif k == "demote" then return GREY .. "demoted|r" .. (e.to and (" to " .. e.to) or "") .. By(e)
+  elseif k == "rename" then return "changed name from " .. tostring(e.old)
+  elseif k == "black" then return RED .. "on the blacklist|r" .. By(e) .. (e.why and (": " .. e.why) or "")
+  elseif k == "unblack" then return GREEN .. "off the blacklist|r" .. By(e)
+  elseif k == "note" or k == "onote" then return (k == "note" and "public note" or "officer note") .. By(e) .. ": " .. Q(e.old) .. GREY .. " is now |r" .. Q(e.new)
+  elseif k == "lnote" then return "private note deleted" .. By(e) .. ": " .. Q(e.old) .. (e.from and (GREY .. " (written by |r" .. e.from .. GREY .. ")|r") or "")
+  elseif k == "motd" then return "message of the day changed" .. By(e) .. ": " .. Q(e.old) .. GREY .. " is now |r" .. Q(e.new) end
+  return k
+end
+local SHOWS = { { false, "Everything" }, { "joins", "Joins" }, { "left", "Left and kicked" }, { "ranks", "Rank changes" }, { "notes", "Notes and message of the day" }, { "black", "Blacklist" } }
+local showing = false
 local function RefreshActivity()
   Begin(views[4])
-  local d = O().DB()
-  H("Joins, leaves and rank changes")
-  local lines = {}
-  local log = O().LogShown()
-  for i = #log, math.max(1, #log - 40), -1 do
-    local e = log[i]
-    lines[#lines + 1] = GREY .. date("%m/%d", e.at) .. "|r  " .. First(e.name) .. " " .. (KIND[e.kind] or e.kind) .. (e.to and (e.kind ~= "join" and (" to " .. e.to) or "") or "")
+  local c, R = V.ctl, ns.Records
+  if not c.find then
+    c.find = Box(V.content, 200)
+    c.hint = Text(V.content, "GameFontDisableSmall"); c.hint:SetPoint("LEFT", c.find, "LEFT", 10, 0); c.hint:SetText("Find anyone, past members too")
+    c.find:SetScript("OnTextChanged", function() U.RefreshOfficerTab() end)
+    c.show = U.Dropdown(V.content, 210, function()
+      local opts = {}
+      for i, x in ipairs(SHOWS) do opts[i] = { label = x[2], value = x[1], current = showing == x[1] } end
+      return opts
+    end, function(v) showing = v; U.RefreshOfficerTab() end)
   end
-  Note(#lines > 0 and table.concat(lines, "\n") or (GREY .. "Nothing yet. Changes show up here from now on, seen by any officer's add-on.|r"))
+  H("What's happened in the guild")
+  c.hint:SetShown(c.find:GetText() == "")
+  Place(c.find, 0, 0)
+  for _, x in ipairs(SHOWS) do if x[1] == showing then c.show.label:SetText(x[2]) end end
+  c.show:ClearAllPoints(); c.show:SetPoint("LEFT", c.find, "RIGHT", 8, 0); c.show:Show()
+  y = y - 32
+  local list, total = R.List(showing, c.find:GetText(), 60)
+  for i, e in ipairs(list) do
+    local guild = e.k == "motd"
+    local r = Row(i, function() if not guild then U.ShowHistory(e.n) end end)
+    local line = GREY .. date("%m/%d/%y", e.t) .. "|r  " .. (guild and "" or ("|cffffffff" .. e.n .. "|r ")) .. What(e)
+    Cols(r, { { 4, W - 12, line } })
+    r:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+      GameTooltip:AddLine(guild and "Last Watch" or e.n)
+      GameTooltip:AddLine(date("%A, %b %d, %Y, %I:%M %p", e.t), 0.6, 0.6, 0.6)
+      GameTooltip:AddLine(What(e), 1, 1, 1, true)
+      if not guild then GameTooltip:AddLine("Click for their whole history.", 0.6, 0.6, 0.6) end
+      GameTooltip:Show()
+    end)
+    r:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    Place(r, 0, 20)
+  end
+  for i = #list + 1, #V.rows do V.rows[i]:Hide() end
+  y = y - 6
+  if #list == 0 then Note(GREY .. (R.Count() == 0 and "Nothing yet. It fills in by itself from now on." or "Nothing matches that.") .. "|r")
+  else Note(GREY .. (total > #list and ("The newest " .. #list .. " of " .. total .. ". Type a name to see older ones. ") or "") .. "Click a line for that person's history. Nobody can change or delete any of this.|r") end
   H("When people are online")
   local hours = O().PlayByHour()
   local max = 0
@@ -432,7 +481,7 @@ function U.RefreshBlacklist()
   Begin(views[7])
   local BL, c = ns.Blacklist, V.ctl
   H("Blacklist")
-  Note("People who shouldn't be in Last Watch. If one of them joins, or you invite one, officers get told. Nobody is removed automatically.\n" ..
+  Note("People who shouldn't be in Last Watch. Anyone kicked from the guild goes on it by themselves. If one of them joins, or you invite one, officers get told. Nobody is removed automatically.\n" ..
     GREY .. "Only officers see this list. It never goes to members or to the website.|r")
   if not c.name then
     local function Hinted(width, hint, max)
@@ -549,6 +598,96 @@ function U.RefreshOfficerTab()
 end
 
 ---------------------------------------------------------------------------
+-- One person's whole history, here now or long gone
+---------------------------------------------------------------------------
+local hist
+local function MakeHistory()
+  local f = CreateFrame("Frame", "LastWatchHistory", UIParent, U.BT)
+  f:SetSize(520, 460); f:SetPoint("CENTER", 0, 20); f:SetFrameStrata("DIALOG")
+  if f.SetToplevel then f:SetToplevel(true) end
+  U.Skin(f, U.NAVY, U.GOLDC, 16)
+  f:SetMovable(true); f:EnableMouse(true); f:RegisterForDrag("LeftButton")
+  f:SetScript("OnDragStart", f.StartMoving); f:SetScript("OnDragStop", f.StopMovingOrSizing)
+  if UISpecialFrames then tinsert(UISpecialFrames, "LastWatchHistory") end
+  local close = CreateFrame("Button", nil, f, "UIPanelCloseButton"); close:SetPoint("TOPRIGHT", -4, -4)
+  f.title = Text(f, "GameFontNormalLarge"); f.title:SetPoint("TOPLEFT", 16, -16); f.title:SetWidth(460)
+  f.info = Text(f, "GameFontHighlight"); f.info:SetPoint("TOPLEFT", 16, -44); f.info:SetWidth(488); f.info:SetSpacing(3)
+  local scroll = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
+  f.scroll = scroll
+  local holder = CreateFrame("Frame", nil, scroll); holder:SetSize(460, 200); scroll:SetScrollChild(holder)
+  f.holder = holder
+  f.text = Text(holder, "GameFontHighlightSmall"); f.text:SetPoint("TOPLEFT", 0, 0); f.text:SetWidth(456); f.text:SetSpacing(5)
+  f.main = U.Button(f, "Their main", 110, function() U.ShowHistory(f.mainName) end); f.main:SetPoint("BOTTOMLEFT", 16, 14)
+  f.card = U.Button(f, "Member card", 110, function() local n = f.who; f:Hide(); U.ShowOfficerCard(n) end); f.card:SetPoint("BOTTOMRIGHT", -16, 14)
+  return f
+end
+
+function U.ShowHistory(name)
+  if not ns.IsOfficer() then return end
+  hist = hist or MakeHistory()
+  local list, brought, names = ns.Records.For(name)
+  local here, last
+  for _, m in ipairs(O().Roster()) do if names[m.name:lower()] then here = m end end
+  if here then name = here.name end
+  for _, e in ipairs(list) do if e.k == "leave" or e.k == "kick" then last = e end end
+  hist.who = name
+  hist.title:SetText(ClassHex(here and here.file) .. name .. "|r")
+  local info = {}
+  if here then info[1] = "Level " .. here.level .. " " .. (here.class or "") .. GREY .. "  ·  |r" .. (here.rank or "") .. GREY .. "  ·  |r" .. Away(here)
+  else info[1] = RED .. "Not in the guild|r" .. (last and (GREY .. " since " .. date("%b %d, %Y", last.t) .. "|r") or "") end
+  local bad, _, how = ns.Blacklist.Find(name, here and here.guid)
+  if bad then local say = ns.Blacklist.Say(bad, how); info[#info + 1] = RED .. say:sub(1, 1):upper() .. say:sub(2) .. ":|r " .. ns.Blacklist.Describe(bad) end
+  local main = ns.Raid and ns.Raid.Main and ns.Raid.Main(name) or name
+  local alts = {}
+  for n in pairs(ns.db.members) do if n ~= name and ns.Raid and ns.Raid.Main and ns.Raid.Main(n) == main and n ~= main then alts[#alts + 1] = n end end
+  table.sort(alts)
+  if main ~= name then info[#info + 1] = GOLD .. "Alt of:|r " .. main end
+  if main == name and #alts > 0 then info[#info + 1] = GOLD .. "Alts:|r " .. table.concat(alts, ", ") end
+  if #brought > 0 then
+    local still = 0
+    local on = {}
+    for _, m in ipairs(O().Roster()) do on[m.name] = true; if m.guid then on[m.guid] = true end end
+    local seen, t = {}, {}
+    for _, e in ipairs(brought) do
+      if not seen[e.n] then seen[e.n] = true; local now = on[e.n] or (e.g and on[e.g]); if now then still = still + 1 end; t[#t + 1] = now and e.n or (GREY .. e.n .. "|r") end
+    end
+    info[#info + 1] = GOLD .. "Brought in " .. #t .. ", " .. still .. " still here:|r " .. table.concat(t, ", ", 1, math.min(#t, 12)) .. (#t > 12 and (" and " .. (#t - 12) .. " more") or "")
+  end
+  hist.info:SetText(table.concat(info, "\n"))
+
+  -- The record, plus the officer notes and donations this add-on already keeps (Captains and up).
+  local rows = {}
+  for _, e in ipairs(list) do rows[#rows + 1] = { e.t, What(e) } end
+  if O().CanSeeNotes() then
+    local d = O().DB()
+    for n, p in pairs(d.people) do
+      if names[n:lower()] then
+        for _, x in ipairs(p.notes or {}) do if not x.gone then rows[#rows + 1] = { x.at or 0, "private note" .. GREY .. " by |r" .. tostring(x.by) .. ": " .. Q(x.text) } end end
+      end
+    end
+    for _, x in ipairs(d.donations) do
+      if not x.gone and x.from and names[x.from:lower()] then
+        local items = ns.DonationItemList and ns.DonationItemList(x.items) or {}
+        local what = ((x.copper or 0) > 0 and O().Money(x.copper) or "")
+        if #items > 0 then what = what .. (what ~= "" and ", " or "") .. table.concat(items, ", ") end
+        rows[#rows + 1] = { x.at or 0, GREEN .. "gave the guild|r " .. what }
+      end
+    end
+  end
+  table.sort(rows, function(a, b) return a[1] < b[1] end)
+  local t = {}
+  for i, r in ipairs(rows) do t[i] = GREY .. date("%b %d, %Y", r[1]) .. "|r   " .. r[2] end
+  hist.text:SetText(#t > 0 and table.concat(t, "\n") or (GREY .. "Nothing written down yet. Anything that happens from now on shows here.|r"))
+  hist.holder:SetHeight(math.max(100, hist.text:GetStringHeight() + 8))
+  hist.scroll:ClearAllPoints()
+  hist.scroll:SetPoint("TOPLEFT", 18, -44 - hist.info:GetStringHeight() - 16); hist.scroll:SetPoint("BOTTOMRIGHT", -36, 48)
+  hist.mainName = main
+  hist.main:SetShown(main ~= name); hist.card:SetShown(here ~= nil)
+  hist:Show()
+  if hist.Raise then hist:Raise() end
+end
+
+---------------------------------------------------------------------------
 -- The member card for officers
 ---------------------------------------------------------------------------
 local cardName
@@ -575,6 +714,8 @@ local function MakeCard()
   f.down = U.Button(f, "Demote", 70, function() O().Promote(cardName, false) end)
   f.down.tip = "Opens the game's guild window. Right-click them there and choose Demote (the game only allows rank changes there)."
   f.notesHead = U.Heading(f, "Officer notes", 16, 0)
+  f.history = U.Button(f, "History", 80, function() U.ShowHistory(cardName) end)
+  f.history.tip = "Everything that's happened with them: joining, who invited them, ranks, notes, leaving."
   local scroll = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
   f.notesScroll = scroll
   local holder = CreateFrame("Frame", nil, scroll); holder:SetSize(320, 200); scroll:SetScrollChild(holder)
@@ -628,6 +769,7 @@ function U.ShowOfficerCard(name)
   card.black:SetShown(not (bad and how == "name") and name ~= ns.Me() and not ns.IsOfficerName(name))
   local canNotes = O().CanSeeNotes()
   card.notesHead:ClearAllPoints(); card.notesHead:SetPoint("TOPLEFT", 16, top - 54)
+  card.history:ClearAllPoints(); card.history:SetPoint("TOPRIGHT", -16, top - 50); card.history:SetShown(ns.IsOfficer())
   card.notesScroll:ClearAllPoints(); card.notesScroll:SetPoint("TOPLEFT", 18, top - 80); card.notesScroll:SetPoint("BOTTOMRIGHT", -34, 50)
   local nl = {}
   local p = O().DB().people[name]
@@ -749,4 +891,33 @@ function ns.ShowBlacklistAlert(list)
   alertBox.text:SetText(table.concat(t, "\n"))
   alertBox:SetHeight(alertBox.text:GetStringHeight() + 86)
   U.ShowPrompt(alertBox)
+end
+
+-- 1.28.0: only for the Watch Commander: someone was kicked.
+local kickBox
+function ns.ShowKickAlert(list)
+  if not kickBox then
+    local f = CreateFrame("Frame", "LastWatchKickAlert", UIParent, U.BT)
+    kickBox = f
+    f:SetSize(420, 140); f:SetPoint("TOP", 0, -160); f:SetFrameStrata("DIALOG")
+    U.Skin(f, U.NAVY, U.GOLDC, 14)
+    f:SetMovable(true); f:EnableMouse(true); f:RegisterForDrag("LeftButton")
+    f:SetScript("OnDragStart", f.StartMoving); f:SetScript("OnDragStop", f.StopMovingOrSizing)
+    f:SetScript("OnHide", function(self) self.list = nil end)
+    f.title = Text(f, "GameFontNormal"); f.title:SetPoint("TOPLEFT", 14, -12); f.title:SetText("Last Watch: kicked from the guild")
+    f.text = Text(f, "GameFontHighlight"); f.text:SetPoint("TOPLEFT", 14, -34); f.text:SetWidth(392); f.text:SetSpacing(4)
+    f.open = U.Button(f, "See their history", 150, function() local e = f.list and f.list[1]; f:Hide(); if e then U.ShowHistory(e.n) end end)
+    f.open:SetPoint("BOTTOMLEFT", 14, 12)
+    f.close = U.Button(f, "Close", 80, function() f:Hide() end)
+    f.close:SetPoint("LEFT", f.open, "RIGHT", 8, 0)
+  end
+  kickBox.list = kickBox.list or {}
+  for _, e in ipairs(list) do table.insert(kickBox.list, e) end
+  local t = {}
+  for i = 1, math.min(6, #kickBox.list) do t[i] = ns.Records.Line(kickBox.list[i]) end
+  if #kickBox.list > 6 then t[#t + 1] = "And " .. (#kickBox.list - 6) .. " more, under Officers > Activity." end
+  t[#t + 1] = GREY .. "Only you see this.|r"
+  kickBox.text:SetText(table.concat(t, "\n"))
+  kickBox:SetHeight(kickBox.text:GetStringHeight() + 86)
+  U.ShowPrompt(kickBox)
 end

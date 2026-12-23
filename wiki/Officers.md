@@ -30,6 +30,7 @@ Level, rank, time in the guild, trial status, raids in the last four weeks, main
 |---|---|
 | **Joined (YYYY-MM-DD)** (text box) | The game doesn't tell add-ons when someone joined. Type the real date and press Enter. Anniversaries and trials use it. |
 | **Promote** / **Demote** | Opens the game's guild window. Right-click the person there and pick it. The game doesn't let add-ons change ranks. |
+| **History** | Everything that's happened with them, in order. |
 | **Blacklist** | Opens the [blacklist](#blacklist) with their name filled in. You still have to say why. Not shown for officers. |
 | **Add a note** (text box) and **Add** | Officer notes, up to 200 letters. Only Captains and up see them. They never go to the website or to the member. |
 
@@ -66,10 +67,31 @@ When a guild member trades an officer gold or items, a box asks whether it was f
 
 <!-- screenshot 30: officers-activity.png -->
 
-- **Joins, leaves and rank changes**, newest first. Someone who quits and comes back no longer shows as having left
-- **When people are online**, the average for each hour of the day by your clock. It's counted every 10 minutes while an officer is on, so give it a few days.
+**What's happened in the guild**, newest first, kept for good. Nobody can change or delete any of it, officers included.
 
-There's nothing to click.
+| Control | What it does |
+|---|---|
+| **Find anyone, past members too** (text box) | Narrows it to a name: the person it happened to, or the one who did it. |
+| **Everything** (drop-down) | Joins, left and kicked, rank changes, notes and message of the day, or blacklist. |
+| **Any line** | Opens that person's whole history. |
+
+- **Joined** says who invited them. **Kicked**, **promoted** and **demoted** say who did it.
+- **Notes** keep the old and new words. The game doesn't say who changed one, so there's only a name if that officer has the add-on. Officer notes show for Captains and up only.
+- **Gone from the guild** means nobody's add-on saw whether they left or were removed.
+
+### A person's history
+
+Everything about one person in order, even after they've left or changed their name, with who they brought in and how many are still here. It also opens with **History** on the member card.
+
+### What happens by itself
+
+- Someone **kicked** goes on the [blacklist](#blacklist), with who kicked them and the date. Not if it was the alt of someone who's still here.
+- When someone **leaves or is kicked**, one line shows in officer chat, and in the officers' Discord channel after the next website upload.
+- The **Watch Commander** gets a private line and a box when someone else kicks a member.
+
+## When people are online
+
+The average for each hour of the day by your clock. It's counted every 10 minutes while an officer is on, so give it a few days. It's at the bottom of the Activity page.
 
 ## Blacklist
 
