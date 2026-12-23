@@ -11,6 +11,11 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
 
 - Nothing waiting. (Items in the guild bank come once the first tab is bought: read the tab, show it on the shelves.)
 
+## 1.23.1 (Dec 23, 2026)
+
+- **Guild emblem** (Media/Crest.tga, Media/CrestRound.tga, Core.lua `ns.SetCrest`) on the minimap button, window headers and
+  AddOns list. Made from the website's crest.png. New files need a full game restart; the stock shield stands in until then.
+
 ## 1.23.0 (Dec 23, 2026)
 
 - **Race and gender for every guildie** (Inspect.lua `ns.Looks`), for the website's stand-in pictures. From the roster's

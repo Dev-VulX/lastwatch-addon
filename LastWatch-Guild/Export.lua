@@ -264,9 +264,8 @@ local function MakeWindow()
   tinsert(UISpecialFrames, "LastWatchExportFrame")
 
   local crest = f:CreateTexture(nil, "ARTWORK")
-  crest:SetTexture("Interface\\Icons\\INV_Shield_06")
+  ns.SetCrest(crest)
   crest:SetSize(40, 40); crest:SetPoint("TOPLEFT", 18, -14)
-  if crest.SetTexCoord then crest:SetTexCoord(0.07, 0.93, 0.07, 0.93) end
   local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
   title:SetPoint("TOPLEFT", crest, "TOPRIGHT", 12, -2)
   title:SetTextColor(GOLDC[1], GOLDC[2], GOLDC[3])
