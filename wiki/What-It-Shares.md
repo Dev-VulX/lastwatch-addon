@@ -4,7 +4,7 @@
 
 **Everyone in the guild with the add-on:** each character's level, race and gender, gear, professions, recipes, character sheet, stats, roles and alts. Also crafting orders, the guild bank's contents, ledger, gold and Money Log, bank requests, raid points, announcement settings, runs, bounties, contests, mentors and the Grudge List.
 
-**Officers only (Corporal and up):** the blacklist. It goes by add-on whisper from one officer to another, so members' add-ons never receive it, and it's not in the website copy.
+**Officers only (Corporal and up):** the blacklist. It goes by add-on whisper from one officer to another, so members' add-ons never receive it, and it's not in the website copy. When a member invites someone, or types `/ginvite` and a name, their add-on sends that one name to the officers online, and gets an answer only if it's on the list.
 
 **Captains and up only:** officer notes, join dates, the donations list with amounts, and the join and leave log. These go by add-on whisper from one to another, so members' add-ons never receive them.
 
@@ -16,6 +16,8 @@ Whatever goes to the website is on [Website and uploading](Website-and-Uploading
 
 It doesn't read your guild chat, whispers or party talk, except for this:
 
+- **Who a whisper is from** (officers only), to check the name against the blacklist. Never what it says
+- **A `/ginvite` you're typing**, only for the name, to check it against the blacklist
 - **Raid and party chat while bidding is open**, looking only for `MS`, `MS OH`, `OS` and `ALT`
 - **Public channels right after you post a recruiting ad**, to see whether your own ad showed up
 

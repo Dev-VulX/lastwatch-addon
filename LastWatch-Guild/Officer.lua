@@ -48,7 +48,7 @@ end
 function O.Roster()
   local out = {}
   for i = 1, (GetNumGuildMembers() or 0) do
-    local name, rankName, rankIndex, level, classDisplay, _, _, _, online, _, classFile = GetGuildRosterInfo(i)
+    local name, rankName, rankIndex, level, classDisplay, _, _, _, online, _, classFile, _, _, _, _, _, guid = GetGuildRosterInfo(i)
     name = ns.Short(name)
     if name then
       local days = 0
@@ -57,7 +57,7 @@ function O.Roster()
         days = ((y or 0) * 365) + ((mo or 0) * 30) + (d or 0) + ((h or 0) / 24)
       end
       out[#out + 1] = { name = name, rank = rankName, rankIndex = rankIndex, level = level or 0, class = classDisplay,
-        file = classFile, online = online and true or false, away = days, index = i }
+        file = classFile, online = online and true or false, away = days, index = i, guid = type(guid) == "string" and guid or nil }
     end
   end
   return out
@@ -149,9 +149,7 @@ end
 
 -- Promote or demote one step. WoW Forever keeps rank changes for Blizzard's own guild window
 -- (even a click on an add-on button is refused), so this opens that window and says what to click.
-function O.Promote(name, up)
-  local word = up and "Promote" or "Demote"
-  ns.Log("officer", "rank change for " .. name .. ": opened the guild window (" .. word .. ")")
+local function OpenGuildWindow()
   -- Get our windows out of the way so the guild window is on top.
   for _, n in ipairs({ "LastWatchOfficerCard", "LastWatchFrame" }) do
     local w = _G[n]
@@ -160,6 +158,18 @@ function O.Promote(name, up)
   if not (CommunitiesFrame and CommunitiesFrame:IsShown()) and not (GuildFrame and GuildFrame:IsShown()) then
     if ToggleGuildFrame then pcall(ToggleGuildFrame) end
   end
+end
+-- Same for removing someone: open the guild window and say what to click.
+function O.OpenToRemove(name)
+  ns.Log("officer", "opened the guild window to remove " .. name)
+  OpenGuildWindow()
+  ns.Print("to remove them, find |cffd4af37" .. name .. "|r on the roster in the guild window and remove them there. Your rank has to be allowed to.")
+end
+
+function O.Promote(name, up)
+  local word = up and "Promote" or "Demote"
+  ns.Log("officer", "rank change for " .. name .. ": opened the guild window (" .. word .. ")")
+  OpenGuildWindow()
   ns.Print("ranks can only be changed in the game's guild window. Right-click |cffd4af37" .. ns.Short(name) .. "|r on the roster and choose |cffd4af37" .. word .. "|r. (The Last Watch window is closed so you can see it; reopen it from the minimap shield.)")
   ns.After(5, ns.RequestRoster)
 end

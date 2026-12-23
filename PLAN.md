@@ -11,6 +11,15 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
 
 - Nothing waiting. (Items in the guild bank come once the first tab is bought: read the tab, show it on the shelves.)
 
+## 1.25.0 (Dec 23, 2026)
+
+- **A more useful blacklist.** A regular member's add-on asks officers
+  online about anyone they invite (`c`, answer `v`; only that name, no reason, 12 a member per 10 minutes). Alts and changed names, from what was
+  seen while they were in the guild. "Open guild window" on the box. "Blacklist" button on the member card. Warnings before the
+  invite: whisper (sender only), target, mouseover, group, and typing /ginvite (members ask with `c` and a `?`). To check in game: what
+  UnitName, the tooltip and the whisper's sender give for a surname.
+- To test in game: the 1.25.0 blacklist entries on the Tests checklist.
+
 ## 1.24.0 (Dec 23, 2026)
 
 - **Officers' blacklist** (Blacklist.lua, Officers > Blacklist). Any officer adds, changes or takes off; a reason is required. Shared officer

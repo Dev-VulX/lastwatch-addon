@@ -43,7 +43,7 @@ After a guild member trades you something. **Yes, for the guild** records it. **
 
 ### Blacklist
 
-Someone on the [blacklist](Officers#blacklist) is in the guild. It shows who, why, and who added them. **Open the blacklist** takes you there. **Close** closes it. It shows once for each time they join.
+Someone on the [blacklist](Officers#blacklist) is in the guild. It shows who, why, and who added them. **Open the blacklist** takes you there. **Open guild window** is where you'd remove them. **Close** closes it. It shows once for each time they join.
 
 ### Today for officers
 

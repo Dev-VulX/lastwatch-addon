@@ -426,6 +426,7 @@ end
 ---------------------------------------------------------------------------
 -- Blacklist (Blacklist.lua): any officer can add or take off, every officer's add-on has the same list
 ---------------------------------------------------------------------------
+local card       -- the member card (below)
 local sureKey   -- the entry whose Remove has been clicked once
 function U.RefreshBlacklist()
   Begin(views[7])
@@ -485,7 +486,7 @@ function U.RefreshBlacklist()
     r.name = rawget(r, "name") or Text(r, "GameFontNormal")
     r.name:SetPoint("TOPLEFT", 4, -4); r.name:SetWidth(W - 100); r.name:SetWordWrap(false)
     local x = inGuild[e.name]
-    r.name:SetText("|cffffffff" .. e.name .. "|r" .. (x and ("  " .. RED .. (x.sure and "in the guild now" or ("could be " .. x.m.name)) .. "|r") or "") ..
+    r.name:SetText("|cffffffff" .. e.name .. "|r" .. (x and ("  " .. RED .. (x.how == "name" and "in the guild now" or (x.sure and ("in the guild as " .. x.m.name) or ("could be " .. x.m.name))) .. "|r") or "") ..
       "  " .. GREY .. First(e.by) .. ", " .. date("%m/%d/%y", e.at) .. "|r")
     r.why = rawget(r, "why") or Text(r, "GameFontHighlightSmall")
     r.why:SetPoint("TOPLEFT", r.name, "BOTTOMLEFT", 0, -3); r.why:SetWidth(W - 100); r.why:SetWordWrap(false)
@@ -494,6 +495,7 @@ function U.RefreshBlacklist()
       GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
       GameTooltip:AddLine(e.name)
       GameTooltip:AddLine(e.why or "", 1, 1, 1, true)
+      if e.alts and #e.alts > 0 then GameTooltip:AddLine("Alts we know of: " .. table.concat(e.alts, ", "), 1, 0.82, 0, true) end
       GameTooltip:AddLine("Click to change the reason.", 0.6, 0.6, 0.6)
       GameTooltip:Show()
     end)
@@ -522,6 +524,16 @@ function U.RefreshBlacklist()
   Finish()
 end
 
+-- Opens the page with someone's name filled in (from their member card).
+function U.BlacklistPerson(name)
+  if card then card:Hide() end
+  section = 7
+  if not (LastWatchFrame and LastWatchFrame:IsShown()) then ns.ToggleWindow() end
+  U.ShowTab(5)
+  local c = views[7] and views[7].ctl
+  if c and c.name then c.name:SetText(name); c.why:SetText(""); c.why:SetFocus() end
+end
+
 function U.OfficerSection(i) section = i; U.RefreshOfficerTab() end
 
 function U.RefreshOfficerTab()
@@ -539,7 +551,7 @@ end
 ---------------------------------------------------------------------------
 -- The member card for officers
 ---------------------------------------------------------------------------
-local card, cardName
+local cardName
 local function MakeCard()
   local f = CreateFrame("Frame", "LastWatchOfficerCard", UIParent, U.BT)
   f:SetSize(380, 470); f:SetPoint("CENTER", 300, 0); f:SetFrameStrata("DIALOG")
@@ -556,9 +568,11 @@ local function MakeCard()
     self:ClearFocus()
     if O().SetJoined(cardName, self:GetText()) then U.ShowOfficerCard(cardName) else ns.Print("use the form 2026-12-10.") end
   end)
-  f.up = U.Button(f, "Promote", 84, function() O().Promote(cardName, true) end)
+  f.up = U.Button(f, "Promote", 70, function() O().Promote(cardName, true) end)
   f.up.tip = "Opens the game's guild window. Right-click them there and choose Promote (the game only allows rank changes there)."
-  f.down = U.Button(f, "Demote", 84, function() O().Promote(cardName, false) end)
+  f.black = U.Button(f, "Blacklist", 76, function() U.BlacklistPerson(cardName) end)
+  f.black.tip = "Opens the blacklist with their name filled in. You still have to say why."
+  f.down = U.Button(f, "Demote", 70, function() O().Promote(cardName, false) end)
   f.down.tip = "Opens the game's guild window. Right-click them there and choose Demote (the game only allows rank changes there)."
   f.notesHead = U.Heading(f, "Officer notes", 16, 0)
   local scroll = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
@@ -598,17 +612,20 @@ function U.ShowOfficerCard(name)
   if rec.ready then
     lines[#lines + 1] = GOLD .. "Onyxia attunement:|r " .. (rec.ready.ony and (GREEN .. "yes|r") or "no") .. GREY .. "   |r" .. GOLD .. "Fire resistance:|r " .. (rec.ready.fr or "?")
   end
-  local bad, sure = ns.Blacklist.Find(name)
+  local bad, _, how = ns.Blacklist.Find(name, m and m.guid)
   if bad and ns.IsOfficer() then
-    lines[#lines + 1] = RED .. (sure and "On the blacklist:" or ("Could be " .. bad.name .. " on the blacklist:")) .. "|r " .. ns.Blacklist.Describe(bad)
+    local say = ns.Blacklist.Say(bad, how)
+    lines[#lines + 1] = RED .. say:sub(1, 1):upper() .. say:sub(2) .. ":|r " .. ns.Blacklist.Describe(bad)
   end
   card.info:SetText(table.concat(lines, "\n"))
   local top = -44 - card.info:GetStringHeight() - 22
   card.joinedLabel:ClearAllPoints(); card.joinedLabel:SetPoint("TOPLEFT", 18, top)
   card.joined:ClearAllPoints(); card.joined:SetPoint("TOPLEFT", 16, top - 14)
   if not card.joined:HasFocus() then card.joined:SetText(joined or "") end
-  card.up:ClearAllPoints(); card.up:SetPoint("LEFT", card.joined, "RIGHT", 16, 0)
-  card.down:ClearAllPoints(); card.down:SetPoint("LEFT", card.up, "RIGHT", 6, 0)
+  card.up:ClearAllPoints(); card.up:SetPoint("LEFT", card.joined, "RIGHT", 10, 0)
+  card.down:ClearAllPoints(); card.down:SetPoint("LEFT", card.up, "RIGHT", 4, 0)
+  card.black:ClearAllPoints(); card.black:SetPoint("LEFT", card.down, "RIGHT", 4, 0)
+  card.black:SetShown(not (bad and how == "name") and name ~= ns.Me() and not ns.IsOfficerName(name))
   local canNotes = O().CanSeeNotes()
   card.notesHead:ClearAllPoints(); card.notesHead:SetPoint("TOPLEFT", 16, top - 54)
   card.notesScroll:ClearAllPoints(); card.notesScroll:SetPoint("TOPLEFT", 18, top - 80); card.notesScroll:SetPoint("BOTTOMRIGHT", -34, 50)
@@ -709,8 +726,15 @@ function ns.ShowBlacklistAlert(list)
       U.ShowTab(5)
     end)
     f.open:SetPoint("BOTTOMLEFT", 14, 12)
-    f.close = U.Button(f, "Close", 80, function() f:Hide() end)
-    f.close:SetPoint("LEFT", f.open, "RIGHT", 8, 0)
+    f.guild = U.Button(f, "Open guild window", 140, function()
+      local n = f.list and f.list[1] and f.list[1].m.name
+      f:Hide()
+      if n then O().OpenToRemove(n) end
+    end)
+    f.guild:SetPoint("LEFT", f.open, "RIGHT", 6, 0)
+    f.guild.tip = "To remove them. The game only allows that in its own guild window."
+    f.close = U.Button(f, "Close", 74, function() f:Hide() end)
+    f.close:SetPoint("LEFT", f.guild, "RIGHT", 6, 0)
   end
   -- Another one while the box is still up: show them together.
   alertBox.list = alertBox.list or {}
@@ -718,8 +742,7 @@ function ns.ShowBlacklistAlert(list)
   local t = {}
   for i = 1, math.min(5, #alertBox.list) do
     local x = alertBox.list[i]
-    t[i] = RED .. x.m.name .. "|r " .. (x.sure and "is in the guild and on the blacklist" or ("is in the guild and could be " .. x.e.name .. " on the blacklist (same first name)")) ..
-      ": " .. ns.Blacklist.Describe(x.e)
+    t[i] = RED .. x.m.name .. "|r is in the guild and is " .. ns.Blacklist.Say(x.e, x.how) .. ": " .. ns.Blacklist.Describe(x.e)
   end
   if #alertBox.list > 5 then t[#t + 1] = "And " .. (#alertBox.list - 5) .. " more." end
   t[#t + 1] = GREY .. "Nobody is removed automatically. That's done in the game's guild window.|r"

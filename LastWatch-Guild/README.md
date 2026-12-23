@@ -53,7 +53,9 @@ Click the shield by your minimap (or the game's add-on button) to open the Last 
   Officers are Watch Commander, Captain, Sergeant and Corporal. Officer notes are for Captains and up.
 - **Blacklist (1.24.0, officers only):** Officers > Blacklist. Type a first and last name and why (a reason is required), click **Add**. Every officer's add-on
   gets the same list, and any officer can change it. If someone on it joins the guild, a box tells officers; if you invite one, your chat
-  says so. Nobody is removed automatically. It never goes to members or to the website.
+  says so. Since 1.25.0 officers are also warned before that: when they whisper you, stand under your mouse, are targeted, join your group,
+  or you type `/ginvite` and their name. It also knows alts and new names it saw while they were in the guild, and if a regular member invites one, officers
+  online are told and the member gets a line saying the officers asked not to (no reason given). Nobody is removed automatically. It never goes to members or to the website.
 - **Rules tab:** the Last Watch guild rules, word for word from the Handbook on lastwatch.gg: the code, guild chat and Discord, out in the world, the guild bank, and how problems are handled.
 - **Guild bank tab:** everything in the guild bank, for everyone in Last Watch with the add-on: search it, pick a shelf, hover an item for its tooltip. Click **Ask** to request some: every officer online gets told right away (or as soon as one logs in), and you get a message when it's on its way. Officers answer on **Requests** with **Sent it**, **Can't** or **Mail it** (fills in the mail on the bank character).
 - **Guild bank ledger:** things only go into the guild bank by mail, so on the bank character every letter it opens is written down as a deposit from whoever sent it, and every letter it sends (or trade it makes) as a withdrawal. Officers see the whole ledger on Guild bank > Ledger; everyone else sees Gifts, the thank-you list of who put things in. It goes up to lastwatch.gg with your next upload.
