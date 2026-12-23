@@ -5,6 +5,8 @@
 -- so the checkup spaces them out and waits for the send queue to empty first.
 
 local _, ns = ...
+local IsInGuild = ns.InGuild              -- Last Watch only (Core.lua)
+local GetNumGuildMembers = ns.GuildCount   -- Last Watch only (Core.lua)
 local CU = _G.DevVulxCheckup
 if not CU then return end
 
@@ -289,7 +291,7 @@ local function Steps()
 end
 
 CU.Register({
-  id = "LastWatch", title = "Last Watch", order = 1, addon = "LastWatch-Guild", logsUncaught = true,
+  id = "LastWatch", title = "Last Watch Guild", order = 1, addon = "LastWatch-Guild", logsUncaught = true,
   version = function() return ns.VERSION end,
   steps = Steps,
   store = function() if not ns.db then return nil end ns.db.checkup = ns.db.checkup or {}; return ns.db.checkup end,

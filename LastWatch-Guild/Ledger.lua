@@ -10,6 +10,7 @@
 -- The ledger is saved with everything else, goes up with the officers' export, and travels with the shelves.
 
 local _, ns = ...
+local GetNumGuildMembers = ns.GuildCount   -- Last Watch only (Core.lua)
 local L = {}
 ns.Ledger = L
 

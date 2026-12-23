@@ -8,6 +8,7 @@
 --   your target). Everyone's add-on shares the list. When a Grudge is spotted (targeted, moused over or
 --   their nameplate shows up), you get a warning and the guild is told where they are.
 local _, ns = ...
+local IsInGuild = ns.InGuild              -- Last Watch only (Core.lua)
 local GL = ns.GuildLife
 local Bd = ns.Board
 local C, S = ns.Comm, ns.Serialize
@@ -76,7 +77,7 @@ C.On("a", function(sender, payload)
 end)
 
 -- Key Bindings > Last Watch
-BINDING_HEADER_LASTWATCH = "Last Watch"
+BINDING_HEADER_LASTWATCH = "Last Watch Guild"
 BINDING_NAME_LASTWATCH_HELP = "Ask the guild for a hand"
 BINDING_NAME_LASTWATCH_GANKED = "Getting ganked! (adds your target to the Grudge List)"
 

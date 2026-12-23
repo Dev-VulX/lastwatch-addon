@@ -11,6 +11,8 @@
 -- Nothing from chat or whispers is read.
 
 local _, ns = ...
+local IsInGuild = ns.InGuild              -- Last Watch only (Core.lua)
+local GetNumGuildMembers = ns.GuildCount   -- Last Watch only (Core.lua)
 local Y = {}
 ns.Sync = Y
 

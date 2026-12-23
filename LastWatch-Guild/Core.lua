@@ -12,7 +12,7 @@ ns.VERSION = Meta("Version") or "?"
 ---------------------------------------------------------------------------
 -- Printing
 ---------------------------------------------------------------------------
-local TAG = "|cffd4af37Last Watch:|r "
+local TAG = "|cffd4af37Last Watch Guild:|r "
 function ns.Print(...)
   local parts = {}
   for i = 1, select("#", ...) do parts[#parts + 1] = tostring((select(i, ...))) end
@@ -234,7 +234,33 @@ end)
 ---------------------------------------------------------------------------
 -- Guild helpers
 ---------------------------------------------------------------------------
-function ns.InGuild() return IsInGuild() and true or false end
+-- 1.22.0: anyone can download this add-on, so everything that touches a guild (sharing, recruiting ads,
+-- the message of the day, raid points, the website copy) only works on characters in Last Watch itself.
+-- In any other guild it stays quiet: it sends nothing, listens to nothing and saves nothing for the website.
+ns.GUILD = "Last Watch"
+local lastGuild          -- the game can drop the guild's name for a moment (at logout, for one)
+function ns.InGuild()
+  if not IsInGuild() then lastGuild = nil; return false end
+  local g = GetGuildInfo("player")
+  if type(g) == "string" and g ~= "" then lastGuild = g end
+  return lastGuild == ns.GUILD
+end
+-- True only when we know for sure this character is in some other guild.
+function ns.InOtherGuild() return not ns.InGuild() and IsInGuild() and lastGuild ~= nil end
+-- How many are on the Last Watch roster. 0 anywhere else, so another guild's roster is never read.
+function ns.GuildCount() return ns.InGuild() and (GetNumGuildMembers() or 0) or 0 end
+
+ns.OnReady(function()
+  ns.After(20, function()
+    if ns.InOtherGuild() then
+      if ns.Log then ns.Log("startup", "in another guild: guild features are off") end
+      if not ns.db.otherGuildTold then
+        ns.db.otherGuildTold = true
+        ns.Print("this is the guild add-on for <Last Watch> (lastwatch.gg). Your character is in another guild, so its guild features are off here.")
+      end
+    end
+  end)
+end)
 
 function ns.GuildName()
   local g = GetGuildInfo("player")
@@ -248,7 +274,7 @@ end
 
 -- Officers are anyone who can read officer notes (Captains and up).
 function ns.IsOfficer()
-  if not IsInGuild() then return false end
+  if not ns.InGuild() then return false end
   if C_GuildInfo and C_GuildInfo.CanViewOfficerNote then return C_GuildInfo.CanViewOfficerNote() and true or false end
   if CanViewOfficerNote then return CanViewOfficerNote() and true or false end
   local _, _, rankIndex = GetGuildInfo("player")
@@ -264,7 +290,7 @@ function ns.CanExport()
   local me = ns.Me()
   if ns.IsOfficer() then acct.officers[me] = true; return true end
   acct.officers[me] = nil
-  if not IsInGuild() then return false end
+  if not ns.InGuild() then return false end
   for name in pairs(acct.officers) do
     if acct.chars and acct.chars[name] then return true end
   end

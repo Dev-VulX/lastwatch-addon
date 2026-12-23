@@ -3,6 +3,7 @@
 -- held during combat, and put back together on the other side.
 
 local _, ns = ...
+local IsInGuild = ns.InGuild              -- Last Watch only (Core.lua)
 local C = {}
 ns.Comm = C
 
@@ -90,7 +91,7 @@ end
 
 -- kind: one letter. payload: a string (already encoded).
 function C.Send(kind, payload, channel, target)
-  if channel == "GUILD" and not IsInGuild() then return end
+  if not IsInGuild() then return end      -- only Last Watch members' add-ons talk
   if channel == "WHISPER" then
     if not target or C.IsOffline(target) then return end
     local r = ns.Announce and ns.Announce.Roster and ns.Announce.Roster()[ns.Short(target)]
@@ -111,6 +112,7 @@ function C.Pending() return #queue end
 
 local function Pump()
   if #queue == 0 then return end
+  if not IsInGuild() then wipe(queue); return end   -- left Last Watch with pieces still waiting
   if GetTime() < pausedUntil then return end
   if InCombatLockdown and InCombatLockdown() then return end
   local item = table.remove(queue, 1)
@@ -131,8 +133,43 @@ local function Pump()
   end
 end
 
+-- 1.22.0: only listen to guildies. The guild channel only carries our own guild, but anyone in the game can
+-- whisper an add-on message, so those need the sender on the Last Watch roster. People in your own group
+-- are allowed for the two things groups use: raid prep (e) and bids (B).
+local GROUP_KINDS = { e = true, B = true }
+local MAX_HALF = 20        -- half-received messages kept per person
+local function OnRoster(name)
+  for i = 1, (GetNumGuildMembers() or 0) do
+    if ns.Short((GetGuildRosterInfo(i))) == name then return true end
+  end
+  return false
+end
+local function InMyGroup(name)
+  local first = name:match("^(%S+)")
+  for _, kind in ipairs({ "raid", "party" }) do
+    for i = 1, (kind == "raid" and 40 or 4) do
+      local n = UnitExists(kind .. i) and ns.Short((UnitName(kind .. i)))
+      if n and (n == name or n == first) then return true end
+    end
+  end
+  return false
+end
+local ignored = 0
+function C.Ignored() return ignored end
+local toldIgnored = {}
+local function Trusted(sender, channel, kind)
+  if channel == "GUILD" or channel == "OFFICER" then return true end
+  if OnRoster(sender) or (GROUP_KINDS[kind] and InMyGroup(sender)) then return true end
+  ignored = ignored + 1
+  if not toldIgnored[sender] and ignored <= 50 then
+    toldIgnored[sender] = true
+    ns.Log("comm", "ignored add-on messages from " .. sender .. " (" .. tostring(channel) .. "): not in Last Watch")
+  end
+  return false
+end
+
 local function Receive(prefix, text, channel, sender)
-  if prefix ~= PREFIX then return end
+  if prefix ~= PREFIX or not IsInGuild() then return end
   sender = ns.Short(sender)
   if not sender or sender == ns.Me() then return end
   local kind, id, i, n, piece = text:match("^(%a)~(%d+)~(%d+)~(%d+)~(.*)$")
@@ -140,7 +177,7 @@ local function Receive(prefix, text, channel, sender)
   i, n = tonumber(i), tonumber(n)
   if n < 1 or n > MAX_PIECES or i < 1 or i > n then return end
   local fn = handlers[kind]
-  if not fn then return end
+  if not fn or not Trusted(sender, channel, kind) then return end
 
   if n == 1 then
     fn(sender, piece, channel)
@@ -149,6 +186,9 @@ local function Receive(prefix, text, channel, sender)
   local key = sender .. ":" .. kind .. ":" .. id
   local b = buffers[key]
   if not b or b.n ~= n then
+    local half = 0
+    for k in pairs(buffers) do if k:sub(1, #sender + 1) == sender .. ":" then half = half + 1 end end
+    if half >= MAX_HALF then return end
     b = { n = n, parts = {}, got = 0 }
     buffers[key] = b
   end

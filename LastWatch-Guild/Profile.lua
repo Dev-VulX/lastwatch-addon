@@ -2,6 +2,7 @@
 -- Recipes are read whenever you open a profession window, so open each one once after installing.
 
 local _, ns = ...
+local IsInGuild = ns.InGuild              -- Last Watch only (Core.lua)
 local P = {}
 ns.Profile = P
 
@@ -336,9 +337,8 @@ end
 -- Your characters in Last Watch on this account, highest level first.
 function P.MyCharacters()
   local acct, list = AccountChars(), {}
-  local guild = ns.GuildName()
   for name, g in pairs(acct.chars) do
-    if g == true or not guild or g == guild then list[#list + 1] = name end
+    if g == true or g == ns.GUILD then list[#list + 1] = name end
   end
   table.sort(list, function(a, b)
     local la = ns.db.members[a] and ns.db.members[a].level or 0

@@ -3,6 +3,8 @@
 -- Officer notes are never included.
 
 local _, ns = ...
+local IsInGuild = ns.InGuild              -- Last Watch only (Core.lua)
+local GetNumGuildMembers = ns.GuildCount   -- Last Watch only (Core.lua)
 local E = {}
 ns.Export = E
 
@@ -183,7 +185,7 @@ function E.Build()
   local withAddon = 0
   for _, m in ipairs(roster) do if m.addon then withAddon = withAddon + 1 end end
   local data = {
-    addon = "Last Watch", version = ns.VERSION, guild = ns.GuildName(),
+    addon = "Last Watch", version = ns.VERSION, guild = ns.GUILD,   -- only ever built in Last Watch (SaveUpload and Show check)
     exportedBy = ns.Me(), exported = Date(time()), updated = date("%Y-%m-%d"),
     mine = J.Array(ns.Profile.MyCharacters()),   -- the uploader's own characters, for the website upload
     members = roster, crafters = Crafters(inGuild), characters = Characters(inGuild),

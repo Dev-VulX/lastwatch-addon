@@ -28,9 +28,13 @@ them together when Dave says so.
     how-to text ("Laura works") too, and out of the code comments.
   - Test with old and new versions online together: both must pick the same poster, so nothing posts twice.
   - Replaces the "Only one poster" order and "Dave manages it" further down.
-- **Only listen to guildies (security check, Dec 22):** one check in `Receive` (Comm.lua) that drops whispered add-on
-  messages from anyone not on the guild roster, except people in your own group (raid prep and bids). Also cap how
-  many half-received messages are kept per person.
+- **BUILT on the `next-update` branch as 1.22.0, not released yet (Dec 22):**
+  - Only works in Last Watch (Core.lua `ns.InGuild`, `ns.GuildCount`): in any other guild it sends, hears and saves nothing.
+  - Only listens to guildies (Comm.lua `Trusted`), and keeps at most 20 half-received messages per person.
+  - Now called Last Watch Guild, because another public add-on is called Last Watch. The folder stays LastWatch-Guild.
+  - When it's released: change the add-on's name on the website's Guild add-on page, desktop and phone.
+  - To test in game: window opens in the guild; whispered data still arrives (Members tab fills in); a character in
+    another guild gets the "only works for Last Watch" line. Debug shows "Last Watch: true/false".
 - **No personal names in this file either:** it's public. Goes with the posting order change above, and covers the
   copy inside the add-on folder.
 

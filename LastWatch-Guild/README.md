@@ -1,12 +1,13 @@
-# Last Watch add-on
+# Last Watch Guild
 
-The Last Watch guild add-on for World of Warcraft: Forever.
+The guild add-on for Last Watch (lastwatch.gg) in World of Warcraft: Forever. It only works on characters in
+Last Watch: in any other guild it sends nothing, listens to nothing and saves nothing for the website.
 
 ## Install
 
 1. Close WoW.
 2. Unzip into `World of Warcraft\_forever_\Interface\AddOns` so you have `AddOns\LastWatch-Guild\LastWatch-Guild.toc`.
-3. Start WoW and make sure **Last Watch** is ticked on the AddOns screen.
+3. Start WoW and make sure **Last Watch Guild** is ticked on the AddOns screen.
 4. In game, open each of your profession windows once so your recipes are saved.
 
 ## Using it

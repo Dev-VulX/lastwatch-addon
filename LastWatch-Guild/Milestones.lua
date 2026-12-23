@@ -1,6 +1,7 @@
 -- Last Watch: guild milestones (1.17.0). Running totals for the whole guild, added up from everyone's
 -- Last Watch stats. The same numbers go on lastwatch.gg's Hall of Heroes with each officer upload.
 local _, ns = ...
+local GetNumGuildMembers = ns.GuildCount   -- Last Watch only (Core.lua)
 local GL = ns.GuildLife
 local GOLD, GREY = GL.GOLD, GL.GREY
 

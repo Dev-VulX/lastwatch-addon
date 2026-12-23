@@ -3,6 +3,8 @@
 -- Officer data is shared only with Captains and up, by whisper, so it never reaches members' add-ons.
 
 local _, ns = ...
+local IsInGuild = ns.InGuild              -- Last Watch only (Core.lua)
+local GetNumGuildMembers = ns.GuildCount   -- Last Watch only (Core.lua)
 local O = {}
 ns.Officer = O
 
@@ -182,6 +184,7 @@ function O.DeleteNote(name, id)
 end
 
 function O.CanSeeNotes()
+  if not IsInGuild() then return false end
   local _, _, idx = GetGuildInfo("player")
   return idx ~= nil and idx <= NOTE_RANKS
 end

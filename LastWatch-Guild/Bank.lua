@@ -14,6 +14,8 @@
 --   Z  "here are the bank requests I know about" (id=rev), sent once after logging in
 
 local _, ns = ...
+local IsInGuild = ns.InGuild              -- Last Watch only (Core.lua)
+local GetNumGuildMembers = ns.GuildCount   -- Last Watch only (Core.lua)
 local B = {}
 ns.Bank = B
 

@@ -6,6 +6,8 @@
 -- those need the member's own add-on.
 
 local _, ns = ...
+local IsInGuild = ns.InGuild              -- Last Watch only (Core.lua)
+local GetNumGuildMembers = ns.GuildCount   -- Last Watch only (Core.lua)
 local I = {}
 ns.Inspect = I
 

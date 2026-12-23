@@ -7,6 +7,7 @@
 -- Raid prep: "Check me" lists your potions, flasks, elixirs, protection potions, fire resistance and
 --   durability. Officers can check the whole raid: each add-on answers by whisper.
 local _, ns = ...
+local IsInGuild = ns.InGuild              -- Last Watch only (Core.lua)
 local GL = ns.GuildLife
 local Bd = ns.Board
 local C, S = ns.Comm, ns.Serialize

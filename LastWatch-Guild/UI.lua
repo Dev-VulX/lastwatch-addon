@@ -1,6 +1,8 @@
 -- Last Watch: the main window (minimap button, or /lw). Who can make this, your character, and officer tools.
 
 local _, ns = ...
+local IsInGuild = ns.InGuild              -- Last Watch only (Core.lua)
+local GetNumGuildMembers = ns.GuildCount   -- Last Watch only (Core.lua)
 local U = {}
 ns.UI = U
 
@@ -493,7 +495,7 @@ local function MakeWindow()
   local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
   title:SetPoint("TOPLEFT", crest, "TOPRIGHT", 12, -2)
   title:SetTextColor(GOLDC[1], GOLDC[2], GOLDC[3])
-  title:SetText("Last Watch")
+  title:SetText("Last Watch Guild")
   local sub = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
   sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 1, -4)
   sub:SetText("Guild add-on  ·  version " .. ns.VERSION)
@@ -894,6 +896,10 @@ ns.On("GET_ITEM_INFO_RECEIVED", function() if currentTab == 2 then ns.RefreshWin
 function U.ShowTab(i) currentTab = i; U.Refresh() end
 
 function ns.ToggleWindow()
+  if ns.InOtherGuild() then
+    ns.Print("this add-on only works for characters in <Last Watch>. Come say hi at lastwatch.gg!")
+    return
+  end
   -- 1.13.1: a brand-new window starts out showing, so the first click after logging in
   -- used to "close" it straight away. Build it hidden, then open it.
   if not win then win = MakeWindow(); win:Hide() end
@@ -949,7 +955,7 @@ local function MakeMinimapButton()
   b:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
   b:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-    GameTooltip:AddLine("Last Watch", GOLDC[1], GOLDC[2], GOLDC[3])
+    GameTooltip:AddLine("Last Watch Guild", GOLDC[1], GOLDC[2], GOLDC[3])
     GameTooltip:AddLine("Click to open. Drag to move.", 1, 1, 1)
     GameTooltip:Show()
   end)

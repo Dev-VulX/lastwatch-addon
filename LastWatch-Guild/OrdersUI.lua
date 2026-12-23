@@ -5,6 +5,8 @@
 --     each with the buttons that fit (Take it, Made it, Mail it, Got it, Cancel, Whisper).
 
 local _, ns = ...
+local IsInGuild = ns.InGuild              -- Last Watch only (Core.lua)
+local GetNumGuildMembers = ns.GuildCount   -- Last Watch only (Core.lua)
 local OU = {}
 ns.OrdersUI = OU
 

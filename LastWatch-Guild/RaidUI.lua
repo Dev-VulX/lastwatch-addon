@@ -3,6 +3,7 @@
 -- start and end, attendance, loot bidding, standby, swaps and point adjustments.
 
 local _, ns = ...
+local GetNumGuildMembers = ns.GuildCount   -- Last Watch only (Core.lua)
 local U = ns.UI
 local GOLD, GREY, GREEN, RED = "|cffd4af37", "|cff9d9d9d", "|cff40ff40", "|cffff6060"
 local W = 500

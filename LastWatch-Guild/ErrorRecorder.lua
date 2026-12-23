@@ -36,7 +36,7 @@ for k in pairs(MINE) do R.mine[k] = true end
 R.mine[ADDON] = true
 R.svNames[ADDON] = (ADDON:gsub("[^%w]", "")) .. "Errors"   -- e.g. StashwiseErrors, LastWatchGuildErrors
 
-local NICE = { ["LastWatch-Guild"] = "Last Watch", ["SeeYouSoon"] = "See You Soon", ["ChatScribe"] = "Chat Scribe" }
+local NICE = { ["LastWatch-Guild"] = "Last Watch Guild", ["SeeYouSoon"] = "See You Soon", ["ChatScribe"] = "Chat Scribe" }
 local MAX_MINE, MAX_OTHER = 100, 30
 local MAX_TRAIL = 150   -- lines of recent activity kept per add-on
 

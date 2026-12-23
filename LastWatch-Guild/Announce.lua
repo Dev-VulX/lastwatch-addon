@@ -8,6 +8,8 @@
 -- Officers' add-ons share the messages, settings, order and "who has seen what".
 
 local _, ns = ...
+local IsInGuild = ns.InGuild              -- Last Watch only (Core.lua)
+local GetNumGuildMembers = ns.GuildCount   -- Last Watch only (Core.lua)
 local A = {}
 ns.Announce = A
 

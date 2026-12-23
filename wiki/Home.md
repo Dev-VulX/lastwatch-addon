@@ -1,8 +1,8 @@
-# Last Watch add-on
+# Last Watch Guild
 
 The guild add-on for **Last Watch**, a World of Warcraft: Forever guild. It finds crafters, handles crafting orders, shows the guild bank, helps you put groups together, tracks raids and loot points, and feeds the guild's website, [lastwatch.gg](https://lastwatch.gg).
 
-It's recommended for members, never required. This wiki covers version **1.21.0**: every tab, button, tick box, drop-down and text box, and what each one does.
+It's recommended for members, never required. It only works on characters in Last Watch; in any other guild its guild features stay off. This wiki covers version **1.22.0**: every tab, button, tick box, drop-down and text box, and what each one does.
 
 <!-- screenshot 01: main-window.png -->
 

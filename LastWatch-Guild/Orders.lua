@@ -19,6 +19,8 @@
 --   K  "please send me these orders" (whisper)
 
 local _, ns = ...
+local IsInGuild = ns.InGuild              -- Last Watch only (Core.lua)
+local GetNumGuildMembers = ns.GuildCount   -- Last Watch only (Core.lua)
 local O = {}
 ns.Orders = O
 

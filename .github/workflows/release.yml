@@ -30,5 +30,5 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" LastWatch.zip "LastWatch-$VERSION-forever.zip" --clobber
           else
-            gh release create "$TAG" LastWatch.zip "LastWatch-$VERSION-forever.zip" --title "Last Watch $VERSION" --notes "Unzip straight into World of Warcraft\\_forever_\\Interface\\AddOns." --latest
+            gh release create "$TAG" LastWatch.zip "LastWatch-$VERSION-forever.zip" --title "Last Watch Guild $VERSION" --notes "Unzip straight into World of Warcraft\\_forever_\\Interface\\AddOns." --latest
           fi

@@ -13,6 +13,8 @@
 -- (Lower-case letters: the upper-case ones are taken by raids, announcements and the rest.)
 
 local _, ns = ...
+local IsInGuild = ns.InGuild              -- Last Watch only (Core.lua)
+local GetNumGuildMembers = ns.GuildCount   -- Last Watch only (Core.lua)
 local Bd = {}
 ns.Board = Bd
 

@@ -4,6 +4,8 @@
 -- so each raider can see their own points in game.
 
 local _, ns = ...
+local IsInGuild = ns.InGuild              -- Last Watch only (Core.lua)
+local GetNumGuildMembers = ns.GuildCount   -- Last Watch only (Core.lua)
 local R = {}
 ns.Raid = R
 

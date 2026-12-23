@@ -146,7 +146,7 @@ function D.RunChecks()
   local function Fact(label, fn) local ok, v = pcall(fn); facts[#facts + 1] = label .. " = " .. (ok and tostring(v) or ("error: " .. tostring(v))) end
   Fact("UnitName(player)", function() return UnitName("player") end)
   Fact("full name on roster", function() return ns.Me() end)
-  Fact("in guild / officer / can export", function() return tostring(IsInGuild()) .. " / " .. tostring(ns.IsOfficer()) .. " / " .. tostring(ns.CanExport()) end)
+  Fact("in guild / officer / can export", function() return tostring(IsInGuild()) .. " (Last Watch: " .. tostring(ns.InGuild()) .. ") / " .. tostring(ns.IsOfficer()) .. " / " .. tostring(ns.CanExport()) end)
   Fact("roster size", function() return GetNumGuildMembers() end)
   Fact("officer relay (offers / records sent / received)", function()
     local r = ns.Sync and ns.Sync.relay

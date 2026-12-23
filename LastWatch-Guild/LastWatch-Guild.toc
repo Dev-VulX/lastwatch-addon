@@ -1,8 +1,8 @@
 ## Interface: 16001
-## Title: |cffd4af37Last Watch|r
+## Title: |cffd4af37Last Watch Guild|r
 ## Notes: The Last Watch guild add-on: profiles, crafters and the website export.
 ## Author: Last Watch
-## Version: 1.21.0
+## Version: 1.22.0
 ## SavedVariables: LastWatchGuildDB, LastWatchDB, LastWatchGuildErrors
 ## OptionalDeps: Stashwise
 ## IconTexture: Interface\Icons\INV_Shield_06

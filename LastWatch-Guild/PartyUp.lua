@@ -9,6 +9,7 @@
 --   Invite: a party invite.
 --   Chat note: a line in chat when someone near your level comes online (can be turned off).
 local _, ns = ...
+local IsInGuild = ns.InGuild              -- Last Watch only (Core.lua)
 local U = ns.UI
 local PU = {}
 ns.PartyUp = PU

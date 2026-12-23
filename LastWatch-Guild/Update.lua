@@ -10,6 +10,7 @@
 -- own add-on said this session that it's that old, and at most once every 3 days per person.
 
 local _, ns = ...
+local IsInGuild = ns.InGuild              -- Last Watch only (Core.lua)
 local U = {}
 ns.Update = U
 
