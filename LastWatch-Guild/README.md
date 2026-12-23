@@ -51,6 +51,8 @@ Click the shield by your minimap (or the game's add-on button) to open the Last 
 - **Officers** (officers only): guild announcements: rotating notes, message of the day, calendar reminders,
   welcomes and shout-outs, and timers. The highest guild rank online with the add-on does the posting, all by itself.
   Officers are Watch Commander, Captain, Sergeant and Corporal. Officer notes are for Captains and up.
+- **Officer notes (1.26.0, officers only):** Officers > Announcements > Officer notes. Reminders that post in officer chat, never guild
+  chat. Any officer can add, change, switch off or delete one, and **Post now** says it right away. Only officers' add-ons have them.
 - **Blacklist (1.24.0, officers only):** Officers > Blacklist. Type a first and last name and why (a reason is required), click **Add**. Every officer's add-on
   gets the same list, and any officer can change it. If someone on it joins the guild, a box tells officers; if you invite one, your chat
   says so. Since 1.25.0 officers are also warned before that: when they whisper you, stand under your mouse, are targeted, join your group,

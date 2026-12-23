@@ -25,6 +25,22 @@ Each line is one message.
 | **Advertise now** | Starts an ad round: General, then Guild Recruitment 5 minutes later. |
 | **Test: post every 5 seconds** / **Stop test** | Really posts your notes in guild chat every 5 seconds. Stops by itself after 2 minutes. |
 
+## Officer notes
+
+<!-- screenshot 44: announcements-officer-notes.png -->
+
+Reminders for officers. They post in **officer chat**, never guild chat, and only officers' add-ons have them. Any officer can change them.
+
+| Control | What it does |
+|---|---|
+| **Add officer note** | Adds what you typed to every officer's list, switched on. Up to 250 letters. |
+| **Tick box** | On or off. |
+| **The text** (text box) | Edit it and press Enter. |
+| **Post now** | Says it in officer chat right away. |
+| **x**, then **Sure?** | Deletes it for every officer. |
+
+Ticked notes post by themselves when at least one other officer is online: one an hour at most, and the same one once a day at most. When everyone online has seen it enough times, that drops to once a week.
+
 ## Switches
 
 <!-- screenshot 32: announcements-switches.png -->
