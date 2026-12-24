@@ -55,6 +55,10 @@ Click the shield by your minimap (or the game's add-on button) to open the Last 
   Officers are Watch Commander, Captain, Sergeant and Corporal. Officer notes are for Captains and up.
 - **Officer notes (1.26.0, officers only):** Officers > Announcements > Officer notes. Reminders that post in officer chat, never guild
   chat. Any officer can add, change, switch off or delete one, and **Post now** says it right away. Only officers' add-ons have them.
+- **The record (1.28.0, officers only):** Officers > Activity keeps everything that happens in the guild for good: who joined and
+  who invited them, who left, who was kicked and by whom, rank changes, old versions of notes and the message of the day, and
+  blacklist changes. Type any name, past members too, and click for their whole history. Nobody can change or delete any of it.
+  Someone kicked goes on the blacklist by themselves, and officer chat says when someone leaves or is kicked.
 - **Blacklist (1.24.0, officers only):** Officers > Blacklist. Type a first and last name and why (a reason is required), click **Add**. Every officer's add-on
   gets the same list, and any officer can change it. If someone on it joins the guild, a box tells officers; if you invite one, your chat
   says so. Since 1.25.0 officers are also warned before that: when they whisper you, stand under your mouse, are targeted, join your group,

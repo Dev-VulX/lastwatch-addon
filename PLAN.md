@@ -51,69 +51,12 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
     `lw_asks.after` (app/asks.php), busy when the zone is a dungeon, raid or battleground.
   - Debugger line for each one saved, and a Tests checklist entry. To check in game: that Forever gives dungeon names as the zone.
 
-- **Anyone kicked from the guild goes on the blacklist by itself** (asked for Dec 23, 2026: "It should just happen"). No box, no click.
-  - Notice it live from the guild's kick message (`ERR_GUILD_REMOVE_SS`: who was kicked, who did it). Someone leaving on their own
-    (`ERR_GUILD_LEAVE_S`) never counts.
-  - Catch up from the guild's event log (`QueryGuildEventLog` / `GetGuildEventInfo`, type "remove") when an officer logs in, for kicks
-    while no officer's add-on was on. Only kicks from after this version is installed, so old clean-ups don't land on the list.
-  - Reason filled in: "Kicked from the guild by <name>, <date>". An officer can change it later. If they're already on the list, keep the
-    reason that's there.
-  - `B.Add` looks up the ID and alts from the roster: read them before the roster drops the person. Several officers will see the same
-    kick, so all of them must end up with one entry.
-  - Taken off the list by an officer stays off: the event log must not put them back for the same kick.
-  - Debugger: log each kick seen, where it came from (message or event log) and what was done. Add a Tests checklist entry.
-  - To check in game: that Forever sends both the message and the event log, and how a surname looks in them.
-- **Every kick is saved, the Watch Commander gets a private message in game, and it's posted in the officers' Discord channel** (asked for
-  Dec 23, 2026; no Discord DM, the officers' channel is for all officers to see). Officers don't have to report it.
-  - Kick record, kept apart from the blacklist so taking someone off the list doesn't erase it: who, level, class, rank, who kicked them,
-    when. Shared officer to officer like the blacklist, one record per kick. Shown under Officers > Activity.
-  - **Kick records can't be deleted or changed by anyone** (asked for Dec 23, 2026: officers can delete a post in the Discord channel, so
-    the add-on's copy is the one he checks against). No delete or edit button, and no message that removes or rewrites one: sharing only
-    ever adds, and a copy missing a record gets it back from the others. If two copies of a record differ, keep the first one
-    received and log it in the debugger. Old records aren't trimmed. Taking someone off the blacklist leaves the kick record alone, and the
-    blacklist removal is recorded too (who took them off, when).
-  - In game: the add-on of whoever did the kick (or the first officer's add-on that saw it) whispers the Watch Commander by rank, never by
-    name: "Last Watch: <kicker> removed <name> from the guild." If nobody of that rank is online, their own add-on shows it as a private line and a box at
-    next login, from the shared record or the guild's event log. Told once per kick, never about their own kicks.
-  - In Discord: an add-on can't reach the internet, so this goes through the website. Kicks since the last upload go in the saved file
-    (never public, not on the activity feed), and the site posts each one once in the private officers' channel, the same one applications
-    go to: who, who kicked them, when. No pings. The Windows uploader makes that automatic, but only once the owner's own game saves
-    (reload or logout). So it isn't instant, and nothing posts while the owner is offline.
-  - Website half goes in dev-vulx/lastwatch-site (app/addon.php, app/lib.php). Debugger lines on both halves, and a Tests checklist entry.
-- **Notes keep their old versions** (asked for Dec 23, 2026: "If someone edits a member's or officer's note, the old version is kept").
-  - The guild's own notes on the roster, public and officer: compare at each roster look, keep old text, new text and when. The game
-    doesn't say who changed one. An officer's add-on can note its own change (hook the set-note calls), otherwise "someone".
-  - The private notes in the Last Watch window (Watch Commander and Captains only): `O.DeleteNote` wipes the text today. Keep it, with who
-    deleted it and when. Old versions follow the same rule as the note: officer notes never reach a rank that can't read them.
-  - The notes on Officers > Announcements too, which nothing covered yet: officer notes (`N.SetText` and `N.Remove` drop the old text) and
-    the guild's rotating notes. Keep the old text, who changed or deleted it and when. Officer notes' history stays officer to officer.
-
-- **Someone leaves the guild: say so in officer chat** (asked for Dec 23, 2026: "We're managing the guild better. We're not just mass
-  recruiting"). In the game's officer chat, one line, from one add-on only (the same highest-rank-online rule OfficerNotes.lua uses):
-  "<name> left the guild. Level 24 priest, with us 9 days, Recruit." Add when they were last on if it's known. A kick says who did it instead.
-  - Also posted in the officers' Discord channel, the same way and with the same timing as the kicks.
-  - Several leave at once: one line with all the names. Someone's alt: say whose. Left while no officer was on: the next officer's
-    add-on says it, once.
-  - The join, leave and rank log is kept for good (it stops at 500 entries today). Check how much that adds to the saved file.
-
-- **The paper trail** (agreed Dec 23, 2026: "write them all in"). One permanent record that every part below writes to, shared officer to
-  officer. Same rules as the kick records: it only ever adds, nobody can edit or delete, a missing entry comes back from another officer.
-  - **One history per member, built first.** Click someone (they can have left): joined, who invited them, promotions, demotions, note
-    changes, loot points, donations, left or kicked, blacklist. In order, with dates. A new name keeps the old history (character ID),
-    and alts link to their main. A list of past members too, so someone who comes back is one click away.
-  - **Who invited who**, from the guild's event log (type "invite", then "join"). Also a list by inviter: who they brought in, who stayed.
-  - **Rank changes say who did it**, from the event log or the game's promote and demote messages.
+- **The paper trail, stage three** (after he's tested stages one and two below, and before the one release to members):
   - **Loot points:** every change by hand, award, taken-back award and decay, with who, why, before and after. `R.Adjust` already saves
     who and why, but only in that officer's copy: share it, and check what else changes points without a line.
   - **Guild bank:** withdrawals, repairs and tab purchases from the Money Log are kept for good, and each change of who gets credit
     keeps the credit before it, who changed it and when (`M.Fix` overwrites today).
-  - **Message of the day:** the old text is kept whenever it changes. The game doesn't say who changed it, unless the add-on did.
-  - Existing log entries are carried over, marked as from before (no "who").
-  - Note text that only some ranks can read keeps that limit inside the history.
-  - Officers' Discord channel: kicks and leaves only (his pick, Dec 23, 2026). Everything else, rank changes included, stays in the add-on.
-  - Never in the public website data. The event log is short, so read it often while an officer is on. Watch the size of the saved file.
-  - Build and test in stages: 1) the record, member history, joins, leaves, kicks, blacklist and ranks; 2) notes and message of the
-    day; 3) loot points and bank. One release to members at the end. Checklist entries and debugger lines for each.
+  - Both show in the person's history. Write them with `ns.Records`.
 
 - **Who plays together** (asked for Dec 23, 2026: "if we've got five people in Sunken Temple, they're probably in our guild. Can we keep
   up with who plays together?"). Not started. Two sources, kept apart:

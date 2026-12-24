@@ -6,6 +6,7 @@
 --   * If someone on the list joins the guild, or you invite them, officers are told. Nobody is removed automatically.
 --   * No names are ever written in the add-on itself: anyone can download it. The list lives in officers' saved files.
 --
+-- 1.28.0: someone kicked from the guild goes on by themselves (Records.lua notices the kick).
 -- 1.25.0: also knows their alts and a changed name (from what the add-on saw while they were in the guild), and when a
 -- regular member invites someone, their add-on asks the officers online. Only that one name is ever answered.
 --
@@ -183,8 +184,30 @@ function B.Add(name, why)
   Put(k, { name = shown, id = id, alts = alts, why = why, by = live and live.by or ns.Me(), at = live and live.at or time(),
     t = math.max(time(), old and old.t + 1 or 0), last = ns.Me() })
   ns.Log("blacklist", (live and "changed " or "added ") .. shown)
+  if ns.Records then ns.Records.Note("black", shown, { why = why, g = id }) end
   Look()
   return true, live and "changed" or "added"
+end
+
+-- 1.28.0: someone was kicked from the guild (Records.lua), so they go on by themselves. A reason that's already there
+-- stays, and someone an officer took off after that kick stays off.
+function B.Kicked(e)
+  if not ns.IsOfficer() then return false end
+  local k, shown = Key(e.n)
+  local at = e.lo or e.t
+  if not k or ns.IsOfficerName(shown) then return false end
+  local old = DB()[k]
+  if old and (not old.gone or old.t >= at) then
+    ns.Log("blacklist", shown .. " was kicked: " .. (old.gone and "taken off since, left off" or "already on the list"))
+    return false
+  end
+  local alts = AltsOf(shown)
+  local why = "Kicked from the guild" .. (e.by and (" by " .. e.by) or "") .. ", " .. date("%b %d, %Y", e.t)
+  Put(k, { name = shown, id = e.g, alts = #alts > 0 and alts or nil, why = why, by = e.by or ns.Me(), at = e.t, t = math.max(at, old and old.t + 1 or 0), last = ns.Me() })
+  ns.Log("blacklist", "added by itself: " .. shown)
+  if ns.Records then ns.Records._Add("black", shown, e.t, { why = why, g = e.g, by = e.by }, "kicked") end
+  Look()
+  return true
 end
 
 function B.Remove(name)
@@ -194,6 +217,7 @@ function B.Remove(name)
   if not e or e.gone then return nil, "They aren't on the list." end
   Put(k, { name = e.name, by = e.by, at = e.at, t = math.max(time(), e.t + 1), last = ns.Me(), gone = true })
   ns.Log("blacklist", "took off " .. e.name)
+  if ns.Records then ns.Records.Note("unblack", e.name, { g = e.id }) end
   return true
 end
 

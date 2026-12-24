@@ -284,6 +284,15 @@ local function Steps()
     return #ns.Blacklist.List() .. " on the list, " .. #ns.Blacklist.InGuild() .. " of them in the guild"
   end)
 
+  Add("Officer tools: permanent record", function()
+    if not Officer() then return NotOfficer() end
+    local R = ns.Records
+    local lines = R._Lines()
+    R.For(ns.Me())
+    return R.Count() .. " entries, " .. #R.Unsaid() .. " to say in officer chat, posting: " .. tostring(R.Poster()) ..
+      ", event log " .. (GetNumGuildEvents and (tostring(GetNumGuildEvents()) .. " lines") or "NOT AVAILABLE") .. ", " .. #lines .. " game lines known"
+  end)
+
   -- Every window and tab
   Add("Main window opens", function()
     local f = _G.LastWatchFrame

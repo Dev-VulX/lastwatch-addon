@@ -201,6 +201,17 @@ function E.Build()
     data.bank = { fund = ns.Officer.BankFund(), goal = ns.Officer.BANK_GOAL, bought = od.bankBought and true or false }
     data.donors = J.Array(donors)
     data.joinLog = J.Array(log)
+    -- 1.28.0: who left or was kicked lately, for the officers' Discord channel. The site never shows it.
+    if ns.Records then
+      local ok, list = pcall(ns.Records.Departures)
+      if ok then
+        local out = {}
+        for _, e in ipairs(list) do
+          out[#out + 1] = { date = Date(e.t), kind = e.k, name = e.n, by = e.by, rank = e.r, level = e.lv, class = e.cl, days = e.d, daysAtLeast = e.dm, altOf = e.alt, unsure = e.u }
+        end
+        data.departures = J.Array(out)
+      elseif ns.LogError then ns.LogError("records export", list) end
+    end
   end
   -- The guild bank character's bags, bank and mail, from Stashwise. Officers add it, and so does
   -- the bank character itself (1.13.2), so opening the bank on it is enough to put it on the website.
