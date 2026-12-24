@@ -15,6 +15,15 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
   - Core.lua `OFFICER_RANKS`: add `guild leader` in place of `watch commander` (rank index 0 already counts, so nothing is broken meanwhile).
   - Old names in wiki/*.md and README.md.
 
+- **What everyone was doing when someone asked for a group** (asked for Dec 24, 2026: "What were they doing? Were they in a dungeon at that
+  time? This stuff needs to be said"). The site's Group requests page shows it for requests up to Dec 24, worked out by hand. New requests
+  only get who signed off and when, until this is built.
+  - When a guild chat line looks like a group request, save the time and each online member's zone (`GetGuildRosterInfo`, the zone value),
+    from an officer's add-on. Ask for a fresh roster first, and keep only the last couple of weeks.
+  - Goes out in the saved file, officers only, never public. Site half in dev-vulx/lastwatch-site: fill `doing` and `busy` in
+    `lw_asks.after` (app/asks.php), busy when the zone is a dungeon, raid or battleground.
+  - Debugger line for each one saved, and a Tests checklist entry. To check in game: that Forever gives dungeon names as the zone.
+
 - **Anyone kicked from the guild goes on the blacklist by itself** (asked for Dec 23, 2026: "It should just happen"). No box, no click.
   - Notice it live from the guild's kick message (`ERR_GUILD_REMOVE_SS`: who was kicked, who did it). Someone leaving on their own
     (`ERR_GUILD_LEAVE_S`) never counts.
