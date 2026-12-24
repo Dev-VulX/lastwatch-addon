@@ -18,6 +18,7 @@ local GM = {}
 ns.GuildMap = GM
 
 local LOOK_FOR, ASK_AGAIN, STALE, HELP_FOR = 45, 25, 180, 300
+local layer, tip, toggle, pins, used
 local people, calls = {}, {}              -- name -> { m, x, y, t }; list of help calls, newest first
 GM.people, GM.calls = people, calls
 
@@ -124,7 +125,20 @@ function GM.Status()
   local wait = C.Pending()
   local ids = {}
   for name, s in pairs(people) do if #ids < 3 then ids[#ids + 1] = (name:match("^(%S+)") or name) .. " " .. s.m end end
-  return "Last map open: " .. tostring(GM.lastMap or "none") .. ", " .. (GM.drawn or 0) .. " drawn" .. (#ids > 0 and (" (" .. table.concat(ids, ", ") .. ")") or "") .. "  ·  You: " .. (not Set().share and "not sharing" or m and ((GM.MapName(m) or ("map " .. m)) .. string.format(" %.0f, %.0f", x / 100, y / 100)) or tostring(x))
+  -- where the first icon really ended up on the screen, next to the map itself
+  local spot = ""
+  local p = pins[1]
+  if p and (GM.drawn or 0) > 0 then
+    local function N(v) return type(v) == "number" and not Secret(v) and math.floor(v + 0.5) or "?" end
+    pcall(function()
+      local e, c = p:GetEffectiveScale(), WorldMapFrame.ScrollContainer
+      local x, y = p:GetCenter()
+      spot = ", icon " .. (p:IsVisible() and "on" or "off") .. " at " .. N(x and x * e) .. "," .. N(y and y * e) .. " size " .. N(p:GetWidth() * e) .. " level " .. N(p:GetFrameLevel()) .. " " .. tostring(p:GetFrameStrata())
+      local l, b, w, h = c:GetRect(); local ce = c:GetEffectiveScale()
+      spot = spot .. " map " .. N(l and l * ce) .. "," .. N(b and b * ce) .. " " .. N(w and w * ce) .. "x" .. N(h and h * ce)
+    end)
+  end
+  return "Last map open: " .. tostring(GM.lastMap or "none") .. ", " .. (GM.drawn or 0) .. " drawn" .. (#ids > 0 and (" (" .. table.concat(ids, ", ") .. ")") or "") .. spot .. "  ·  You: " .. (not Set().share and "not sharing" or m and ((GM.MapName(m) or ("map " .. m)) .. string.format(" %.0f, %.0f", x / 100, y / 100)) or tostring(x))
     .. "  ·  asked " .. Ago(GM.lookAt) .. (C.Queued("q") and " (waiting to go out)" or "") .. "  ·  heard " .. GM.gotCount .. " spots, " .. n .. " people"
     .. "  ·  last asked by " .. (GM.askedBy and (GM.askedBy .. " " .. Ago(GM.askedAt)) or "nobody") .. "  ·  sent " .. GM.sentCount
     .. "  ·  " .. wait .. " messages waiting, " .. C.stats.held .. " held back" .. (C.stats.last and (" (" .. C.stats.last .. ")") or "")
@@ -204,7 +218,7 @@ end
 ---------------------------------------------------------------------------
 -- The icons
 ---------------------------------------------------------------------------
-local layer, tip, toggle, pins, used = nil, nil, nil, {}, 0
+layer, tip, toggle, pins, used = nil, nil, nil, {}, 0
 
 local function Pin()
   used = used + 1
@@ -262,9 +276,30 @@ local function Place(p, x, y, w, h, scale)
   p:Show()
 end
 
+-- Above everything the game draws on a zone (its own pins start around 2000 and the number moves), but under the arrows for
+-- you and your group. Set again on every draw, because the game moves its own pins' levels around when the map changes.
+local function Levels()
+  local people_, help
+  local ok, m = pcall(function() return WorldMapFrame:GetPinFrameLevelsManager() end)
+  if ok and type(m) == "table" and m.GetFrameLevelStart then
+    pcall(function()
+      people_ = m:GetFrameLevelStart("PIN_FRAME_LEVEL_GROUP_MEMBER") - 1
+      help = m:GetValidFrameLevel("PIN_FRAME_LEVEL_TOPMOST") + 5
+    end)
+  end
+  if type(people_) ~= "number" or people_ < 1000 then people_ = 2900 end
+  if type(help) ~= "number" or help <= people_ then help = people_ + 50 end
+  return math.min(people_, 9000), math.min(help, 9100)
+end
+
 function GM.Draw()
   if not layer then return end
   used = 0
+  local low, high = Levels()
+  if layer.SetFrameStrata and WorldMapFrame.GetCanvas then
+    local st = WorldMapFrame:GetCanvas():GetFrameStrata()
+    if st and layer:GetFrameStrata() ~= st then layer:SetFrameStrata(st) end
+  end
   local ok, map = pcall(WorldMapFrame.GetMapID, WorldMapFrame)
   if ok and type(map) == "number" and IsInGuild() then
     local w, h = layer:GetSize()
@@ -285,7 +320,7 @@ function GM.Draw()
             if t then p.icon:SetTexture("Interface\\TargetingFrame\\UI-Classes-Circles"); p.icon:SetTexCoord(t[1], t[2], t[3], t[4])
             else ns.SetCrest(p.icon, true); p.icon:SetTexCoord(0, 1, 0, 1) end
             p:SetAlpha(age > STALE and 0.45 or 1)
-            p:SetSize(24, 24); p:SetFrameLevel(layer:GetFrameLevel() + 1)
+            p:SetSize(30, 30); p:SetFrameLevel(low)
             Place(p, x, y, w, h, sc)
           end
         end
@@ -300,7 +335,7 @@ function GM.Draw()
             p.who, p.call = c.who, c
             p.icon:SetTexture(c.k == "gank" and "Interface\\Icons\\Ability_DualWield" or "Interface\\Icons\\Ability_Warrior_BattleShout")
             p.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-            p:SetAlpha(1); p:SetSize(32, 32); p:SetFrameLevel(layer:GetFrameLevel() + 5)
+            p:SetAlpha(1); p:SetSize(34, 34); p:SetFrameLevel(high)
             Place(p, x, y, w, h, sc)
           end
         end
@@ -323,6 +358,7 @@ local function Toggle()
     Set().show = not Set().show
     ns.Log("map", "guildies on the map: " .. (Set().show and "shown" or "hidden"))
     toggle.Sync(); lastAsk = -999; GM.Look(); GM.Draw()
+    ns.Print(Set().show and "Guildies are showing on your map." or "Guildies are hidden on your map. Click the shield again to bring them back.")
     if ns.RefreshWindow then ns.RefreshWindow() end
   end)
   toggle:SetScript("OnEnter", function(self)
@@ -444,7 +480,7 @@ GL.Add("map", "Map", "Interface\\Icons\\INV_Misc_Map_01", function(p)
     r.where:SetText(GM.MapName(e.m) or "")
   end)
   ui.list.panel:SetPoint("TOPLEFT", ui.help, "BOTTOMLEFT", 4, -10)
-  ui.list.panel:SetPoint("BOTTOMRIGHT", 0, 32)
+  ui.list.panel:SetPoint("BOTTOMRIGHT", 0, 46)
 end, function()
   ui.show.Sync(); ui.share.Sync(); ui.help.Sync()
   local l = {}
