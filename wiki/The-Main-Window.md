@@ -15,7 +15,7 @@ Click a tab to switch. Two of them count things for you:
 - **Orders (2)** in green: orders you could take, orders you took and haven't finished, and finished ones waiting for you to click Got it.
 - **Guild bank (2)** in green, for officers: bank requests nobody has answered.
 
-The **Officers** tab only shows if your rank can read officer notes.
+The **Officers** tab only shows for the Watch Commander, Captains, Sergeants and Corporals.
 
 ## Along the bottom
 

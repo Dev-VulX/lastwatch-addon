@@ -76,4 +76,4 @@ The ledger is written on the bank character:
 
 ## Setting it up (officers)
 
-The bank character's account needs **Stashwise 0.4 or newer**. Pick the character under [Officers > Donations](Officers#donations), then log in on it and open its bank once.
+The bank character's account needs **Stashwise 0.4 or newer**. Pick the character under [Officers > Donations](Officer-Donations), then log in on it and open its bank once.

@@ -1,102 +1,39 @@
 # Officers
 
-For the Watch Commander, Captains, Sergeants and Corporals. Seven sections: **Roster**, **Ranks & trials**, **Donations**, **Activity**, **Blacklist**, **Announcements** (on [its own page](Announcements)) and **Tests**.
+The tab for the Watch Commander, Captains, Sergeants and Corporals. Members never see it.
 
-> **Who counts as an officer?** Those four ranks, and nothing else. What any of them changes, like announcements, standings, bounties and bank answers, reaches everyone's add-on. Officer notes, join dates and the donations list are shared between Captains and up only.
+Along the top is a row of buttons, one for each section. Each one has its own page here:
 
-## Roster
-
-<!-- screenshot 26: officers-roster.png -->
-
-| Control | What it does |
+| Section | What it's for |
 |---|---|
-| **Find a name** (text box) | Narrows the list. |
-| **All ranks** (drop-down) | One rank. |
-| **All classes** (drop-down) | One class. |
-| **By rank** (drop-down) | Sort by rank, name, level or last online. |
-| **Away 30+ days** (tick box) | Only people who haven't been on in 30 days. |
-| **Mains only** (tick box) | Hides alts. |
-| **No add-on** (tick box) | Only people who don't have the add-on. |
+| [Roster](Officer-Roster) | Everyone in the guild in one list you can search, filter and sort |
+| [Ranks & trials](Officer-Ranks-and-Trials) | Trials to review, people ready for Vanguard, people away a long time, old add-on versions |
+| [Donations](Officer-Donations) | The bank character, the guild bank fund, who gave what, the thank-you list |
+| [Activity](Officer-Activity) | Who joined, left or changed rank, and when people are online |
+| [Blacklist](Officer-Blacklist) | People who shouldn't be in the guild, and the warnings about them |
+| [Announcements](Announcements) | Guild chat notes, messages of the day, officer notes, ads, switches and timers |
+| [Tests](Officer-Tests) | Checks that every feature works |
 
-The last column is their add-on version, red if it's old. Click anyone for their card.
+Two more pages go with them:
 
-### The member card
+- [The member card](Officer-Member-Card): what opens when you click someone in Roster or Ranks & trials
+- [Officer tools on other tabs](Officer-Tools-Elsewhere): the extra buttons officers get on Orders, Guild bank, Guild life and Raid
 
-<!-- screenshot 27: officers-card.png -->
+## Who sees and shares what
 
-Level, rank, time in the guild, trial status, raids in the last four weeks, main, add-on version, Onyxia attunement and fire resistance.
+All four officer ranks see every section. What differs is what gets passed to the other officers' add-ons.
 
-| Control | What it does |
-|---|---|
-| **Joined (YYYY-MM-DD)** (text box) | The game doesn't tell add-ons when someone joined. Type the real date and press Enter. Anniversaries and trials use it. |
-| **Promote** / **Demote** | Opens the game's guild window. Right-click the person there and pick it. The game doesn't let add-ons change ranks. |
-| **Blacklist** | Opens the [blacklist](#blacklist) with their name filled in. You still have to say why. Not shown for officers. |
-| **Add a note** (text box) and **Add** | Officer notes, up to 200 letters. Only Captains and up see them. They never go to the website or to the member. |
-
-## Ranks & trials
-
-<!-- screenshot 28: officers-ranks.png -->
-
-Suggestions only. Nobody is ever moved or removed automatically.
-
-| List | Who's on it | Buttons |
+| | Watch Commander and Captains | Sergeants and Corporals |
 |---|---|---|
-| **Trials up for review** | Recruits here 14 days or more | **Reviewed** marks it done and adds a note. **Promote** opens the guild window. |
-| **Ready for Vanguard** | Sentinels at level 60 with 30 days in the guild | **Promote** |
-| **Away 30+ days** | Anyone who hasn't logged in for 30 days | **Noted** adds a note that someone followed up. |
-| **Older add-on** | Anyone on an old version | **Whisper** sends them where to update, right away. |
+| Announcements, officer chat notes, blacklist | Shared with every officer | Shared with every officer |
+| Loot points, bounties, contests, mentors, bank answers | Shared with the guild | Shared with the guild |
+| Notes on a member's card | Can read and write them | Can't see them |
+| Join dates, **Reviewed**, **Noted**, donations, the bank tab tick box, the join and leave log | Shared among the Watch Commander and Captains | **Stay on your own computer** |
 
-Click a person's line to open their card.
+So a Sergeant or Corporal who's handed a donation should tell a Captain about it, or it won't be on anyone else's list.
 
-## Donations
+**Two kinds of officer notes.** Notes on a [member's card](Officer-Member-Card#officer-notes) are about one person and are for Captains and up. [Officer notes under Announcements](Announcements#officer-notes) are reminders that post in officer chat, and every officer has them.
 
-<!-- screenshot 29: officers-donations.png -->
+## The daily summary
 
-| Control | What it does |
-|---|---|
-| **Pick the guild bank** (drop-down) | Which of your characters is the guild bank. Needs Stashwise 0.4. It's the same setting as in Stashwise. |
-| **The first guild bank tab has been bought** (tick box) | Turns off the 100 gold progress bar. Ticks itself once the bank has a tab. |
-| **x** on a donation | Removes it, for a mistake or an ordinary trade. |
-
-The **fund** is the gold that's really in the guild bank, from the last time an officer opened it (see [Guild bank](Guild-Bank#gold-log-and-gold-givers)).
-
-When a guild member trades an officer gold or items, a box asks whether it was for the guild. If you say yes, it's listed here, and the person is thanked in guild chat without amounts. The **thank-you list** at the bottom is names only.
-
-## Activity
-
-<!-- screenshot 30: officers-activity.png -->
-
-- **Joins, leaves and rank changes**, newest first. Someone who quits and comes back no longer shows as having left
-- **When people are online**, the average for each hour of the day by your clock. It's counted every 10 minutes while an officer is on, so give it a few days.
-
-There's nothing to click.
-
-## Blacklist
-
-<!-- screenshot 43: officers-blacklist.png -->
-
-People who shouldn't be in Last Watch. All four officer ranks can see it and change it, and every officer's add-on has the same list. Members never get it, and it never goes to the website.
-
-| Control | What it does |
-|---|---|
-| **First and last name** (text box) | Who. First names aren't unique, so a first name alone only gives a "could be". |
-| **Why** (text box) | The reason, up to 160 letters. Required: nobody goes on the list without one. Every officer sees it. |
-| **Add** | Puts them on the list. If they're already on it, it changes the reason. |
-| **Find on the list** (text box) | Shows up once there are more than five. Searches names and reasons. |
-| Click a person | Fills in the boxes so you can change the reason. |
-| **Remove**, then **Sure?** | Takes them off every officer's list. |
-
-You're warned on screen and in chat when someone on the list **whispers you**, is **under your mouse or targeted**, **joins your group**, or when you've **typed /ginvite and their name** but haven't pressed Enter. If the game only gives the add-on a first name, it says "maybe".
-
-If someone on the list joins, a [box tells you](Pop-Ups#blacklist). If you invite one, a line in your own chat says so. If a regular member with the add-on invites one, every officer online is told who did, and the member sees a line saying the officers asked that they not be invited, without the reason. Their member card says it too.
-
-If they were ever in the guild with the list running, it also remembers their linked alts and recognizes them after a name change. Nobody is ever removed automatically.
-
-## Tests
-
-| Button | What it does |
-|---|---|
-| **Run all** | Tries every feature of Last Watch, Tendwell and Stashwise. A red dot means there are saved errors. |
-| **Test checklist** | Every feature and whether it's been tried. |
-
-Both are explained in [Testing and errors](Testing-and-Errors).
+Once a day, about half a minute after you log in, a box lists anything that needs an officer. If nothing does, it doesn't show. See [Pop-ups](Pop-Ups#today-for-officers).

@@ -13,10 +13,19 @@
 - [My character](My-Character)
 - [Raid](Raid)
 - [Rules](Rules)
-- [Officers](Officers)
+
+**[Officers](Officers)**
+- [Roster](Officer-Roster)
+- [The member card](Officer-Member-Card)
+- [Ranks & trials](Officer-Ranks-and-Trials)
+- [Donations](Officer-Donations)
+- [Activity](Officer-Activity)
+- [Blacklist](Officer-Blacklist)
+- [Announcements](Announcements)
+- [Tests](Officer-Tests)
+- [Officer tools on other tabs](Officer-Tools-Elsewhere)
 
 **More**
-- [Announcements](Announcements)
 - [Pop-ups](Pop-Ups)
 - [Website and uploading](Website-and-Uploading)
 - [Commands and keys](Commands-and-Key-Bindings)

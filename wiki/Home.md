@@ -2,7 +2,7 @@
 
 The guild add-on for **Last Watch**, a World of Warcraft: Forever guild. It finds crafters, handles crafting orders, shows the guild bank, helps you put groups together, tracks raids and loot points, and feeds the guild's website, [lastwatch.gg](https://lastwatch.gg).
 
-It's recommended for members, never required. It only works on characters in Last Watch; in any other guild its guild features stay off. This wiki covers version **1.22.0**: every tab, button, tick box, drop-down and text box, and what each one does.
+It's recommended for members, never required. It only works on characters in Last Watch; in any other guild its guild features stay off. This wiki covers version **1.27.0**: every tab, button, tick box, drop-down and text box, and what each one does.
 
 <!-- screenshot 01: main-window.png -->
 
@@ -24,7 +24,7 @@ It's recommended for members, never required. It only works on characters in Las
 | [My character](My-Character) | Your professions, character sheet and stats |
 | [Raid](Raid) | Loot points, bidding and raid tracking |
 | [Rules](Rules) | The guild rules |
-| [Officers](Officers) | Roster, ranks, donations, activity, announcements, tests (officers only) |
+| [Officers](Officers) | Officers only. Seven sections, each with its own page: [Roster](Officer-Roster), [Ranks & trials](Officer-Ranks-and-Trials), [Donations](Officer-Donations), [Activity](Officer-Activity), [Blacklist](Officer-Blacklist), [Announcements](Announcements), [Tests](Officer-Tests) |
 
 ## Everything else
 
