@@ -11,7 +11,7 @@ Work orders, just for the guild. There are two kinds:
 
 | Control | What it does |
 |---|---|
-| **View** (drop-down) | **Orders I can make**, **My orders**, or **Everything in the guild**. |
+| **View** (drop-down) | **Orders I can make**, **My orders**, or **Everything in the guild**. It opens on Orders I can make if something is waiting on you, and on My orders if not. |
 | **New order** | Takes you to Find a crafter. Click what you want there. |
 | **Post a request** | Opens the request window, below. |
 | **Clear finished** | Takes your done, cancelled and timed-out orders off your own list now. They go away by themselves after a week. |
@@ -54,13 +54,15 @@ Trading in person works just as well. Nothing is mailed or paid without you doin
 | **What do you need?** (text box) | Your own words, up to 120 letters, like "pre-raid chest for our new rogue". |
 | **Profession** (drop-down) | Pick one and only crafters who have it are told. **Not sure / any crafter** tells everyone with a profession. |
 | **Materials** (drop-down) | Who brings them, the same as an order. |
-| **Tip (gold)** (text box) | Optional. |
+| **Tip (gold)** (text box) | Optional, whole gold. |
 | **Post request** | Sends it. Pressing Enter in the first box does the same. |
 | **Never mind** | Closes the window. |
 
 ## Answering a request
 
 **I can make it** opens "Which one will you make?"
+
+<!-- screenshot 47: order-picker.png -->
 
 - **Search your recipes...** (text box) narrows the list. Click a recipe to offer it.
 - **Something else / I'll sort it out** offers without picking a recipe, for when you'll talk it over.

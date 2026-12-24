@@ -4,9 +4,9 @@
 
 **Everyone in the guild with the add-on:** each character's level, race and gender, gear, professions, recipes, character sheet, stats, roles and alts. Also crafting orders, the guild bank's contents, ledger, gold and Money Log, bank requests, raid points, announcement settings, runs, bounties, contests, mentors and the Grudge List.
 
-**Officers only (Corporal and up):** the blacklist and officer notes. They go by add-on whisper from one officer to another, so members' add-ons never receive them, and they're not in the website copy. When a member invites someone, or types `/ginvite` and a name, their add-on sends that one name to the officers online, and gets an answer only if it's on the list.
+**Officers only (Corporal and up):** the blacklist, and the reminders under Announcements that post in officer chat. They go by add-on whisper from one officer to another, so members' add-ons never receive them, and they're not in the website copy. When a member invites someone, or types `/ginvite` and a name, their add-on sends that one name to the officers online, and gets an answer only if it's on the list.
 
-**Captains and up only:** officer notes, join dates, the donations list with amounts, and the join and leave log. These go by add-on whisper from one to another, so members' add-ons never receive them.
+**Captains and up only:** the notes on a member's card, join dates, the donations list with amounts, and the join and leave log. These go by add-on whisper from one to another, so members' add-ons never receive them.
 
 Members' add-ons only send their own characters. Officers' add-ons also pass along what members have shared, so one upload can cover the whole guild.
 
@@ -29,6 +29,7 @@ Most of these need a click from you. Announcements and welcomes run by themselve
 
 - Guild chat: help calls, bounty thank-yous, contest results, and the posting officer's announcements
 - Whispers: **Ask** on Party up, **Whisper** on Older add-on, the welcome to new members, and an update notice to people on versions before 1.21.0 (sent by the posting officer's add-on, at most every 3 days)
+- Officer chat: the reminders officers switch on under [Officer notes](Announcements#officer-notes)
 - Raid or party chat: bids and loot results
 - Public chat: recruiting ads, one click each
 

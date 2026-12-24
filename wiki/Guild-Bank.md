@@ -26,7 +26,7 @@ Hover an item for its tooltip and where it's sitting: vault, bags or mail. Shift
 |---|---|
 | **How many?** (text box) | Up to what's on the shelves. |
 | **All of them** | Fills in the whole amount. Only shows when there's more than one. |
-| **Note** (text box) | Optional, like "for my alchemy". |
+| **Note** (text box) | Optional, up to 100 letters, like "for my alchemy". |
 | **Ask an officer** | Sends it. Every officer online is told right away. If nobody's on, it waits until one logs in. |
 | **Never mind** | Closes the window. |
 
@@ -35,6 +35,8 @@ You can have 10 requests waiting. One nobody answers ends after 14 days.
 ## Requests
 
 Members see their own. Officers see everyone's.
+
+<!-- screenshot 48: guild-bank-requests.png -->
 
 | Button | Who | What it does |
 |---|---|---|
@@ -48,16 +50,21 @@ Members see their own. Officers see everyone's.
 
 **Gold log** is the guild bank's own Money Log, saved for good (the game only keeps the newest entries). **Gold givers** adds up what everyone has put in.
 
+<!-- screenshot 49: guild-bank-gold-log.png -->
+
 **To update it (officers):** open the guild bank and click its **Money Log**. That's all. Opening it again never counts anything twice. Everyone with the add-on gets it, and lastwatch.gg does with the next upload.
 
 **Fix** (officers) is for when the log's name isn't the whole story, like gold you deposited for somebody else:
 
+<!-- screenshot 50: guild-bank-fix.png -->
+
 | Control | What it does |
 |---|---|
-| **Whose gold?** (text box) | Who gets the credit. A first name is enough if only one guild member has it. |
-| **Where it came from** (text box) | Optional, like "a blue sold from a guild run". Everyone can see it. |
+| **Whose gold?** (text box) | Who gets the credit. When gold was taken out, it says **Who took it?** instead. A first name is enough if only one guild member has it. |
+| **Where it came from** (text box) | Optional, up to 80 letters, like "a blue sold from a guild run". Everyone can see it, here and on lastwatch.gg. |
 | **Save** | Keeps the fix, even when the log is read again. |
-| **Undo the fix** | Goes back to what the game says. |
+| **Undo the fix** | Goes back to what the game says. Only shows on an entry that's been fixed. |
+| **Never mind** | Closes the window. |
 
 ## Gifts and the Ledger
 

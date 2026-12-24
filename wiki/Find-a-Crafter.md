@@ -32,7 +32,7 @@ It shows the first 100 matches. If there are more, type a little more.
 | **Who makes it** (drop-down) | **Anyone who can make it**, or one crafter by name. A green dot means they're online now. |
 | **Materials** (drop-down) | **I'll send the materials**, or **Crafter uses their own**. If they use their own, tip enough to cover it. |
 | **What it takes** | The materials for the amount you picked. Green means you have enough in your bags and bank, red means you're short. Hover one for its tooltip. |
-| **Tip (gold)** (text box) | Optional, whole gold. You pay it yourself when you get the item. The add-on doesn't move any money. |
+| **Tip (gold)** (text box) | Optional, whole gold, up to 10,000. You pay it yourself when you get the item. The add-on doesn't move any money. |
 | **Note** (text box) | Optional, up to 100 letters. |
 | **Place order** | Sends it to every guildie with the add-on and takes you to the [Orders](Orders) tab. |
 | **Never mind** | Closes the window. |

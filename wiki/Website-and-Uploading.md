@@ -26,9 +26,11 @@ Pick `LastWatch-Guild.lua`, not the one ending in `.bak`.
 
 An officer's upload also carries:
 
-- The guild bank's shelves and ledger, bank fund progress, and donors' names without amounts
+- The guild bank's shelves and ledger, and progress toward the first bank tab
+- The gold in the guild bank and its Money Log: who put in or took out how much, and any note an officer added with **Fix**
+- The names of people who gave something to an officer, without amounts
 - Crafting orders, without their notes
 - Raid standings and past raids
 - Milestones, joins and leaves, and the posting order
 
-Officer notes never go up.
+Officer notes and the blacklist never go up. If the bank character isn't an officer, its own file still carries the shelves and ledger.

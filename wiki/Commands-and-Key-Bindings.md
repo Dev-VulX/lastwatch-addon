@@ -20,7 +20,9 @@ You never need to type anything. Everything has a button. These are here if you 
 
 ## Keys
 
-Escape > Key Bindings > **Last Watch**:
+Escape > Key Bindings > **Last Watch Guild**:
+
+<!-- screenshot 46: key-bindings.png -->
 
 - **Ask the guild for a hand**
 - **Getting ganked!** It also adds your target to the Grudge List

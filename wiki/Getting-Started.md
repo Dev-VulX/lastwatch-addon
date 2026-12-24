@@ -9,7 +9,7 @@
 1. Close WoW.
 2. Download the zip from the [latest release](https://github.com/dev-vulx/lastwatch-addon/releases/latest).
 3. Unzip it into `World of Warcraft\_forever_\Interface\AddOns`. You should end up with `AddOns\LastWatch-Guild\LastWatch-Guild.toc`.
-4. Start WoW and make sure **Last Watch** is ticked on the AddOns screen.
+4. Start WoW and make sure **Last Watch Guild** is ticked on the AddOns screen.
 
 [Stashwise](https://github.com/dev-vulx/stashwise-addon) 0.4 or newer is optional. Only whoever plays the guild bank character needs it.
 
@@ -17,6 +17,9 @@
 
 1. **Log in.** Chat says "Last Watch: loaded."
 2. **Click the shield by your minimap.** That opens the window. Drag the shield to move it around the minimap.
+
+   <!-- screenshot 45: minimap-shield.png -->
+
 3. **Open each of your profession windows once.** The add-on can only read recipes while the window is open. After that the guild can find you as a crafter.
 4. **On [Party up](Party-Up), tick what you can play:** Tank, Healer, Damage.
 5. **On [My character](My-Character), pick your main** if you have more than one character in the guild. Until you do, your highest-level character counts as your main.

@@ -38,7 +38,7 @@ Date, who gave it, what it was, and which officer took it. Newest first.
 
 There's no button to type one in by hand.
 
-**Saying thanks:** with **Shout-outs** switched on in [Announcements](Announcements#switches), the donor is thanked by name in guild chat, never with amounts. They need to be online within 6 hours of the trade.
+**Saying thanks:** with **Shout-outs** switched on in [Announcements](Announcements#switches), the donor is thanked by name in guild chat, never with amounts. They need to be online within 6 hours of the trade. Gold put straight into the guild bank is thanked the same way once an officer reads the Money Log, and nobody is thanked twice in a day.
 
 **Who else sees this list:** the Watch Commander and Captains share one list. What a Sergeant or Corporal records stays on their own computer, so they should let a Captain know.
 

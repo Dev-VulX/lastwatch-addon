@@ -8,7 +8,7 @@ Loot points, bidding and raid tracking, following the written [loot rules](https
 
 - **Your points** at the top: EP (earned by raiding), GP (spent on gear) and your priority, which is EP divided by GP.
 - **I'll be late tonight** tells the officers' add-ons. You count as late *with* notice, so you only miss the on-time points.
-- **Standings** lists everyone by priority. You're in green.
+- **Standings** lists everyone by priority, with EP, GP and how many items they've won. You're in green.
 
 ### Bidding
 
@@ -65,14 +65,16 @@ The add-on keeps the points. You still hand out the item in the game.
 | Control | What it does |
 |---|---|
 | **Role** (drop-down) | Main tank, tank, healer, caster, melee or hunter. Tanks and healers earn 20% more. |
-| **Status** (drop-down) | Here, Late told us, or Late no notice. |
-| **Swap** / **Undo** | Moves someone to swapped out. They keep everything. |
+| **Status** (drop-down) | **Here**, **Late, told us**, or **Late, no notice**. Anyone who joins after the on-time check is marked late for you: told us if they clicked **I'll be late tonight**, no notice if they didn't. |
+| **Swap** / **Undo** | Moves someone to swapped out. They keep everything. Undo also takes someone off standby. |
 | **Add someone on standby...** (drop-down) | Ready to come in if needed. Earns the same EP. |
 | **Mark a no-show...** (drop-down) | Signed up, didn't come, didn't say. |
 
 ### Adjust points
 
 Click a name in the standings, or use the drop-down.
+
+<!-- screenshot 51: raid-standings.png -->
 
 | Control | What it does |
 |---|---|
@@ -82,14 +84,14 @@ Click a name in the standings, or use the drop-down.
 | **Apply** | Makes the change. |
 | **+50 EP attunement help** | A shortcut for that one. |
 
-Below that are **Recent changes** and **Past raids**.
+Below that are **Recent changes** (the last 15) and **Past raids** (the last 10).
 
 ## The numbers
 
 | | |
 |---|---|
 | On time (in the group at 5:50 PM on the raid leader's clock) | 50 EP |
-| Each boss | Barrow Deeps 75, Hyjal Summit 45, Onyxia 200 |
+| Each boss | Barrow Deeps 75, Hyjal Summit 45, Onyxia 200, anywhere else 75 |
 | Stayed to the end | 50 EP |
 | Late without notice | -50 EP, and no on-time points |
 | No-show | -50 EP |
@@ -107,4 +109,6 @@ Below that are **Recent changes** and **Past raids**.
 | Bag | 30 |
 | Legendary | 300 |
 
-Off spec pays a quarter. Alts and greed are free.
+Off spec pays a quarter, rounded up. Alts and greed are free. Something with no set price, like a quest item, is priced by hand when it's awarded.
+
+People from outside the guild who fill in don't earn EP, and roll for what nobody else bid on.

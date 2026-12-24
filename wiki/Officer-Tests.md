@@ -2,6 +2,8 @@
 
 Checks that the add-on works. Click **Officers**, then **Tests**.
 
+<!-- screenshot 54: officers-tests.png -->
+
 | Button | What it does |
 |---|---|
 | **Run all** | Opens the checkup and starts it. It tries every feature of Last Watch, Tendwell and Stashwise, one at a time. It takes a couple of minutes and pauses in combat. Your chat, guild and mail are left alone. |

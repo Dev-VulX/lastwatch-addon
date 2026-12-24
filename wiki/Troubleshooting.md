@@ -10,7 +10,7 @@ Open that profession's window once on that character. Then click **Share with gu
 You get it when you're both online, or from an officer who was. If they don't have the add-on, you only get their gear, when they're near someone who does.
 
 **The Officers tab isn't there.**
-It shows only for ranks that can read officer notes.
+It shows only for the Watch Commander, Captains, Sergeants and Corporals. If you were just promoted, open and close the window.
 
 **The guild bank says the shelves haven't reached me yet.**
 They come from an officer's add-on or the bank character. Someone who has them needs to be online.
