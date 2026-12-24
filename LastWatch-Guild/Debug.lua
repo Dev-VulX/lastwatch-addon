@@ -122,7 +122,7 @@ local EVENTS = {
   "PLAYER_DEAD", "CHAT_MSG_COMBAT_HONOR_GAIN", "CHAT_MSG_LOOT", "CHAT_MSG_MONEY",
   "QUEST_TURNED_IN", "TAXIMAP_OPENED", "PLAYER_CONTROL_LOST", "PLAYER_CONTROL_GAINED", "DUEL_FINISHED",
   "ENCOUNTER_START", "ENCOUNTER_END", "BOSS_KILL", "LOOT_OPENED", "TRADE_SHOW", "TRADE_ACCEPT_UPDATE", "UI_INFO_MESSAGE", "START_LOOT_ROLL", "GROUP_ROSTER_UPDATE",
-  "GUILD_MOTD", "CALENDAR_UPDATE_EVENT_LIST", "GUILDBANKLOG_UPDATE", "GUILDBANKBAGSLOTS_CHANGED", "TRADE_ACCEPT_UPDATE", "TRADE_MONEY_CHANGED", "GUILD_EVENT_LOG_UPDATE",
+  "GUILD_MOTD", "CALENDAR_UPDATE_EVENT_LIST", "CALENDAR_UPDATE_GUILD_EVENTS", "GUILDBANKLOG_UPDATE", "GUILDBANKBAGSLOTS_CHANGED", "TRADE_ACCEPT_UPDATE", "TRADE_MONEY_CHANGED", "GUILD_EVENT_LOG_UPDATE",
   "CHAT_MSG_GUILD", "CHAT_MSG_OFFICER", "UPDATE_INSTANCE_INFO",
   "CHAT_MSG_SYSTEM", "TIME_PLAYED_MSG", "UNIT_SPELLCAST_SUCCEEDED", "PLAYER_LEVEL_UP", "CHARACTER_POINTS_CHANGED", "UPDATE_SHAPESHIFT_FORM", "PLAYER_REGEN_ENABLED", "MAIL_SHOW", "MAIL_CLOSED", "BAG_UPDATE_DELAYED",
 }
@@ -234,6 +234,7 @@ function D.Report()
     local set, on = A.DB().set, {}
     for _, k in ipairs({ "ads", "notes", "privateNotes", "motd", "calendar", "welcomes", "welcomeWhisper", "shoutouts" }) do on[#on + 1] = k .. " " .. (set[k] and "on" or "off") end
     Add("  switches: " .. table.concat(on, ", ") .. "; settings revision " .. tostring(A.DB().rev))
+    if ns.Calendar then Add("  calendar for the website: " .. ns.Calendar.Status()) end
     local need, people, goal, alts = A.NeedPeople()
     Add("  people: " .. (people and (people .. ", alts not counted: " .. alts) or "roster not loaded") .. "; goal " .. tostring(goal) .. "; ad boxes allowed: " .. tostring(need))
   end)

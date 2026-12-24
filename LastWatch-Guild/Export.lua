@@ -236,6 +236,11 @@ function E.Build()
     local ok, gm = pcall(ns.Money.Export)
     if ok then data.guildMoney = gm elseif ns.LogError then ns.LogError("money", gm) end
   end
+  -- 1.28.0: the guild calendar, for the website's Events page.
+  if ns.Calendar and ns.IsOfficer() then
+    local ok, c = pcall(ns.Calendar.Export)
+    if ok then data.calendar = c elseif ns.LogError then ns.LogError("gcal export", c) end
+  end
   -- 1.17.0: guild milestones and crafting orders (officers' files).
   if ns.IsOfficer() then
     local ok, m = pcall(Milestones, roster, inGuild)

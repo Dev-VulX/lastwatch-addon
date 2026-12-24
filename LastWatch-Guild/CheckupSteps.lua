@@ -161,8 +161,15 @@ local function Steps()
     local now = C_DateAndTime.GetCurrentCalendarTime()
     local before = ns.Announce.calendarHidden or 0
     local today = ns.Announce.ReadCalendar(0, now.monthDay)
+    if not today then return "SKIP", "the calendar window is on another month" end
     local hidden = (ns.Announce.calendarHidden or 0) - before
     return #today .. " guild events today" .. (hidden > 0 and ("; " .. hidden .. " hidden by the game (left out)") or "")
+  end)
+  Add("Guild calendar for the website", function()
+    if not ns.IsOfficer() then return NotOfficer() end
+    ns.Calendar.Update("checkup")
+    if not ns.Calendar.DB().last then return false, ns.Calendar.Status() end
+    return ns.Calendar.Status()
   end)
   Add("Read the message of the day", function()
     local motd = GetGuildRosterMOTD and GetGuildRosterMOTD()

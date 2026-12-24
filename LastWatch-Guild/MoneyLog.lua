@@ -172,6 +172,8 @@ local function Read()
   local tabs = GetNumGuildBankTabs and Num(GetNumGuildBankTabs(), 0, 20)
   local first, before = not d.read, d.gold
   local new = Take(list)
+  for _, x in ipairs(new) do x.mine = true end       -- read by this add-on, off the bank itself
+  if #new > 0 and ns.Records then ns.After(1, function() ns.Records.Gold() end) end
   if gold then d.gold = gold end
   if tabs then d.tabs = tabs end
   if (gold or 0) == 0 and #list == 0 and not d.read then return end   -- nothing has arrived from the game yet
@@ -225,8 +227,12 @@ function M.Fix(id, who, note)
     if not name then return nil, "Nobody in the guild is called " .. typed .. ", or more than one is. Type the full name." end
     if name == M.Raw(e) then name = nil end
   end
+  local was, wasFrom = M.Who(e), M.Note(e)
   e.fix = { who = name, note = Str(note, 80), t = math.max(time(), ((e.fix and e.fix.t) or 0) + 1), by = ns.Me() }
   ns.Log("money", "fixed an entry: " .. e.id .. " " .. tostring(e.raw) .. " " .. e.m .. " -> " .. M.Who(e) .. (e.fix.note and (" (" .. e.fix.note .. ")") or ""))
+  if ns.Records and (was ~= M.Who(e) or wasFrom ~= M.Note(e)) then
+    ns.Records.Note("credit", M.Who(e), { old = was, new = M.Who(e), wo = wasFrom, why = M.Note(e), m = e.m, what = e.v })
+  end
   M.Changed("fix", e)
   return true
 end

@@ -26,9 +26,19 @@ local DAY = 86400
 local SLACK = 300                          -- two add-ons noticing the same thing this far apart (clocks differ)
 local BATCH, MAX = 40, 40000
 local KINDS = { join = true, leave = true, kick = true, promote = true, demote = true, rename = true, note = true,
-                onote = true, lnote = true, black = true, unblack = true, motd = true }
+                onote = true, lnote = true, black = true, unblack = true, motd = true,
+                points = true, decay = true, gold = true, credit = true }
+-- 1.29.0: loot points and the guild bank's gold.
+--   points  n = whose, ep/gp = the change, e1 > e2 and g1 > g2 = before and after, why, by
+--   decay   the weekly 10% off everyone's (n is the guild), by = whose add-on did it
+--   gold    taken out of the guild bank: n = who, what = the game's word (withdraw, repair, buyTab...), m = copper
+--   credit  an officer changed who a Money Log entry is credited to: n = who has it now, old > new, wo > why = where it came from
+-- One add-on writes each of the first two and the last, so they're the same only when their id is. Gold can be read off the bank by
+-- several officers, each with their own guess at the time.
+local EXACT = { points = true, decay = true, credit = true }
+local NUMS = { ep = { -1e6, 1e6 }, gp = { -1e6, 1e6 }, e1 = { 0, 1e7 }, e2 = { 0, 1e7 }, g1 = { 0, 1e7 }, g2 = { 0, 1e7 }, m = { 1, 1e12 } }
 local SECRET = { onote = true, lnote = true }        -- Captains and up only
-local TEXT = { by = 64, g = 60, r = 40, from = 40, to = 40, cl = 20, alt = 64, old = 250, new = 250, why = 160 }
+local TEXT = { by = 64, g = 60, r = 40, from = 40, to = 40, cl = 20, alt = 64, old = 250, new = 250, why = 160, what = 20, wo = 160 }
 local GUILD = "Last Watch"                           -- the "name" on message of the day entries
 
 local function Now() return (GetServerTime and GetServerTime()) or time() end
@@ -88,8 +98,19 @@ local function Same(a, b)
   if a.k == "black" and a.why and b.why and a.why ~= b.why then return false end
   return true
 end
+local function Author(e) return e.id and e.id:match("^%d+:(.+):%d+$") or ns.Me() end
+-- The game only says "3 hours ago", in days after that and then in months, so the older it is the wider the guess.
+local function GoldClose(t) local age = Now() - t; return age > 30 * DAY and 5 * DAY or age > DAY and 26 * 3600 or 2 * 3600 end
 local function Match(e)
   local best
+  if EXACT[e.k] then return nil end
+  if e.k == "gold" then
+    for _, x in ipairs(Index()[e.n:lower()] or {}) do
+      if x ~= e and x.k == "gold" and x.what == e.what and x.m == e.m and Author(x) ~= Author(e) and math.abs(x.t - e.t) <= GoldClose(math.min(x.t, e.t))
+        and (not best or math.abs(x.t - e.t) < math.abs(best.t - e.t)) then best = x end
+    end
+    return best
+  end
   for _, x in ipairs(Index()[e.n:lower()] or {}) do
     if x ~= e and Same(x, e) and (not best or math.abs(x.t - e.t) < math.abs(best.t - e.t)) then best = x end
   end
@@ -114,6 +135,7 @@ local function FillIn(mine, e)
     end
   end
   for _, f in ipairs({ "lv", "d" }) do if e[f] and not mine[f] then mine[f] = e[f]; changed = true end end
+  for f in pairs(NUMS) do if e[f] and mine[f] == nil then mine[f] = e[f]; changed = true end end
   if e.d and e.dm and mine.d == e.d then mine.dm = mine.dm or (changed and true or nil) end
   if e.said and not mine.said then mine.said = true; changed = true end
   -- Every copy settles on the same name for the entry, so the sums match.
@@ -264,6 +286,7 @@ local function Take(r, captain)
   end
   e.lv, e.d = Num(r.lv, 1, 100), Num(r.d, 0, 20000)
   e.dm = r.dm == true or nil
+  for f, lim in pairs(NUMS) do e[f] = Num(r[f], lim[1], lim[2]) end
   e.u, e.was, e.said = r.u == true or nil, r.was == true or nil, r.said == true or nil
   local mine = DB()[e.id] or Match(e)
   if mine then
@@ -826,7 +849,7 @@ function R.For(name)
   end
   for _, e in pairs(DB()) do
     if R.CanSee(e) then
-      if names[e.n:lower()] and e.k ~= "motd" then out[#out + 1] = e
+      if (names[e.n:lower()] and e.k ~= "motd" and e.k ~= "decay") or (e.k == "credit" and e.old and names[e.old:lower()]) then out[#out + 1] = e
       elseif e.k == "join" and e.by and names[e.by:lower()] then brought[#brought + 1] = e end
     end
   end
@@ -838,6 +861,7 @@ end
 local GROUPS = {
   joins = { join = true }, left = { leave = true, kick = true }, ranks = { promote = true, demote = true },
   notes = { note = true, onote = true, lnote = true, motd = true }, black = { black = true, unblack = true },
+  points = { points = true, decay = true }, gold = { gold = true, credit = true },
 }
 -- Newest first, for the Activity page.
 function R.List(group, find, max)
@@ -845,7 +869,7 @@ function R.List(group, find, max)
   find = find and find:lower() or ""
   for _, e in pairs(DB()) do
     if (not g or g[e.k]) and R.CanSee(e) and (find == "" or e.n:lower():find(find, 1, true) or (e.by or ""):lower():find(find, 1, true)
-      or (e.k == "rename" and (e.old or ""):lower():find(find, 1, true))) then out[#out + 1] = e end
+      or ((e.k == "rename" or e.k == "credit") and (e.old or ""):lower():find(find, 1, true))) then out[#out + 1] = e end
   end
   table.sort(out, function(a, b) if a.t ~= b.t then return a.t > b.t end return a.id > b.id end)
   local n = #out
@@ -857,6 +881,23 @@ function R.Count()
   for _ in pairs(DB()) do n = n + 1 end
   return n
 end
+
+---------------------------------------------------------------------------
+-- 4. Gold out of the guild bank (from the Money Log, MoneyLog.lua)
+---------------------------------------------------------------------------
+-- The one who read it off the bank writes it down right away. Everyone else waits a few minutes for that one to arrive, and only writes
+-- it themselves if it doesn't (the reader's add-on may be an old one). e.rec: done, on this computer.
+local function Gold()
+  if not IsInGuild() or not ns.IsOfficer() or not ns.Money then return end
+  local n = 0
+  for _, e in ipairs(ns.Money.All()) do
+    if ns.Money.Kind(e) == "out" and not e.rec and (e.mine or time() - (e.seen or 0) > 600) and n < 200 then
+      e.rec, n = true, n + 1
+      Add("gold", ns.Money.Raw(e), e.t, { what = e.v, m = e.m }, "Money Log")
+    end
+  end
+end
+R.Gold = Gold
 
 -- For the website: who left or was kicked in the last two weeks. Goes in officers' files only, and the site keeps it private.
 function R.Departures()
@@ -896,6 +937,7 @@ local function Tick()
     if not greeted[o] then greeted[o] = true; Hello(o, true) end
   end
   for o in pairs(greeted) do if not on[o] then greeted[o], capable[o] = nil, nil end end
+  if readyAt and GetTime() >= readyAt then ns.Safe("records gold", Gold) end
   Say()
   if readyAt and GetTime() >= readyAt then ns.Safe("records left", TellLeft) end   -- whoever left while you were away, and after a fight
 end

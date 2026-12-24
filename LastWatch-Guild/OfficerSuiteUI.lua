@@ -432,10 +432,25 @@ local function What(e)
   elseif k == "unblack" then return GREEN .. "off the blacklist|r" .. By(e)
   elseif k == "note" or k == "onote" then return (k == "note" and "public note" or "officer note") .. By(e) .. ": " .. Q(e.old) .. GREY .. " is now |r" .. Q(e.new)
   elseif k == "lnote" then return "private note deleted" .. By(e) .. ": " .. Q(e.old) .. (e.from and (GREY .. " (written by |r" .. e.from .. GREY .. ")|r") or "")
+  elseif k == "points" then
+    local t = {}
+    for _, x in ipairs({ { "EP", e.ep, e.e1, e.e2 }, { "GP", e.gp, e.g1, e.g2 } }) do
+      if (x[2] or 0) ~= 0 then t[#t + 1] = (x[2] > 0 and "+" or "") .. x[2] .. " " .. x[1] .. GREY .. " (" .. (x[3] or "?") .. " to " .. (x[4] or "?") .. ")|r" end
+    end
+    return GOLD .. "loot points|r " .. (#t > 0 and table.concat(t, ", ") or "no change") .. (e.why and (": " .. e.why) or "") .. By(e)
+  elseif k == "decay" then return GOLD .. "loot points|r " .. (e.why or "weekly decay")
+  elseif k == "gold" then
+    local for_ = { withdrawForTab = " to buy a tab", buyTab = " on a bank tab", repair = " on repairs", buyRename = " on a rename" }
+    return RED .. ((e.what == "withdraw" or e.what == "withdrawForTab") and "took out|r " or "spent|r ") .. O().Money(e.m or 0) .. (for_[e.what] or "") .. GREY .. " (guild bank)|r"
+  elseif k == "credit" then
+    local s = "credit for " .. O().Money(e.m or 0) .. By(e) .. ": "
+    if e.old ~= e.new then s = s .. Q(e.old) .. GREY .. " is now |r" .. Q(e.new) end
+    if e.wo ~= e.why then s = s .. (e.old ~= e.new and ", " or "") .. "where it came from: " .. Q(e.wo) .. GREY .. " is now |r" .. Q(e.why) end
+    return s
   elseif k == "motd" then return "message of the day changed" .. By(e) .. ": " .. Q(e.old) .. GREY .. " is now |r" .. Q(e.new) end
   return k
 end
-local SHOWS = { { false, "Everything" }, { "joins", "Joins" }, { "left", "Left and kicked" }, { "ranks", "Rank changes" }, { "notes", "Notes and message of the day" }, { "black", "Blacklist" } }
+local SHOWS = { { false, "Everything" }, { "joins", "Joins" }, { "left", "Left and kicked" }, { "ranks", "Rank changes" }, { "notes", "Notes and message of the day" }, { "black", "Blacklist" }, { "points", "Loot points" }, { "gold", "Guild bank gold" } }
 local showing = false
 local function RefreshActivity()
   Begin(views[4])
@@ -464,7 +479,7 @@ local function RefreshActivity()
   y = y - 32
   local list, total = R.List(showing, c.find:GetText(), 60)
   for i, e in ipairs(list) do
-    local guild = e.k == "motd"
+    local guild = e.k == "motd" or e.k == "decay"
     local r = Row(i, function() if not guild then U.ShowHistory(e.n) end end)
     local line = GREY .. date("%m/%d/%y", e.t) .. "|r  " .. (guild and "" or ("|cffffffff" .. e.n .. "|r ")) .. What(e)
     Cols(r, { { 4, W - 12, line } })

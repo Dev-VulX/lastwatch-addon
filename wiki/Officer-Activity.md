@@ -15,12 +15,14 @@ Everything, newest first, kept for good. Nobody can change or delete any of it, 
 | What you see | What it does |
 |---|---|
 | **Find anyone, past members too** | Type a name: the person it happened to, or the one who did it. |
-| **Everything** | Pick just one kind: joins, left and kicked, rank changes, notes and message of the day, or blacklist. |
+| **Everything** | Pick just one kind: joins, left and kicked, rank changes, notes and message of the day, blacklist, loot points, or guild bank gold. |
 | **Any line** | Click it for that person's whole history. |
 | **Show me a box when someone leaves the guild** | Your own choice. It starts on for the Guild Leader and off for everybody else. |
 
 - **Joined** says who invited them. **Kicked**, **promoted** and **demoted** say who did it.
 - **Notes** keep the old words and the new ones. The game doesn't say who changed one, so there's only a name if that officer has the add-on. Officer notes show for Captains and up.
+- **Loot points** show the change, what they had before and after, why, and who did it. The weekly 10% is one line for everybody.
+- **Guild bank gold** shows who took gold out or spent it, and every time an officer changed who gets the credit for a gift. It's read when an officer opens the guild bank.
 - **Gone from the guild** means nobody's add-on saw whether they left or were removed.
 
 ## What happens by itself

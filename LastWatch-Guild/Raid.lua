@@ -83,11 +83,22 @@ local function Log(who, ep, gp, why)
   ns.Log("raid", who .. ": " .. (ep ~= 0 and ((ep > 0 and "+" or "") .. ep .. " EP ") or "") .. (gp ~= 0 and ((gp > 0 and "+" or "") .. gp .. " GP ") or "") .. why)
 end
 
+-- The permanent record (Records.lua): every change, with what it was before and after. e1, g1: before.
+local function Keep(main, e1, g1, why)
+  local s = Standing(main)
+  local e2, g2 = s.ep or 0, s.gp or R.RULES.baseGP
+  if ns.Records and (e1 ~= e2 or g1 ~= g2) then
+    ns.Records.Note("points", main, { ep = e2 - e1, gp = g2 - g1, e1 = e1, e2 = e2, g1 = g1, g2 = g2, why = why })
+  end
+end
+
 function R.Adjust(who, ep, gp, why)
   local s = Standing(Main(who))
+  local e1, g1 = s.ep or 0, s.gp or R.RULES.baseGP
   s.ep = math.max(0, (s.ep or 0) + (ep or 0))
   s.gp = math.max(R.RULES.baseGP, (s.gp or R.RULES.baseGP) + (gp or 0))
   Log(Main(who), ep or 0, gp or 0, why or "adjustment")
+  Keep(Main(who), e1, g1, "by hand: " .. (why or "adjustment"))
   R.Changed()
 end
 
@@ -296,6 +307,7 @@ function R.End()
       local before = s.ep or 0
       s.ep = math.max(0, before + ep)
       Log(Main(n), s.ep - before, 0, c.instance .. " " .. date("%m/%d", c.started) .. ": " .. why)
+      Keep(Main(n), before, s.gp or R.RULES.baseGP, c.instance .. ": " .. why)
       summary.people[#summary.people + 1] = { name = n, ep = s.ep - before, status = c.status[n] }
     end
   end
@@ -326,6 +338,9 @@ function R.DecayIfDue()
   end
   d.lastDecay = LastTuesday()
   Log("everyone", 0, 0, "weekly decay (" .. d.lastDecay .. ")")
+  if ns.Records and next(d.standings) then
+    ns.Records.Note("decay", "Last Watch", { why = "weekly, " .. math.floor(R.RULES.decay * 100 + 0.5) .. "% off everyone's points (" .. d.lastDecay .. ")" })
+  end
   R.Changed()
   return true
 end
@@ -510,12 +525,16 @@ function R.Award(winner, kind, cost, link)
   if not c or not winner or not link then return end
   cost = cost or 0
   local s = Standing(Main(winner))
-  s.gp = (s.gp or R.RULES.baseGP) + cost
+  local e1, g1 = s.ep or 0, s.gp or R.RULES.baseGP
+  s.gp = g1 + cost
   s.items = (s.items or 0) + 1
   c.itemsTonight[winner] = (c.itemsTonight[winner] or 0) + 1
   local name = ns.ItemInfo(link) or link
   table.insert(c.loot, { item = ns.Clean(name), id = tonumber(tostring(link):match("item:(%d+)")), winner = winner, bid = kind, gp = cost, at = time() })
   Log(Main(winner), 0, cost, "won " .. ns.Clean(name) .. " (" .. (R.BID_LABEL[kind] or kind or "?") .. ")")
+  local why = (winner ~= Main(winner) and (winner .. " ") or "") .. "won " .. ns.Clean(name) .. " (" .. (R.BID_LABEL[kind] or kind or "?") .. ")"
+  if cost ~= 0 then Keep(Main(winner), e1, g1, why)
+  elseif ns.Records then ns.Records.Note("points", Main(winner), { ep = 0, gp = 0, e1 = e1, e2 = e1, g1 = g1, g2 = g1, why = why .. ", free" }) end
   R.bid = nil
   R.Changed()
 end

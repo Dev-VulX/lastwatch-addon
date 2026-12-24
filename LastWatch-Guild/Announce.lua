@@ -509,23 +509,34 @@ local function Readable(v)
   return v
 end
 A.calendarHidden = 0
+-- `offset` is months from this one. The game counts from the month the calendar window is showing, so while
+-- someone is looking at another month nothing is read: the first result is nil.
+-- Returns the events and how many the game kept hidden (ones it says aren't guild events don't count).
 function A.ReadCalendar(offset, day)
-  local out = {}
-  if not (C_Calendar and C_Calendar.GetNumDayEvents and C_Calendar.GetDayEvent) then return out end
-  local n = Readable(C_Calendar.GetNumDayEvents(offset, day)) or 0
+  local out, hidden = {}, 0
+  if not (C_Calendar and C_Calendar.GetNumDayEvents and C_Calendar.GetDayEvent) then return out, 0 end
+  local shown = C_Calendar.GetMonthInfo and C_Calendar.GetMonthInfo(0)
+  local now = C_DateAndTime and C_DateAndTime.GetCurrentCalendarTime and C_DateAndTime.GetCurrentCalendarTime()
+  if shown and shown.year and shown.month and now and now.year then
+    if shown.year ~= now.year or shown.month ~= now.month then return nil, 0 end
+  end
+  local n = C_Calendar.GetNumDayEvents(offset, day) or 0
+  if not Readable(n) then n = 0; hidden = 1; A.calendarHidden = A.calendarHidden + 1 end
   for i = 1, n do
     local e = C_Calendar.GetDayEvent(offset, day, i)
     if e then
       local kind, title, st = Readable(e.calendarType), Readable(e.title), Readable(e.startTime)
       local hour, minute = st and Readable(st.hour), st and Readable(st.minute)
-      if not kind or not title then
-        A.calendarHidden = A.calendarHidden + 1
-      elseif (kind == "GUILD_EVENT" or kind == "GUILD_ANNOUNCEMENT") and type(hour) == "number" and type(minute) == "number" then
-        out[#out + 1] = { title = title, startTime = { hour = hour, minute = minute } }
+      local guild = kind == "GUILD_EVENT" or kind == "GUILD_ANNOUNCEMENT"
+      if not kind or (guild and not (title and type(hour) == "number" and type(minute) == "number")) then
+        A.calendarHidden = A.calendarHidden + 1; hidden = hidden + 1
+      elseif guild then
+        local id = Readable(e.eventID)
+        out[#out + 1] = { title = title, startTime = { hour = hour, minute = minute }, id = id and tostring(id) or nil, eventType = Readable(e.eventType) }
       end
     end
   end
-  return out
+  return out, hidden
 end
 
 local function TryCalendar()
@@ -537,7 +548,7 @@ local function TryCalendar()
   local days = (C_Calendar.GetMonthInfo and C_Calendar.GetMonthInfo(0) or {}).numDays or 31
   local Events = A.ReadCalendar
   -- Tonight: three hours ahead and half an hour ahead.
-  for _, e in ipairs(Events(0, now.monthDay)) do
+  for _, e in ipairs(Events(0, now.monthDay) or {}) do
     local start = e.startTime.hour * 60 + e.startTime.minute
     local left = start - nowMin
     local key = (now.year .. now.month .. now.monthDay .. e.title .. start):gsub("[,:]", "")
@@ -557,7 +568,7 @@ local function TryCalendar()
   if now.hour >= 12 then
     local offset, day = 0, now.monthDay + 1
     if day > days then offset, day = 1, 1 end
-    for _, e in ipairs(Events(offset, day)) do
+    for _, e in ipairs(Events(offset, day) or {}) do
       local key = ("tomorrow" .. offset .. day .. e.title):gsub("[,:]", "")
       if not m.reminded[key] then
         m.reminded[key] = true

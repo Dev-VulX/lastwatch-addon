@@ -9,23 +9,20 @@ profiles, stats and crafting list. Downloads come from this repository's release
 
 Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, and build and release them together.
 
-- **The paper trail, stage three** (after he's tested stages one and two below, and before the one release to members):
-  - **Loot points:** every change by hand, award, taken-back award and decay, with who, why, before and after. `R.Adjust` already saves
-    who and why, but only in that officer's copy: share it, and check what else changes points without a line.
-  - **Guild bank:** withdrawals, repairs and tab purchases from the Money Log are kept for good, and each change of who gets credit
-    keeps the credit before it, who changed it and when (`M.Fix` overwrites today).
-  - Both show in the person's history. Write them with `ns.Records`.
-
-- **Guild calendar on the website's Events page** (built in another chat Dec 23, 2026, never tested in game, not in this repository yet). Check first
-  that Forever gives add-ons the calendar.
 - Left out on purpose: saving the combat log (Dec 24, 2026: it doesn't belong in Last Watch).
 - Left out on purpose: a shared herb and ore map (Dec 24, 2026: other add-ons already do that).
 
-## 1.29.0 (built Dec 24, 2026, on the build-129 branch; he said release, then asked for the quick menu, so test5 first)
+## 1.29.0 (built Dec 24, 2026, on the build-129 branch; he said release, then asked for the quick menu, so more test copies first)
 
 He said go on Dec 24, 2026. Test copies are versioned 1.29.0-test1 and so on, so nobody's add-on tells members an update is out.
 
 - **Quick menu** (QuickMenu.lua): right-click the shield. **I'm okay now** ends a call for help (message `h`).
+- **The paper trail, stage three** (test7): loot point changes (`points`: by hand, raid, items; `decay`), gold out of the guild bank (`gold`, from the
+  Money Log) and changes of credit (`credit`), all in Records.lua. Points and credit are the same entry only by id; gold is matched by who, what, amount and time.
+- **The guild calendar on the website and Discord** (Calendar.lua, test7; site: app/calendar.php). Officers' files carry the guild events of the next
+  four weeks, and lastwatch.gg adds, moves and cancels its own to match. Sign-ups, reminders and the Discord events card follow. To check in game:
+  that Forever fills the calendar for add-ons, that an event's id stays when it's changed, and the clock (the debug report says how far from UTC).
+- Party up lists you under the roles you checked.
 - **Security and speed pass** (test3): a cap per person on the quick messages (Comm.lua `LIMIT`); an alt's main only counts when the
   main's own add-on lists that alt (`alts` in the record, `ns.MainOf`); line breaks taken out of what's sent; the website copy is built
   a sliver a frame (Export.lua `Background`); the who-can-make list is kept up to date a person at a time. A zone can have two map

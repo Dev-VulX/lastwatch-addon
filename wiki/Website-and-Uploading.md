@@ -40,5 +40,7 @@ From officers, also:
 - Crafting orders, without their private notes
 - Raid points and past raids
 - The guild's milestones, and who joined or left
+- Guild events on the calendar, for the next four weeks. The Events page and Discord follow it: new ones go up, changes move them, deleted ones come off
+- Who was on, and where, when somebody asked for a group. Only officers see that
 
 **What never goes up:** the officers' notes about people, and the blacklist.
