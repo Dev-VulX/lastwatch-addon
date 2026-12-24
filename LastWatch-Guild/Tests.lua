@@ -241,6 +241,8 @@ T.LIST = {
     seen = { "^%[blacklist%] added by itself: ", "^%[records%] told the Watch Commander" }, err = { "records blacklist" } },
   { id = "recordleave", group = "Officer suite", title = "Someone leaves: a line in officer chat", how = "With two officers on, a spare character leaves the guild on its own. Within a minute officer chat says so once, with level, class, how long they were here and rank. They don't go on the blacklist.", changed = "1.28.0", officer = true,
     seen = { "^%[records%] officer chat: " } },
+  { id = "leavebox", group = "Officer suite", title = "Someone leaves: a box on your screen", how = "Officers > Activity: check Show me a box when someone leaves the guild (it starts on for the Watch Commander). A spare character leaves the guild on its own. About half a minute later a box says who, with level, class, how long they were here and rank. People who left while you were away are in one box a couple of minutes after you log in.", changed = "1.28.0", officer = true,
+    seen = { "^%[records%] box: " }, err = { "records left" } },
   { id = "recordnotes", group = "Officer suite", title = "Old notes are kept", how = "Change someone's public note and officer note in the guild window. Officers > Activity > Notes shows the old and new words and your name.", changed = "1.28.0", officer = true,
     seen = { "^%[records%] note: .+", "^%[records%] onote: .+" } },
   { id = "recordhistory", group = "Officer suite", title = "One person's history", how = "Officers > Activity: type someone's name, past members too, and click a line. Their history opens. It also opens with History on their member card.", changed = "1.28.0", officer = true },

@@ -89,6 +89,7 @@ Everything about one person in order, even after they've left or changed their n
 
 - Someone **kicked** goes on the [blacklist](#blacklist), with who kicked them and the date. Not if it was the alt of someone who's still here.
 - When someone **leaves or is kicked**, one line shows in officer chat, and in the officers' Discord channel after the next website upload.
+- When someone **leaves on their own**, a box shows on your screen, if you've checked **Show me a box when someone leaves the guild** at the top of this page. It's your own choice: it starts on for the Watch Commander and off for other officers. Left while you were away? You're told a couple of minutes after you log in.
 - The **Watch Commander** gets a private line and a box when someone else kicks a member.
 
 ## When people are online

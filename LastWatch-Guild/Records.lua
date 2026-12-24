@@ -671,7 +671,46 @@ local function TellBoss()
   if ns.ShowKickAlert then ns.ShowKickAlert(list) end
 end
 
+-- A box when someone leaves on their own. Each officer's own choice (Officers > Activity), kept on their computer.
+-- It starts on for the Watch Commander, who asked for it, and off for everyone else.
+function R.LeaveBox()
+  if ns.db.leaveBox ~= nil then return ns.db.leaveBox end
+  return Boss()
+end
+function R.SetLeaveBox(on)
+  ns.db.leaveBox = on and true or false
+  if on then                                         -- only people who leave from now on
+    for _, e in pairs(DB()) do if e.k == "leave" then e.l = e.l or {}; e.l.box = true end end
+  end
+  ns.Log("records", "box when someone leaves: " .. (on and "on" or "off"))
+end
+local SETTLE = 20                                    -- the event log may still say it was a kick
+local TellLeft
+TellLeft = function()
+  if not IsInGuild() or not ns.IsOfficer() or not R.LeaveBox() then return end
+  if InCombatLockdown and InCombatLockdown() then return end   -- the next check shows it
+  local list, wait = {}, false
+  for _, e in pairs(DB()) do
+    if e.k == "leave" and Fresh(e) and not (e.l and e.l.box) then
+      if Now() - e.t < SETTLE then wait = true
+      else
+        e.l = e.l or {}
+        e.l.box = true
+        if not MyCharacter(e.n) and Now() - e.t < 14 * DAY then list[#list + 1] = e end
+      end
+    end
+  end
+  if wait then ns.Debounce("records left", SETTLE + 2, TellLeft) end
+  if #list == 0 then return end
+  table.sort(list, function(a, b) return a.t < b.t end)
+  for _, e in ipairs(list) do ns.Log("records", "box: " .. R.Line(e)) end
+  if PlaySound and SOUNDKIT then pcall(PlaySound, SOUNDKIT.TELL_MESSAGE or 3081) end
+  if ns.ShowLeftAlert then ns.ShowLeftAlert(list) end
+end
+R._TellLeft = TellLeft
+
 OnNew = function(e, shared)
+  if e.k == "leave" and Fresh(e) then ns.Debounce("records left", SETTLE + 2, TellLeft) end
   if e.k == "kick" and Fresh(e) then
     -- Whoever's add-on saw it puts them on the list; everyone else gets that entry with the list itself.
     if not shared then
@@ -858,6 +897,7 @@ local function Tick()
   end
   for o in pairs(greeted) do if not on[o] then greeted[o], capable[o] = nil, nil end end
   Say()
+  if readyAt and GetTime() >= readyAt then ns.Safe("records left", TellLeft) end   -- whoever left while you were away, and after a fight
 end
 R._Tick = Tick
 

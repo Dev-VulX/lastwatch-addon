@@ -444,8 +444,14 @@ local function RefreshActivity()
       for i, x in ipairs(SHOWS) do opts[i] = { label = x[2], value = x[1], current = showing == x[1] } end
       return opts
     end, function(v) showing = v; U.RefreshOfficerTab() end)
+    c.leaveBox = CreateFrame("CheckButton", nil, V.content, "UICheckButtonTemplate"); c.leaveBox:SetSize(22, 22)
+    c.leaveText = Text(V.content, "GameFontHighlightSmall"); c.leaveText:SetPoint("LEFT", c.leaveBox, "RIGHT", 2, 0)
+    c.leaveText:SetText("Show me a box when someone leaves the guild")
+    c.leaveBox:SetScript("OnClick", function(self) R.SetLeaveBox(self:GetChecked()) end)
   end
   H("What's happened in the guild")
+  c.leaveBox:SetChecked(R.LeaveBox() and true or false)
+  Place(c.leaveBox, 0, 26); c.leaveText:Show()
   c.hint:SetShown(c.find:GetText() == "")
   Place(c.find, 0, 0)
   for _, x in ipairs(SHOWS) do if x[1] == showing then c.show.label:SetText(x[2]) end end
@@ -912,31 +918,45 @@ function ns.ShowBlacklistAlert(list)
   U.ShowPrompt(alertBox)
 end
 
--- 1.28.0: only for the Watch Commander: someone was kicked.
-local kickBox
-function ns.ShowKickAlert(list)
-  if not kickBox then
-    local f = CreateFrame("Frame", "LastWatchKickAlert", UIParent, U.BT)
-    kickBox = f
+-- 1.28.0: boxes about someone who's gone. Kicked: only for the Watch Commander. Left: any officer who turned it on.
+local newsBoxes = {}
+local function NewsBox(key, title, list, foot)
+  local f = newsBoxes[key]
+  if not f then
+    f = CreateFrame("Frame", "LastWatch" .. key .. "Alert", UIParent, U.BT)
+    newsBoxes[key] = f
     f:SetSize(420, 140); f:SetPoint("TOP", 0, -160); f:SetFrameStrata("DIALOG")
     U.Skin(f, U.NAVY, U.GOLDC, 14)
     f:SetMovable(true); f:EnableMouse(true); f:RegisterForDrag("LeftButton")
     f:SetScript("OnDragStart", f.StartMoving); f:SetScript("OnDragStop", f.StopMovingOrSizing)
-    f:SetScript("OnHide", function(self) self.list = nil end)
-    f.title = Text(f, "GameFontNormal"); f.title:SetPoint("TOPLEFT", 14, -12); f.title:SetText("Last Watch: kicked from the guild")
+    f.title = Text(f, "GameFontNormal"); f.title:SetPoint("TOPLEFT", 14, -12); f.title:SetText(title)
     f.text = Text(f, "GameFontHighlight"); f.text:SetPoint("TOPLEFT", 14, -34); f.text:SetWidth(392); f.text:SetSpacing(4)
-    f.open = U.Button(f, "See their history", 150, function() local e = f.list and f.list[1]; f:Hide(); if e then U.ShowHistory(e.n) end end)
+    -- One person: their history. More than one: the list of everyone who left.
+    f.open = U.Button(f, "See their history", 150, function()
+      local l = f.list or {}
+      f.list = nil; f:Hide()
+      if #l == 1 then U.ShowHistory(l[1].n)
+      elseif #l > 1 then
+        section, showing = 4, "left"
+        if not (LastWatchFrame and LastWatchFrame:IsShown()) then ns.ToggleWindow() end
+        U.ShowTab(5)
+      end
+    end)
     f.open:SetPoint("BOTTOMLEFT", 14, 12)
-    f.close = U.Button(f, "Close", 80, function() f:Hide() end)
+    f.close = U.Button(f, "Close", 80, function() f.list = nil; f:Hide() end)
     f.close:SetPoint("LEFT", f.open, "RIGHT", 8, 0)
   end
-  kickBox.list = kickBox.list or {}
-  for _, e in ipairs(list) do table.insert(kickBox.list, e) end
+  -- Another one while the box is up, or still waiting its turn behind another box: show them together.
+  f.list = f.list or {}
+  for _, e in ipairs(list) do table.insert(f.list, e) end
   local t = {}
-  for i = 1, math.min(6, #kickBox.list) do t[i] = ns.Records.Line(kickBox.list[i]) end
-  if #kickBox.list > 6 then t[#t + 1] = "And " .. (#kickBox.list - 6) .. " more, under Officers > Activity." end
-  t[#t + 1] = GREY .. "Only you see this.|r"
-  kickBox.text:SetText(table.concat(t, "\n"))
-  kickBox:SetHeight(kickBox.text:GetStringHeight() + 86)
-  U.ShowPrompt(kickBox)
+  for i = 1, math.min(6, #f.list) do t[i] = ns.Records.Line(f.list[i]) end
+  if #f.list > 6 then t[#t + 1] = "And " .. (#f.list - 6) .. " more, under Officers > Activity." end
+  t[#t + 1] = GREY .. foot .. "|r"
+  f.text:SetText(table.concat(t, "\n"))
+  f.open.label:SetText(#f.list == 1 and "See their history" or "See everyone who left")
+  f:SetHeight(f.text:GetStringHeight() + 86)
+  U.ShowPrompt(f)
 end
+function ns.ShowKickAlert(list) NewsBox("Kick", "Last Watch: kicked from the guild", list, "Only you see this.") end
+function ns.ShowLeftAlert(list) NewsBox("Left", "Last Watch: left the guild", list, "Turn this box off under Officers > Activity.") end

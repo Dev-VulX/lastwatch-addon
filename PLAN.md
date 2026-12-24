@@ -29,6 +29,9 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
 - Kicked = on the blacklist by itself (`B.Kicked`). Not when it was the alt of someone who's still in the guild. Taken off stays off.
 - Kicks and leaves: one line in officer chat from the highest rank online with 1.28.0, once another officer is on to read it.
   The Watch Commander gets a private pink line, a sound and a box, on any of his characters, not for his own kicks.
+- **A box when someone leaves** (asked for Dec 24, 2026). `R.LeaveBox`, `R.SetLeaveBox`, `ns.db.leaveBox`: each officer's own, on for the Watch
+  Commander, off for others. Waits 20 seconds in case it was a kick, waits out a fight, and catches up after login. Never your own alts.
+  The kick box and this one share `NewsBox`.
 - Officers' Discord channel: `departures` in officers' files, posted once by the site (app/departures.php in lastwatch-site, live).
 - Officers > Activity searches everything, past members too. Click for one person's history. History button on the member card.
 - A roster with a lot of people missing for no reason isn't believed for 30 minutes (the game loads it in pieces).
