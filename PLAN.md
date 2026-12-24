@@ -90,6 +90,16 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
   - Added Dec 24, 2026, from the look at other guild add-ons (ForeverGuild+ has both): each member's recent runs, and who is saved to
     which raid until it resets (`GetSavedInstanceInfo`; check that Forever answers it).
 
+- **Save the combat log by itself** (asked for Dec 24, 2026: "put that in Last Watch to make that happen"). The game only writes
+  `Logs/WoWCombatLog*.txt` after `/combatlog`, and it has to be turned on again after logging in.
+  - A switch, "Save my combat log", off until someone turns it on, then remembered for all their characters. While it's on, the add-on
+    calls `LoggingCombat(true)` after login and again after each loading screen if `C_ChatInfo.IsLoggingCombat()` says it stopped. One line in
+    their own chat says it's on. Turning the switch off stops it.
+  - The file can get big. Offer "Dungeons and raids only" or "Always".
+  - The add-on only turns the file on. It can't read it: WoW Forever doesn't let add-ons see combat log events.
+  - Debugger: log each time it's turned on, and whether the game says it took. Add a Tests checklist entry.
+  - To check in game: that Forever lets an add-on call `LoggingCombat` (it's in the game's own code for `/combatlog`), and that it doesn't
+    pop up the "blocked from an action" window.
 - **Ideas from other guild add-ons** (compared Dec 24, 2026 with ForeverGuild+, GuildFlow, Guild Manager, Guild Paragon,
   ForeverGuildManager and Guild Roster Manager). Not started, in this order. Each needs a debugger line and a Tests checklist entry.
   - **Who can make this, on item tooltips:** mouse over an item in bags, the auction house or a chat link and see which guildies can
