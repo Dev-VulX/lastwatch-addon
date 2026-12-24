@@ -36,7 +36,7 @@ local function Roster()
       list[#list + 1] = {
         name = short, rank = rankName, rankIndex = rankIndex, level = level, class = classDisplay,
         online = online and true or false, lastSeenDays = online and 0 or DaysSince(i),
-        addon = known and known.addon or nil, altOf = known and known.main or nil,
+        addon = known and known.addon or nil, altOf = known and ns.MainOf(short) or nil,
         mainPicked = known and known.mainPicked, race = race, gender = sex,
       }
     end
@@ -50,10 +50,20 @@ end
 
 local function Date(t) return t and date("!%Y-%m-%dT%H:%M:%SZ", t) or nil end
 
+-- The names first, because the list of members can change while a build is spread over several frames.
+local function Names()
+  local l = {}
+  for name in pairs(ns.db.members) do l[#l + 1] = name end
+  return l
+end
+local function Breathe() if J.pause then J.pause() end end
+
 local function Crafters(inGuild)
   local list = J.Array()
-  for name, r in pairs(ns.db.members) do
-    if inGuild[name] and r.profs and next(r.profs) then
+  for _, name in ipairs(Names()) do
+    Breathe()
+    local r = ns.db.members[name]
+    if r and inGuild[name] and r.profs and next(r.profs) then
       local profs = J.Array()
       for pname, p in pairs(r.profs) do
         local recipes, items, mats = J.Array(), {}, {}
@@ -75,7 +85,7 @@ local function Crafters(inGuild)
                               items = next(items) and items or nil, mats = next(mats) and mats or nil, updated = Date(p.scanned) }
       end
       table.sort(profs, function(a, b) return a.name < b.name end)
-      list[#list + 1] = { name = name, class = r.className, altOf = r.main, professions = profs }
+      list[#list + 1] = { name = name, class = r.className, altOf = ns.MainOf(name), professions = profs }
     end
   end
   table.sort(list, function(a, b) return a.name < b.name end)
@@ -104,8 +114,10 @@ end
 
 local function Characters(inGuild)
   local list = J.Array()
-  for name, r in pairs(ns.db.members) do
-    if inGuild[name] and r.level then
+  for _, name in ipairs(Names()) do
+    Breathe()
+    local r = ns.db.members[name]
+    if r and inGuild[name] and r.level then
       local gear = J.Array()
       for slot = 1, 19 do
         local g = r.gear and r.gear[slot]
@@ -116,7 +128,7 @@ local function Characters(inGuild)
                               name = gi and gi.n, quality = gi and gi.q, ilvl = gi and gi.l }
         end
       end
-      list[#list + 1] = { name = name, class = r.className, race = r.race, gender = r.sex, level = r.level, altOf = r.main,
+      list[#list + 1] = { name = name, class = r.className, race = r.race, gender = r.sex, level = r.level, altOf = ns.MainOf(name),
                           gear = gear, addon = r.addon, updated = Date(r.t),
                           source = r.source == "inspect" and "inspect" or nil, inspectedBy = r.inspectedBy,
                           stats = (r.stats and ns.Stats) and J.Array(ns.Stats.Rows(r.stats)) or nil,
@@ -356,6 +368,50 @@ ns.Command("export", "officers: the website export", E.Show)
 -- carries times that move on their own, so it was rebuilt and saved every minute. Now a roster change only
 -- saves when the member count changed or 5 minutes have passed; the 5-minute timer skips if one just ran.
 local lastSave, lastCount = 0, nil
+local job                                  -- the build going on in the background, if any
+local function Keep(why, text, count, members)
+  -- The game reports a roster change every minute even when nothing changed. Only save (and log)
+  -- when the data really changed; the export time stamp alone doesn't count.
+  local old = ns.db.upload
+  if why == "roster changed" and type(old) == "string" and #old == #text then
+    local function Sig(t) return (t:gsub('"exported": *"[^"]*"', "", 1)) end
+    if Sig(old) == Sig(text) then lastSave, lastCount = time(), members; return end
+  end
+  lastSave, lastCount = time(), members
+  ns.db.upload = text
+  ns.db.uploadSaved = time()
+  ns.db.uploadError = nil
+  ns.Log("upload", why .. ": saved website copy, " .. #text .. " bytes, " .. tostring(count) .. " members")
+end
+local function Failed(err)
+  ns.db.uploadError = tostring(err)
+  if ns.LogError then ns.LogError("upload", err) end
+end
+
+-- 1.29.0: while you play, the copy is built a sliver at a time (about 1.5 thousandths of a second a frame, never in a
+-- fight), so a big guild doesn't make the game stutter every five minutes.
+local SLIVER = 1.5
+local function Clock() return debugprofilestop and debugprofilestop() or 0 end
+local function Background(why, members)
+  if job then return end
+  local mine = { co = coroutine.create(E.Build), why = why }
+  job = mine
+  local function Go()
+    if job ~= mine then return end                      -- a full save happened meanwhile
+    if InCombatLockdown and InCombatLockdown() then ns.After(1, Go); return end
+    local till, n = Clock() + SLIVER, 0
+    J.pause = function() n = n + 1; if n >= 40 or Clock() > till then coroutine.yield() end end
+    local ok, text, count = coroutine.resume(mine.co)
+    J.pause = nil
+    if not ok then job = nil; Failed(text); return end
+    if coroutine.status(mine.co) ~= "dead" then ns.After(0, Go); return end
+    job = nil
+    Keep(why, text, count, members)
+  end
+  Go()
+end
+
+local SOON = { ["roster changed"] = true, ["every 5 minutes"] = true, ["after login"] = true }
 local function SaveUpload(why)
   if not IsInGuild() or (GetNumGuildMembers() or 0) == 0 then
     ns.Log("upload", why .. ": guild roster not readable, kept the copy from earlier")
@@ -364,22 +420,14 @@ local function SaveUpload(why)
   local members = GetNumGuildMembers() or 0
   if why == "roster changed" and members == lastCount and time() - lastSave < 300 then return true end
   if why == "every 5 minutes" and time() - lastSave < 240 then return true end
+  if SOON[why] then Background(why, members); return true end
+  job = nil
   local ok, text, count = pcall(E.Build)
   if ok and text then
-    -- The game reports a roster change every minute even when nothing changed. Only save (and log)
-    -- when the data really changed; the export time stamp alone doesn't count.
-    local sig = text:gsub('"exported": *"[^"]*"', "")
-    if why == "roster changed" and sig == E.lastSig then return true end
-    E.lastSig = sig
-    lastSave, lastCount = time(), members
-    ns.db.upload = text
-    ns.db.uploadSaved = time()
-    ns.db.uploadError = nil
-    ns.Log("upload", why .. ": saved website copy, " .. #text .. " bytes, " .. tostring(count) .. " members")
+    Keep(why, text, count, members)
     return true
   end
-  ns.db.uploadError = tostring(text)
-  if ns.LogError then ns.LogError("upload", text) end
+  Failed(text)
   return false
 end
 E.SaveUpload = SaveUpload

@@ -65,8 +65,7 @@ end
 R.DB = DB
 
 local function Main(name)
-  local r = ns.db.members[name]
-  return (r and r.main) or name
+  return ns.MainOf(name) or name           -- 1.29.0: a claimed main whose own add-on says otherwise doesn't count
 end
 R.Main = Main
 

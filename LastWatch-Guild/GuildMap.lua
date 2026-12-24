@@ -50,6 +50,7 @@ end
 -- Sending
 ---------------------------------------------------------------------------
 local lookedAt, sent, sentAt, onMap = -999, nil, 0, false
+local told = {}                           -- already written in the debug log this session
 GM.sentCount, GM.gotCount = 0, 0
 
 local function Hide(why)
@@ -100,7 +101,7 @@ C.On("l", function(sender, payload)
   local m, x, y = tostring(payload):match("^(%d+),(%d+),(%d+)$")
   m, x, y = tonumber(m), tonumber(x), tonumber(y)
   if not m or m > 100000 or x > 10000 or y > 10000 then return end
-  if not people[sender] then ns.Log("map", "on your map now: " .. sender) end
+  if not told[sender] then told[sender] = true; ns.Log("map", "on your map now: " .. sender .. " (map " .. m .. ")") end
   people[sender] = { m = m, x = x / 10000, y = y / 10000, t = GetTime() }
   GM.dirty = true
 end)
@@ -121,7 +122,9 @@ function GM.Status()
   for _ in pairs(people) do n = n + 1 end
   local function Ago(t) return t and (math.floor(GetTime() - t) .. "s ago") or "not yet" end
   local wait = C.Pending()
-  return "You: " .. (not Set().share and "not sharing" or m and ((GM.MapName(m) or ("map " .. m)) .. string.format(" %.0f, %.0f", x / 100, y / 100)) or tostring(x))
+  local ids = {}
+  for name, s in pairs(people) do if #ids < 3 then ids[#ids + 1] = (name:match("^(%S+)") or name) .. " " .. s.m end end
+  return "Last map open: " .. tostring(GM.lastMap or "none") .. ", " .. (GM.drawn or 0) .. " drawn" .. (#ids > 0 and (" (" .. table.concat(ids, ", ") .. ")") or "") .. "  ·  You: " .. (not Set().share and "not sharing" or m and ((GM.MapName(m) or ("map " .. m)) .. string.format(" %.0f, %.0f", x / 100, y / 100)) or tostring(x))
     .. "  ·  asked " .. Ago(GM.lookAt) .. (C.Queued("q") and " (waiting to go out)" or "") .. "  ·  heard " .. GM.gotCount .. " spots, " .. n .. " people"
     .. "  ·  last asked by " .. (GM.askedBy and (GM.askedBy .. " " .. Ago(GM.askedAt)) or "nobody") .. "  ·  sent " .. GM.sentCount
     .. "  ·  " .. wait .. " messages waiting, " .. C.stats.held .. " held back" .. (C.stats.last and (" (" .. C.stats.last .. ")") or "")
@@ -175,8 +178,18 @@ local function Inside(child, parent)
 end
 function GM.Convert(from, x, y, to)
   if from == to then return x, y end
-  local info = MapType(to)
-  if not info or info.type > 2 and not Inside(from, to) then return nil end
+  local info, home = MapType(to), MapType(from)
+  if not info then return nil end
+  -- The game can have two map numbers for one zone (the one you're standing on, and the one you click through to), so the
+  -- number alone can't settle it. A zone shows anyone whose spot falls on it; a cave or a floor only its own people.
+  local same = home and home.name and home.name ~= "" and home.name == info.name and info.type >= 3
+  if info.type > 3 and not same and not Inside(from, to) then return nil end
+  local px, py = GM._World(from, x, y, to)
+  if px then return px, py end
+  if same then return x, y end
+  return nil
+end
+function GM._World(from, x, y, to)
   if not (C_Map.GetWorldPosFromMapPos and C_Map.GetMapPosFromWorldPos and CreateVector2D) then return nil end
   local ok, continent, world = pcall(C_Map.GetWorldPosFromMapPos, from, CreateVector2D(x, y))
   if not ok or not continent or not world or Secret(continent) then return nil end
@@ -363,6 +376,8 @@ GM.Build = Build
 function GM.Open(map)
   if not map then return ns.Print("There's no exact spot for that one.") end
   if InCombatLockdown and InCombatLockdown() then return ns.Print("Not in a fight. Try again when you're out of it.") end
+  -- C_Map's version opens the game's own map without add-on code running inside it, which can upset the map afterwards.
+  if C_Map and C_Map.OpenWorldMap and pcall(C_Map.OpenWorldMap, map) and WorldMapFrame and WorldMapFrame:IsShown() then return end
   if OpenWorldMap then pcall(OpenWorldMap, map)
   elseif WorldMapFrame then
     if not WorldMapFrame:IsShown() and ToggleWorldMap then pcall(ToggleWorldMap) end

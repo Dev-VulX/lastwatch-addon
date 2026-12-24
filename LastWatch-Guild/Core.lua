@@ -109,6 +109,22 @@ function ns.Clean(s)
   return (s:gsub("|", ""))
 end
 
+-- The same, on one line: a line break in something sent could be used to fake a second line of chat.
+function ns.Line(s) return type(s) == "string" and (ns.Clean(s):gsub("%c", " ")) or s end
+
+-- Whose alt this is. Everyone's own add-on says whose alt they are, so the main's add-on has to say the same before it's
+-- believed. sure: only when both do. Otherwise also when the main's add-on is too old to say.
+function ns.MainOf(name, sure)
+  local r = ns.db.members[name]
+  local main = r and r.main
+  if not main or main == name then return nil end
+  if ns.Profile and ns.Profile.IsMine and ns.Profile.IsMine(name) then return main end
+  local m = ns.db.members[main]
+  if not m or not m.alts then return not sure and main or nil end
+  for _, n in ipairs(m.alts) do if n == name then return main end end
+  return nil
+end
+
 -- Item name, quality and level. WoW Forever has C_Item.GetItemInfo; older games have GetItemInfo.
 function ns.ItemInfo(item)
   local fn = (C_Item and C_Item.GetItemInfo) or GetItemInfo

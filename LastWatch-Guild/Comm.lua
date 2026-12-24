@@ -184,6 +184,22 @@ local function Trusted(sender, channel, kind)
   return false
 end
 
+-- 1.29.0: a cap per person on the quick messages (map, help, group pings), well above what the add-on itself ever sends,
+-- so nobody's changed copy can flood everyone else. Counted over 30 seconds.
+local LIMIT, WINDOW = { a = 2, q = 6, l = 14, f = 8, w = 4, d = 4 }, 30
+local heard = {}                           -- sender -> { kind -> { since, count } }
+local function TooMany(sender, kind)
+  local max = LIMIT[kind]
+  if not max then return false end
+  heard[sender] = heard[sender] or {}
+  local h = heard[sender][kind]
+  if not h or GetTime() - h.since > WINDOW then heard[sender][kind] = { since = GetTime(), count = 1 }; return false end
+  h.count = h.count + 1
+  if h.count <= max then return false end
+  if h.count == max + 1 then ns.Log("comm", "too many " .. kind .. " messages from " .. sender .. ", ignoring them for a bit") end
+  return true
+end
+
 local function Receive(prefix, text, channel, sender)
   if prefix ~= PREFIX or not IsInGuild() then return end
   sender = ns.Short(sender)
@@ -193,7 +209,7 @@ local function Receive(prefix, text, channel, sender)
   i, n = tonumber(i), tonumber(n)
   if n < 1 or n > MAX_PIECES or i < 1 or i > n then return end
   local fn = handlers[kind]
-  if not fn or not Trusted(sender, channel, kind) then return end
+  if not fn or not Trusted(sender, channel, kind) or TooMany(sender, kind) then return end
 
   if n == 1 then
     fn(sender, piece, channel)

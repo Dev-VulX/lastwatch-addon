@@ -63,6 +63,13 @@ function P.UpdateBasics()
   r.level = UnitLevel("player")
   r.addon = ns.VERSION
   r.main = P.MainFor(r.name)
+  -- 1.29.0: a main lists its alts, so nobody else can say they're one of them.
+  r.alts = nil
+  if not r.main then
+    r.alts = {}
+    for _, n in ipairs(P.MyCharacters()) do if n ~= r.name and #r.alts < 30 then r.alts[#r.alts + 1] = n end end
+    table.sort(r.alts)
+  end
   -- Whether a main was actually picked on the My character tab (one character on the account needs no pick).
   local _, picked = P.Main()
   r.mainPicked = (picked or #P.MyCharacters() < 2) and true or false
@@ -349,6 +356,11 @@ function P.MyCharacters()
   return list
 end
 
+function P.IsMine(name)
+  local g = AccountChars().chars[name]
+  return g == true or (g ~= nil and g == ns.GUILD)
+end
+
 -- Who's the main: the one you picked, or else your highest level character.
 function P.Main()
   local acct = AccountChars()
@@ -401,7 +413,7 @@ ns.OnRename(function(old, new)
     -- Both exist: the full-name record holds everything from earlier sessions (recipes, stats).
     -- Fold in what this session gathered under the first name, without losing anything.
     local o, r = m[old], m[new]
-    for _, k in ipairs({ "class", "className", "race", "sex", "level", "addon", "main", "gear", "gearInfo", "ready", "t" }) do
+    for _, k in ipairs({ "class", "className", "race", "sex", "level", "addon", "main", "alts", "gear", "gearInfo", "ready", "t" }) do
       if o[k] ~= nil then r[k] = o[k] end
     end
     r.profs = r.profs or {}

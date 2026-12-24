@@ -1,7 +1,7 @@
 -- Last Watch: whose alt is talking, and who can make an item. (1.29.0)
 --   * Guild and officer chat: an alt's line starts with their main's name in grey. Known for people with the add-on.
 --   * Item tooltips (bags, auction house, chat links): which guildies can make it, online ones first. From the recipes everyone
---     already shares; nothing extra is sent. The list is only put together when a tooltip asks, out of combat, at most every few minutes.
+--     already shares; nothing extra is sent. The list is kept up to date in the background, a person at a time, out of combat.
 local _, ns = ...
 local IsInGuild = ns.InGuild              -- Last Watch only (Core.lua)
 local N = {}
@@ -32,9 +32,8 @@ end
 local tag = {}                             -- name -> what to show, forgotten when the roster changes
 function N.TagFor(name)
   if tag[name] == nil then
-    local r = ns.db.members[name]
-    local main = r and r.main
-    tag[name] = (main and main ~= name and ns.Sync.InGuild(main)) and ShortMain(main) or false
+    local main = ns.MainOf(name, true)               -- only when the main's add-on says so too
+    tag[name] = (main and ns.Sync.InGuild(main)) and ShortMain(main) or false
   end
   return tag[name] or nil
 end
@@ -54,41 +53,62 @@ for _, e in ipairs({ "CHAT_MSG_GUILD", "CHAT_MSG_OFFICER" }) do ns.ChatFilter(e,
 ---------------------------------------------------------------------------
 -- Who can make this
 ---------------------------------------------------------------------------
-local byId, byName, builtAt = nil, nil, 0
-local function Build()
-  local t0 = debugprofilestop and debugprofilestop() or 0
-  byId, byName, builtAt = {}, {}, GetTime()
-  local people, things = 0, 0
-  for name, r in pairs(ns.db.members) do
-    if r.profs and ns.Sync.InGuild(name) then
-      local any = false
-      for prof, p in pairs(r.profs) do
-        for recipe, item in pairs(p.recipes or {}) do
-          any = true
-          local key = type(item) == "number" and item > 0 and item or nil
-          local list
-          if key then list = byId[key]; if not list then list = {}; byId[key] = list; things = things + 1 end
-          else
-            local n = recipe:lower()
-            list = byName[n]; if not list then list = {}; byName[n] = list; things = things + 1 end
-          end
-          list[name] = prof
-        end
-      end
-      if any then people = people + 1 end
+-- The list is kept up to date a person at a time in the background, never all at once and never in a fight, so pointing at
+-- an item never has to wait for it.
+local byId, byName, have, todo = {}, {}, {}, {}       -- have: name -> { sig, lists they're on }
+local function Sig(r)                      -- changes whenever their recipes do
+  local n = 0
+  for _, p in pairs(r.profs) do n = n + (p.scanned or 0) + (p.skill or 0) end
+  return tostring(r.profs) .. n
+end
+local function Forget(name)
+  local h = have[name]
+  if not h then return end
+  for list in pairs(h.on) do list[name] = nil end
+  have[name] = nil
+end
+local function Learn(name)
+  Forget(name)
+  local r = ns.db.members[name]
+  if not (r and r.profs) or not ns.Sync.InGuild(name) then return end
+  local h = { sig = Sig(r), on = {} }
+  have[name] = h
+  for prof, p in pairs(r.profs) do
+    for recipe, item in pairs(p.recipes or {}) do
+      local at, key = byId, item
+      if type(item) ~= "number" or item <= 0 then at, key = byName, recipe:lower() end
+      local list = at[key]
+      if not list then list = {}; at[key] = list end
+      list[name] = prof
+      h.on[list] = true
     end
   end
-  ns.Log("makers", string.format("%d things %d guildies can make (%.0f ms)", things, people, (debugprofilestop and debugprofilestop() or 0) - t0))
 end
-function N.Forget() builtAt = -999 end
+local function Changed()                   -- who's new, gone or has learned something
+  wipe(todo)
+  for name, r in pairs(ns.db.members) do
+    if r.profs and ns.Sync.InGuild(name) and (not have[name] or have[name].sig ~= Sig(r)) then todo[#todo + 1] = name end
+  end
+  for name in pairs(have) do if not ns.db.members[name] or not ns.Sync.InGuild(name) then todo[#todo + 1] = name end end
+end
+local function Some()
+  if #todo == 0 or (InCombatLockdown and InCombatLockdown()) then return end
+  Learn(table.remove(todo))
+  if #todo == 0 then ns.Log("makers", "who can make what is up to date") end
+end
+-- Everything right now, for the checkup and tests.
+function N.Forget() Changed(); while #todo > 0 do Learn(table.remove(todo)) end end
+N._Changed, N._Some = Changed, Some
+ns.OnReady(function()
+  C_Timer.NewTicker(0.25, ns.Guard("makers", Some))
+  C_Timer.NewTicker(60, ns.Guard("makers look", function() if #todo == 0 and IsInGuild() and Set().makers then Changed() end end))
+  ns.After(12, function() if IsInGuild() and Set().makers then Changed() end end)
+end)
 
 -- Everyone who can make it, online first: { { name, online, prof } }
 function N.Makers(id, itemName)
-  local fighting = InCombatLockdown and InCombatLockdown()
-  if (not byId or GetTime() - builtAt > 180) and not fighting then Build() end
-  if not byId then return {} end
   local found = byId[id] or (itemName and byName[itemName:lower()])
-  if not found then return {} end
+  if not found or not next(found) then return {} end
   local roster, out = ns.Announce and ns.Announce.Roster and ns.Announce.Roster() or {}, {}
   for name, prof in pairs(found) do out[#out + 1] = { name = name, prof = prof, online = (roster[name] or {}).online == true or name == ns.Me() } end
   table.sort(out, function(a, b) if a.online ~= b.online then return a.online end return a.name < b.name end)
@@ -101,7 +121,7 @@ local function OnItem(tooltip, data)
   local id = data and data.id
   if not id or Secret(id) or type(id) ~= "number" then return end
   if tooltip.IsForbidden and tooltip:IsForbidden() then return end
-  local list = N.Makers(id, not (byId and byId[id]) and ns.ItemInfo(id) or nil)
+  local list = N.Makers(id, not byId[id] and ns.ItemInfo(id) or nil)
   if #list == 0 then return end
   local names = {}
   for i = 1, math.min(MAX, #list) do

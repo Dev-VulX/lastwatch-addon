@@ -24,6 +24,17 @@ local function IsArray(t)
   return true
 end
 
+-- 1.29.0: J.pause, when it's set, is called between entries so a big export can be spread over many frames (Export.lua).
+-- What's written so far is folded into bigger pieces along the way, so the end isn't one long wait either.
+local function Between(out)
+  if #out > 3000 then
+    out.big = out.big or {}
+    out.big[#out.big + 1] = table.concat(out)
+    for i = #out, 1, -1 do out[i] = nil end
+  end
+  if J.pause then J.pause() end
+end
+
 local function Write(v, out, indent)
   local t = type(v)
   if t == "string" then out[#out + 1] = Str(v)
@@ -43,6 +54,7 @@ local function Write(v, out, indent)
         if i > 1 then out[#out + 1] = "," end
         if not simple then out[#out + 1] = "\n" .. inner end
         Write(v[i], out, inner)
+        if not simple then Between(out) end
       end
       out[#out + 1] = simple and "]" or ("\n" .. indent .. "]")
     else
@@ -70,5 +82,8 @@ end
 function J.Encode(v)
   local out = {}
   Write(v, out, "")
-  return table.concat(out)
+  local last = table.concat(out)
+  if not out.big then return last end
+  out.big[#out.big + 1] = last
+  return table.concat(out.big)
 end

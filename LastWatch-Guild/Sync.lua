@@ -62,6 +62,10 @@ local function CleanRecord(sender, r)
     gear = {}, profs = {},
   }
   if not out.level or not out.class then return nil end
+  if type(r.alts) == "table" then
+    out.alts = {}
+    for i = 1, math.min(30, #r.alts) do out.alts[#out.alts + 1] = Str(r.alts[i], 40) end
+  end
   if type(r.gear) == "table" then
     for slot, item in pairs(r.gear) do
       if Num(slot, 1, 19) and type(item) == "string" and item:match("^%d+:?%d*$") then out.gear[slot] = item end

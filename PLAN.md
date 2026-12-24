@@ -32,6 +32,10 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
 
 He said go on Dec 24, 2026. Test copies are versioned 1.29.0-test1 and so on, so nobody's add-on tells members an update is out.
 
+- **Security and speed pass** (test3): a cap per person on the quick messages (Comm.lua `LIMIT`); an alt's main only counts when the
+  main's own add-on lists that alt (`alts` in the record, `ns.MainOf`); line breaks taken out of what's sent; the website copy is built
+  a sliver a frame (Export.lua `Background`); the who-can-make list is kept up to date a person at a time. A zone can have two map
+  numbers, so the map goes by where a spot falls, not by the number.
 - **Guildies on the world map** (GuildMap.lua). Messages `q` (I have the map open) and `l` (my spot, `0` = take me off). Nobody sends unless someone looked in the last
   45 seconds; then every 5 to 20 seconds, only if they moved. Nothing from instances. Own frames over the map's canvas: no game code hooked, clicks pass through.
 - **Pins on calls for help.** Message `a` carries the spot (`m`, `x`, `y`); older versions ignore it.

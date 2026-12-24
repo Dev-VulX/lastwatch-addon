@@ -195,7 +195,7 @@ function P.ShowBox(a, quiet)
   if not quiet then box.till = GetTime() + BOX_FOR end
   box.title:SetText(a.r.d and ("A group for " .. a.r.d) or (a.r.quest and "Someone needs a hand with a quest" or "Someone wants a group"))
   box.who:SetText(ns.GuildLife.ClassColor(class) .. a.who .. "|r" .. (a.level and (GREY .. "  level " .. a.level .. "|r") or "") ..
-    (a.size and a.size > 1 and (GREY .. "  " .. a.size .. " of 5 so far|r") or ""))
+    (a.size and a.size > 1 and (GREY .. "  " .. a.size .. " of 5 so far|r") or "") .. (a.via and (GREY .. "  passed along by " .. First(a.via) .. "|r") or ""))
   box.text:SetText("\"" .. ns.Clean(a.text) .. "\"")
   local _, why = P.Fit(a)
   local needs = Needs(a)
@@ -267,9 +267,9 @@ local function Pair(a)
 end
 
 -- A request, heard in chat or passed along by someone else's add-on.
-local function New(who, text, r, ago, answered)
+local function New(who, text, r, ago, answered, via)
   local info = Roster()[who] or {}
-  local a = { who = who, text = text, r = r, at = GetTime() - (ago or 0), level = info.level, class = info.class, answered = answered }
+  local a = { who = who, text = text, r = r, at = GetTime() - (ago or 0), level = info.level, class = info.class, answered = answered, via = via }
   -- the reader judges "dm" by level, so read again now that we know theirs
   if info.level then a.r = RD.Read(text, info.level) or r end
   open[who] = a
@@ -386,13 +386,13 @@ C.On("d", function(sender, payload)
     local e = m.l[i]
     if type(e) == "table" and type(e.w) == "string" and type(e.k) == "string" and type(e.t) == "number" and e.t >= 0 and e.t < HOLD_FOR
       and ns.Sync.InGuild(e.w) and not open[e.w] and e.w ~= ns.Me() and not (P.last and P.last[e.w] and GetTime() - P.last[e.w] < SAME_GAP) then
-      local text = ns.Clean(e.k:sub(1, 220))
+      local text = ns.Line(e.k:sub(1, 220))
       local r = RD.Read(text, (Roster()[e.w] or {}).level)
       if r then
         P.last = P.last or {}
         P.last[e.w] = GetTime() - e.t
         ns.Log("ping", "heard about " .. e.w .. "'s request from " .. sender)
-        New(e.w, text, r, e.t, e.a and "someone" or nil)
+        New(e.w, text, r, e.t, e.a and "someone" or nil, sender)
       end
     end
   end

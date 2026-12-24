@@ -70,9 +70,9 @@ C.On("a", function(sender, payload)
   local m = S.Decode(payload)
   if type(m) ~= "table" then return end
   local k = H.KINDS[m.k] or H.KINDS.hand
-  local zone = type(m.z) == "string" and ns.Clean(m.z:sub(1, 80)) or "?"
+  local zone = type(m.z) == "string" and ns.Line(m.z:sub(1, 80)) or "?"
   local lvl = tonumber(m.l) or 0
-  local g = type(m.g) == "string" and ns.Clean(m.g:sub(1, 40)) or nil
+  local g = type(m.g) == "string" and ns.Line(m.g:sub(1, 40)) or nil
   local text = ("%s %s in %s (level %d)%s"):format(sender, k.say, zone, lvl, g and (" by " .. g) or "")
   local px, py, pm = tonumber(m.x), tonumber(m.y), tonumber(m.m)
   if not (pm and px and py and px >= 0 and px <= 10000 and py >= 0 and py <= 10000) then pm = nil end
