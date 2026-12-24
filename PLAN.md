@@ -15,6 +15,21 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
   - Core.lua `OFFICER_RANKS`: add `guild leader` in place of `watch commander` (rank index 0 already counts, so nothing is broken meanwhile).
   - Old names in wiki/*.md and README.md.
 
+- **Group ping** (asked for Dec 24, 2026: "automatically ping that so that everyone gets a ping, a notification that you have someone that
+  wants a party"). Someone asks for a group in guild chat, and everyone online with the add-on gets a small box with a sound.
+  - No typing and nothing to press for the person asking. They don't need the add-on: each add-on reads the guild chat line itself
+    (`CHAT_MSG_GUILD`), so nothing extra is sent. Also a **Find me a group** button on Party up (role and dungeon), which says it in guild chat.
+  - The box: who, their level and class, what they said. Buttons: **I'll come** (whispers them level and role, like Party up's Ask),
+    **Invite**, **Not now**. Goes away by itself after a minute.
+  - Everyone gets it, whatever their level. In a fight, a dungeon, a raid or a battleground it waits, and shows afterwards only if it's
+    under 10 minutes old and they haven't found a group.
+  - One ping per person per 10 minutes, however often they ask, and never for your own line. "Got a group" or "full" from them stops it.
+  - On for everybody, with a switch on Party up: box and sound, box only, or off.
+  - What counts as asking: port `ak_is_ask` from app/asks.php in dev-vulx/lastwatch-site, with the same wrong-guess checks. Test it
+    against the requests in app/asks_first.php. Same check as the "what everyone was doing" item below: build them together.
+  - Our own rotating notes and recruiting ads must never set it off ("Dungeon groups go every day at 6 PM").
+  - Debugger: each ping shown, held or skipped, and why. A test button that shows the box, and a Tests checklist entry.
+
 - **What everyone was doing when someone asked for a group** (asked for Dec 24, 2026: "What were they doing? Were they in a dungeon at that
   time? This stuff needs to be said"). The site's Group requests page shows it for requests up to Dec 24, worked out by hand. New requests
   only get who signed off and when, until this is built.
