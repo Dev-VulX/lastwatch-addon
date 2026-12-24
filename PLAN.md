@@ -21,7 +21,19 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
     (`CHAT_MSG_GUILD`), so nothing extra is sent. Also a **Find me a group** button on Party up (role and dungeon), which says it in guild chat.
   - The box: who, their level and class, what they said. Buttons: **I'll come** (whispers them level and role, like Party up's Ask),
     **Invite**, **Not now**. Goes away by itself after a minute.
-  - Everyone gets it, whatever their level. In a fight, a dungeon, a raid or a battleground it waits, and shows afterwards only if it's
+  - **It has to be really smart** (his words, Dec 24, 2026). What that means here:
+    - Reads the request: which dungeon or quest (short names and typos too: dm, bfd, "deamnines", "tnak"), which roles are still needed and
+      how many ("need 2 dps"), or that they're offering to help. Quest zones count as well as dungeons.
+    - Knows who fits: the dungeon's level range, your level, and the roles you ticked on Party up (guessed from class if none). If you fit, the
+      box says why: "They need a healer, and you're the right level." If you don't, it's a quiet line in your own chat, no sound.
+    - Too low or too high for that dungeon: says so, instead of asking you to come.
+    - Knows who's busy: held for anyone in a fight, dungeon, raid, battleground, full group or marked away.
+    - Follows it to the end: "2 of 5, still need a tank" as people join (the asker's add-on knows their party; without it, from chat). Stops for
+      everybody once it's full, they log off, or they say never mind.
+    - Two people asking for the same thing at once: tells each about the other.
+    - Nobody has answered after 5 minutes: one more ping, only to people who fit and are free. Then it stops.
+    - Learns from a wrong guess: **Not a group request** on the box, shared with officers in the debugger so the wording rules get fixed.
+  - Everyone with the add-on is told, box or quiet line as above. In a fight, a dungeon, a raid or a battleground it waits, and shows afterwards only if it's
     under 10 minutes old and they haven't found a group.
   - One ping per person per 10 minutes, however often they ask, and never for your own line. "Got a group" or "full" from them stops it.
   - On for everybody, with a switch on Party up: box and sound, box only, or off.
