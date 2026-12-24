@@ -1,34 +1,34 @@
 # The main window
 
+Everything is in here. These are the parts you see no matter which tab you're on.
+
 <!-- screenshot 01: main-window.png -->
 
-## Opening, moving and closing it
+## Opening it, moving it, closing it
 
-- Click the **shield by the minimap**, with either mouse button. The game's own add-on list by the minimap works too, and so does `/lw`.
-- Drag the window anywhere. It remembers where you put it.
-- Close it with the **X**, the shield, or Escape.
+- **Open it** by clicking the shield by your minimap. Either mouse button works. You can also type `/lw`.
+- **Move it** by dragging it. It stays where you put it, even next time you play.
+- **Close it** with the X, the Escape key, or the shield again.
 
 ## The tabs
 
-Click a tab to switch. Two of them count things for you:
+Click a tab to go there. Two of them can show a green number, so you don't have to keep checking:
 
-- **Orders (2)** in green: orders you could take, orders you took and haven't finished, and finished ones waiting for you to click Got it.
-- **Guild bank (2)** in green, for officers: bank requests nobody has answered.
+- **Orders (2)** means two things are waiting for you. Somebody wants something you can make, or your own order is ready.
+- **Guild bank (2)** is for officers. It means two people asked for something and nobody has answered yet.
 
-The **Officers** tab only shows for the Watch Commander, Captains, Sergeants and Corporals.
+You'll only see the **Officers** tab if you're a Corporal or higher.
 
 ## Along the bottom
 
-| Control | What it does |
-|---|---|
-| **"12 members have the add-on"** | How many guildies your add-on knows have it too. |
-| **Minimap button** (tick box) | Shows or hides the shield by your minimap. If you hide it, open the window with `/lw`. |
-| **Share with guild** | Sends your data to everyone online with the add-on and asks for theirs. It takes about a minute. It already happens after each login, so this is for when you don't want to wait. |
-| **Export to file** | Saves your Last Watch file and reloads your screen, ready to upload on lastwatch.gg. See [Website and uploading](Website-and-Uploading). |
-| **Website export** (officers) | Opens the website data as text to copy and paste. Export to file is easier. Once a character of yours is an officer, this shows on your other characters too. |
+| What you see | What it does | How it helps you |
+|---|---|---|
+| **"12 members have the add-on"** | Counts the guildies who have it too. | You know how many people will see your orders and calls for help. |
+| **Minimap button** | Uncheck it and the shield by your map goes away. | Handy if your map is crowded. You can still open the window by typing `/lw`. |
+| **Share with guild** | Sends everyone your latest gear, level and recipes, and asks for theirs. It takes about a minute. | Click it when you've just learned a recipe and want people to find you right away. Otherwise skip it, since it happens by itself when you log in. |
+| **Export to file** | Saves your information and reloads your screen for a few seconds. | Gets everything ready to put on lastwatch.gg. See [Website and uploading](Website-and-Uploading). |
+| **Website export** (officers) | Shows the same information as text you can copy. | A backup way to update the website, if the file won't work for you. |
 
-## Drop-downs, tooltips and lists
+## Not sure what something does?
 
-- Click a drop-down to open it. The gold line is the current choice.
-- Most buttons explain themselves when you hover over them.
-- Hover an item to see the game's own tooltip.
+Hold your mouse over it. Most buttons tell you what they're for, and items show you the same box you'd see in your bags.

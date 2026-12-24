@@ -1,114 +1,135 @@
 # Raid
 
-Loot points, bidding and raid tracking, following the written [loot rules](https://lastwatch.gg/loot).
+**What it does:** keeps track of raid nights and decides who gets the loot.
+
+**Why it's here:** loot is what guilds fight about. So we wrote [the rules](https://lastwatch.gg/loot) down first, and the add-on just follows them. Nobody has to be the bad guy.
+
+**How it helps you:** it's fair, everybody can see the numbers, and showing up always pays off.
 
 <!-- screenshot 21: raid-tab.png -->
 
-## For everyone
+## How the points work
 
-- **Your points** at the top: EP (earned by raiding), GP (spent on gear) and your priority, which is EP divided by GP.
-- **I'll be late tonight** tells the officers' add-ons. You count as late *with* notice, so you only miss the on-time points.
-- **Standings** lists everyone by priority, with EP, GP and how many items they've won. You're in green.
+There are three numbers, and it's simpler than it looks.
+
+- **EP** is what you *earn*. You get it for being there: on time, for each boss, and for staying to the end.
+- **GP** is what you've *spent*. It goes up when you win something.
+- **Priority** is EP divided by GP. The higher it is, the sooner it's your turn.
+
+So the more you help and the less you've won, the higher you go. After you win something you drop back a little, and somebody else gets a turn.
+
+Every Tuesday, everybody's EP and GP drop by 10%. That way new raiders can catch up, and nobody sits on a mountain of old points.
+
+## For everybody
+
+| What you see | What it does | How it helps you |
+|---|---|---|
+| **Your points** | Your EP, GP and priority. | You know where you stand before you get your hopes up. |
+| **I'll be late tonight** | Lets the officers know. | Telling us keeps you from losing points. You only miss the ones for being on time. |
+| **Standings** | Everybody's points, highest first. You're in green. | Nothing is hidden. |
 
 ### Bidding
 
+When something good drops, this box comes up. You have 20 seconds.
+
 <!-- screenshot 22: bid-popup.png -->
 
-When an item goes up, a box shows it with who gets first call. You have 20 seconds.
-
-| Button | What it does |
+| Button | Click it when... |
 |---|---|
-| **MS** | Bid for your main spec. |
-| **MS OH** | Main spec, for your off hand. |
-| **OS** | Bid for your off spec. |
-| **ALT** | For an alt. |
-| **Pass** | Closes the box without bidding. |
+| **MS** | You want it for the way you normally play. |
+| **MS OH** | Same, but you'd wear it in your off hand. It costs less. |
+| **OS** | You'd use it for your second way of playing. It costs a quarter, but people who need it for their main one come first. |
+| **ALT** | You want it for another character. It's free, but you're last in line. |
+| **Pass** | You don't want it. |
 
-The button types the bid in raid chat for you. Typing `MS`, `MS OH`, `OS` or `ALT` yourself works too.
+The button types it in raid chat for you. You can also just type `MS` or `OS` yourself.
 
 ## Running a raid (officers)
 
-Tracking starts by itself when an officer who leads or assists the raid zones in. You can also start it by hand.
+It starts by itself when an officer who's leading or assisting walks into the raid. If it doesn't, start it by hand.
 
-| Control | What it does |
-|---|---|
-| **Start raid** / **End raid** | Start begins tracking. End gives everyone still there their points for staying, applies penalties, and saves the raid. |
-| **Progression night** (tick box) | 100 EP per full hour on a boss the guild has never killed. |
+| What you see | What it does | How it helps |
+|---|---|---|
+| **Start raid** / **End raid** | Start begins keeping track. End gives out the last points and saves the night. | You don't write anything down. Just don't forget to end it, or nobody gets their points for staying. |
+| **Progression night** | Gives 100 EP for every full hour on a boss we've never beaten. | A night of wiping still pays. |
 
 ### Loot
 
 <!-- screenshot 23: raid-loot.png -->
 
-| Control | What it does |
-|---|---|
-| **Item buttons** | Rare and better items in the open loot window. Click one to put it in the box. |
-| **Item box** (text box) | Or click here, then shift-click an item. |
-| **First call** (drop-down) | Who gets first call. It's guessed from the item's stats. Change it if it's wrong. |
-| **Open bids (20 seconds)** | Announces the item in raid chat and opens bidding. The price shows beside it. |
-| **Add a bid for...** (drop-down), then **MS**, **MS OH**, **OS**, **ALT** | Adds a bid for someone, for when the game hid their chat or they whispered you. |
-| **Close bids now** | Ends it early. |
-| **Award to ...** | Gives it to the winner and charges the GP. The winner is worked out from the rules. |
-| **Someone else...** (drop-down) | Picks a different person, like a roll winner. |
-| **GP** (text box) | The price. You can change it before awarding. |
-| **Cancel** | Drops the bid. Nobody is charged. |
+| What you see | What it does | How it helps |
+|---|---|---|
+| **The item buttons** | The good stuff on the boss you just opened. Click one. | No typing. |
+| **The item box** | Or click in here and shift-click any item. | For things you already picked up. |
+| **First call** | Who gets it first, like healers for healing gear. It makes a guess from the item. | Usually right. Change it if it's not. |
+| **Open bids (20 seconds)** | Tells the raid, and starts the clock. The price is next to it. | Everybody gets the same chance. |
+| **Add a bid for...** and **MS**, **MS OH**, **OS**, **ALT** | Puts in a bid for somebody. | The game sometimes hides chat in a fight. If somebody says "I bid!", you can add it. |
+| **Close bids now** | Ends it early. | When everybody has answered already. |
+| **Award to ...** | Gives it to the winner and takes the points. It already worked out who won. | You don't do any math. |
+| **Someone else...** | Lets you pick another person. | For when people rolled for it, or to fix a mistake. |
+| **GP** | The price. You can change it first. | For things that don't have a set price. |
+| **Cancel** | Forgets it. Nobody pays. | You clicked the wrong thing. |
 
-The add-on keeps the points. You still hand out the item in the game.
+You still hand over the item yourself. The add-on only keeps the points.
 
-**First call choices:** tank gear · healing only · spell power with mana regen · plain spell power · spell hit or crit · spell damage only · melee and hunter stats · bow, gun or crossbow · open to all.
-
-**Ties** go by priority, then EP, then fewest items tonight, then most raids in the last four weeks, then longest in the guild. On tank gear the main tank comes first.
+**What if two people are tied?** It looks at these in order: higher priority, more EP, fewer items tonight, more raids lately, then who's been in the guild longest. Tank gear goes to the main tank before anybody else. You'll never have to decide.
 
 ### Raiders tonight
 
 <!-- screenshot 24: raid-raiders.png -->
 
-| Control | What it does |
-|---|---|
-| **Role** (drop-down) | Main tank, tank, healer, caster, melee or hunter. Tanks and healers earn 20% more. |
-| **Status** (drop-down) | **Here**, **Late, told us**, or **Late, no notice**. Anyone who joins after the on-time check is marked late for you: told us if they clicked **I'll be late tonight**, no notice if they didn't. |
-| **Swap** / **Undo** | Moves someone to swapped out. They keep everything. Undo also takes someone off standby. |
-| **Add someone on standby...** (drop-down) | Ready to come in if needed. Earns the same EP. |
-| **Mark a no-show...** (drop-down) | Signed up, didn't come, didn't say. |
+| What you see | What it does | How it helps |
+|---|---|---|
+| **The first drop-down** | Their job tonight. Tanks and healers earn 20% more. | Set this early so they get their extra. |
+| **The second drop-down** | **Here**, **Late, told us**, or **Late, no notice**. It fills itself in when somebody shows up late. | Change it if they told you another way. |
+| **Swap** / **Undo** | Marks somebody who sat out so another person could come in. | They keep all their points. Being nice shouldn't cost you. |
+| **Add someone on standby...** | Somebody who's ready in case we need them. | They earn the same as everybody else. |
+| **Mark a no-show...** | Signed up, didn't come, didn't say. | They lose 50 EP when the raid ends. |
 
 ### Adjust points
 
-Click a name in the standings, or use the drop-down.
+For fixing things by hand. Click a name in the standings to start.
 
 <!-- screenshot 51: raid-standings.png -->
 
-| Control | What it does |
-|---|---|
-| **Pick someone...** (drop-down) | Who it's for. |
-| **EP** and **GP** (text boxes) | How much. Use a minus sign to take away. |
-| **Reason** (text box) | Needed. It goes in the log with your name. |
-| **Apply** | Makes the change. |
-| **+50 EP attunement help** | A shortcut for that one. |
+| What you see | What it does | How it helps |
+|---|---|---|
+| **Pick someone...** | Who it's for. | You can click their name in the list instead. |
+| **EP** and **GP** | How much. Put a minus in front to take away. | |
+| **Reason** | Why. You have to fill it in. | In a month nobody will remember. This will. |
+| **Apply** | Makes the change, with your name on it. | Everybody can trust it. |
+| **+50 EP attunement help** | A quick thank-you for helping somebody get into Onyxia. | One click for the one you'll use most. |
 
-Below that are **Recent changes** (the last 15) and **Past raids** (the last 10).
+Under that you'll see the last 15 changes and the last 10 raids.
 
 ## The numbers
 
-| | |
-|---|---|
-| On time (in the group at 5:50 PM on the raid leader's clock) | 50 EP |
-| Each boss | Barrow Deeps 75, Hyjal Summit 45, Onyxia 200, anywhere else 75 |
-| Stayed to the end | 50 EP |
-| Late without notice | -50 EP, and no on-time points |
-| No-show | -50 EP |
-| Starting GP | 100, and never below it |
-| Every Tuesday | EP and GP drop 10% |
+**What you earn**
 
-| Main spec price | GP |
+| For | EP |
 |---|---|
-| Two-hand weapon; bow, gun or crossbow for a hunter | 150 |
+| Being in the group by 5:50 PM on the raid leader's clock | 50 |
+| Each boss in Barrow Deeps | 75 |
+| Each boss in Hyjal Summit | 45 |
+| Onyxia | 200 |
+| Each boss anywhere else | 75 |
+| Staying to the end | 50 |
+| Being late without telling us | -50, and no points for being on time |
+| Not showing up without telling us | -50 |
+
+**What things cost (main spec)**
+
+| Item | GP |
+|---|---|
+| Two-hand weapon, or a hunter's bow, gun or crossbow | 150 |
 | Head, chest, legs, trinket | 120 |
 | One-hand weapon | 100 |
 | Shoulders, hands, waist, feet | 90 |
 | Off hand, shield, or a one-hand weapon bid as MS OH | 70 |
-| Neck, ring, cloak, wrist, wand, relic, thrown; bow, gun or crossbow for anyone else | 60 |
+| Neck, ring, cloak, wrist, wand, relic, thrown, or a bow, gun or crossbow for anybody else | 60 |
 | Bag | 30 |
-| Legendary | 300 |
+| Anything legendary | 300 |
 
-Off spec pays a quarter, rounded up. Alts and greed are free. Something with no set price, like a quest item, is priced by hand when it's awarded.
+Everybody starts at 100 GP and never goes below it. Second spec pays a quarter, rounded up. Other characters pay nothing.
 
-People from outside the guild who fill in don't earn EP, and roll for what nobody else bid on.
+**People helping us from outside the guild** don't earn points. They can roll for what nobody else bid on.

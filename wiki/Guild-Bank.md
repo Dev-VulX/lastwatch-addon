@@ -1,86 +1,99 @@
 # Guild bank
 
-The guild's gold is in the game's guild bank. Its items are on one bank character until we buy the first guild bank tab. This tab shows everyone both, and lets you ask for items.
+**What it does:** shows you everything the guild has saved up, and lets you ask for it.
+
+**Why it's here:** we don't have a bank tab in the game yet. Our things are on a bank character, and normally only the person playing it could see them. This opens the doors for everybody.
+
+**How it helps you:** the potion or cloth you need might already be sitting there, free. Look before you buy.
 
 <!-- screenshot 06: guild-bank-shelves.png -->
 
-## The controls
+## Looking around
 
-| Control | What it does |
-|---|---|
-| **View** (drop-down) | **Shelves**, **Requests**, **Gold log**, **Gold givers**, or **Gifts** (officers see **Ledger** instead). |
-| **Search the shelves** (text box) | Finds items by name. |
-| **Every shelf** (drop-down) | One kind of item: consumables, trade goods, reagents, recipes, weapons, armor, bags, ammo, quest items, other. |
+| What you see | What it does | How it helps you |
+|---|---|---|
+| **The first drop-down** | Switches between the pages below: **Shelves**, **Requests**, **Gold log**, **Gold givers** and **Gifts**. Officers have **Ledger** in place of Gifts. | One place for things, gold and thank-yous. |
+| **Search the shelves** | Type part of an item's name. | Faster than scrolling. |
+| **Every shelf** | Shows one kind of thing, like only recipes or only weapons. | Good for browsing. |
 
-The line underneath shows the banker's name, how many kinds of items there are, when they were last counted, and the gold in the guild bank.
+The line underneath tells you the bank character's name, when things were last counted, and how much gold the guild has.
 
 ## Shelves
 
-Hover an item for its tooltip and where it's sitting: vault, bags or mail. Shift-click links it in chat.
+These are the things you can ask for. Hold your mouse over one to see what it is. Shift-click it to show it in chat.
 
-**Ask** opens a small window:
+See something you can use? Click **Ask**.
 
 <!-- screenshot 07: guild-bank-ask.png -->
 
-| Control | What it does |
-|---|---|
-| **How many?** (text box) | Up to what's on the shelves. |
-| **All of them** | Fills in the whole amount. Only shows when there's more than one. |
-| **Note** (text box) | Optional, up to 100 letters, like "for my alchemy". |
-| **Ask an officer** | Sends it. Every officer online is told right away. If nobody's on, it waits until one logs in. |
-| **Never mind** | Closes the window. |
+| What you see | What it does | How it helps you |
+|---|---|---|
+| **How many?** | How many you'd like. | Take what you'll use, and leave some for the next person. |
+| **All of them** | Puts in the whole amount. | Saves counting. |
+| **Note** | A few words about what it's for. | Officers can say yes quicker when they know. |
+| **Ask an officer** | Sends it. | Every officer who's on is told right away. If nobody's on, it waits for one. You don't have to chase anybody. |
+| **Never mind** | Closes the window. | Nothing gets sent. |
 
-You can have 10 requests waiting. One nobody answers ends after 14 days.
+You can have 10 requests waiting. If nobody answers one in 14 days, it ends and you can ask again.
 
 ## Requests
 
-Members see their own. Officers see everyone's.
+**What it does:** shows what you've asked for and where it's at. Officers see everybody's.
+
+**How it helps you:** you know if it's coming, so you don't have to ask twice.
 
 <!-- screenshot 48: guild-bank-requests.png -->
 
-| Button | Who | What it does |
-|---|---|---|
-| **Sent it** | Officers | Click once it's mailed or traded. The person is told to check their mail. |
-| **Can't** | Officers | Not this time. The person is told. |
-| **Mail it** | Officers | On the bank character at a mailbox, fills in the mail and attaches a stack. |
-| **Cancel** | You | Takes your request back while it's waiting. |
-| **Got it** | You | Click once it's in your bags. |
+| Button | Who sees it | What it does | How it helps |
+|---|---|---|---|
+| **Sent it** | Officers | It's in the mail, or handed over. | The person is told to check their mail. |
+| **Can't** | Officers | Not this time. | The person isn't left waiting. |
+| **Mail it** | Officers, on the bank character at a mailbox | Fills in the letter and puts the item in. | No typing, no wrong names. |
+| **Cancel** | You | Takes your request back. | You don't need it anymore. |
+| **Got it** | You | It's in your bags. | Closes the request. |
 
 ## Gold log and Gold givers
 
-**Gold log** is the guild bank's own Money Log, saved for good (the game only keeps the newest entries). **Gold givers** adds up what everyone has put in.
+**What they do:** the **Gold log** shows every time gold went in or out of the guild bank. **Gold givers** adds up what each person has put in.
+
+**Why they're here:** the game only remembers the newest few. We want to remember everybody who helped.
+
+**How they help you:** it's everybody's gold, so everybody can see where it goes. And if you gave some, you get the credit.
 
 <!-- screenshot 49: guild-bank-gold-log.png -->
 
-**To update it (officers):** open the guild bank and click its **Money Log**. That's all. Opening it again never counts anything twice. Everyone with the add-on gets it, and lastwatch.gg does with the next upload.
+**Officers, to bring it up to date:** open the guild bank in the game and click **Money Log**. That's the whole job. Do it as often as you like. It never counts anything twice.
 
-**Fix** (officers) is for when the log's name isn't the whole story, like gold you deposited for somebody else:
+**Fix** (officers) is for when the name isn't the whole story. Say a guildie hands you 5 gold and you put it in. The game says *you* gave it. Fix it, and they get the thanks.
 
 <!-- screenshot 50: guild-bank-fix.png -->
 
-| Control | What it does |
-|---|---|
-| **Whose gold?** (text box) | Who gets the credit. When gold was taken out, it says **Who took it?** instead. A first name is enough if only one guild member has it. |
-| **Where it came from** (text box) | Optional, up to 80 letters, like "a blue sold from a guild run". Everyone can see it, here and on lastwatch.gg. |
-| **Save** | Keeps the fix, even when the log is read again. |
-| **Undo the fix** | Goes back to what the game says. Only shows on an entry that's been fixed. |
-| **Never mind** | Closes the window. |
+| What you see | What it does | How it helps |
+|---|---|---|
+| **Whose gold?** | Type who really gave it. A first name will do if only one person has it. If gold was taken out, it asks **Who took it?** | The right person gets the credit. |
+| **Where it came from** | A few words, like "sold a blue from our dungeon run". Everybody can see it, here and on the website. | Answers the question before anybody asks. |
+| **Save** | Keeps it. | It stays fixed, even when the log is read again. |
+| **Undo the fix** | Puts back what the game said. | For when you fixed the wrong one. |
+| **Never mind** | Closes the window. | Nothing changes. |
 
 ## Gifts and the Ledger
 
-These are for items. **Gifts** lists everyone who has put something in. **Ledger**, for officers, shows everything in and everything out.
+These two are about items instead of gold.
 
-The ledger is written on the bank character:
+**Gifts** is a list of everybody who's put something in. It's our thank-you wall.
 
-- Taking items or gold **out of a letter** counts as a deposit from whoever sent it.
-- **Mailing** something from the bank counts as going out to that person.
-- A **trade** counts both ways.
-- Auction House sales and returned mail are labelled as what they are.
+**Ledger** is the officers' version. It shows what went out too, and who it went to. That way there's never a question about where something went.
 
-**Gold mailed to the bank character** still has to go in the guild bank. The add-on reminds you when you take it out of the mail.
+It writes itself. Mail something to the bank character, and it's down as your gift as soon as they open the letter.
 
-**Mailing something in for someone else?** Put their name as the mail's subject and they get the credit. It has to match a guild member's name.
+- **Sending something in for somebody else?** Put their name as the subject of the letter, and they get the credit.
+- **Mailed some gold?** It still has to be put in the guild bank. The add-on reminds whoever opens the letter.
 
 ## Setting it up (officers)
 
-The bank character's account needs **Stashwise 0.4 or newer**. Pick the character under [Officers > Donations](Officer-Donations), then log in on it and open its bank once.
+You only need this if you play the bank character. You need our other add-on, **Stashwise**, because that's the one that can see into bags and banks.
+
+1. Go to [Officers > Donations](Officer-Donations) and pick the character.
+2. Log in on it and open its bank once.
+
+After that, everybody can see what's there. Open the bank now and then to keep it fresh.

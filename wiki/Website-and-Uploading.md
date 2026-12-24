@@ -1,36 +1,44 @@
 # Website and uploading
 
-Add-ons can't go online, so the website is fed from the file the game saves on your computer.
+**What it does:** gets the guild's information from the game onto [lastwatch.gg](https://lastwatch.gg).
 
-## Uploading
+**Why you have to help:** the game doesn't let add-ons go on the internet. So it saves a file on your computer, and you hand that file to the website.
 
-1. Click **Export to file** at the bottom of the Last Watch window. Your screen reloads for a few seconds, which makes the game write the file.
-2. On [lastwatch.gg](https://lastwatch.gg), sign in and open **Upload add-on file** in the Member Hall.
-3. Pick `World of Warcraft\_forever_\WTF\Account\<your account>\SavedVariables\LastWatch-Guild.lua`
+**How it helps you:** your character page, your gear and your stats show up on the site. You can show them to friends who don't even play.
 
-Logging out or typing `/reload` saves the file too. The add-on keeps the website copy fresh while you play, about every 5 minutes.
+You don't have to do this. When an officer uploads, it usually covers everybody.
 
-Pick `LastWatch-Guild.lua`, not the one ending in `.bak`.
+## How to do it
 
-## Copy and paste instead (officers)
+1. Click **Export to file** at the bottom of the Last Watch window. Your screen reloads for a few seconds. That's normal, it's the game saving the file.
+2. Go to [lastwatch.gg](https://lastwatch.gg), sign in, and open **Upload add-on file** in the Member Hall.
+3. Pick this file: `World of Warcraft\_forever_\WTF\Account\<your account>\SavedVariables\LastWatch-Guild.lua`
+
+If you see two that look alike, don't take the one that ends in `.bak`. That's an old copy.
+
+Just logged out? Then you can skip step 1. The game saves the file then too.
+
+## The other way: copy and paste (officers)
+
+If the file gives you trouble, click **Website export**. You'll see a big block of text, already selected. Press Ctrl+C, then paste it on the upload page. You can't break anything by clicking in it.
 
 <!-- screenshot 38: website-export.png -->
 
-**Website export** opens the same data as text, already selected. Press Ctrl+C, then paste it on the upload page. The box is read-only, so you can't break anything by typing in it.
-
 ## What goes up
 
-- The roster, and who's whose alt
-- Professions, recipes and materials, for the Crafters page
-- Gear, character sheet numbers and stats
+From everybody:
 
-An officer's upload also carries:
+- Who's in the guild, and who's whose other character
+- Professions and recipes, so people can find crafters on the site
+- Gear and stats
 
-- The guild bank's shelves and ledger, and progress toward the first bank tab
-- The gold in the guild bank and its Money Log: who put in or took out how much, and any note an officer added with **Fix**
-- The names of people who gave something to an officer, without amounts
-- Crafting orders, without their notes
-- Raid standings and past raids
-- Milestones, joins and leaves, and the posting order
+From officers, also:
 
-Officer notes and the blacklist never go up. If the bank character isn't an officer, its own file still carries the shelves and ledger.
+- What's in the guild bank, and who put it there
+- How much gold the guild has, who put it in or took it out, and any note an officer added
+- The names of people who gave something to an officer, but not how much
+- Crafting orders, without their private notes
+- Raid points and past raids
+- The guild's milestones, and who joined or left
+
+**What never goes up:** the officers' notes about people, and the blacklist.

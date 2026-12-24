@@ -1,34 +1,42 @@
 # Officers: Activity
 
-Comings, goings and busy hours. Click **Officers**, then **Activity**. It's all for reading; there's nothing to click.
+**What it does:** shows who's come and gone, and what time of day we're busiest.
+
+**Why it's here:** the game doesn't tell you when somebody leaves. You just notice one day that they're not there.
+
+**How it helps you:** you can check in with somebody sooner, and you can plan things for when people are really on.
 
 <!-- screenshot 30: officers-activity.png -->
 
+There's nothing to click here.
+
 ## Joins, leaves and rank changes
 
-The latest 40 or so, newest first, with the date.
+The newest 40 or so.
 
-| Word | What happened |
-|---|---|
-| **joined** (green) | New to the guild. Their join date is filled in for you. |
-| **left** (red) | Not in the guild any more. |
-| **promoted** (gold) | Moved up, and to which rank. |
-| **demoted** (grey) | Moved down, and to which rank. |
+- **joined** (green): somebody new. Say hello!
+- **left** (red): they're not in the guild anymore
+- **promoted** (gold): they moved up
+- **demoted** (grey): they moved down
 
-- **It can't tell a kick from someone quitting.** Both say "left".
-- **It doesn't say who did it.**
-- **If someone quits and comes back**, the "left" line goes away and the "joined" line stays.
-- **The dates are when an officer's add-on noticed.** If someone leaves while no officer is on, it's dated the next time one logs in.
+A few things it can't tell you:
 
-The Watch Commander and Captains share one log. A Sergeant or Corporal sees what their own add-on noticed.
+- **Whether somebody quit or was removed.** Both just say "left".
+- **Who did it.**
+- **The exact moment.** If somebody leaves while no officer is on, it's written down the next time one logs in.
+
+If somebody leaves and comes back, the "left" line goes away. No need to hold it against them.
+
+The Watch Commander and Captains share one list. Sergeants and Corporals see what their own add-on noticed.
 
 ## When people are online
 
-A bar for each hour of the day, with the average number of people on. Use it to pick times for events and raids.
+A bar for every hour of the day. The longer the bar, the more people are usually on.
 
-- It counts every 10 minutes while you're logged in, on your computer only. An hour you're never on says "no data".
-- All seven days are averaged together.
-- The hours are by your own computer's clock.
-- Alts and people without the add-on count, because it reads the guild roster.
+**How to use it:** planning a dungeon night? Pick an hour with a long bar.
+
+- It only counts while *you're* on. If you never play at 6 in the morning, it'll say "no data" there.
+- The hours are your own time.
+- It mixes all the days together, so weekends and weekdays look the same.
 
 Give it a few days before you trust it.

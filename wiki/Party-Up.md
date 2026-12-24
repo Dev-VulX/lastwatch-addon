@@ -1,22 +1,30 @@
 # Party up
 
-Guildies who are online and near your level, sorted into Tanks, Healers and Damage.
+**What it does:** shows who's on right now, close to your level, and what they like to play.
+
+**Why it's here:** the hard part of a dungeon is finding people. This does the looking for you.
+
+**How it helps you:** you can put a group together without leaving the window, and without shouting in chat.
 
 <!-- screenshot 10: party-up.png -->
 
-| Control | What it does |
-|---|---|
-| **within 2 levels** (drop-down) | How far from your level to look, 1 to 5. |
-| **I can play: Tank, Healer, Damage** (tick boxes) | Tick everything you're willing to play on this character. The guild sees it. |
-| **Tell me in chat when someone near my level logs in** (tick box) | One line in your own chat, at most once every 10 minutes per person. |
+## Setting it up
 
-## The lists
+| What you see | What it does | How it helps you |
+|---|---|---|
+| **within 2 levels** | How close to your level people should be, from 1 to 5. | Make it bigger if nobody shows up. Make it smaller if the list is too long. |
+| **I can play: Tank, Healer, Damage** | Check everything you don't mind playing. | The guild sees it, so you get asked for the right thing. If you leave it empty, people have to guess from your class. |
+| **Tell me in chat when someone near my level logs in** | Puts a line in your own chat. Only you see it. | You don't have to keep checking. Your group might be walking in the door. |
 
-Someone who can do more than one job shows in more than one list. People in your zone come first and their zone is green. The small number is how many levels above or below you they are.
+## The three lists
 
-**guess** means they haven't ticked their roles, so it's going by class.
+Tanks, Healers and Damage. Somebody who can do two jobs is in two lists.
 
-| Button | What it does |
-|---|---|
-| **Ask** | Whispers them right away: "Hey! Want to group up?" with your level, what you can play and where you are. |
-| **Invite** | Sends a party invite. |
+- **Their zone is green** if they're in the same zone as you. They come first, because they can get to you fastest.
+- **+1 or -2** is how far they are from your level.
+- **guess** means they haven't said what they play, so we're going by their class. Better ask.
+
+| Button | What it does | How it helps you |
+|---|---|---|
+| **Ask** | Sends them a friendly whisper: "Hey! Want to group up?" It tells them your level, what you play and where you are. | It breaks the ice for you. It goes right away, so be ready to chat. |
+| **Invite** | Sends a party invite. | For when they already said yes. |

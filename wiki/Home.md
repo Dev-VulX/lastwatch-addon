@@ -1,37 +1,45 @@
 # Last Watch Guild
 
-The guild add-on for **Last Watch**, a World of Warcraft: Forever guild. It finds crafters, handles crafting orders, shows the guild bank, helps you put groups together, tracks raids and loot points, and feeds the guild's website, [lastwatch.gg](https://lastwatch.gg).
+This is the add-on we made for our own guild, **Last Watch**, in World of Warcraft: Forever.
 
-It's recommended for members, never required. It only works on characters in Last Watch; in any other guild its guild features stay off. This wiki covers version **1.27.0**: every tab, button, tick box, drop-down and text box, and what each one does.
+**What it does:** it puts the whole guild in one window. Who can make you a bag. What's in the guild bank. Who's on right now and close to your level. Who needs help.
+
+**Why we made it:** the game's own guild window shows you names and levels, and that's about it. We wanted it to be easy to find each other, help each other and play together.
+
+**How it helps you:** less asking around in chat, less waiting, and more playing with people you know.
+
+You don't have to use it. Nobody in Last Watch is made to. It only works on characters who are in the guild.
+
+This guide goes with version **1.27.0**. It goes through every tab and every button, and tells you what each one is good for.
 
 <!-- screenshot 01: main-window.png -->
 
-## Start here
+## New here? Start with these
 
-- [Getting started](Getting-Started): install it, first login, what to click first
-- [The main window](The-Main-Window): the parts that are always on screen
+- [Getting started](Getting-Started): putting it in, and what to click first
+- [The main window](The-Main-Window): the parts you always see
 
 ## The tabs, left to right
 
-| Tab | What it's for |
+| Tab | Use it when you're thinking... |
 |---|---|
-| [Find a crafter](Find-a-Crafter) | Search everything the guild can make, then order it |
-| [Orders](Orders) | Crafting orders and requests |
-| [Guild bank](Guild-Bank) | See what's in the bank and ask for it |
-| [Members](Members) | Everyone's level, gear, professions and stats |
-| [Party up](Party-Up) | Who's online near your level, by role |
-| [Guild life](Guild-Life) | Help, runs, Grudge List, mentors, Onyxia, raid prep, bounties, contests, milestones |
-| [My character](My-Character) | Your professions, character sheet and stats |
-| [Raid](Raid) | Loot points, bidding and raid tracking |
-| [Rules](Rules) | The guild rules |
-| [Officers](Officers) | Officers only. Seven sections, each with its own page: [Roster](Officer-Roster), [Ranks & trials](Officer-Ranks-and-Trials), [Donations](Officer-Donations), [Activity](Officer-Activity), [Blacklist](Officer-Blacklist), [Announcements](Announcements), [Tests](Officer-Tests) |
+| [Find a crafter](Find-a-Crafter) | "Who can make this for me?" |
+| [Orders](Orders) | "Is my bag done yet?" or "Does anyone need something I can make?" |
+| [Guild bank](Guild-Bank) | "Do we have any of those lying around?" |
+| [Members](Members) | "Who is this person, and what do they play?" |
+| [Party up](Party-Up) | "Who wants to group?" |
+| [Guild life](Guild-Life) | "Help!", "Who's up for a dungeon?", or "What's going on in the guild?" |
+| [My character](My-Character) | "How many miles have I walked?" |
+| [Raid](Raid) | "Do I have enough points for that sword?" |
+| [Rules](Rules) | "What are the rules again?" |
+| [Officers](Officers) | Only officers see this one. It's where they look after the guild. |
 
-## Everything else
+## Good to know
 
-- [Announcements](Announcements): messages, timers and recruiting ads (officers)
-- [Pop-ups](Pop-Ups): every box that can appear by itself, and what its buttons do
-- [Website and uploading](Website-and-Uploading)
-- [Commands and key bindings](Commands-and-Key-Bindings)
-- [Testing and errors](Testing-and-Errors)
-- [What it shares](What-It-Shares): who gets your data, and what the add-on reads
-- [Troubleshooting](Troubleshooting)
+- [Announcements](Announcements): the messages the add-on puts in guild chat (officers)
+- [Pop-ups](Pop-Ups): "A box just came up. What is it?"
+- [Website and uploading](Website-and-Uploading): how the guild gets onto lastwatch.gg
+- [Commands and keys](Commands-and-Key-Bindings): shortcuts, if you like them
+- [Testing and errors](Testing-and-Errors): what to do if something breaks
+- [What it shares](What-It-Shares): what other people can see about you
+- [Troubleshooting](Troubleshooting): quick answers to common problems

@@ -1,36 +1,45 @@
 # Members
 
-Everyone in the guild.
+**What it does:** shows everybody in the guild, and what they're like: level, gear, professions and more.
+
+**Why it's here:** it's easier to make friends when you know who you're talking to.
+
+**How it helps you:** see who's on, what they play, and who's whose other character. Curious where somebody got that sword? Go look.
 
 <!-- screenshot 08: members.png -->
 
-| Control | What it does |
-|---|---|
-| **Find a member** (text box) | Narrows the list as you type. |
-| **The list** | People online come first, with a green dot, then by rank. The number is their level. Click a name to see them on the right. |
-| **Compare with me** | Shows when the person has shared stats. Opens the Compare window. |
+| What you see | What it does | How it helps you |
+|---|---|---|
+| **Find a member** | Type part of a name. | Quicker than scrolling. |
+| **The list on the left** | Everybody in the guild. A green dot means they're on, and they come first. The number is their level. | One look and you know who's around. |
+| **Compare with me** | Puts the two of you side by side. | A bit of friendly fun. See below. |
 
-## What you see about someone
+## When you click somebody
 
-- Level, race, class and rank, and where they are or when they were last on
-- Their main, or their alts
-- Professions, skill and how many recipes they know
-- Character sheet numbers and stats
-- Gear, slot by slot. Hover a piece for its tooltip
+You'll see:
 
-It also says how old the information is, and which officer passed it along if it didn't come straight from them.
+- their level, race, class and rank
+- where they are now, or when they were last on
+- who their main is, or their other characters
+- their professions, and how many recipes they know
+- their stats
+- everything they're wearing. Hold your mouse over a piece to see it
 
-**People without the add-on** show roster information only. If one of them is near you, in your group, or targeted, the add-on quietly inspects them and saves their gear. It never does this in combat or while you're inspecting someone yourself, and at most once every 6 hours per person. Professions can't be seen that way.
+It also tells you how old the information is, so you know if it might have changed.
+
+**Somebody doesn't have the add-on?** You'll still see their name, level and rank. If they happen to be near you, the add-on takes a quick look at their gear and saves it. It's the same as right-clicking and choosing Inspect. It doesn't do it in a fight, or more than once every 6 hours per person. It can't see their professions, so nobody will find them as a crafter.
 
 ## Compare
 
+**What it does:** shows how the two of you stack up. Monsters killed, quests, deaths, miles, gold, fish, even jumps. Gold numbers mean ahead.
+
+**Why it's done this way:** it wouldn't be fair to put somebody who's had the add-on for a month next to somebody who got it yesterday. So it looks at what each of you had done after the *same number of hours*.
+
+**How it helps you:** bragging rights, mostly.
+
 <!-- screenshot 09: compare.png -->
 
-You and one other member, side by side. Because one of you may have had the add-on longer, it compares what you'd each done after the *same number of hours* playing with it.
-
-| Control | What it does |
-|---|---|
-| **The slider** | How many hours in, from 30 minutes up. The mouse wheel works too. |
-| **Right now** | Compares where you each are today. |
-
-It lists levels gained, mobs killed, players killed, honorable kills, quests, deaths, miles, gold looted, dungeon bosses, fish, potions, flight paths and jumps. Gold means ahead.
+| What you see | What it does | How it helps you |
+|---|---|---|
+| **The slider** | Picks how many hours in. You can use your mouse wheel. | See who got off to the faster start. |
+| **Right now** | Forgets about hours and shows where you each are today. | The plain "who has more" answer. |

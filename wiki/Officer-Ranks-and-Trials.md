@@ -1,54 +1,58 @@
 # Officers: Ranks & trials
 
-Who might need an officer's attention. Click **Officers**, then **Ranks & trials**.
+**What it does:** points out people who might need you.
 
-These are suggestions. **The add-on never moves or removes anybody.** Click a person's line to open their [member card](Officer-Member-Card).
+**Why it's here:** new members shouldn't be left wondering, and people who've earned a promotion shouldn't have to ask.
+
+**How it helps you:** you don't keep track of dates. Look in now and then, and it tells you who's next.
+
+**It never moves or removes anybody.** It only makes suggestions, and you decide. Click somebody's line to see [their card](Officer-Member-Card).
 
 <!-- screenshot 28: officers-ranks.png -->
 
 ## Trials up for review
 
-**Who's on it:** Recruits who've been here 14 days or more and haven't been reviewed.
+**Who's here:** new members who've been with us two weeks.
 
-| Button | What it does |
-|---|---|
-| **Reviewed** | Takes them off this list and adds "Trial reviewed." to their notes. It doesn't change their rank. |
-| **Promote** | Opens the game's guild window. Choose Promote for Sentinel (raiders), or set Watchman there (social members). |
+**What to do:** ask around. Do people like playing with them? Then pick one:
 
-A Recruit who's been promoted drops off by themselves, so **Reviewed** is for when you've decided to leave them a Recruit for now.
+| Button | What it does | Use it when... |
+|---|---|---|
+| **Promote** | Opens the game's guild window. Pick Promote for Sentinel if they want to raid, or set them to Watchman if they're here to hang out. | They fit right in. |
+| **Reviewed** | Takes them off this list and leaves a note on their card. Their rank stays the same. | You've talked about it, and want to wait a bit. |
 
 ## Ready for Vanguard
 
-**Who's on it:** Sentinels who are level 60 and have been in the guild 30 days. Both are needed. The line also shows how many raids they made in the last four weeks, for you to weigh up.
+**Who's here:** Sentinels who are level 60 and have been with us 30 days. They need both. You'll also see how many raids they've made lately.
 
-| Button | What it does |
-|---|---|
-| **Promote** | Opens the game's guild window. |
+**Promote** opens the game's guild window.
 
 ## Away 30+ days
 
-**Who's on it:** anyone who hasn't logged in for 30 days, longest first, whatever their rank.
+**Who's here:** anybody who hasn't logged in for a month.
 
-| Button | What it does |
-|---|---|
-| **Noted** | Adds "Followed up about being away." to their notes, so the other Captains know someone has. They stay on the list until they log in. |
+**Why it matters:** life happens. A friendly "hey, we miss you" goes a long way.
 
-An alt nobody plays can end up here. Their card says whose alt it is.
+| Button | What it does | How it helps |
+|---|---|---|
+| **Noted** | Leaves a note on their card that somebody checked on them. | The other Captains know, so nobody asks twice. |
+
+They stay on the list until they log in. Sometimes it's only a character nobody plays much. Their card tells you whose it is.
 
 ## Older add-on
 
-**Who's on it:** people whose add-on is older than yours.
+**Who's here:** people with an old version.
 
-| Button | What it does |
-|---|---|
-| **Whisper** | Whispers them right away that there's a newer version and where to get it. |
+| Button | What it does | How it helps |
+|---|---|---|
+| **Whisper** | Tells them there's a new one and where to get it. It goes right away. | You don't have to type it every time. |
 
-They need to be online to get it.
+Wait until they're on, or they won't get it.
 
 ## Corporal and up
 
-There's no list for these. Officers decide them together.
+There's no list for these. The officers talk it over and decide together.
 
-## If a date looks wrong
+## Does a date look wrong?
 
-Trials and Vanguard go by the join date on the person's card. Until someone types in the real one, it's the day the add-on first saw them. See [The member card](Officer-Member-Card#what-you-can-do).
+Open their card and type in the day they really joined. See [The member card](Officer-Member-Card#what-you-can-do).

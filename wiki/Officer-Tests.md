@@ -1,18 +1,20 @@
 # Officers: Tests
 
-Checks that the add-on works. Click **Officers**, then **Tests**.
+**What it does:** checks that the add-on is working.
+
+**Why it's here:** it's better to find a problem on a quiet afternoon than on raid night.
+
+**How it helps you:** a couple of minutes, and you know. You don't need to do it unless something seems off or a new version just came out.
 
 <!-- screenshot 54: officers-tests.png -->
 
-| Button | What it does |
-|---|---|
-| **Run all** | Opens the checkup and starts it. It tries every feature of Last Watch, Tendwell and Stashwise, one at a time. It takes a couple of minutes and pauses in combat. Your chat, guild and mail are left alone. |
-| **Test checklist** | Every feature, how to try it, and whether it's been seen working. |
+| Button | What it does | How it helps |
+|---|---|---|
+| **Run all** | Tries everything in Last Watch, Tendwell and Stashwise, one thing at a time. | You can keep playing. It won't touch your chat, your mail or your guild, and it waits if you get in a fight. |
+| **Test checklist** | Shows every feature, how to try it, and whether anybody has seen it work. | A good list to go through together. |
 
-**A red dot on Run all** means there are errors saved. The line underneath says how many. Clear them from `/lw debugreport` once they're fixed.
+**A red dot on Run all** means something went wrong at some point, and it's saved. The line underneath says how many times.
 
-**After a run,** click **Save for Claude** in the window that opened. The game reloads, and the report goes into your saved files.
+**When it's done,** click **Save for Claude**. The game reloads, and the report is saved on your computer so problems can be fixed.
 
-You don't need to run this unless something seems wrong or a new version has just come out.
-
-Every button in both windows is explained in [Testing and errors](Testing-and-Errors).
+Both windows are explained in [Testing and errors](Testing-and-Errors).

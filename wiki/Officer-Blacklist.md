@@ -1,64 +1,61 @@
 # Officers: Blacklist
 
-People who shouldn't be in Last Watch. Click **Officers**, then **Blacklist**.
+**What it does:** a list of people we don't want back in the guild, and why.
 
-All four officer ranks can see it and change it, and every officer's add-on keeps the same list. Members never get it, and it never goes to the website. **Nobody is ever removed automatically.**
+**Why it's here:** any member can invite people. Somebody who was removed for treating others badly could be back the next day, invited by someone who had no idea.
+
+**How it helps you:** you get a warning *before* they're in. And you don't have to remember every name yourself.
+
+All officers share one list and can change it. Members can't see it, and it's not on the website. **It never removes anybody.** That's always up to you.
+
+People who just leave don't belong on here. This is only for real trouble.
 
 <!-- screenshot 43: officers-blacklist.png -->
 
-## Adding someone
+## Adding somebody
 
-| Control | What it does |
-|---|---|
-| **First and last name** (text box) | Who. Type the whole name. First names aren't unique, so a first name alone only ever gives a "could be". Enter or Tab goes to the next box. |
-| **Why** (text box) | The reason, up to 160 letters. It's required, and "x" or "..." doesn't count. Every officer sees it. |
-| **Add**, or Enter | Puts them on the list and sends it to every officer online. Officers who are away get it when they're next on with one of you. |
+| What you see | What it does | How it helps |
+|---|---|---|
+| **First and last name** | Type both. | Lots of people share a first name. With only a first name, the best it can say is "maybe". |
+| **Why** | What happened. You have to fill it in. | In three months nobody will remember, and it keeps the list fair. |
+| **Add** | Puts them on. | Every officer has it right away, or the next time they're on. |
 
-It won't take a name with numbers or dashes in it, or the name of a current officer. The list holds 500 people.
-
-You can also start from someone's [member card](Officer-Member-Card): click **Blacklist** and their name is filled in.
+You can also open somebody's [card](Officer-Member-Card) and click **Blacklist**. Then the name is filled in for you. It won't let you add an officer.
 
 ## The list
 
-Alphabetical, with who added them, when, and why. In red after the name:
+You'll see each person, who added them, when, and why. Red words mean they might be here right now:
 
-| Red text | What it means |
-|---|---|
-| **in the guild now** | That character is in Last Watch. |
-| **in the guild as ...** | They're in on another character, or under a new name. |
-| **could be ...** | Someone in the guild has the same first name. Check before you do anything. |
+- **in the guild now:** yes, that's them.
+- **in the guild as ...:** they're here on another character, or changed their name.
+- **could be ...:** somebody has the same first name. It could be a totally different person, so check first.
 
-| Control | What it does |
-|---|---|
-| **Find on the list** (text box) | Shows up once there are more than five people. Searches names and reasons. |
-| **Mouse over a person** | The full reason, and any alts the add-on knows about. |
-| **Click a person** | Puts them back in the boxes at the top, so you can change the reason and click **Add**. |
-| **Remove**, then **Sure?** | Takes them off every officer's list. You have 5 seconds for the second click. |
+| What you see | What it does | How it helps |
+|---|---|---|
+| **Find on the list** | Searches names and reasons. Shows up when there are more than five people. | For when the list gets long. |
+| **Mouse over somebody** | Shows the whole reason, and any other characters we know of. | The full story. |
+| **Click somebody** | Puts them back in the boxes at the top. | Change the reason, then click **Add** again. |
+| **Remove**, then **Sure?** | Takes them off for every officer. You have to click twice. | People change, and mistakes happen. The second click is so it can't happen by accident. |
 
 ## When you're warned
 
-You get a line in chat, a message across the screen and a sound when someone on the list:
+You'll hear a sound and see a message when somebody on the list:
 
 - whispers you
-- is under your mouse, or you target them
+- is right there, under your mouse, or you click on them
 - joins your group
-- is about to be invited: you've typed `/ginvite` and their name, but haven't pressed Enter
+- is about to be invited by you. It warns you while you're still typing `/ginvite`, before you press Enter
 
-The first three warn you about the same person once every 10 minutes at most. If the game only gives the add-on a first name, it says "maybe".
+It won't keep nagging. For the first three it's once every 10 minutes at most. And it only looks at who whispered you, never at what they said.
 
-It only looks at who a whisper is from, never what it says.
+## When somebody else invites them
 
-## When someone gets invited or joins
+If a member with the add-on starts typing the invite, they're told the officers have asked for that person not to be invited. **They don't hear why.** That stays between officers. An officer needs to be on for this to work.
 
-| What happened | Who's told |
-|---|---|
-| You invite someone on the list | You, in your own chat. |
-| A member with the add-on types an invite for one | The member, before they press Enter, that the officers have asked for that person not to be invited. They aren't told the reason. |
-| A member with the add-on sends the invite | Every officer online, with who did it. The member gets the same line if they haven't already. |
-| Someone on the list is in the guild | Every officer, with [a box](Pop-Ups#blacklist). Once for each time they join. |
+If they send it anyway, every officer who's on is told who did it. They probably didn't mean any harm, so be kind.
 
-A member's add-on needs an officer online to answer it. Members without the add-on don't get a warning.
+If the person ends up in the guild, every officer gets [a box](Pop-Ups#blacklist).
 
-## Alts and new names
+## Can they sneak back in?
 
-If the person was in the guild while they were on the list, or was in it when they were added, the add-on remembers which character it was, along with the alts they'd linked. It recognizes those alts, and knows them if they change their name. Someone who was never in the guild is only known by the name you typed.
+It's harder than you'd think. If they were in the guild before, the add-on may remember their other characters, and it knows them even with a new name. If they were never with us, it only knows the name you typed.

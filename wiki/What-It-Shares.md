@@ -1,38 +1,51 @@
 # What it shares
 
-## What other people's add-ons get
+You should know what other people can see about you. So here it is, in plain words.
 
-**Everyone in the guild with the add-on:** each character's level, race and gender, gear, professions, recipes, character sheet, stats, roles and alts. Also crafting orders, the guild bank's contents, ledger, gold and Money Log, bank requests, raid points, announcement settings, runs, bounties, contests, mentors and the Grudge List.
+**Why it shares anything:** that's how the add-on works. If it didn't tell guildies about your recipes, nobody could find you to make something.
 
-**Officers only (Corporal and up):** the blacklist, and the reminders under Announcements that post in officer chat. They go by add-on whisper from one officer to another, so members' add-ons never receive them, and they're not in the website copy. When a member invites someone, or types `/ginvite` and a name, their add-on sends that one name to the officers online, and gets an answer only if it's on the list.
+## What guildies can see
 
-**Captains and up only:** the notes on a member's card, join dates, the donations list with amounts, and the join and leave log. These go by add-on whisper from one to another, so members' add-ons never receive them.
+**Everybody in the guild with the add-on** can see:
 
-Members' add-ons only send their own characters. Officers' add-ons also pass along what members have shared, so one upload can cover the whole guild.
+- Your level, race, gear, professions and recipes
+- Your stats, and which characters are yours
+- What you like to play
+- Crafting orders, runs, bounties, contests, mentors and the Grudge List
+- What's in the guild bank, who gave what, and the gold log
+- Raid points
 
-Whatever goes to the website is on [Website and uploading](Website-and-Uploading#what-goes-up).
+**Only officers** can see the blacklist and the reminders that go in officer chat. If you invite somebody to the guild, your add-on quietly asks the officers' add-ons whether that name is on the list. It only finds out if the answer is yes.
 
-## What it reads
+**Only the Watch Commander and Captains** can see the notes about a person, join dates, how much people gave to an officer, and the list of who joined and left.
 
-It doesn't read your guild chat, whispers or party talk, except for this:
+Your add-on only sends out *your* characters. Officers' add-ons pass things along, so people who are never on at the same time still see each other.
 
-- **Who a whisper is from** (officers only), to check the name against the blacklist. Never what it says
-- **A `/ginvite` you're typing**, only for the name, to check it against the blacklist
-- **Raid and party chat while bidding is open**, looking only for `MS`, `MS OH`, `OS` and `ALT`
-- **Public channels right after you post a recruiting ad**, to see whether your own ad showed up
+What ends up on the website is listed on [Website and uploading](Website-and-Uploading#what-goes-up).
 
-It also reads the game's own messages, like loot, experience and duel results, for your stats.
+## Does it read my chat?
 
-## What it does in your name
+**No.** It doesn't read your guild chat, your whispers or your party chat. There are four small exceptions:
 
-Most of these need a click from you. Announcements and welcomes run by themselves on the posting officer's add-on, as set on the [Announcements](Announcements) page.
+- **While loot is being bid on,** it looks in raid and party chat for the words `MS`, `MS OH`, `OS` and `ALT`, so your bid counts.
+- **When somebody whispers an officer,** the officer's add-on looks at *who* it's from, never at what they said. That's for the blacklist.
+- **When you type `/ginvite` and a name,** it looks at the name, for the same reason.
+- **Right after an officer posts our ad,** it checks that the ad showed up.
 
-- Guild chat: help calls, bounty thank-yous, contest results, and the posting officer's announcements
-- Whispers: **Ask** on Party up, **Whisper** on Older add-on, the welcome to new members, and an update notice to people on versions before 1.21.0 (sent by the posting officer's add-on, at most every 3 days)
-- Officer chat: the reminders officers switch on under [Officer notes](Announcements#officer-notes)
-- Raid or party chat: bids and loot results
-- Public chat: recruiting ads, one click each
+It also reads the game's own messages, like "You gain 200 experience". That's how it counts your stats.
 
-If you use messenger-style whisper windows, the ones these automatic whispers open are closed again. If the person answers, the window opens as usual.
+## Does it say things as me?
 
-It never sends mail, gold or items. It fills the mail in and you press Send.
+Only when you click something, or when you're the officer whose add-on is doing the posting.
+
+| Where | What it might say |
+|---|---|
+| Guild chat | Your call for help, thank-yous for bounties, contest winners, and the guild's [announcements](Announcements) |
+| Officer chat | The reminders officers turned on under [Officer notes](Announcements#officer-notes) |
+| Whispers | "Want to group up?" when you click **Ask**, a hello to new members, and a heads-up to people with an old version |
+| Raid or party chat | Your bids, and who won |
+| Public chat | Our recruiting ad, one click at a time |
+
+If your whispers open in little windows, the ones the add-on starts are closed again so they don't clutter your screen. When the person answers, you'll see it as usual.
+
+**It never sends mail, gold or items.** It can fill in a letter for you, but you're the one who clicks Send.

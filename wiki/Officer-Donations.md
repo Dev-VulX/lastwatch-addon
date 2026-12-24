@@ -1,49 +1,51 @@
 # Officers: Donations
 
-The guild bank character, the fund, and who's given what. Click **Officers**, then **Donations**.
+**What it does:** remembers who gave what to the guild.
+
+**Why it's here:** when somebody gives, they should be thanked. And nobody should ever wonder where the gold went.
+
+**How it helps you:** no notebook, no guessing, no awkward "did I already thank you?"
 
 <!-- screenshot 29: officers-donations.png -->
 
 ## Guild bank character
 
-Which character holds the guild's items, how many kinds of item it has, and when its bank was last read. If the bank has never been read, log in on that character and open the bank once.
+This tells you which character is holding our things, and when somebody last looked in its bank.
 
-| Control | What it does |
-|---|---|
-| **Pick the guild bank** (drop-down) | Choose one of your own characters, or **None**. It needs Stashwise 0.4 or newer, and it's the same setting as on Stashwise's Settings tab. |
+| What you see | What it does | How it helps |
+|---|---|---|
+| **Pick the guild bank** | You choose which of your characters it is. | After that, everybody can see what's in there. |
 
-Only the person who owns the bank character needs to set this. Everything on it goes to the Guild Bank page on lastwatch.gg with their next upload.
+**You can skip this** unless you're the one who plays the bank character. That person also needs our other add-on, Stashwise.
 
 ## Guild bank fund
 
-How much gold the guild has. Until the first bank tab is bought, there's a progress bar toward the 100 gold it costs.
+**What it does:** shows how much gold we have. The first bank tab costs 100 gold, so there's a bar to show how close we are.
 
-| Control | What it does |
+**Where the number comes from:** the game, the last time an officer opened the guild bank and clicked **Money Log**. Looks old? Go do that, and it fixes itself.
+
+| What you see | What it does |
 |---|---|
-| **The first guild bank tab has been bought** (tick box) | Swaps the progress bar for a plain total. It ticks itself once the bank has a tab. |
+| **The first guild bank tab has been bought** | Check it once we have the tab, and the bar goes away. It usually checks itself. |
 
-**Where the number comes from:** the gold really in the guild bank, from the last time an officer opened its Money Log. The date is underneath. If nobody has opened it yet, it adds up the gold in the list below instead. It never counts both.
-
-Who gave what is on the **Guild bank** tab, under [Gold log](Guild-Bank#gold-log-and-gold-givers).
+To see who gave the gold, go to the **Guild bank** tab and pick [Gold log](Guild-Bank#gold-log-and-gold-givers).
 
 ## The donations list
 
-Date, who gave it, what it was, and which officer took it. Newest first.
+**What it does:** lists what people have handed to officers. The date, who it was from, what it was, and who took it.
 
-**How something gets on it:** a guild member trades you gold or items, and a box asks if it was for the guild. Click **Yes, for the guild** and it's listed. Click **No, just a trade** and nothing is saved. It asks only for people in the guild.
+**How things get on it:** a guildie trades you something, and a box asks if it was for the guild. Say yes and it's written down. Say no and it's forgotten.
 
-| Control | What it does |
-|---|---|
-| **x** at the end of a line | Removes that entry, for a mistake or something that was only a trade. It goes right away, without asking. |
+| What you see | What it does | How it helps |
+|---|---|---|
+| **x** | Takes a line off. It doesn't ask first. | You said yes by accident. |
 
-There's no button to type one in by hand.
+**Saying thank you happens by itself.** If **Shout-outs** is turned on under [Announcements](Announcements#switches), the person gets a thank-you in guild chat. It never says how much, so nobody feels bad about giving a little. They need to log in within 6 hours to get it. People who put gold in the guild bank themselves are thanked too, and nobody is thanked twice in one day.
 
-**Saying thanks:** with **Shout-outs** switched on in [Announcements](Announcements#switches), the donor is thanked by name in guild chat, never with amounts. They need to be online within 6 hours of the trade. Gold put straight into the guild bank is thanked the same way once an officer reads the Money Log, and nobody is thanked twice in a day.
+**Sergeants and Corporals:** what you write down stays on your own computer. Tell a Captain, so it isn't lost.
 
-**Who else sees this list:** the Watch Commander and Captains share one list. What a Sergeant or Corporal records stays on their own computer, so they should let a Captain know.
-
-On the bank character itself, trades go in the bank's own [ledger](Guild-Bank) instead, so you won't be asked there.
+**Playing the bank character?** You won't be asked. Trades there go in the bank's own [ledger](Guild-Bank#gifts-and-the-ledger).
 
 ## Thank-you list
 
-Everyone who's ever given something, names only. It joins the donations list with the people who've put gold in the guild bank.
+Everybody who's ever given something. Just names, no amounts. It's nice to read out once in a while.

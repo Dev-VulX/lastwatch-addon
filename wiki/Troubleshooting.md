@@ -1,37 +1,39 @@
 # Troubleshooting
 
-**The shield is gone from my minimap.**
-Type `/lw`, then tick **Minimap button** at the bottom right.
+Quick answers. If yours isn't here, ask in guild chat or on Discord. Somebody will know.
 
-**I can't be found as a crafter.**
-Open that profession's window once on that character. Then click **Share with guild**, or wait until next login.
+**The shield by my map is gone.**
+Type `/lw` to open the window. Then check **Minimap button** at the bottom right.
 
-**Someone's information is old or missing.**
-You get it when you're both online, or from an officer who was. If they don't have the add-on, you only get their gear, when they're near someone who does.
+**Nobody can find me as a crafter.**
+Open that profession's window once. Then click **Share with guild** so you don't have to wait.
 
-**The Officers tab isn't there.**
-It shows only for the Watch Commander, Captains, Sergeants and Corporals. If you were just promoted, open and close the window.
+**Somebody's gear or level looks old.**
+You get their news when you're both on, or from an officer who saw them. It'll catch up. If they don't have the add-on, it only sees their gear when somebody's near them.
+
+**I don't see the Officers tab.**
+It's only for Corporals and up. If you were just promoted, close the window and open it again.
 
 **The guild bank says the shelves haven't reached me yet.**
-They come from an officer's add-on or the bank character. Someone who has them needs to be online.
+Your add-on gets them from somebody who has them, and nobody like that is on right now. Try again later.
 
-**The guild bank is out of date.**
-The bank character has to log in and open its bank to be counted again.
+**The guild bank looks out of date.**
+Somebody has to log in on the bank character and open its bank for things to be counted again.
 
-**Promote didn't promote them.**
-The game only allows rank changes in its own guild window. The button opens it for you, then right-click the person there.
+**I clicked Promote and nothing happened.**
+The game only lets you change ranks in its own guild window. The button opens that for you. Right-click the person there and pick Promote.
 
-**I can't invite someone to the guild from the add-on.**
-Forever blocks add-ons from sending guild invites. Type `/ginvite Name`.
+**I can't invite somebody to the guild from the add-on.**
+The game doesn't allow it. Type `/ginvite` and their name.
 
-**Set it didn't change the message of the day.**
-Your rank needs permission to edit it.
+**I clicked Set it, but the message of the day didn't change.**
+Your rank has to be allowed to change it. Ask the Watch Commander.
 
-**The ad boxes stopped.**
-Either the guild has enough people (see **Recruiting ads** under Officers > Announcements), your ad box is switched off there, or you clicked **Done for today**. That one ends at midnight, or after 6 hours logged off. **Advertise now** always works.
+**The recruiting boxes stopped.**
+One of three things. We have enough people right now. Or your box is turned off under **Officers > Announcements > Recruiting ads**. Or you clicked **Done for today**, and it'll be back after midnight. **Advertise now** always works.
 
 **My miles don't go up in dungeons.**
-The game doesn't give add-ons your position there.
+The game doesn't tell add-ons where you are in there, so those steps can't be counted. Sorry!
 
-**I get an error.**
-It's already saved. See [Testing and errors](Testing-and-Errors) for how to send it.
+**I got an error.**
+Don't worry, it's saved. [Testing and errors](Testing-and-Errors) shows you how to send it to us.

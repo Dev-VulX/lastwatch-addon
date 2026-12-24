@@ -1,77 +1,84 @@
 # Orders
 
-Work orders, just for the guild. There are two kinds:
+**What it does:** keeps track of everything guildies have asked each other to make.
 
-- **An order:** you know exactly which item you want. Start it from [Find a crafter](Find-a-Crafter).
-- **A request:** you describe what you need in your own words and a crafter offers.
+**Why it's here:** chat scrolls away and people forget. Here, an order stays until it's done.
+
+**How it helps you:** if you want something, you always know where it's at. If you're a crafter, the work comes to you.
+
+There are two ways to ask:
+
+- **An order** is for when you know the exact item. You start it on [Find a crafter](Find-a-Crafter).
+- **A request** is for when you don't. You say what you need in your own words, like "a good chest for a level 25 rogue", and a crafter offers something.
 
 <!-- screenshot 04: orders-tab.png -->
 
-## The controls at the top
+## At the top
 
-| Control | What it does |
-|---|---|
-| **View** (drop-down) | **Orders I can make**, **My orders**, or **Everything in the guild**. It opens on Orders I can make if something is waiting on you, and on My orders if not. |
-| **New order** | Takes you to Find a crafter. Click what you want there. |
-| **Post a request** | Opens the request window, below. |
-| **Clear finished** | Takes your done, cancelled and timed-out orders off your own list now. They go away by themselves after a week. |
+| What you see | What it does | How it helps you |
+|---|---|---|
+| **The drop-down** | Picks what's on the list: **Orders I can make**, **My orders**, or **Everything in the guild**. | You see only what matters to you. If something is waiting for you, it opens on that. |
+| **New order** | Takes you to Find a crafter. | A shortcut, for when you know what you want. |
+| **Post a request** | Lets you ask in your own words. | Great when you don't know what's out there. |
+| **Clear finished** | Takes your finished orders off the list. | Just tidies up. They go away by themselves after a week anyway. |
 
-Hover any order to see its materials, the note, and when it was placed.
+Hold your mouse over an order to see the materials, the note, and when it was placed.
 
-## How an order goes
+## What happens to an order
 
-1. **Open.** Crafters who can make it hear a sound and get a line in chat.
-2. **Being made.** Someone clicked Take it. You're told who.
-3. **Made, on its way.** The crafter clicked Made it. You're told again.
-4. **Done.** You have it and clicked Got it.
+1. **Open.** Crafters who can make it hear a sound and see a line in chat.
+2. **Being made.** Somebody took it, and you're told who.
+3. **Made, on its way.** It's done, and it's coming by mail or by hand.
+4. **Done.** You've got it.
 
-If two crafters click Take it at the same moment, every add-on picks the same one and tells the other.
+You get a message at every step, so there's no need to ask how it's going. If two crafters grab it at the same time, the add-on picks one and tells the other. Nobody wastes materials.
 
 ## The buttons on an order
 
-You only see the ones that fit.
+You only see the ones you can use right then.
 
-| Button | Who sees it | What it does |
-|---|---|---|
-| **Take it** | A crafter who can make it | You're making this one. |
-| **I can make it** | A crafter, on a request | Pick which of your recipes answers it. |
-| **Made it** | The crafter | Click once it's crafted. |
-| **Let go** | The crafter | You can't after all. It opens up for others. |
-| **Mail it** | The crafter, once it's made | At a mailbox, fills in the mail and attaches one stack from your bags. You click Send. |
-| **Mail mats** | Whoever ordered, once it's taken | At a mailbox, fills in the mail to the crafter. You add the materials and click Send. |
-| **Got it** | Whoever ordered, once it's made | Click when it's in your bags. |
-| **Cancel** | Whoever ordered, or an officer | Takes the order back. |
-| **Whisper** | Either side | Opens a whisper to the other person. |
+| Button | Who sees it | What it does | How it helps |
+|---|---|---|---|
+| **Take it** | Crafters | You'll make this one. | Nobody else starts on it. |
+| **I can make it** | Crafters, on a request | You pick which of your recipes would fit. | The person finds out what they're getting. |
+| **Made it** | The crafter | Click it when you're done. | They know to check their mail. |
+| **Let go** | The crafter | You can't make it after all. | Somebody else can take over. No hard feelings. |
+| **Mail it** | The crafter, at a mailbox | Fills in the letter and puts the item in. You click Send. | Saves typing, and it can't go to the wrong person. |
+| **Mail mats** | You, once somebody took your order | Fills in a letter to the crafter. You put the materials in and click Send. | Same thing, the other way around. |
+| **Got it** | You, once it's made | Click it when the item is in your bags. | The crafter gets a thank-you and the order is finished. |
+| **Cancel** | You, or an officer | Takes the order back. | You changed your mind, or already found one. |
+| **Whisper** | Either of you | Starts a whisper to the other person. | Sort out the details without typing a name. |
 
-Trading in person works just as well. Nothing is mailed or paid without you doing it.
+You can always meet up and trade instead. The add-on never sends anything by itself.
 
-## Post a request
+## Asking in your own words
+
+Click **Post a request** and you get this:
 
 <!-- screenshot 05: request-window.png -->
 
-| Control | What it does |
-|---|---|
-| **What do you need?** (text box) | Your own words, up to 120 letters, like "pre-raid chest for our new rogue". |
-| **Profession** (drop-down) | Pick one and only crafters who have it are told. **Not sure / any crafter** tells everyone with a profession. |
-| **Materials** (drop-down) | Who brings them, the same as an order. |
-| **Tip (gold)** (text box) | Optional, whole gold. |
-| **Post request** | Sends it. Pressing Enter in the first box does the same. |
-| **Never mind** | Closes the window. |
+| What you see | What it does | How it helps you |
+|---|---|---|
+| **What do you need?** | Say it any way you like. | You don't need to know item names. |
+| **Profession** | Pick one if you know it. If not, leave it on **Not sure / any crafter**. | Picking one means only the right people are bothered. |
+| **Materials** | Who brings them, you or the crafter. | Everybody knows before they start. |
+| **Tip (gold)** | A thank-you, if you want to give one. | Up to you. |
+| **Post request** | Sends it out. | Crafters see it and offer. |
+| **Never mind** | Closes the window. | Nothing gets sent. |
 
-## Answering a request
+## Answering somebody's request
 
-**I can make it** opens "Which one will you make?"
+Click **I can make it** and you're asked "Which one will you make?"
 
 <!-- screenshot 47: order-picker.png -->
 
-- **Search your recipes...** (text box) narrows the list. Click a recipe to offer it.
-- **Something else / I'll sort it out** offers without picking a recipe, for when you'll talk it over.
+- **Search your recipes...** finds one quickly, so you don't have to scroll. Click a recipe to offer it.
+- **Something else / I'll sort it out** is for when you'd rather talk it over with them first.
 
-From there it works like any other order. If you let go of it, it turns back into a request.
+If you let go of it later, it goes back to being a request for others to answer.
 
-## Limits
+## Small print
 
-- 10 open orders and requests per person
-- Unfinished orders end after 14 days
-- Finished ones clear after 7 days
-- An order placed while you were offline reaches you within a minute or two of logging in, as long as someone online has it
+- You can have 10 orders going at a time, so one person can't fill the list.
+- If nobody finishes an order in 14 days, it ends. Just ask again.
+- Were you offline when somebody ordered? You'll see it a minute or two after you log in, as long as someone who has it is on.

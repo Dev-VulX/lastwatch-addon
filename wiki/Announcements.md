@@ -1,106 +1,136 @@
 # Announcements
 
-**Officers > Announcements.** Everything the add-on says for the guild: guild chat notes, the message of the day, calendar reminders, welcomes, shout-outs and recruiting ads.
+**What it does:** says things for the guild, so officers don't have to. Reminders in guild chat, the message of the day, hellos to new people, congratulations, and our recruiting ad.
+
+**Why it's here:** somebody would have to type all this by hand, and remember to do it. That gets old fast.
+
+**How it helps you:** write a message once and it takes care of itself. It even notices who's seen it, so people don't get sick of it.
+
+You'll find it under **Officers > Announcements**.
 
 <!-- screenshot 31: announcements-messages.png -->
 
-**Only one officer's add-on posts at a time.** It's the highest guild rank online, and the top line says who. If they log off, the next one takes over within a couple of minutes. Changes made here go to the other officers' add-ons right away.
+**Don't worry about everybody posting at once.** Only one officer's add-on does the talking, the highest rank who's on. The top line tells you who. When they log off, the next one takes over.
+
+**What you change here changes for all officers,** except your own ad box.
 
 ## Messages
 
-Each line is one message. A new install comes with a few ready-made ones. They're ticked, but nothing posts until you turn it on under [Switches](#switches).
+Each line is one message. There are a few ready-made ones to get you started. They're checked, but nothing gets posted until you turn it on under [Switches](#switches).
 
-| Control | What it does |
-|---|---|
-| **Tick box** | On or off. New messages start off. |
-| **Note / MOTD / Ad** | Click to change the kind. **Note** goes in guild chat, **MOTD** is the message of the day, **Ad** is a recruiting ad for public chat. |
-| **The text** (text box) | Edit it and press Enter. Escape undoes it. MOTDs are cut at 128 letters, others at 250. |
-| **^** and **v** | Move it up or down. |
-| **x** | Deletes it. It doesn't ask first. |
+| What you see | What it does | How it helps |
+|---|---|---|
+| **The check box** | Turns that message on or off. New ones start off. | Keep a message for later without deleting it. |
+| **Note / MOTD / Ad** | Click it to change what kind it is. A **Note** goes in guild chat. **MOTD** is the message of the day, the one you see when you log in. An **Ad** is for finding new members. | One list for all three. |
+| **The words** | Type your message and press Enter. Press Escape if you change your mind. | Messages of the day have to be short, 128 letters. The others can be 250. |
+| **^** and **v** | Moves it up or down. | Keep the list tidy. |
+| **x** | Deletes it. It doesn't ask first, so be careful. | |
 
-| Button | What it does |
-|---|---|
-| **Add a note**, **Add a message of the day**, **Add a recruiting ad** | Adds a new line, switched off. |
-| **Post a note now** | Posts the note that's waited longest, skipping the timers. |
-| **Advertise now** | Starts an ad round: General, then Guild Recruitment 5 minutes later. |
-| **Test: post every 5 seconds** / **Stop test** | Really posts your notes in guild chat every 5 seconds. Stops by itself after 2 minutes. |
+And the buttons under the list:
+
+| Button | What it does | How it helps |
+|---|---|---|
+| **Add a note**, **Add a message of the day**, **Add a recruiting ad** | Gives you a new empty line. | It starts off, so you can take your time writing it. |
+| **Post a note now** | Posts the one that's waited longest. | You don't want to wait for the timer. |
+| **Advertise now** | Brings up the ad box right away. | Works even when we have enough people. |
+| **Test: post every 5 seconds** | **Really posts** your notes in guild chat, over and over, for up to 2 minutes. Click it again to stop. | See that it works. Warn people first! |
 
 ## Officer notes
 
+**What they do:** reminders just for officers, like "raid sign-ups close Friday". They go in **officer chat**, and never in guild chat.
+
+**Why they're here:** officers aren't all on at the same time. This makes sure everybody hears it.
+
+**How they help you:** say it once, and it reaches everybody.
+
 <!-- screenshot 44: announcements-officer-notes.png -->
 
-Reminders for officers. They post in **officer chat**, never guild chat, and only officers' add-ons have them. Any officer can change them.
+| What you see | What it does | How it helps |
+|---|---|---|
+| **Add officer note** | Adds what you typed. It's on right away. | Every officer has it. |
+| **The check box** | Turns it on or off. | Rest it for a while. |
+| **The words** | Change it and press Enter. | |
+| **Post now** | Says it in officer chat this minute. | For when it can't wait. |
+| **x**, then **Sure?** | Deletes it for every officer. | Two clicks, so it can't happen by accident. |
 
-| Control | What it does |
-|---|---|
-| **Add officer note** | Adds what you typed to every officer's list, switched on. Up to 250 letters. |
-| **Tick box** | On or off. |
-| **The text** (text box) | Edit it and press Enter. |
-| **Post now** | Says it in officer chat right away. |
-| **x**, then **Sure?** | Deletes it for every officer. |
-
-Ticked notes post by themselves when at least one other officer is online: one an hour at most, and the same one once a day at most. When everyone online has seen it enough times, that drops to once a week.
+They post by themselves when another officer is on to read them. Never more than one an hour, and never the same one twice in a day. Once everybody's seen it plenty, it goes down to once a week.
 
 ## Switches
 
+**They're all off to start with.** You pick what the guild should have.
+
 <!-- screenshot 32: announcements-switches.png -->
 
-| Tick box | Starts | What it does |
+| Switch | What it does | Why you might want it |
 |---|---|---|
-| **Rotating notes in guild chat** | Off | Posts your notes, spaced out by the timers. |
-| **Send notes as a private pop-up** | Off | Add-on users see notes in a small box and nothing goes in guild chat. |
-| **Rotate the message of the day** | Off | Offers the next one when it's due. You click Set it, because the game needs a real click. |
-| **Calendar reminders** | Off | Guild events from the in-game calendar: the afternoon before, within three hours of the start, and in the last half hour. It never mentions your personal events. |
-| **Welcome new members in guild chat** | Off | One friendly line once they're online. Several people joining together get one line. |
-| **Also whisper new members** | Off | The Discord and website links, a minute after the welcome. |
-| **Shout-outs** | Off | Level 60, first and second epics, every slot epic, guild anniversaries, thanks for donations to an officer or the guild bank. |
+| **Rotating notes in guild chat** | Posts your notes now and then. | People hear about things without anybody typing. |
+| **Send notes as a private pop-up** | Shows notes in a little box instead of in chat. | Chat stays quiet. But people without the add-on won't see them. |
+| **Rotate the message of the day** | Asks you when it's time for the next one. You click **Set it**, because the game wants a real person to do it. | It never goes stale. |
+| **Calendar reminders** | Reminds people about guild events the day before, a few hours before, and just before. It never mentions your own private events. | More people show up. |
+| **Welcome new members in guild chat** | Says a friendly hello when somebody new is on. If a few join together, it's one hello for all of them. | Nobody joins to silence. Turn it off if you'd rather do it yourself. |
+| **Also whisper new members** | Sends them the Discord and website a minute later. | They know where to find us. |
+| **Shout-outs** | Cheers for level 60, first epics, guild anniversaries and donations. | Everybody likes to be noticed. |
 
-These start off on a new install, and officers share them: if one officer switches notes on, they're on for the guild. A new officer's add-on picks up the current settings from another officer. Updating the add-on never changes your notes, messages or switches.
+These are for the whole guild. If one officer turns something on, it's on for everybody. Updating the add-on never changes them.
 
 ## Timers
 
+**What they do:** set how often the add-on is allowed to talk.
+
+**Why they're here:** nobody likes a guild chat full of robot messages.
+
+**How they help you:** they're already set to something sensible. You can leave them alone.
+
 <!-- screenshot 33: announcements-timers.png -->
 
-Type a number and press Enter. Out-of-range numbers are pulled back in.
+Type a number and press Enter. If it's too big or too small, it's nudged back for you.
 
-| Timer | Starts at | Range |
-|---|---|---|
-| Notes at least this many minutes apart | 60 | 15 to 1440 |
-| Announcements at least this many minutes after any other post | 5 | 1 to 120 |
-| Someone has seen a note enough after this many times | 5 | 1 to 50 |
-| When everyone online has seen it enough, wait this many hours | 24 | 1 to 168 |
-| Give someone who just logged in this many minutes first | 3 | 0 to 60 |
-| Change the message of the day every this many hours | 4 | 1 to 168 |
-| Rest between recruiting ad rounds (minutes) | 30 | 15 to 480 |
+| Timer | In plain words | Starts at | You can pick |
+|---|---|---|---|
+| Notes at least this many minutes apart | How long to stay quiet between notes. | 60 | 15 to 1440 |
+| Announcements at least this many minutes after any other post | A little breathing room after anything it says. | 5 | 1 to 120 |
+| Someone has seen a note enough after this many times | When to stop repeating it to the same person. | 5 | 1 to 50 |
+| When everyone online has seen it enough, wait this many hours | How long to rest a note everybody knows. | 24 | 1 to 168 |
+| Give someone who just logged in this many minutes first | Lets people sit down before we talk at them. | 3 | 0 to 60 |
+| Change the message of the day every this many hours | How often it offers a new one. | 4 | 1 to 168 |
+| Rest between recruiting ad rounds (minutes) | How long before the ad comes up again. | 30 | 15 to 480 |
 
-**How notes decide when to go out:** the add-on keeps track of who was online for each note. The more people online who haven't seen it enough, the sooner it goes out, but never sooner than the first timer. If everyone has seen it plenty, it waits the long time instead.
+**It's smarter than a kitchen timer.** It knows who was on for each note. If lots of people haven't seen it, it goes out sooner. If everybody has, it waits.
 
-Welcomes and shout-outs don't wait for the timers. They wait a minute and a half to gather anyone else, then go out as one line.
+Hellos and congratulations don't wait for the timers. They take a minute and a half to see if anybody else should be included, and then go out as one line.
 
 ## Posting order
 
-<!-- screenshot 53: announcements-posting-order.png -->
+**What it does:** shows which officer's add-on is doing the talking, and who's next.
 
-A list of every officer, highest guild rank first, with who's posting now. There's nothing to set up: the highest rank online with the add-on posts, and the next one takes over when they log off. Two people with the same rank go alphabetically. To change who posts, change ranks in the guild.
+**How it helps you:** you know who to ask if something odd gets posted. There's nothing to set up. It goes by guild rank, and by name if two people have the same rank.
+
+<!-- screenshot 53: announcements-posting-order.png -->
 
 ## Recruiting ads
 
-Forever only lets add-ons post in public chat from a real click, so a box asks each time. It comes up:
+**What it does:** helps us find new people when we need them.
 
-- **When you enter a new zone**, for that zone's General chat
-- **On a timer**, General and then Guild Recruitment 5 minutes later
+**Why there's a box:** the game doesn't let an add-on post in public chat. A real person has to click.
 
-It leaves out zones more than 5 levels above our highest member, zones any officer advertised in during the last 30 minutes (or whatever the last timer says), and anywhere you're in a fight. Nothing goes in Trade chat. The box itself is explained in [Pop-ups](Pop-Ups#recruiting-ad).
+**How it helps you:** the ad is written, the box comes up in the right places, and officers don't step on each other's toes.
 
-**Only when we need people.**
+When it's on, the box comes up:
+
+- **when you walk or fly into a new zone,** for that zone's General chat
+- **every so often,** for General, and then for Guild Recruitment 5 minutes later
+
+It stays quiet when you're fighting, where another officer just posted, and in zones too high for us to play in. It never posts in Trade chat.
+
+**Only when we need people.** We like the guild at a size where people know each other.
 
 <!-- screenshot 52: announcements-ads.png -->
 
-Under **Officers > Announcements > Recruiting ads**:
-
-| Setting | Starts at | What it does |
+| What you see | What it does | How it helps |
 |---|---|---|
-| **Show me the ad box** | Off | Your own choice. It doesn't change anything for the other officers. |
-| **People is enough** | 80 | Once the guild has this many people, no ad box comes up. When it drops below, the box comes back. 0 means always advertise. |
+| **Show me the ad box** | Turns the box on for you. It's off to start with. | It's your own choice. Other officers don't have to. |
+| **people is enough** | Once we have this many, the box stops coming up. It starts at 80. If people leave, it comes back by itself. Put 0 to always advertise. | Nobody has to remember to stop. |
 
-The line under it shows the count right now. Alts don't count, and neither does the bank character. The add-on knows someone's alts from their own add-on, so an alt of somebody who doesn't use it still counts as a person. **Advertise now** still works at any number.
+The line under it tells you how many people we have now. Somebody's other characters aren't counted, and neither is the bank character. If somebody doesn't have the add-on, it can't tell which characters are theirs, so each one counts as a person.
+
+What the buttons on the box do is under [Pop-ups](Pop-Ups#recruiting-ad).

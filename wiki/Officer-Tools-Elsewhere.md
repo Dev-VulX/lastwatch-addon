@@ -1,22 +1,24 @@
 # Officer tools on other tabs
 
-Officers get extra controls outside the Officers tab. Any officer rank can use them.
+Officers get some extra buttons outside the Officers tab. Members don't see these. Any officer can use them, Corporals too.
 
-| Tab | What you can do that members can't | Explained in |
+**Why they're there and not in the Officers tab:** so the button is right where you need it.
+
+| Where | What you can do | How it helps |
 |---|---|---|
-| **Orders** | **Cancel** anyone's order | [Orders](Orders) |
-| **Guild bank > Requests** | See everyone's requests, and answer them with **Sent it**, **Can't** or **Mail it** | [Guild bank](Guild-Bank) |
-| **Guild bank > Gold log** | Update it by opening the game's Money Log, and correct a name with **Fix** | [Guild bank](Guild-Bank#gold-log-and-gold-givers) |
-| **Guild bank > Ledger** | See everything in and out. Members see **Gifts** instead | [Guild bank](Guild-Bank) |
-| **Guild life > Runs** | **Cancel** anyone's run | [Guild life](Guild-Life#runs) |
-| **Guild life > Grudge List** | **Remove** anyone from it | [Guild life](Guild-Life#grudge-list) |
-| **Guild life > Mentors** | **Pick a mentor** for each Recruit | [Guild life](Guild-Life#mentors) |
-| **Guild life > Raid prep** | **Check the raid** | [Guild life](Guild-Life#raid-prep) |
-| **Guild life > Bounties** | Post them, **Mark done...**, **Close** | [Guild life](Guild-Life#bounties) |
-| **Guild life > Contests** | Start them, score them, **Announce winner**, **Cancel** | [Guild life](Guild-Life#contests) |
-| **Raid** | Start and end raids, open bids, award loot, set roles, adjust points | [Raid](Raid#running-a-raid-officers) |
-| **Bottom of the window** | **Website export** | [Website and uploading](Website-and-Uploading) |
+| [Orders](Orders) | **Cancel** anybody's order | Clean up after somebody who left |
+| [Guild bank > Requests](Guild-Bank#requests) | See what everybody asked for, and answer | Nobody's left waiting |
+| [Guild bank > Gold log](Guild-Bank#gold-log-and-gold-givers) | Bring it up to date, and **Fix** a name | The right person gets the credit |
+| [Guild bank > Ledger](Guild-Bank#gifts-and-the-ledger) | See everything that went in and out | You always have an answer |
+| [Guild life > Runs](Guild-Life#runs) | **Cancel** anybody's run | For when the leader can't make it |
+| [Guild life > Grudge List](Guild-Life#grudge-list) | **Remove** anybody | Fix a mistake |
+| [Guild life > Mentors](Guild-Life#mentors) | Match new members with a mentor | New people settle in faster |
+| [Guild life > Raid prep](Guild-Life#raid-prep) | **Check the raid** | See who forgot their potions |
+| [Guild life > Bounties](Guild-Life#bounties) | Post jobs, and say who did them | Things get done, and people get thanked |
+| [Guild life > Contests](Guild-Life#contests) | Start them, keep score, name the winner | Fun without the paperwork |
+| [Raid](Raid#running-a-raid-officers) | Run the raid, hand out loot, fix points | The add-on does the math |
+| [The bottom of the window](The-Main-Window#along-the-bottom) | **Website export** | Another way to update the site |
 
-A green number on **Guild bank** is how many requests nobody has answered.
+A green number on **Guild bank** means somebody asked for something and nobody's answered.
 
-The boxes that only officers get are in [Pop-ups](Pop-Ups#for-officers).
+You also get some boxes members don't. They're under [Pop-ups](Pop-Ups#for-officers).

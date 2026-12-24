@@ -1,136 +1,176 @@
 # Guild life
 
-Nine sections, picked from the buttons down the left. It opens on the last one you used.
+This is the "let's do something together" tab. It has nine parts, picked from the buttons on the left. It opens on whichever one you used last.
 
 [Help](#help) · [Runs](#runs) · [Grudge List](#grudge-list) · [Mentors](#mentors) · [Onyxia](#onyxia) · [Raid prep](#raid-prep) · [Bounties](#bounties) · [Contests](#contests) · [Milestones](#milestones)
 
 ## Help
 
+**What it does:** one click tells the guild you need a hand, and where you are.
+
+**Why it's here:** when you're in trouble, you don't have time to type.
+
+**How it helps you:** it shows up on everybody's screen with a sound, so people notice. They whisper you and come running.
+
 <!-- screenshot 11: life-help.png -->
 
-One click tells every guildie online with the add-on where you are and what you need. It shows on their screen with a sound, and they whisper you.
+| What you see | What it does | How it helps you |
+|---|---|---|
+| **Need a hand** | Asks for help with anything. | For when you're stuck. |
+| **Elite quest** | Says you need help with a tough quest. | People know to bring friends. |
+| **Getting ganked!** | Says the Horde is on you. If you've clicked on the one attacking you, their name goes on the [Grudge List](#grudge-list). | Help for you, and a reminder for the rest of us. |
+| **Also say it in guild chat** | Puts it in guild chat too. It's on to start with. | People without the add-on see it as well, so more help comes. |
+| **Show me when a guildie asks for help** | Lets other people's calls show on your screen. It's on to start with. | You get to be the hero. Turn it off if you need quiet. |
 
-| Control | What it does |
-|---|---|
-| **Need a hand** | General help. |
-| **Elite quest** | Help with an elite quest. |
-| **Getting ganked!** | Help in a fight. If you have the enemy targeted, they also go on the Grudge List. |
-| **Also say it in guild chat** (tick box) | Posts it in guild chat too, so people without the add-on see it. On to start with. |
-| **Show me when a guildie asks for help** (tick box) | Turn it off and you won't see other people's calls. On to start with. |
-
-You can ask once every 30 seconds. **Need a hand** and **Getting ganked!** can go on keys: see [Commands and key bindings](Commands-and-Key-Bindings).
+You can ask once every 30 seconds. Want it even faster? Put it on a key: see [Commands and keys](Commands-and-Key-Bindings).
 
 ## Runs
 
+**What it does:** a sign-up sheet for dungeons and raids. Anybody can start one.
+
+**Why it's here:** "Who wants to do Deadmines tonight?" gets lost in chat. A sign-up sheet doesn't.
+
+**How it helps you:** you see what's planned, pick your job, and get a reminder. Nobody has to keep a list in their head.
+
 <!-- screenshot 12: life-runs.png -->
 
-Dungeon and raid sign-ups. Anyone can post one.
+To start one:
 
-| Control | What it does |
-|---|---|
-| **Pick a dungeon or raid** (drop-down) | With level ranges. Ones that don't fit your level are grey, but you can still pick them. |
-| **5 players** (drop-down) | 5, 10, 20 or 40. It sets itself when you pick a dungeon or raid. |
-| **Today** (drop-down) | Any day in the coming week. |
-| **Right now** (drop-down) | Right now, or a time from 9 AM to 11:30 PM by your own clock. |
-| **Note** (text box) | Optional, like "need a healer" or "quest run". |
-| **Post the run** | Posts it to the guild and signs you up as the first role you ticked on Party up. |
+| What you see | What it does | How it helps you |
+|---|---|---|
+| **Pick a dungeon or raid** | Choose where you're going. Grey ones don't fit your level, but you can still pick them. | Shows you what suits you. |
+| **5 players** | How many people. It sets itself when you pick a place. | You'll hardly ever touch it. |
+| **Today** and **Right now** | When you're going. Up to a week ahead, in your own time. | Plan ahead, or go this minute. |
+| **Note** | A few words, like "need a healer" or "doing the quests". | People know what they're signing up for. |
+| **Post the run** | Puts it up and signs you up too. | The guild hears about it, and you can sit back. |
 
-On each run:
+On a run somebody posted:
 
-| Button | What it does |
-|---|---|
-| **Tank**, **Healer**, **Damage** | Signs you up. Click your role again to drop out, or another to switch. |
-| **Invite everyone** (whoever posted it) | Sends party invites to everyone with a spot, and makes it a raid if there are more than five. |
-| **Cancel** (whoever posted it, or an officer) | Calls it off and tells everyone signed up. |
+| Button | What it does | How it helps you |
+|---|---|---|
+| **Tank**, **Healer**, **Damage** | Signs you up for that job. Click it again to take your name off. | Your spot is saved. |
+| **Invite everyone** (whoever posted it) | Sends all the invites in one go. | No typing names. |
+| **Cancel** (whoever posted it, or an officer) | Calls it off. | Everybody who signed up is told, so nobody waits around. |
 
-The leader gets the first spot, then it's first come, first served. Extra people are backups. Everyone signed up gets a reminder and a sound 10 minutes before. A run drops off the list 6 hours after its start time.
+The person who posted it always has a spot. After that it's first come, first served, and extra people are backups. Ten minutes before, everybody who signed up hears a sound and gets a reminder.
 
 ## Grudge List
 
+**What it does:** a list of Horde players who've ganked us.
+
+**Why it's here:** we have long memories. And it's a lot more fun to know who's nearby.
+
+**How it helps you:** you get a warning when one of them is close, so you can run, hide, or call your friends.
+
 <!-- screenshot 13: life-grudge.png -->
 
-Horde players who've ganked us, shared by the whole guild.
+| What you see | What it does | How it helps you |
+|---|---|---|
+| **Add my target** | Click on the Horde player, then click this. If they're on the list already, it counts one more time. | Now the whole guild knows. |
+| **Warn me when a Grudge is near me or spotted by the guild** | Turns your warnings on or off. | Leave it on if you like to be ready. |
+| **Remove** | Takes somebody off. You'll see it if you added them, or if you're an officer. | For mistakes, or when you've forgiven them. |
 
-| Control | What it does |
-|---|---|
-| **Add my target** | Target the Horde player first. If they're already on the list, it counts them again. |
-| **Warn me when a Grudge is near me or spotted by the guild** (tick box) | Turns your warnings on or off. |
-| **Remove** | Shows for whoever added them, and for officers. |
-
-When you target or mouse over one, or their nameplate shows up, you get a warning and the guild is told where. You're warned about the same person once every 5 minutes at most.
+You don't have to do anything to spot one. If they come into view, you're warned and the guild is told where. You won't hear about the same person more than once every 5 minutes.
 
 ## Mentors
 
+**What it does:** gives every new member a friendly person to go to.
+
+**Why it's here:** joining a guild full of strangers can be awkward.
+
+**How it helps you:** if you're new, you know who to ask. If you've been here a while, it's a nice way to help somebody settle in.
+
 <!-- screenshot 14: life-mentors.png -->
 
-Every Recruit can have a friendly face for their first two weeks.
+| What you see | What it does | How it helps |
+|---|---|---|
+| **I'll mentor new members** | Puts your name on the list of helpers. | Officers know you're happy to do it. |
+| **Pick a mentor** (officers) | Matches a new member with a helper. **No mentor yet** undoes it. | Nobody gets forgotten. |
 
-| Control | What it does |
-|---|---|
-| **I'll mentor new members** (tick box) | Puts you on the list of mentors. |
-| **Pick a mentor** (drop-down, officers) | Pairs that Recruit with a mentor. **No mentor yet** undoes it. |
-
-The recruit is told who their mentor is and reminded once a day. The mentor hears when their recruit logs in.
+The new member is told who their mentor is. The mentor gets a line in chat when they log in, so they can say hi.
 
 ## Onyxia
 
+**What it does:** shows how far you are on the long quest that lets you into Onyxia's Lair.
+
+**Why it's here:** there are 16 steps, and it's easy to lose your place.
+
+**How it helps you:** done steps are green. The gold one is next, and it tells you who to go see. On the right you can see where everybody else is, so you can team up with somebody on the same step.
+
 <!-- screenshot 15: life-onyxia.png -->
 
-Your place in the 16-step Alliance attunement chain, read from your quest history. Done steps are green and the next one is gold, with who to see. On the right is everyone level 50 and up and how far they've got. There's nothing to click. The full walkthrough is at [lastwatch.gg/onyxia](https://lastwatch.gg/onyxia).
+There's nothing to click. The quests start around level 50. The full walkthrough is at [lastwatch.gg/onyxia](https://lastwatch.gg/onyxia).
 
 ## Raid prep
 
+**What it does:** checks what you have in your bags for a raid: potions, flasks and so on. It also shows your resistances and how worn your gear is.
+
+**Why it's here:** everybody forgets something.
+
+**How it helps you:** one look before you leave town, and you won't be the one with broken boots and no potions.
+
 <!-- screenshot 16: life-raid-prep.png -->
 
-What you're carrying: healing potions, healthstones, mana potions, flasks, elixirs and protection potions. Under that, your fire, nature, frost and shadow resistance and your most worn piece of gear.
-
-**Check the raid** (officers) asks everyone in your raid or group for the same list. Answers arrive over a few seconds. In a raid, anyone who didn't answer is listed first as "no answer (no add-on?)".
+**Check the raid** (officers) asks everybody in the group for the same list. In a raid, anybody who didn't answer is at the top. They probably don't have the add-on, so just ask them.
 
 ## Bounties
 
+**What it does:** a board of little jobs the guild needs done, like gathering herbs for the raid.
+
+**Why it's here:** plenty of people like to help and don't know how. Now they do.
+
+**How it helps you:** pick a job and get a thank-you in front of everybody. Sometimes there's a reward too.
+
 <!-- screenshot 17: life-bounties.png -->
 
-Jobs the officers need doing.
-
-| Control | Who | What it does |
-|---|---|---|
-| **I'll do it** / **Drop it** | Everyone | Puts you on the job, or takes you off. More than one person can be on it. |
-| **What needs doing?** (text box) | Officers | The job. This one is needed. |
-| **Reward** (text box) | Officers | Optional, in words. |
-| **Details** (text box) | Officers | Optional. |
-| **No points** (drop-down) | Officers | Loot points for doing it: none, 10, 25, 50 or 100. |
-| **Post it** | Officers | Puts it on the board and tells the guild's add-ons. |
-| **Mark done...** (drop-down) | Officers | Pick who did it. They're thanked in guild chat and get any points. |
-| **Close** | Officers | Takes it off the board. |
+| What you see | Who | What it does | How it helps |
+|---|---|---|---|
+| **I'll do it** / **Drop it** | Everybody | Puts your name on the job, or takes it off. More than one person can do it. | Others see it's being taken care of. |
+| **What needs doing?** | Officers | The job. This is the only box you have to fill in. | Keep it short and clear. |
+| **Reward** | Officers | What they get, in your own words. | A little something helps. |
+| **Details** | Officers | Anything else they should know. | Saves questions. |
+| **No points** | Officers | You can add loot points: 10, 25, 50 or 100. | Helping out counts toward raid gear. |
+| **Post it** | Officers | Puts it on the board. | Everybody with the add-on hears about it. |
+| **Mark done...** | Officers | Pick who did it. | They're thanked in guild chat and get their points. |
+| **Close** | Officers | Takes it off the board. | For jobs you don't need anymore. |
 
 ## Contests
 
+**What it does:** runs guild contests, and keeps score for you.
+
+**Why it's here:** it's fun, and adding up fish by hand isn't.
+
+**How it helps you:** you just play. The top five shows live, so you can see who to catch.
+
 <!-- screenshot 18: life-contests.png -->
 
-| Kind | How it's scored |
-|---|---|
-| **Fishing derby** | Your add-on counts what you fish up while it's running. |
-| **Scavenger hunt** | Your add-on checks your bags for the items on the list. Found ones turn green. |
-| **Officer-scored** | Officers give the points by hand. |
+There are three kinds:
 
-Members just play. The top five show live.
+- **Fishing derby.** Most fish wins. Your add-on counts what you catch.
+- **Scavenger hunt.** Find everything on the list. Your add-on looks in your bags, and what you've found turns green.
+- **Officer-scored.** Anything else, like a costume contest. An officer gives the points.
 
-For officers:
+Officers set them up here:
 
-| Control | What it does |
-|---|---|
-| **Kind** (drop-down) | One of the three above. |
-| **Name** (text box) | Optional. |
-| **Prize** (text box) | Optional, in words. |
-| **2 hours** (drop-down) | How long: 1, 2, 3 or 6 hours, or 1, 3 or 7 days. |
-| **Items to find, separated by commas** (text box) | Only for a scavenger hunt. Use the items' exact names. |
-| **Start it** | Starts it and says so in guild chat. |
-| **Announce winner** | Ends it and posts the winner in guild chat. Ties share it. |
-| **Cancel** | Ends it with no winner. |
-| **Pick someone**, **+1 point**, **-1** | Officer-scored only. Pick a person online, then add or take a point. |
+| What you see | What it does | How it helps |
+|---|---|---|
+| **The kind** | One of the three above. | Pick the fun. |
+| **Name** and **Prize** | Both can be left empty. | A prize gets more people in. |
+| **2 hours** | How long it runs, from 1 hour to 7 days. | A quick one for tonight, or a whole week. |
+| **Items to find** | Only for a scavenger hunt. Put commas between them and spell them just like the game does. | A wrong spelling can't be found. |
+| **Start it** | Starts it and tells guild chat. | Everybody hears at once. |
+| **Announce winner** | Ends it and says who won in guild chat. If it's a tie, they share it. | The winner gets their moment. |
+| **Cancel** | Stops it. Nobody wins. | For when plans change. |
+| **Pick someone**, **+1 point**, **-1** | Gives or takes a point. Only for contests you score yourself. | Keeps score so you don't have to write it down. |
 
 ## Milestones
 
+**What it does:** adds up what we've all done together. Horde and monsters killed, quests, bosses, epics, fish, miles, gold, and yes, deaths.
+
+**Why it's here:** every little thing you do counts toward something bigger.
+
+**How it helps you:** it's nice to look at and say "we did that". The same numbers are on the Hall of Heroes at lastwatch.gg.
+
 <!-- screenshot 19: life-milestones.png -->
 
-What the whole guild has done together, added up from everyone's stats: Horde and monsters slain, quests, dungeon and raid bosses, epics, level 60s, maxed professions, fish, miles, gold and deaths. There's nothing to click. The same numbers show on the website's Hall of Heroes after an officer uploads.
+There's nothing to click.

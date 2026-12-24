@@ -1,36 +1,45 @@
 # Getting started
 
-## Install
+It takes about five minutes, and you only do it once.
 
-**With WowUp:** install from the address `https://github.com/dev-vulx/lastwatch-addon`. WowUp then finds new versions for you.
+## Putting it in
+
+**The easy way: WowUp.** WowUp is a free program that looks after your add-ons. Tell it to install from this address: `https://github.com/dev-vulx/lastwatch-addon`
+
+Why do it this way? Because WowUp tells you when there's a new version, and you get it with one click.
 
 **By hand:**
 
-1. Close WoW.
-2. Download the zip from the [latest release](https://github.com/dev-vulx/lastwatch-addon/releases/latest).
-3. Unzip it into `World of Warcraft\_forever_\Interface\AddOns`. You should end up with `AddOns\LastWatch-Guild\LastWatch-Guild.toc`.
-4. Start WoW and make sure **Last Watch Guild** is ticked on the AddOns screen.
+1. Close the game.
+2. Download the zip file from [this page](https://github.com/dev-vulx/lastwatch-addon/releases/latest).
+3. Open the zip and put what's inside into your AddOns folder: `World of Warcraft\_forever_\Interface\AddOns`. When you're done there should be a folder in there called `LastWatch-Guild`.
+4. Start the game. On the character screen, click **AddOns** and make sure **Last Watch Guild** has a check next to it.
 
-[Stashwise](https://github.com/dev-vulx/stashwise-addon) 0.4 or newer is optional. Only whoever plays the guild bank character needs it.
+You might see another add-on of ours mentioned, [Stashwise](https://github.com/dev-vulx/stashwise-addon). You don't need it. Only the person who plays the guild's bank character does.
 
 ## Your first five minutes
 
-1. **Log in.** Chat says "Last Watch: loaded."
-2. **Click the shield by your minimap.** That opens the window. Drag the shield to move it around the minimap.
+**1. Log in.** You'll see "Last Watch: loaded" in your chat. That means it's working.
 
-   <!-- screenshot 45: minimap-shield.png -->
+**2. Click the little shield by your minimap.** That opens the window. If the shield is in your way, drag it around the edge of the map.
 
-3. **Open each of your profession windows once.** The add-on can only read recipes while the window is open. After that the guild can find you as a crafter.
-4. **On [Party up](Party-Up), tick what you can play:** Tank, Healer, Damage.
-5. **On [My character](My-Character), pick your main** if you have more than one character in the guild. Until you do, your highest-level character counts as your main.
+<!-- screenshot 45: minimap-shield.png -->
 
-Everything else happens by itself: your level, gear, professions and stats go out to guildies' add-ons a little after you log in and whenever they change.
+**3. Open each of your profession windows once.** Alchemy, Tailoring, whatever you have. The game only lets the add-on see your recipes while that window is open. Once it has seen them, guildies can find you when they need something made.
+
+**4. Go to [Party up](Party-Up) and check what you like to play:** Tank, Healer or Damage. Now people know what to ask you for.
+
+**5. Got more than one character in the guild?** Go to [My character](My-Character) and pick your main, the one you play the most. That way everyone knows your other characters are you. If you don't pick, it goes with your highest level.
+
+That's all. From here it keeps itself up to date.
 
 ## Boxes you might see the first time
 
-- **"Last Watch now lives in the LastWatch-Guild folder"** shows once on a fresh install. If you're new, click **Got it**. If you used a much older version, the box explains how to bring your old settings over.
-- **"The old copy is still running"** shows if an old `AddOns\LastWatch` folder is still loaded. **Turn it off and reload** fixes it. **Not now** leaves it alone.
+- **"Last Watch now lives in the LastWatch-Guild folder."** If you're new, just click **Got it**. If you had a very old version, the box tells you how to get your old settings back.
+- **"The old copy is still running."** You have two copies, and they'd get in each other's way. Click **Turn it off and reload** and it's fixed. **Not now** leaves both on.
 
-## Updating
+## When there's a new version
 
-When a guildie has a newer version than you, one line in your chat says so, once per login. Update in WowUp, or download it again from [lastwatch.gg/addon](https://lastwatch.gg/addon).
+You'll see one line in your chat, once each time you log in. Nobody else sees it. Update in WowUp, or get it from [lastwatch.gg/addon](https://lastwatch.gg/addon).
+
+It's worth doing, because new versions fix problems and add things. You won't lose your settings.

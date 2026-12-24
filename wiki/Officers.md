@@ -1,39 +1,45 @@
 # Officers
 
-The tab for the Watch Commander, Captains, Sergeants and Corporals. Members never see it.
+**What it is:** the place where officers look after the guild. Only the Watch Commander, Captains, Sergeants and Corporals see this tab.
 
-Along the top is a row of buttons, one for each section. Each one has its own page here:
+**Why it's here:** with this many people, nobody can remember who's new, who's been away, and who gave 5 gold last week. The add-on remembers, so you can spend your time with people instead of lists.
 
-| Section | What it's for |
+**How it helps you:** when somebody asks a question, you have the answer. And things don't get forgotten just because one officer was offline.
+
+## What's in it
+
+There's a row of buttons along the top. Each one has its own page here.
+
+| Button | Use it when you're thinking... |
 |---|---|
-| [Roster](Officer-Roster) | Everyone in the guild in one list you can search, filter and sort |
-| [Ranks & trials](Officer-Ranks-and-Trials) | Trials to review, people ready for Vanguard, people away a long time, old add-on versions |
-| [Donations](Officer-Donations) | The bank character, the guild bank fund, who gave what, the thank-you list |
-| [Activity](Officer-Activity) | Who joined, left or changed rank, and when people are online |
-| [Blacklist](Officer-Blacklist) | People who shouldn't be in the guild, and the warnings about them |
-| [Announcements](Announcements) | Guild chat notes, messages of the day, officer notes, ads, switches and timers |
-| [Tests](Officer-Tests) | Checks that every feature works |
+| [Roster](Officer-Roster) | "Who haven't we seen in a while?" |
+| [Ranks & trials](Officer-Ranks-and-Trials) | "Is anybody ready to move up?" |
+| [Donations](Officer-Donations) | "Who gave us that?" or "How much gold do we have?" |
+| [Activity](Officer-Activity) | "Did somebody leave?" or "When is everybody on?" |
+| [Blacklist](Officer-Blacklist) | "Let's not have that person back." |
+| [Announcements](Announcements) | "Let's tell everybody about Sunday." |
+| [Tests](Officer-Tests) | "Is this thing working?" |
 
-Two more pages go with them:
+Two more pages worth knowing:
 
-- [The member card](Officer-Member-Card): what opens when you click someone in Roster or Ranks & trials
-- [Officer tools on other tabs](Officer-Tools-Elsewhere): the extra buttons officers get on Orders, Guild bank, Guild life and Raid
+- [The member card](Officer-Member-Card): what you see when you click on somebody
+- [Officer tools on other tabs](Officer-Tools-Elsewhere): the extra buttons you get everywhere else
 
-## Who sees and shares what
+## Do the other officers see what I do?
 
-All four officer ranks see every section. What differs is what gets passed to the other officers' add-ons.
+Mostly, yes. But there's one thing to know if you're a Sergeant or Corporal.
 
-| | Watch Commander and Captains | Sergeants and Corporals |
-|---|---|---|
-| Announcements, officer chat notes, blacklist | Shared with every officer | Shared with every officer |
-| Loot points, bounties, contests, mentors, bank answers | Shared with the guild | Shared with the guild |
-| Notes on a member's card | Can read and write them | Can't see them |
-| Join dates, **Reviewed**, **Noted**, donations, the bank tab tick box, the join and leave log | Shared among the Watch Commander and Captains | **Stay on your own computer** |
+| What you did | Who sees it |
+|---|---|
+| Changed an announcement, a reminder for officer chat, or the blacklist | Every officer |
+| Changed loot points, a bounty, a contest, a mentor, or answered a bank request | The whole guild |
+| Wrote a note on somebody's card | Only the Watch Commander and Captains can write or read these |
+| Wrote down a donation, typed in a join date, clicked **Reviewed** or **Noted** | **If you're a Captain or higher:** the other Captains. **If you're a Sergeant or Corporal: only you** |
 
-So a Sergeant or Corporal who's handed a donation should tell a Captain about it, or it won't be on anyone else's list.
+**So, Sergeants and Corporals:** if somebody hands you gold for the guild, tell a Captain. Otherwise it's only written down on your own computer.
 
-**Two kinds of officer notes.** Notes on a [member's card](Officer-Member-Card#officer-notes) are about one person and are for Captains and up. [Officer notes under Announcements](Announcements#officer-notes) are reminders that post in officer chat, and every officer has them.
+**There are two kinds of officer notes,** and it's easy to mix them up. The ones on a [person's card](Officer-Member-Card#officer-notes) are about that person. The ones under [Announcements](Announcements#officer-notes) are reminders that go in officer chat.
 
-## The daily summary
+## Your daily to-do list
 
-Once a day, about half a minute after you log in, a box lists anything that needs an officer. If nothing does, it doesn't show. See [Pop-ups](Pop-Ups#today-for-officers).
+Once a day, just after you log in, you might get a little box with things that need an officer. If nothing does, you won't see it. More on that under [Pop-ups](Pop-Ups#today-for-officers).
