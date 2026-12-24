@@ -9,6 +9,12 @@ profiles, stats and crafting list. Downloads come from this repository's release
 
 Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, and build and release them together.
 
+- **Plain rank names** (Dec 24, 2026): Guild Leader, Captain, Sergeant, Corporal, Raider, Member, Alt, Recruit. The site and Discord already use them.
+  - Officer.lua `O.Suggestions`: "Ready for Vanguard" looks for the rank `sentinel`, which is gone, so nobody will ever be suggested. Look for
+    `member` instead and call it Raider. Same words in OfficerSuiteUI.lua (the Recruit tooltip and that list) and Officer.lua's digest line.
+  - Core.lua `OFFICER_RANKS`: add `guild leader` in place of `watch commander` (rank index 0 already counts, so nothing is broken meanwhile).
+  - Old names in wiki/*.md and README.md.
+
 - **Anyone kicked from the guild goes on the blacklist by itself** (asked for Dec 23, 2026: "It should just happen"). No box, no click.
   - Notice it live from the guild's kick message (`ERR_GUILD_REMOVE_SS`: who was kicked, who did it). Someone leaving on their own
     (`ERR_GUILD_LEAVE_S`) never counts.
