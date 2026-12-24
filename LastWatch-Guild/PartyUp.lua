@@ -57,8 +57,16 @@ function PU.Near()
       for _, ro in ipairs(ROLES) do if roles[ro.key] then table.insert(out[ro.key], e) end end
     end
   end
+  -- You too, under what you've checked, so you can see the whole group. No guessing: only what you picked.
+  local r = ns.db.members[ns.Me()]
+  if r and type(r.roles) == "table" then
+    local className, class = UnitClass("player")
+    local e = { name = ns.Me(), level = myLevel, class = class, className = className, zone = myZone ~= "" and myZone or nil, here = true, diff = 0, me = true }
+    for _, ro in ipairs(ROLES) do if r.roles[ro.key] then table.insert(out[ro.key], e) end end
+  end
   for _, list in pairs(out) do
     table.sort(list, function(a, b)
+      if a.me ~= b.me then return a.me == true end
       if a.here ~= b.here then return a.here end
       if math.abs(a.diff) ~= math.abs(b.diff) then return math.abs(a.diff) < math.abs(b.diff) end
       return a.name < b.name
@@ -96,7 +104,7 @@ end
 -- ---------- the page
 
 local page, cols, top = nil, {}, {}
-local COL_W, ROW_H = 248, 46
+local COL_W, ROW_H = 302, 46
 
 local function Row(col, i)
   col.rows = col.rows or {}
@@ -156,6 +164,7 @@ function U.BuildPartyPage(p)
       r.roles[ro[1]] = self:GetChecked() and true or nil
       ns.Log("party", "you can play: " .. (r.roles.tank and "tank " or "") .. (r.roles.heal and "healer " or "") .. (r.roles.dps and "damage" or ""))
       ns.Profile.Touch()
+      U.Refresh()                                       -- you move in or out of the lists right away
     end)
     top.checks[ro[1]] = cb
     prev = t
@@ -207,8 +216,9 @@ function U.RefreshParty()
       local r = Row(col, i)
       r.e = e
       local d = e.diff == 0 and "same level" or (e.diff > 0 and ("+" .. e.diff) or tostring(e.diff))
-      r.name:SetText(ClassColor(e.class) .. e.name .. "|r  " .. GREY .. e.level .. " " .. (e.className or "") .. (e.guess and " · guess" or "") .. "|r")
-      r.info:SetText((e.here and "|cff40ff40" or GREY) .. (e.zone or "?") .. "|r  " .. GREY .. d .. "|r")
+      r.name:SetText(ClassColor(e.class) .. e.name .. "|r  " .. GREY .. e.level .. " " .. (e.className or "") .. (e.guess and " · guess" or "") .. "|r" .. (e.me and "  |cff40ff40you|r" or ""))
+      r.info:SetText((e.here and "|cff40ff40" or GREY) .. (e.zone or "?") .. "|r  " .. (e.me and "" or (GREY .. d .. "|r")))
+      r.inv:SetShown(not e.me); r.ask:SetShown(not e.me)            -- nothing to ask yourself
       r:Show()
     end
     for i = #list + 1, #(col.rows or {}) do col.rows[i]:Hide() end

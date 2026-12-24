@@ -46,7 +46,7 @@ Next to **Find me a group** you can pick **box and sound**, **box only** or **of
 
 ## The three lists
 
-Tanks, Healers and Damage. Somebody who can do two jobs is in two lists.
+Tanks, Healers and Damage. Somebody who can do two jobs is in two lists. You're in there too, at the top, under whatever you checked.
 
 - **Their zone is green** if they're in the same zone as you. They come first, because they can get to you fastest.
 - **+1 or -2** is how far they are from your level.
