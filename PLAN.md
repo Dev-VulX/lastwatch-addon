@@ -16,16 +16,9 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
     keeps the credit before it, who changed it and when (`M.Fix` overwrites today).
   - Both show in the person's history. Write them with `ns.Records`.
 
-- **Save the combat log by itself** (asked for Dec 24, 2026: "put that in Last Watch to make that happen"). The game only writes
-  `Logs/WoWCombatLog*.txt` after `/combatlog`, and it has to be turned on again after logging in.
-  - A switch, "Save my combat log", off until someone turns it on, then remembered for all their characters. While it's on, the add-on
-    calls `LoggingCombat(true)` after login and again after each loading screen if `C_ChatInfo.IsLoggingCombat()` says it stopped. One line in
-    their own chat says it's on. Turning the switch off stops it.
-  - The file can get big. Offer "Dungeons and raids only" or "Always".
-  - The add-on only turns the file on. It can't read it: WoW Forever doesn't let add-ons see combat log events.
-  - Debugger: log each time it's turned on, and whether the game says it took. Add a Tests checklist entry.
-  - To check in game: that Forever lets an add-on call `LoggingCombat` (it's in the game's own code for `/combatlog`), and that it doesn't
-    pop up the "blocked from an action" window.
+- **Guild calendar on the website's Events page** (built in another chat Dec 23, 2026, never tested in game, not in this repository yet). Check first
+  that Forever gives add-ons the calendar.
+- Left out on purpose: saving the combat log (Dec 24, 2026: it doesn't belong in Last Watch).
 - Left out on purpose: a shared herb and ore map (Dec 24, 2026: other add-ons already do that).
 
 ## 1.29.0 (built Dec 24, 2026, on the build-129 branch; he said release, then asked for the quick menu, so test5 first)
