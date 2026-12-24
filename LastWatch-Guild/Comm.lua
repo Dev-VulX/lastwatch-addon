@@ -89,6 +89,11 @@ local function Succeeded(result)
   return true
 end
 
+-- These answer something happening right now (the map, calls for help, the group ping), so they go ahead of the catching up
+-- after a login, which can be hundreds of pieces. Each fits in one piece.
+local URGENT = { a = true, l = true, q = true, f = true, w = true, d = true }
+C.stats = { sent = 0, held = 0, gaveUp = 0 }
+
 -- kind: one letter. payload: a string (already encoded).
 function C.Send(kind, payload, channel, target)
   if not IsInGuild() then return end      -- only Last Watch members' add-ons talk
@@ -103,8 +108,13 @@ function C.Send(kind, payload, channel, target)
   if n > MAX_PIECES then ns.Debug("message too big, not sent", kind, #payload); return end
   for i = 1, n do
     local piece = payload:sub((i - 1) * CHUNK + 1, i * CHUNK)
-    queue[#queue + 1] = { text = kind .. "~" .. nextId .. "~" .. i .. "~" .. n .. "~" .. piece,
-                          channel = channel, target = target, kind = kind, tries = 0 }
+    local it = { text = kind .. "~" .. nextId .. "~" .. i .. "~" .. n .. "~" .. piece,
+                 channel = channel, target = target, kind = kind, tries = 0, urgent = URGENT[kind] }
+    if it.urgent then
+      local at = 1
+      while queue[at] and queue[at].urgent do at = at + 1 end
+      table.insert(queue, at, it)
+    else queue[#queue + 1] = it end
   end
 end
 
@@ -125,12 +135,16 @@ local function Pump()
     lastWhisper[Key(item.target)] = { t = GetTime(), name = item.target }
   end
   local ok, result = pcall(RawSend, item.text, item.channel, item.target)
-  if ok and Succeeded(result) then return end
+  if ok and Succeeded(result) then C.stats.sent = C.stats.sent + 1; return end
+  C.stats.held, C.stats.last = C.stats.held + 1, tostring(result)
   item.tries = item.tries + 1
   if item.tries < 6 then
-    table.insert(queue, 1, item)
+    local at = 1                                       -- back in line, behind anything urgent that came in meanwhile
+    if not item.urgent then while queue[at] and queue[at].urgent do at = at + 1 end end
+    table.insert(queue, at, item)
     pausedUntil = GetTime() + 2 * item.tries
   else
+    C.stats.gaveUp = C.stats.gaveUp + 1
     ns.Log("comm", "gave up sending to " .. tostring(item.target or item.channel) .. " after 6 tries (" .. tostring(result) .. ")")
   end
 end

@@ -183,7 +183,7 @@ function D.RunChecks()
   Fact("guildies on the map", function()
     local n, h = 0, #ns.GuildMap.calls
     for _ in pairs(ns.GuildMap.people) do n = n + 1 end
-    return n .. " known, " .. ns.GuildMap.sentCount .. " spots sent, " .. ns.GuildMap.gotCount .. " heard, " .. tostring(ns.GuildMap.drawn or 0) .. " icons drawn last, map layer " .. (ns.GuildMap.layer and "ready" or "missing") .. ", help calls " .. h
+    return n .. " known, " .. ns.GuildMap.sentCount .. " spots sent, " .. ns.GuildMap.gotCount .. " heard, " .. ns.Comm.Pending() .. " messages waiting, " .. ns.Comm.stats.held .. " held back (" .. tostring(ns.Comm.stats.last) .. "), " .. tostring(ns.GuildMap.drawn or 0) .. " icons drawn last, map layer " .. (ns.GuildMap.layer and "ready" or "missing") .. ", help calls " .. h
   end)
   Fact("your zone on the roster", function() local r = ns.Announce.Roster()[ns.Me()]; return r and tostring(r.zone) end)
   Fact("group pings", function()

@@ -88,7 +88,9 @@ C.On("q", function(sender)
   if not ns.Sync.InGuild(sender) then return end
   local fresh = GetTime() - lookedAt > LOOK_FOR
   lookedAt = GetTime()
-  if fresh then ns.After(0.2 + math.random() * 2, function() SendSpot(true) end) end
+  GM.askedBy, GM.askedAt = sender, GetTime()
+  -- asked again: answer again, in case the first one didn't make it
+  if fresh or GetTime() - sentAt > 45 then ns.After(0.2 + math.random() * 2, function() SendSpot(true) end) end
 end)
 
 C.On("l", function(sender, payload)
@@ -109,6 +111,21 @@ function GM.Look()
   if C.Queued and C.Queued("q") then return end
   lastAsk = GetTime()
   C.Send("q", "1", "GUILD")
+  GM.lookAt = GetTime()
+end
+
+-- One line on Guild life > Map that says what's happening, so a photo of it is enough to find a problem.
+function GM.Status()
+  local m, x, y = GM.Where()
+  local n = 0
+  for _ in pairs(people) do n = n + 1 end
+  local function Ago(t) return t and (math.floor(GetTime() - t) .. "s ago") or "not yet" end
+  local wait = C.Pending()
+  return "You: " .. (not Set().share and "not sharing" or m and ((GM.MapName(m) or ("map " .. m)) .. string.format(" %.0f, %.0f", x / 100, y / 100)) or tostring(x))
+    .. "  ·  asked " .. Ago(GM.lookAt) .. (C.Queued("q") and " (waiting to go out)" or "") .. "  ·  heard " .. GM.gotCount .. " spots, " .. n .. " people"
+    .. "  ·  last asked by " .. (GM.askedBy and (GM.askedBy .. " " .. Ago(GM.askedAt)) or "nobody") .. "  ·  sent " .. GM.sentCount
+    .. "  ·  " .. wait .. " messages waiting, " .. C.stats.held .. " held back" .. (C.stats.last and (" (" .. C.stats.last .. ")") or "")
+    .. ((InCombatLockdown and InCombatLockdown()) and "  ·  in a fight, nothing goes out until it's over" or "")
 end
 
 function GM.SetShare(on)
@@ -300,6 +317,13 @@ local function Toggle()
     tip:SetOwner(self, "ANCHOR_RIGHT"); tip:ClearLines()
     tip:AddLine(Set().show and "Guildies are on the map" or "Guildies are hidden", 0.83, 0.69, 0.22)
     tip:AddLine("Click to " .. (Set().show and "hide" or "show") .. " them. To stop sharing your own spot: Last Watch window, Guild life, Map.", 1, 1, 1, true)
+    -- Everyone sharing, wherever they are: a zone map only shows its own people.
+    local n = 0
+    for name, s in pairs(people) do
+      if n < 15 then local a = LineFor(name); tip:AddDoubleLine(a, GM.MapName(s.m) or "", 1, 1, 1, 0.8, 0.8, 0.8) end
+      n = n + 1
+    end
+    if n == 0 then tip:AddLine("Nobody else is sharing right now.", 0.7, 0.7, 0.7) end
     tip:Show()
   end)
   toggle:SetScript("OnLeave", function() if tip then tip:Hide() end end)
@@ -390,6 +414,10 @@ GL.Add("map", "Map", "Interface\\Icons\\INV_Misc_Map_01", function(p)
   ui.look = ns.UI.Button(p, "Who's out there?", 150, function() lastAsk = -999; lookedAt = GetTime(); if Set().show then GM.Look() else C.Send("q", "1", "GUILD") end; ns.After(4, function() if ns.RefreshWindow then ns.RefreshWindow() end end) end)
   ui.look:SetPoint("TOPRIGHT", -4, -2)
   ui.look.tip = "Asks everyone's add-on for their spot. Takes a few seconds."
+  ui.status = GL.Text(p, "GameFontDisableSmall"); ui.status:SetPoint("BOTTOMLEFT", 6, 2); ui.status:SetPoint("BOTTOMRIGHT", -6, 2)
+  if ui.status.SetWordWrap then ui.status:SetWordWrap(true) end
+  local tick = 0
+  p:SetScript("OnUpdate", function(_, dt) tick = tick + dt; if tick > 1 then tick = 0; ui.status:SetText(GM.Status()) end end)
   ui.list = GL.List(p, 34, function(r)
     r.name = GL.Text(r, "GameFontNormal"); r.name:SetPoint("LEFT", 6, 0); r.name:SetWidth(230); r.name:SetWordWrap(false)
     r.where = GL.Text(r, "GameFontHighlightSmall"); r.where:SetPoint("LEFT", r.name, "RIGHT", 6, 0); r.where:SetPoint("RIGHT", -110, 0); r.where:SetWordWrap(false)
@@ -401,7 +429,7 @@ GL.Add("map", "Map", "Interface\\Icons\\INV_Misc_Map_01", function(p)
     r.where:SetText(GM.MapName(e.m) or "")
   end)
   ui.list.panel:SetPoint("TOPLEFT", ui.help, "BOTTOMLEFT", 4, -10)
-  ui.list.panel:SetPoint("BOTTOMRIGHT", 0, 0)
+  ui.list.panel:SetPoint("BOTTOMRIGHT", 0, 32)
 end, function()
   ui.show.Sync(); ui.share.Sync(); ui.help.Sync()
   local l = {}
