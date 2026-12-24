@@ -354,7 +354,7 @@ function BU.Refresh()
     page.search:Hide(); page.shelfDrop:Hide()
     local officer = ns.IsOfficer()
     local list = BU.LedgerEntries()
-    page.info:SetText(GREY .. (officer and "Every item that went into the guild bank and everything that came out, newest first."
+    page.info:SetText(GREY .. (officer and "Every item that went into the guild bank and everything that came out, newest first. Things that were only moved around aren't listed."
       or "Everyone who has given items to the guild bank. Thank you!") .. "|r")
     for _, e in ipairs(list) do
       -- Gold is in the guild bank now, so its log is the one that counts (Gold log). Gold that only passed
@@ -468,15 +468,15 @@ end
 function BU.LedgerEntries()
   if ns.Ledger and #ns.Ledger.All() > 0 then
     local out = {}
-    for _, e in ipairs(ns.Ledger.Recent(200)) do
+    for _, e in ipairs(ns.Ledger.Recent(400)) do
       local its = {}
       for _, it in ipairs(e.items or {}) do if it.id then its[#its + 1] = { id = it.id, n = it.n } end end
-      out[#out + 1] = { t = e.t, k = e.kind, v = e.via, w = e.who, i = its, m = e.money }
+      out[#out + 1] = { t = e.t, k = e.kind, v = e.via, w = e.who, i = its, m = e.money, b = e.back }
     end
-    return out
+    return ns.Ledger.Net(out)
   end
   local sh = B().Shelves()
-  return (sh and sh.ledger) or {}
+  return ns.Ledger.Net((sh and sh.ledger) or {})
 end
 
 function BU.Changed()

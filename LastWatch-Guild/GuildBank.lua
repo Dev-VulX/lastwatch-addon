@@ -67,10 +67,10 @@ function GB.Export()
   if line ~= GB.lastLine then GB.lastLine = line; ns.Log("gbank", line) end
   local ledger = J.Array()
   if ns.Ledger then
-    for _, e in ipairs(ns.Ledger.Recent(300)) do
+    for _, e in ipairs(ns.Ledger.Recent(500)) do
       local its = J.Array()
       for _, it in ipairs(e.items or {}) do its[#its + 1] = { id = it.id, n = it.n, name = it.name } end
-      ledger[#ledger + 1] = { id = e.id, date = Date(e.t), kind = e.kind, via = e.via, who = e.who, by = e.by, items = its, money = e.money or 0, note = e.note }
+      ledger[#ledger + 1] = { id = e.id, date = Date(e.t), kind = e.kind, via = e.via, who = e.who, by = e.by, items = its, money = e.money or 0, note = e.note, back = e.back }
     end
   end
   return { src = real and "bank" or nil, name = ns.Clean(b.name), class = b.class, level = b.level, items = items, ledger = ledger,

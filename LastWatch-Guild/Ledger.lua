@@ -286,3 +286,62 @@ function L.Recent(n)
   for i = #list, math.max(1, #list - (n or 100) + 1), -1 do out[#out + 1] = list[i] end
   return out
 end
+
+---------------------------------------------------------------------------
+-- What really changed (1.29.0)
+---------------------------------------------------------------------------
+-- Rearranging the guild bank means taking things out and putting them back, and the game logs every bit of it. The ledger keeps
+-- the game's lines as they are (that's how the same line is never counted twice), and everything that's shown goes through here:
+-- what someone took out and put back within a few hours cancels out, whatever the stacks or tabs, and only the difference is left.
+-- A gift keeps its own line: something taken out is matched with what went back in after it, before anything that was there earlier.
+-- Rows are in the shared shape { t, k, v, w, i = { {id, n} }, m, b }. b: how many of it are half of a move whose other half the game
+-- had already dropped from its log (GuildTabs.lua works that out).
+local TOGETHER = 3 * 3600
+function L.Net(rows)
+  local by, left = {}, {}
+  for _, e in ipairs(rows) do
+    if e.v == "bank" then
+      for j, it in ipairs(e.i or {}) do
+        local key = ((e.w or ""):match("^%S+") or "") .. "|" .. it.id
+        local u = { t = e.t, k = e.k, n = it.n - (j == 1 and math.min(e.b or 0, it.n) or 0) }
+        by[key] = by[key] or {}
+        table.insert(by[key], u)
+        left[it] = u
+      end
+    end
+  end
+  for _, list in pairs(by) do
+    table.sort(list, function(a, b) return a.t < b.t end)
+    for _, after in ipairs({ true, false }) do                       -- put back afterwards first, then whatever went in just before
+      for x = 1, #list do
+        local o = list[x]
+        if o.k == "out" and o.n > 0 then
+          local from, to, step = 1, #list, 1
+          if not after then from, to, step = #list, 1, -1 end        -- the closest one first
+          for y = from, to, step do
+            local p = list[y]
+            local d = p.t - o.t
+            if p.k == "in" and p.n > 0 and math.abs(d) <= TOGETHER and ((after and d >= 0) or (not after and d < 0)) then
+              local n = math.min(o.n, p.n)
+              o.n, p.n = o.n - n, p.n - n
+              if o.n == 0 then break end
+            end
+          end
+        end
+      end
+    end
+  end
+  local out = {}
+  for _, e in ipairs(rows) do
+    if e.v ~= "bank" then out[#out + 1] = e
+    else
+      local its = {}
+      for _, it in ipairs(e.i or {}) do
+        local n = left[it].n
+        if n > 0 then its[#its + 1] = n == it.n and it or { id = it.id, n = n } end
+      end
+      if #its > 0 then out[#out + 1] = { t = e.t, k = e.k, v = e.v, w = e.w, i = its, m = e.m } end
+    end
+  end
+  return out
+end

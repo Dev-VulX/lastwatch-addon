@@ -260,6 +260,8 @@ T.LIST = {
     seen = { "^%[map%] off the guild's map" }, err = { "map spot" } },
   { id = "helppin", group = "Guild life", title = "Help calls put a pin on the map", how = "Have a guildie click Need a hand under Guild life > Help. A pin shows on your map for five minutes, and the call is listed under Help with Show on map.", changed = "1.29.0",
     seen = { "^%[map%] help pin for" }, err = { "map draw" } },
+  { id = "bankmove", group = "Guild bank", title = "Moving things around isn't taking and giving", how = "In the guild bank, take a stack out and put it back in another spot or tab. Wait a minute. Guild bank > Ledger doesn't list it. Take something out for real and it does.", changed = "1.29.0", officer = true,
+    seen = { "^%[tabs%] item log: .* [1-9]%d* new" }, err = { "tabs" } },
   { id = "recpoints", group = "Officer suite", title = "Loot point changes are written down for good", how = "Raid tab, Adjust points: give someone 1 EP with a reason, then take it away. Officers > Activity, Loot points shows both, with before, after and your name.", changed = "1.29.0", officer = true,
     seen = { "^%[records%] points:" }, err = { "records" } },
   { id = "recgold", group = "Officer suite", title = "Gold out of the guild bank is written down for good", how = "Open the guild bank. Officers > Activity, Guild bank gold lists repairs, withdrawals and tabs from the Money Log. Fix who gets credit for a gift: that shows too.", changed = "1.29.0", officer = true,

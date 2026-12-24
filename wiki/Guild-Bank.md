@@ -82,7 +82,7 @@ These two are about items instead of gold.
 
 **Gifts** is a list of everybody who's put something in. It's our thank-you wall.
 
-**Ledger** is the officers' version. It shows what went out too, and who it went to. That way there's never a question about where something went.
+**Ledger** is the officers' version. It shows what went out too, and who it went to. That way there's never a question about where something went. Rearranging the bank isn't listed: whatever somebody takes out and puts back within three hours doesn't count, only the difference.
 
 It writes itself. Put something in the guild bank, and it's down as your gift the next time an officer with the add-on opens it.
 

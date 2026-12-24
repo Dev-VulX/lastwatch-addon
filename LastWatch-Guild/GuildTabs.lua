@@ -65,7 +65,10 @@ function T.Take(entries)
         if d <= tol and (not bestD or d < bestD) then best, bestD = e, d end
       end
     end
-    if best then used[best] = true else new[#new + 1] = x end
+    if best then
+      used[best] = true
+      if x.back and not best.back then best.back = x.back end
+    else new[#new + 1] = x end
   end
   for _, x in ipairs(new) do
     x.via, x.money = "bank", 0
@@ -76,8 +79,42 @@ function T.Take(entries)
     table.sort(list, function(a, b) if a.t ~= b.t then return a.t < b.t end return tostring(a.id) < tostring(b.id) end)
     while #list > KEEP do table.remove(list, 1) end
   end
-  return #new
+  return #new, new
 end
+
+-- The game only keeps the newest lines of each tab. After a big reshuffle the lines for taking things out can be gone already, and
+-- putting them back would look like gifts. So the first time the bank is read, the new lines are held against how many there really
+-- were last time and are now: whatever doesn't add up was only being moved, by whoever has the most lines for it.
+local FULL = 25
+function T.Moved(new, before, now)
+  local logged = {}
+  for _, x in ipairs(new) do for _, it in ipairs(x.items) do logged[it.id] = (logged[it.id] or 0) + (x.kind == "in" and it.n or -it.n) end end
+  local marked = 0
+  local lines = {}
+  for _, x in ipairs(new) do lines[x.kind .. x.who] = (lines[x.kind .. x.who] or 0) + 1 end
+  for id, n in pairs(logged) do
+    local off = n - ((now[id] or 0) - (before[id] or 0))
+    local kind = off > 0 and "in" or "out"
+    off = math.abs(off)
+    if off > 0 then
+      local list = {}
+      for _, x in ipairs(new) do if x.kind == kind and x.items[1] and x.items[1].id == id then list[#list + 1] = x end end
+      table.sort(list, function(a, b)
+        local la, lb = lines[kind .. a.who], lines[kind .. b.who]
+        if la ~= lb then return la > lb end
+        return a.t > b.t
+      end)
+      for _, x in ipairs(list) do
+        if off <= 0 then break end
+        local k = math.min(off, x.items[1].n)
+        x.back, off, marked = k, off - k, marked + 1
+      end
+    end
+  end
+  if marked > 0 then ns.Log("tabs", marked .. " lines were only things being moved: the rest of the move had dropped off the game's log") end
+  return marked
+end
+local function Map(items) local m = {}; for _, e in ipairs(items or {}) do m[e.id] = (m[e.id] or 0) + e.n end return m end
 
 ---------------------------------------------------------------------------
 -- Looking through the tabs
@@ -92,11 +129,13 @@ local function Changed(why)
   if ns.RefreshWindow then ns.RefreshWindow() end
 end
 
-local function ReadLogs()
+-- everyTab: every tab's log has had time to arrive.
+local function ReadLogs(everyTab)
   if not open or not walk or not walk.done or not (GetNumGuildBankTransactions and GetGuildBankTransaction) then return end
-  local now, all = time(), {}
+  local now, all, full = time(), {}, false
   for tab = 1, walk.n do
     local list = {}
+    if (Num(GetNumGuildBankTransactions(tab)) or 0) >= FULL then full = true end
     for i = 1, (Num(GetNumGuildBankTransactions(tab)) or 0) do
       local kind, name, link, count, _, _, y, mo, d, h = GetGuildBankTransaction(tab, i)
       if Secret(kind) or Secret(name) or Secret(link) then ns.Log("tabs", "the game hides the item log from add-ons"); return end
@@ -115,10 +154,20 @@ local function ReadLogs()
     end
     for i, x in ipairs(list) do x.t = math.min(now, x.t + i - #list); all[#all + 1] = x end
   end
-  local new = T.Take(all)
+  local new, fresh = T.Take(all)
+  -- Only on the first look, with nothing touched since it was counted: from then on every move is seen as it happens.
+  local moved = 0
+  if walk.prev then
+    walk.fresh = walk.fresh or {}
+    for _, x in ipairs(fresh) do walk.fresh[#walk.fresh + 1] = x end
+    if everyTab == true then
+      if walk.saved and full and not walk.touched and #walk.fresh > 0 then moved = T.Moved(walk.fresh, walk.prev, Map(DB().items)) end
+      walk.prev, walk.fresh = nil, nil
+    end
+  end
   local line = "item log: " .. #all .. " entries, " .. new .. " new"
   if line ~= walk.logLine then walk.logLine = line; ns.Log("tabs", line) end
-  if new > 0 then
+  if new > 0 or moved > 0 then
     if DB().read and walk.saved then DB().read = now end      -- so everyone takes the newer copy
     Changed("item log")
   end
@@ -129,7 +178,7 @@ local function AskLogs()
   for tab = 1, walk.n do
     if not walk.hidden[tab] then ns.After((tab - 1) * 0.4, function() if open then pcall(QueryGuildBankLog, tab) end end) end
   end
-  ns.After(walk.n * 0.4 + 1.5, ReadLogs)
+  ns.After(walk.n * 0.4 + 1.5, function() ReadLogs(true) end)
 end
 
 local function Tell(text)
@@ -219,6 +268,9 @@ local function Start(try)
     return
   end
   walk = { n = n, got = {}, hidden = {} }
+  -- How many there were at the last count: mine, or another officer's if theirs is newer.
+  local d, s = DB(), ns.db.gbank.shelves
+  if s and s.src == "bank" and (s.bankRead or s.at or 0) > (d.read or 0) then walk.prev = Map(s.items) elseif d.read then walk.prev = Map(d.items) end
   Next(1)
 end
 
@@ -244,8 +296,9 @@ ns.On("GUILDBANKBAGSLOTS_CHANGED", function()
     ns.After(0.3, function() if walk == w and not w.done and not w.at then Next(tab + 1) end end)
   elseif walk.done then
     -- Someone put something in or took something out while the bank is open.
+    walk.touched = true
     ns.Debounce("tabs read", 0.6, ReadAll)
     ns.Debounce("tabs log", 2, AskLogs)
   end
 end)
-ns.On("GUILDBANKLOG_UPDATE", function() ns.Debounce("tabs log read", 0.6, ReadLogs) end)
+ns.On("GUILDBANKLOG_UPDATE", function() ns.Debounce("tabs log read", 0.6, function() ReadLogs() end) end)

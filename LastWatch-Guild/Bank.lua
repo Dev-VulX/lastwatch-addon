@@ -81,10 +81,10 @@ local function FromStashwise()
   local at = math.max(gb.bagsRead or 0, gb.bankRead or 0, gb.mailRead or 0, gb.seen or 0)
   local ledger = {}
   if ns.Ledger then
-    for _, e in ipairs(ns.Ledger.Recent(60)) do
+    for _, e in ipairs(ns.Ledger.Recent(120)) do
       local its = {}
       for _, it in ipairs(e.items or {}) do its[#its + 1] = { id = it.id, n = it.n } end
-      ledger[#ledger + 1] = { t = e.t, k = e.kind, v = e.via, w = e.who, i = its, m = e.money }
+      ledger[#ledger + 1] = { t = e.t, k = e.kind, v = e.via, w = e.who, i = its, m = e.money, b = e.back }
       at = math.max(at, e.t or 0)
     end
   end
@@ -103,10 +103,10 @@ local function FromBank()
   local out = { at = s.at, by = s.by, name = s.name, src = "bank", bankRead = s.bankRead, items = s.items, gold = ns.Money.Known() and ns.Money.Gold() or s.gold, ledger = s.ledger or {} }
   if ns.IsOfficer() then
     out.ledger = {}
-    for _, e in ipairs(ns.Ledger.Recent(60)) do
+    for _, e in ipairs(ns.Ledger.Recent(120)) do
       local its = {}
       for _, it in ipairs(e.items or {}) do its[#its + 1] = { id = it.id, n = it.n } end
-      out.ledger[#out.ledger + 1] = { t = e.t, k = e.kind, v = e.via, w = e.who, i = its, m = e.money }
+      out.ledger[#out.ledger + 1] = { t = e.t, k = e.kind, v = e.via, w = e.who, i = its, m = e.money, b = e.back }
     end
   end
   return out
@@ -136,7 +136,7 @@ local function CleanShelves(t)
   end
   s.ledger = {}
   for i, e in ipairs(type(t.ledger) == "table" and t.ledger or {}) do
-    if i > 60 then break end
+    if i > 120 then break end
     if type(e) == "table" and (e.k == "in" or e.k == "out") and Str(e.w, 40) and Num(e.t, 1, 4102444800) then
       local its = {}
       for j, it in ipairs(type(e.i) == "table" and e.i or {}) do
@@ -144,7 +144,7 @@ local function CleanShelves(t)
         local id, n = Num(type(it) == "table" and it.id, 1, 99999999), Num(type(it) == "table" and it.n, 1, 1e7)
         if id and n then its[#its + 1] = { id = id, n = n } end
       end
-      s.ledger[#s.ledger + 1] = { t = e.t, k = e.k, v = Str(e.v, 12) or "mail", w = Str(e.w, 40), i = its, m = Num(e.m, 0, 1e11) or 0 }
+      s.ledger[#s.ledger + 1] = { t = e.t, k = e.k, v = Str(e.v, 12) or "mail", w = Str(e.w, 40), i = its, m = Num(e.m, 0, 1e11) or 0, b = Num(e.b, 1, 1e7) }
     end
   end
   return s
@@ -195,7 +195,7 @@ C.On("G", function(sender, payload)
       local e = s.ledger[i]
       if e.v == "bank" and #e.i > 0 then
         for _, it in ipairs(e.i) do it.name = ns.ItemInfo(it.id) end
-        log[#log + 1] = { t = e.t, kind = e.k, who = e.w, items = e.i }
+        log[#log + 1] = { t = e.t, kind = e.k, who = e.w, items = e.i, back = e.b }
       end
     end
     local new = ns.Tabs.Take(log)

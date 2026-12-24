@@ -67,6 +67,7 @@ Click the shield by your minimap (or the game's add-on button) to open the Last 
 - **Guildies on the world map (1.29.0):** everyone with the add-on who's sharing shows as their class icon while you have the map open. Point at one for
   name, level and class. Guild life > **Map** has a switch to stop sharing where you are. Never from inside a dungeon, raid or battleground.
 - **Pins on calls for help (1.29.0):** Help and Getting ganked put a pin on everyone's map for five minutes. Recent calls are listed under Guild life > Help.
+- **A smarter guild bank ledger (1.29.0):** rearranging the bank doesn't look like taking and giving. What someone takes out and puts back within three hours cancels out, and only the difference is listed.
 - **Guild calendar (1.29.0):** guild events on the in-game calendar go to the website's Events page and the Discord events card with an officer's upload.
 - **Points and bank gold on the record (1.29.0, officers only):** Officers > Activity keeps every loot point change, every bit of gold taken out of the guild bank, and every change to who gets credit.
 - **Quick menu (1.29.0):** right-click the shield by the minimap for the things you want in a hurry: help, a group, the map, the bank, crafters and orders.
