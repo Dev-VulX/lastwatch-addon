@@ -87,6 +87,18 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
   - Website: could go in the Monday officer report later (groups that ran, people who haven't found a group).
   - To check in game: that Forever's roster gives the zone, what it says inside a dungeon, and how often it refreshes. Debugger line for
     each group seen and which source it came from. Tests checklist entry.
+  - Added Dec 24, 2026, from the look at other guild add-ons (ForeverGuild+ has both): each member's recent runs, and who is saved to
+    which raid until it resets (`GetSavedInstanceInfo`; check that Forever answers it).
+
+- **Ideas from other guild add-ons** (compared Dec 24, 2026 with ForeverGuild+, GuildFlow, Guild Manager, Guild Paragon,
+  ForeverGuildManager and Guild Roster Manager). Not started, in this order. Each needs a debugger line and a Tests checklist entry.
+  - **Who can make this, on item tooltips:** mouse over an item in bags, the auction house or a chat link and see which guildies can
+    make it, online first. From the recipe lists we already share. Must work with BetterBags and stay light.
+  - **Main names in chat:** when an alt talks in guild chat, show whose alt it is. Only known for people who have the add-on.
+  - **Guildies on the world map:** name, level and class on mouse-over. A switch to stop sharing your place (PvP server). Nothing sent
+    from dungeons, raids or battlegrounds.
+  - **A map pin on calls for help:** Help and Getting ganked send the spot too, and put a pin on the map of whoever sees the call.
+  - Left out: a shared herb and ore map (his pick, Dec 24, 2026: other add-ons already do that).
 
 DON'T BUILD YET (Dec 23, 2026): he said stop and talk first. Wait for him to say go.
 
