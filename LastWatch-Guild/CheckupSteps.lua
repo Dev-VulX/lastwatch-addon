@@ -333,6 +333,39 @@ local function Steps()
     local n = ns.Comm.Pending()
     if n > 0 then return true, n .. " pieces still going out (normal right after sharing)" end
   end, { wait = 1 })
+  -- 1.29.0. Nothing here is posted, whispered or sent.
+  Add("Your spot on the map", function()
+    local m, x, y = ns.GuildMap.Where()
+    if not m then return "SKIP", tostring(x) end
+    return (ns.GuildMap.MapName(m) or ("map " .. m)) .. " " .. math.floor(x / 100) .. ", " .. math.floor(y / 100)
+  end)
+  Add("The layer on the world map", function()
+    if not ns.GuildMap.Build() then return false, "the world map isn't there to draw on" end
+    ns.GuildMap.Draw()
+    return (ns.GuildMap.drawn or 0) .. " icons drawn"
+  end)
+  Add("Understanding a group request", function()
+    local r = ns.Reader.Read("anyone wanan tnak stocks for me", 25)
+    if not r or r.d ~= "The Stockade" or not r.needs.tank then return false, "it didn't recognize a request it should" end
+    if ns.Reader.Read("we will always need tanks", 25) then return false, "it took ordinary chat for a request" end
+    return "reads requests, leaves chat alone"
+  end)
+  Add("Group ping box", function()
+    if not ns.Ping.Busy() then ns.Ping.Test(); if LastWatchPingFrame then LastWatchPingFrame:Hide() end return "opened and closed" end
+    return "SKIP", "you're " .. ns.Ping.Busy()
+  end)
+  Add("Who can make this", function()
+    ns.ChatNames.Forget()
+    for _, r in pairs(ns.db.members) do
+      for _, p in pairs(r.profs or {}) do
+        for name, item in pairs(p.recipes or {}) do
+          if type(item) == "number" and item > 0 and ns.Sync.InGuild(r.name or "") then return name .. ": " .. #ns.ChatNames.Makers(item) .. " can make it" end
+        end
+      end
+    end
+    return "SKIP", "nobody's recipes are known yet"
+  end)
+  Add("Groups that played together", function() return #ns.Together.Runs() .. " runs, " .. #ns.Together.Locks() .. " raids with someone saved" end)
   return S
 end
 

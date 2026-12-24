@@ -56,6 +56,10 @@ If they send it anyway, every officer who's on is told who did it. They probably
 
 If the person ends up in the guild, every officer gets [a box](Pop-Ups#blacklist).
 
+## Kicked people go on it by themselves
+
+The reason says who kicked them and when. You can change it later. If you take them off, they stay off.
+
 ## Can they sneak back in?
 
 It's harder than you'd think. If they were in the guild before, the add-on may remember their other characters, and it knows them even with a new name. If they were never with us, it only knows the name you typed.

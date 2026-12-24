@@ -8,26 +8,26 @@
 
 <!-- screenshot 30: officers-activity.png -->
 
-There's nothing to click here.
+## What's happened in the guild
 
-## Joins, leaves and rank changes
+Everything, newest first, kept for good. Nobody can change or delete any of it, officers included.
 
-The newest 40 or so.
+| What you see | What it does |
+|---|---|
+| **Find anyone, past members too** | Type a name: the person it happened to, or the one who did it. |
+| **Everything** | Pick just one kind: joins, left and kicked, rank changes, notes and message of the day, or blacklist. |
+| **Any line** | Click it for that person's whole history. |
+| **Show me a box when someone leaves the guild** | Your own choice. It starts on for the Guild Leader and off for everybody else. |
 
-- **joined** (green): somebody new. Say hello!
-- **left** (red): they're not in the guild anymore
-- **promoted** (gold): they moved up
-- **demoted** (grey): they moved down
+- **Joined** says who invited them. **Kicked**, **promoted** and **demoted** say who did it.
+- **Notes** keep the old words and the new ones. The game doesn't say who changed one, so there's only a name if that officer has the add-on. Officer notes show for Captains and up.
+- **Gone from the guild** means nobody's add-on saw whether they left or were removed.
 
-A few things it can't tell you:
+## What happens by itself
 
-- **Whether somebody quit or was removed.** Both just say "left".
-- **Who did it.**
-- **The exact moment.** If somebody leaves while no officer is on, it's written down the next time one logs in.
-
-If somebody leaves and comes back, the "left" line goes away. No need to hold it against them.
-
-The Watch Commander and Captains share one list. Sergeants and Corporals see what their own add-on noticed.
+- Somebody **kicked** goes on the [blacklist](Officer-Blacklist), with who did it and when. Not if it was the alt of somebody who's still here.
+- When somebody **leaves or is kicked**, one line shows in officer chat, and in the officers' Discord channel after the next upload.
+- The **Guild Leader** is told privately when somebody else kicks a member.
 
 ## When people are online
 

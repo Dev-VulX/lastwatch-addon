@@ -18,12 +18,12 @@
 
 | Button | What it does | Use it when... |
 |---|---|---|
-| **Promote** | Opens the game's guild window. Pick Promote for Sentinel if they want to raid, or set them to Watchman if they're here to hang out. | They fit right in. |
+| **Promote** | Opens the game's guild window. Pick Promote and they're a Member. | They fit right in. |
 | **Reviewed** | Takes them off this list and leaves a note on their card. Their rank stays the same. | You've talked about it, and want to wait a bit. |
 
-## Ready for Vanguard
+## Ready for Raider
 
-**Who's here:** Sentinels who are level 60 and have been with us 30 days. They need both. You'll also see how many raids they've made lately.
+**Who's here:** Members who are level 60 and have been with us 30 days. They need both. You'll also see how many raids they've made lately.
 
 **Promote** opens the game's guild window.
 

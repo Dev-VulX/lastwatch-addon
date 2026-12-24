@@ -14,6 +14,10 @@
 | **The list on the left** | Everybody in the guild. A green dot means they're on, and they come first. The number is their level. | One look and you know who's around. |
 | **Compare with me** | Puts the two of you side by side. | A bit of friendly fun. See below. |
 
+## Whose alt is that?
+
+When somebody's other character talks in guild chat, their main's name shows in grey in front. Only you see that, and it only knows people with the add-on. Turn it off on **My character**.
+
 ## When you click somebody
 
 You'll see:

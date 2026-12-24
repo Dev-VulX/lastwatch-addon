@@ -20,7 +20,7 @@
 | **Mains only** | Hides people's other characters. | A truer picture of how many real people we have. |
 | **No add-on** | Only people who don't seem to have it. | You know who to tell about it. |
 
-You can use them together. Want to know which raiders have gone quiet? Pick **Sentinel** and check **Away 30+ days**.
+You can use them together. Want to know which raiders have gone quiet? Pick **Raider** and check **Away 30+ days**.
 
 ## Reading the list
 

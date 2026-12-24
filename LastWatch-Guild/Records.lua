@@ -6,7 +6,7 @@
 --     and the debug log says so.
 --   * Officers only (Corporal and up, by guild rank), officer to officer by whisper. Notes that only some ranks can
 --     read (the guild's officer notes, and the private notes in our own window) go to Captains and up only.
---   * Someone kicked goes on the blacklist by itself. The Watch Commander is told privately. When someone leaves or
+--   * Someone kicked goes on the blacklist by itself. The Guild Leader is told privately. When someone leaves or
 --     is kicked, one officer's add-on says so in officer chat. The website posts those two in the officers' Discord.
 --
 -- Where it comes from: the game's own lines ("X has been kicked out of the guild by Y."), the guild's event log
@@ -36,7 +36,7 @@ local function Now() return (GetServerTime and GetServerTime()) or time() end
 -- id -> { id, k = kind, n = name, t = when, lo = earliest it can have been (when we only know a stretch of time),
 --         by, g = character ID, r = rank, from, to, lv, cl = class, d = days in the guild (dm = at least), alt = whose alt,
 --         old, new, why, u = left, and we can't tell if they were kicked, was = from the log before 1.28.0,
---         said = posted in officer chat, l = { only for this computer: told = the Watch Commander's been told } }
+--         said = posted in officer chat, l = { only for this computer: told = the Guild Leader's been told } }
 local function DB()
   ns.db.records = ns.db.records or {}
   return ns.db.records
@@ -632,7 +632,7 @@ local function Start() ns.db.recordStart = ns.db.recordStart or Now(); return ns
 R.Start = Start
 local function Fresh(e) return not e.was and (e.lo or e.t) >= Start() - SLACK end   -- since the record began
 
--- The Watch Commander's own computer, on any of their characters.
+-- The Guild Leader's own computer, on any of their characters.
 local function Boss()
   if IsInGuild() then
     local _, _, idx = GetGuildInfo("player")
@@ -665,14 +665,14 @@ local function TellBoss()
   table.sort(list, function(a, b) return a.t < b.t end)
   for i, e in ipairs(list) do
     if i <= 10 then DEFAULT_CHAT_FRAME:AddMessage(PINK .. "[Last Watch] whispers: " .. R.Line(e) .. " (" .. date("%b %d, %I:%M %p", e.t):gsub(" 0", " ") .. ")|r") end
-    ns.Log("records", "told the Watch Commander: " .. e.n .. " was kicked")
+    ns.Log("records", "told the Guild Leader: " .. e.n .. " was kicked")
   end
   if PlaySound and SOUNDKIT then pcall(PlaySound, SOUNDKIT.TELL_MESSAGE or 3081) end
   if ns.ShowKickAlert then ns.ShowKickAlert(list) end
 end
 
 -- A box when someone leaves on their own. Each officer's own choice (Officers > Activity), kept on their computer.
--- It starts on for the Watch Commander, who asked for it, and off for everyone else.
+-- It starts on for the Guild Leader, who asked for it, and off for everyone else.
 function R.LeaveBox()
   if ns.db.leaveBox ~= nil then return ns.db.leaveBox end
   return Boss()

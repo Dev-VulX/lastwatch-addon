@@ -109,6 +109,8 @@ function C.Send(kind, payload, channel, target)
 end
 
 function C.Pending() return #queue end
+-- Is one of these still waiting to go out?
+function C.Queued(kind) for _, it in ipairs(queue) do if it.kind == kind then return true end end return false end
 
 local function Pump()
   if #queue == 0 then return end
@@ -293,7 +295,7 @@ ns.On("GUILD_ROSTER_UPDATE", function()
   end
 end)
 
-if ChatFrame_AddMessageEventFilter then ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", Filter) end
+ns.ChatFilter("CHAT_MSG_SYSTEM", Filter)
 
 ns.OnReady(function()
   if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then C_ChatInfo.RegisterAddonMessagePrefix(PREFIX)

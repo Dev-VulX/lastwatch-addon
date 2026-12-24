@@ -71,3 +71,7 @@ On the Wiki tab, edit the page, and drag the picture in where the matching hidde
 - [ ] 37 `popup-digest.png`: "Today for officers", once a day after login (Pop Ups)
 - [ ] 47 `order-picker.png`: "Which one will you make?" Click I can make it on somebody's request (Orders)
 - [ ] 55 `popup-blacklist.png`: The blacklist box, only if someone on the list is in the guild. Hide the name (Pop Ups)
+- [ ] 60 `life-map.png`: Guild life > Map, and the world map with a few guildies on it (Guild Life)
+- [ ] 61 `life-groups.png`: Guild life > Groups with a few runs (Guild Life)
+- [ ] 62 `ping.png`: The group ping. Click Test on Party up (Party Up)
+- [ ] 63 `find-group.png`: Find me a group (Party Up)

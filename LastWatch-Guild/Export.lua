@@ -233,6 +233,14 @@ function E.Build()
       if ok2 then data.orders = o elseif ns.LogError then ns.LogError("export", o) end
     end
   end
+  -- 1.29.0: where everyone was when someone asked for a group, for Officers' Quarters > Group requests. Never on a public page.
+  if ns.Together and ns.IsOfficer() then
+    local ok, l = pcall(ns.Together.ExportAsked, Date)
+    if ok then
+      for _, a in ipairs(l) do a.people = J.Array(a.people) end
+      data.askZones = J.Array(l)
+    elseif ns.LogError then ns.LogError("asked export", l) end
+  end
   -- Raid points and past raids (officers' copy), for the website's standings page later.
   if ns.Raid and ns.IsOfficer() then
     local d = ns.Raid.DB()

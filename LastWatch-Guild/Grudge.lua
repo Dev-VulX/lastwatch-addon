@@ -54,7 +54,10 @@ function H.Ask(kind)
   if kind == "gank" and UnitExists("target") and UnitIsPlayer("target") and UnitIsEnemy("player", "target") then
     ganker = H.AddGrudge("target")
   end
-  C.Send("a", S.Encode({ k = kind, z = zone, l = level, g = ganker }), "GUILD")
+  local m, x, y
+  if ns.GuildMap then m, x, y = ns.GuildMap.Where() end          -- 1.29.0: for the pin on everyone's map
+  if not m then x, y = nil, nil end
+  C.Send("a", S.Encode({ k = kind, z = zone, l = level, g = ganker, m = m, x = x, y = y }), "GUILD")
   ns.Log("help", "asked the guild for help: " .. kind .. " in " .. zone)
   if Set().helpGuildChat then
     ns.Chat(("[Last Watch] %s %s in %s (level %d)%s. Whisper me!"):format(ns.Me(), k.say, zone, level, ganker and (", by " .. ganker) or ""), "GUILD")
@@ -71,8 +74,11 @@ C.On("a", function(sender, payload)
   local lvl = tonumber(m.l) or 0
   local g = type(m.g) == "string" and ns.Clean(m.g:sub(1, 40)) or nil
   local text = ("%s %s in %s (level %d)%s"):format(sender, k.say, zone, lvl, g and (" by " .. g) or "")
+  local px, py, pm = tonumber(m.x), tonumber(m.y), tonumber(m.m)
+  if not (pm and px and py and px >= 0 and px <= 10000 and py >= 0 and py <= 10000) then pm = nil end
+  if ns.GuildMap then ns.GuildMap.AddCall({ who = sender, k = H.KINDS[m.k] and m.k or "hand", text = text, zone = zone, m = pm, x = pm and px / 10000, y = pm and py / 10000 }) end
   Alert(text)
-  ns.Print(GOLD .. "Help!|r " .. text .. ". Whisper them to help.")
+  ns.Print(GOLD .. "Help!|r " .. text .. ". " .. (pm and "They're on your map. " or "") .. "Whisper them to help.")
   ns.Log("help", "help request from " .. sender .. ": " .. tostring(m.k))
 end)
 
@@ -183,7 +189,17 @@ GL.Add("help", "Help", "Interface\\Icons\\Ability_Warrior_BattleShout", function
   help.chat:SetPoint("TOPLEFT", gk, "BOTTOMLEFT", -4, -14)
   help.alerts = GL.Check(p, "Show me when a guildie asks for help", function() return Set().helpAlerts end, function(v) Set().helpAlerts = v end)
   help.alerts:SetPoint("TOPLEFT", help.chat, "BOTTOMLEFT", 0, -4)
-end, function() help.chat.Sync(); help.alerts.Sync() end, 10)
+  local ch = GL.Text(p, "GameFontNormal"); ch:SetPoint("TOPLEFT", help.alerts, "BOTTOMLEFT", 4, -12); ch:SetText("Calls in the last half hour")
+  help.list = GL.List(p, 34, function(r)
+    r.text = GL.Text(r, "GameFontHighlightSmall"); r.text:SetPoint("LEFT", 6, 0); r.text:SetPoint("RIGHT", -110, 0); r.text:SetWordWrap(false)
+    r.go = ns.UI.Button(r, "Show on map", 96, function() ns.GuildMap.Open(r.item.m) end)
+    r.go:SetHeight(22); r.go:SetPoint("RIGHT", -6, 0)
+  end, function(r, c)
+    r.text:SetText(c.text .. "  " .. GREY .. math.floor((GetTime() - c.t) / 60) .. " min ago|r")
+    r.go:SetShown(c.m ~= nil)
+  end)
+  help.list.panel:SetPoint("TOPLEFT", ch, "BOTTOMLEFT", 0, -6); help.list.panel:SetPoint("BOTTOMRIGHT", 0, 0)
+end, function() help.chat.Sync(); help.alerts.Sync(); help.list:SetData(ns.GuildMap and ns.GuildMap.Calls() or {}, "Nobody has called for help.") end, 10)
 
 local gr = {}
 GL.Add("grudge", "Grudge List", "Interface\\Icons\\Ability_Rogue_FeignDeath", function(p)

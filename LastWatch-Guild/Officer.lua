@@ -10,7 +10,7 @@ ns.Officer = O
 
 local TRIAL_DAYS, VANGUARD_DAYS, INACTIVE_DAYS, BANK_GOAL = 14, 30, 30, 100 * 10000
 O.TRIAL_DAYS, O.INACTIVE_DAYS, O.BANK_GOAL = TRIAL_DAYS, INACTIVE_DAYS, BANK_GOAL
-local NOTE_RANKS = 1   -- Watch Commander and Captains see officer notes
+local NOTE_RANKS = 1   -- the Guild Leader and Captains see officer notes
 
 local function DB()
   ns.db.officer = ns.db.officer or {}
@@ -118,7 +118,7 @@ function O.Suggestions()
       table.insert(out.trials, { m = m, days = days })
       table.insert(out.sentinel, { m = m, days = days, why = "trial finished (" .. days .. " days)" })
     end
-    if rank == "sentinel" and m.level >= 60 and days and days >= VANGUARD_DAYS then
+    if (rank == "member" or rank == "sentinel") and m.level >= 60 and days and days >= VANGUARD_DAYS then
       local a, t = O.Attendance(m.name)
       table.insert(out.vanguard, { m = m, days = days, why = "level 60, " .. days .. " days in the guild, raids " .. a .. " of " .. t .. " (4 weeks)" })
     end
@@ -530,7 +530,7 @@ function O.DigestItems()
     return table.concat(t, ", ") .. (#list > (n or 5) and (" and " .. (#list - (n or 5)) .. " more") or "")
   end
   if #s.trials > 0 then items[#items + 1] = #s.trials .. (#s.trials == 1 and " trial is" or " trials are") .. " up for review: " .. Names(s.trials) end
-  if #s.vanguard > 0 then items[#items + 1] = #s.vanguard .. " could move up to Vanguard: " .. Names(s.vanguard) end
+  if #s.vanguard > 0 then items[#items + 1] = #s.vanguard .. " could move up to Raider: " .. Names(s.vanguard) end
   if #s.inactive > 0 then items[#items + 1] = #s.inactive .. " haven't logged in for " .. INACTIVE_DAYS .. "+ days: " .. Names(s.inactive) end
   if #s.outdated > 0 then items[#items + 1] = #s.outdated .. " have an older add-on: " .. Names(s.outdated) end
   local motd = GetGuildRosterMOTD and GetGuildRosterMOTD() or ""

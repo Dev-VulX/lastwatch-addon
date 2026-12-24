@@ -9,71 +9,12 @@ profiles, stats and crafting list. Downloads come from this repository's release
 
 Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, and build and release them together.
 
-- **Plain rank names** (Dec 24, 2026): Guild Leader, Captain, Sergeant, Corporal, Raider, Member, Alt, Recruit. The site and Discord already use them.
-  - Officer.lua `O.Suggestions`: "Ready for Vanguard" looks for the rank `sentinel`, which is gone, so nobody will ever be suggested. Look for
-    `member` instead and call it Raider. Same words in OfficerSuiteUI.lua (the Recruit tooltip and that list) and Officer.lua's digest line.
-  - Core.lua `OFFICER_RANKS`: add `guild leader` in place of `watch commander` (rank index 0 already counts, so nothing is broken meanwhile).
-  - Old names in wiki/*.md and README.md.
-
-- **Group ping** (asked for Dec 24, 2026: "automatically ping that so that everyone gets a ping, a notification that you have someone that
-  wants a party"). Someone asks for a group in guild chat, and everyone online with the add-on gets a small box with a sound.
-  - No typing and nothing to press for the person asking. They don't need the add-on: each add-on reads the guild chat line itself
-    (`CHAT_MSG_GUILD`), so nothing extra is sent. Also a **Find me a group** button on Party up (role and dungeon), which says it in guild chat.
-  - The box: who, their level and class, what they said. Buttons: **I'll come** (whispers them level and role, like Party up's Ask),
-    **Invite**, **Not now**. Goes away by itself after a minute.
-  - **It has to be really smart** (his words, Dec 24, 2026). What that means here:
-    - Reads the request: which dungeon or quest (short names and typos too: dm, bfd, "deamnines", "tnak"), which roles are still needed and
-      how many ("need 2 dps"), or that they're offering to help. Quest zones count as well as dungeons.
-    - Knows who fits: the dungeon's level range, your level, and the roles you ticked on Party up (guessed from class if none). If you fit, the
-      box says why: "They need a healer, and you're the right level." If you don't, it's a quiet line in your own chat, no sound.
-    - Too low or too high for that dungeon: says so, instead of asking you to come.
-    - Knows who's busy: held for anyone in a fight, dungeon, raid, battleground, full group or marked away.
-    - Follows it to the end: "2 of 5, still need a tank" as people join (the asker's add-on knows their party; without it, from chat). Stops for
-      everybody once it's full, they log off, or they say never mind.
-    - Two people asking for the same thing at once: tells each about the other.
-    - Nobody has answered after 5 minutes: one more ping, only to people who fit and are free. Then it stops.
-    - Learns from a wrong guess: **Not a group request** on the box, shared with officers in the debugger so the wording rules get fixed.
-  - Everyone with the add-on is told, box or quiet line as above. In a fight, a dungeon, a raid or a battleground it waits, and shows afterwards only if it's
-    under 10 minutes old and they haven't found a group.
-  - One ping per person per 10 minutes, however often they ask, and never for your own line. "Got a group" or "full" from them stops it.
-  - On for everybody, with a switch on Party up: box and sound, box only, or off.
-  - What counts as asking: port `ak_is_ask` from app/asks.php in dev-vulx/lastwatch-site, with the same wrong-guess checks. Test it
-    against the requests in app/asks_first.php. Same check as the "what everyone was doing" item below: build them together.
-  - Our own rotating notes and recruiting ads must never set it off ("Dungeon groups go every day at 6 PM").
-  - Debugger: each ping shown, held or skipped, and why. A test button that shows the box, and a Tests checklist entry.
-
-- **What everyone was doing when someone asked for a group** (asked for Dec 24, 2026: "What were they doing? Were they in a dungeon at that
-  time? This stuff needs to be said"). The site's Group requests page shows it for requests up to Dec 24, worked out by hand. New requests
-  only get who signed off and when, until this is built.
-  - When a guild chat line looks like a group request, save the time and each online member's zone (`GetGuildRosterInfo`, the zone value),
-    from an officer's add-on. Ask for a fresh roster first, and keep only the last couple of weeks.
-  - Goes out in the saved file, officers only, never public. Site half in dev-vulx/lastwatch-site: fill `doing` and `busy` in
-    `lw_asks.after` (app/asks.php), busy when the zone is a dungeon, raid or battleground.
-  - Debugger line for each one saved, and a Tests checklist entry. To check in game: that Forever gives dungeon names as the zone.
-
 - **The paper trail, stage three** (after he's tested stages one and two below, and before the one release to members):
   - **Loot points:** every change by hand, award, taken-back award and decay, with who, why, before and after. `R.Adjust` already saves
     who and why, but only in that officer's copy: share it, and check what else changes points without a line.
   - **Guild bank:** withdrawals, repairs and tab purchases from the Money Log are kept for good, and each change of who gets credit
     keeps the credit before it, who changed it and when (`M.Fix` overwrites today).
   - Both show in the person's history. Write them with `ns.Records`.
-
-- **Who plays together** (asked for Dec 23, 2026: "if we've got five people in Sunken Temple, they're probably in our guild. Can we keep
-  up with who plays together?"). Not started. Two sources, kept apart:
-  - **Sure:** a member with the add-on is in a group with guildies. Their add-on knows the exact group (`GROUP_ROSTER_UPDATE`,
-    `GetInstanceInfo`), so it records who, where and how long. One person with the add-on covers everyone in that group. Two
-    add-ons in the same group must end up as one entry.
-  - **Likely:** the guild roster gives each online member's zone (`GetGuildRosterInfo`, field 7, not read today). Two or more guildies in
-    the same dungeon at the same time, seen on at least two looks a few minutes apart, counts as probably together. Dungeons and raids
-    only: sharing an open zone or a city means nothing. More than five in a five-person dungeon is more than one group. Needs one
-    officer's add-on online. A sure record replaces a likely one for the same people and time.
-  - Shows: recent dungeon groups, who each person plays with most (alts count as their main), and members who haven't grouped with
-    anyone in the guild yet. That last list is for officers only. Always say "probably" on likely ones.
-  - Website: could go in the Monday officer report later (groups that ran, people who haven't found a group).
-  - To check in game: that Forever's roster gives the zone, what it says inside a dungeon, and how often it refreshes. Debugger line for
-    each group seen and which source it came from. Tests checklist entry.
-  - Added Dec 24, 2026, from the look at other guild add-ons (ForeverGuild+ has both): each member's recent runs, and who is saved to
-    which raid until it resets (`GetSavedInstanceInfo`; check that Forever answers it).
 
 - **Save the combat log by itself** (asked for Dec 24, 2026: "put that in Last Watch to make that happen"). The game only writes
   `Logs/WoWCombatLog*.txt` after `/combatlog`, and it has to be turned on again after logging in.
@@ -85,17 +26,46 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
   - Debugger: log each time it's turned on, and whether the game says it took. Add a Tests checklist entry.
   - To check in game: that Forever lets an add-on call `LoggingCombat` (it's in the game's own code for `/combatlog`), and that it doesn't
     pop up the "blocked from an action" window.
-- **Ideas from other guild add-ons** (compared Dec 24, 2026 with ForeverGuild+, GuildFlow, Guild Manager, Guild Paragon,
-  ForeverGuildManager and Guild Roster Manager). Not started, in this order. Each needs a debugger line and a Tests checklist entry.
-  - **Who can make this, on item tooltips:** mouse over an item in bags, the auction house or a chat link and see which guildies can
-    make it, online first. From the recipe lists we already share. Must work with BetterBags and stay light.
-  - **Main names in chat:** when an alt talks in guild chat, show whose alt it is. Only known for people who have the add-on.
-  - **Guildies on the world map:** name, level and class on mouse-over. A switch to stop sharing your place (PvP server). Nothing sent
-    from dungeons, raids or battlegrounds.
-  - **A map pin on calls for help:** Help and Getting ganked send the spot too, and put a pin on the map of whoever sees the call.
-  - Left out: a shared herb and ore map (his pick, Dec 24, 2026: other add-ons already do that).
+- Left out on purpose: a shared herb and ore map (Dec 24, 2026: other add-ons already do that).
 
-DON'T BUILD YET (Dec 23, 2026): he said stop and talk first. Wait for him to say go.
+## 1.29.0 (built Dec 24, 2026, on the build-129 branch, NOT released: he tests 1.29.0-test1 first)
+
+He said go on Dec 24, 2026. Test copies are versioned 1.29.0-test1 and so on, so nobody's add-on tells members an update is out.
+
+- **Guildies on the world map** (GuildMap.lua). Messages `q` (I have the map open) and `l` (my spot, `0` = take me off). Nobody sends unless someone looked in the last
+  45 seconds; then every 5 to 20 seconds, only if they moved. Nothing from instances. Own frames over the map's canvas: no game code hooked, clicks pass through.
+- **Pins on calls for help.** Message `a` carries the spot (`m`, `x`, `y`); older versions ignore it.
+- **Group ping** (Ping.lua, GroupReader.lua). `f` progress from the one who asked, `w` what's open, `d` the answer. The game hides chat from add-ons in fights and
+  instances, so after an instance the add-on asks the others. The reader caught 50 of 51 real requests and took none of about 4,900 other guild chat lines for one by mistake.
+- **What everyone was doing** (Together.lua `T.Snapshot`, `ns.db.asked`, export `askZones`). Site half: branch `ask-zones` in lastwatch-site, merge it when this is released.
+- **Who ran what** (Together.lua): sure runs on the board (kind `ran`), likely ones on officers' computers only. Saved raids: message `m`.
+- **Who can make this** and **whose alt is talking** (ChatNames.lua).
+- **Dungeon list** for WoW Forever, new dungeons and level ranges included (GroupReader.lua `RD.DUNGEONS`), used by Runs too.
+- **Plain rank names.**
+- Tested in a pretend game with four players (96 checks). To check in game: that the map gives a spot and other zones convert to the continent map, that the
+  map still drags and zooms with the icons on it, that nothing brings up the "blocked from an action" window, that chat lines can be read outside
+  instances, zone names of the new dungeons on the roster, and that `GetSavedInstanceInfo` answers. All of it shows in the debug report.
+- The paper trail, stages one and two, is in here too:
+
+- **The permanent record** (Records.lua, message `r`). Joins with who invited them, leaves, kicks, rank changes, renames, public and
+  officer notes, deleted private notes, blacklist changes, message of the day. From the game's lines, the guild event log, and the roster
+  compared with the last look. Only ever adds: no edit, no delete, no message for either. Two copies of one event merge (time overlap),
+  each keeps its own where they disagree on who. Officers swap one sum per month and send only the months that differ.
+- Officer notes and private notes go to Captains and up only. A Sergeant's or Corporal's copy never has them.
+- **People, not characters** (asked for Dec 23, 2026): officers see how many people are in the guild, alts and the bank character left
+  out, on top of Officers > Roster and at the bottom of the window. `U.PeopleLine`, from `A.People`.
+- Kicked = on the blacklist by itself (`B.Kicked`). Not when it was the alt of someone who's still in the guild. Taken off stays off.
+- Kicks and leaves: one line in officer chat from the highest rank online with 1.28.0, once another officer is on to read it.
+  The Watch Commander gets a private pink line, a sound and a box, on any of his characters, not for his own kicks.
+- **A box when someone leaves** (asked for Dec 24, 2026). `R.LeaveBox`, `R.SetLeaveBox`, `ns.db.leaveBox`: each officer's own, on for the Watch
+  Commander, off for others. Waits 20 seconds in case it was a kick, waits out a fight, and catches up after login. Never your own alts.
+  The kick box and this one share `NewsBox`.
+- Officers' Discord channel: `departures` in officers' files, posted once by the site (app/departures.php in lastwatch-site, live).
+- Officers > Activity searches everything, past members too. Click for one person's history. History button on the member card.
+- A roster with a lot of people missing for no reason isn't believed for 30 minutes (the game loads it in pieces).
+- Tested in a pretend game with three officers (39 checks). To check in game: that Forever has the event log and gives full names in
+  it, the wording of the five game lines, and that the add-on may post in officer chat. All of it shows in the debug report.
+- Test copies are versioned 1.28.0-test1 and so on, so nobody's add-on tells members an update is out.
 
 ## 1.28.0 (Dec 24, 2026)
 
@@ -172,7 +142,7 @@ DON'T BUILD YET (Dec 23, 2026): he said stop and talk first. Wait for him to say
 ## Ground rules
 
 - Add-ons can't go online. Everything reaches the website through an officer's export.
-- Shares only with Last Watch members. Never reads chat or whispers (the game's own loot notices aren't chat).
+- Shares only with Last Watch members. Never reads whispers or party chat. Guild chat only to spot someone asking for a group (since 1.29.0).
 - Light on performance. Nothing that slows the game down.
 - Forever restricts some add-on features inside dungeons and raids. Test everything there.
 

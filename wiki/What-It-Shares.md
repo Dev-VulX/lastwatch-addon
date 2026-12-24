@@ -14,10 +14,12 @@ You should know what other people can see about you. So here it is, in plain wor
 - Crafting orders, runs, bounties, contests, mentors and the Grudge List
 - What's in the guild bank, who gave what, and the gold log
 - Raid points
+- Where you are on the map, while somebody in the guild has their map open. Never from a dungeon, raid or battleground. Turn it off under Guild life > Map
+- Who you ran a dungeon with, and which raids you're saved to
 
-**Only officers** can see the blacklist and the reminders that go in officer chat. If you invite somebody to the guild, your add-on quietly asks the officers' add-ons whether that name is on the list. It only finds out if the answer is yes.
+**Only officers** can see the blacklist, the record of who joined, left and was removed, and the reminders that go in officer chat. If you invite somebody to the guild, your add-on quietly asks the officers' add-ons whether that name is on the list. It only finds out if the answer is yes.
 
-**Only the Watch Commander and Captains** can see the notes about a person, join dates, how much people gave to an officer, and the list of who joined and left.
+**Only the Guild Leader and Captains** can see the notes about a person, join dates, how much people gave to an officer.
 
 Your add-on only sends out *your* characters. Officers' add-ons pass things along, so people who are never on at the same time still see each other.
 
@@ -25,7 +27,12 @@ What ends up on the website is listed on [Website and uploading](Website-and-Upl
 
 ## Does it read my chat?
 
-**No.** It doesn't read your guild chat, your whispers or your party chat. There are four small exceptions:
+**Not your whispers or your party chat.** Guild chat is different since version 1.29:
+
+- **It looks at each line of guild chat to see if somebody's asking for a group,** so it can [ping](Party-Up#group-pings) the people who could go. Your add-on does that by itself, on your computer. If somebody just came out of a dungeon and missed a request, it passes that one line along to them.
+- **When somebody asks for a group, an officer's add-on writes down who was on and what zone they were in.** Only officers see it. It helps us work out why people don't find groups.
+
+There are four more small exceptions:
 
 - **While loot is being bid on,** it looks in raid and party chat for the words `MS`, `MS OH`, `OS` and `ALT`, so your bid counts.
 - **When somebody whispers an officer,** the officer's add-on looks at *who* it's from, never at what they said. That's for the blacklist.

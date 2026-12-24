@@ -8,7 +8,7 @@
 --   M  officer relay: one member's data, passed along              (officer to officer)
 -- Members only ever send their own character. Only officers pass along other people's data,
 -- and only to other officers, so whoever uploads to the website has the whole guild.
--- Nothing from chat or whispers is read.
+-- Nothing here reads chat or whispers.
 
 local _, ns = ...
 local IsInGuild = ns.InGuild              -- Last Watch only (Core.lua)

@@ -52,7 +52,7 @@ Click the shield by your minimap (or the game's add-on button) to open the Last 
   (hover an item for its tooltip). Members without the add-on show their roster info.
 - **Officers** (officers only): guild announcements: rotating notes, message of the day, calendar reminders,
   welcomes and shout-outs, and timers. The highest guild rank online with the add-on does the posting, all by itself.
-  Officers are Watch Commander, Captain, Sergeant and Corporal. Officer notes are for Captains and up.
+  Officers are Guild Leader, Captain, Sergeant and Corporal. Officer notes are for Captains and up.
 - **Officer notes (1.26.0, officers only):** Officers > Announcements > Officer notes. Reminders that post in officer chat, never guild
   chat. Any officer can add, change, switch off or delete one, and **Post now** says it right away. Only officers' add-ons have them.
 - **The record (1.28.0, officers only):** Officers > Activity keeps everything that happens in the guild for good: who joined and
@@ -64,6 +64,14 @@ Click the shield by your minimap (or the game's add-on button) to open the Last 
   says so. Since 1.25.0 officers are also warned before that: when they whisper you, stand under your mouse, are targeted, join your group,
   or you type `/ginvite` and their name. It also knows alts and new names it saw while they were in the guild, and if a regular member invites one, officers
   online are told and the member gets a line saying the officers asked not to (no reason given). Nobody is removed automatically. It never goes to members or to the website.
+- **Guildies on the world map (1.29.0):** everyone with the add-on who's sharing shows as their class icon while you have the map open. Point at one for
+  name, level and class. Guild life > **Map** has a switch to stop sharing where you are. Never from inside a dungeon, raid or battleground.
+- **Pins on calls for help (1.29.0):** Help and Getting ganked put a pin on everyone's map for five minutes. Recent calls are listed under Guild life > Help.
+- **Group ping (1.29.0):** when someone asks for a group in guild chat, everyone with the add-on who fits (level and role) gets a box with a sound that says why.
+  Everyone else gets one line in their own chat. It waits while you're busy and stops when the group is full. Party up has the switch, a **Test** button and **Find me a group**.
+- **Who can make this (1.29.0):** item tooltips say which guildies can make it, green if they're on.
+- **Whose alt is talking (1.29.0):** in guild chat, an alt's line starts with their main's name.
+- **Groups (1.29.0):** Guild life > Groups: who ran what with whom in the last three weeks, who you play with most, and who's saved to which raid.
 - **Rules tab:** the Last Watch guild rules, word for word from the Handbook on lastwatch.gg: the code, guild chat and Discord, out in the world, the guild bank, and how problems are handled.
 - **Guild bank tab:** everything in the guild bank, for everyone in Last Watch with the add-on: search it, pick a shelf, hover an item for its tooltip. Click **Ask** to request some: every officer online gets told right away (or as soon as one logs in), and you get a message when it's on its way. Officers answer on **Requests** with **Sent it**, **Can't** or **Mail it** (fills in the mail at a mailbox, once the item is out of the guild bank).
 - **Guild bank ledger (1.28.0):** when an officer opens the guild bank, the add-on reads the bank's own item log: who put what in, and who took what out. The game keeps only the newest entries; the add-on keeps them for good and never counts one twice. Officers see the whole ledger on Guild bank > Ledger; everyone else sees Gifts, the thank-you list of who put things in. It goes up to lastwatch.gg with your next upload.

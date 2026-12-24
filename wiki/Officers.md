@@ -1,6 +1,6 @@
 # Officers
 
-**What it is:** the place where officers look after the guild. Only the Watch Commander, Captains, Sergeants and Corporals see this tab.
+**What it is:** the place where officers look after the guild. Only the Guild Leader, Captains, Sergeants and Corporals see this tab.
 
 **Why it's here:** with this many people, nobody can remember who's new, who's been away, and who gave 5 gold last week. The add-on remembers, so you can spend your time with people instead of lists.
 
@@ -33,7 +33,7 @@ Mostly, yes. But there's one thing to know if you're a Sergeant or Corporal.
 |---|---|
 | Changed an announcement, a reminder for officer chat, or the blacklist | Every officer |
 | Changed loot points, a bounty, a contest, a mentor, or answered a bank request | The whole guild |
-| Wrote a note on somebody's card | Only the Watch Commander and Captains can write or read these |
+| Wrote a note on somebody's card | Only the Guild Leader and Captains can write or read these |
 | Wrote down a donation, typed in a join date, clicked **Reviewed** or **Noted** | **If you're a Captain or higher:** the other Captains. **If you're a Sergeant or Corporal: only you** |
 
 **So, Sergeants and Corporals:** if somebody hands you gold for the guild, tell a Captain. Otherwise it's only written down on your own computer.

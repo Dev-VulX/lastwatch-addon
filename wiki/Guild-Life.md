@@ -22,7 +22,36 @@ This is the "let's do something together" tab. It has nine parts, picked from th
 | **Also say it in guild chat** | Puts it in guild chat too. It's on to start with. | People without the add-on see it as well, so more help comes. |
 | **Show me when a guildie asks for help** | Lets other people's calls show on your screen. It's on to start with. | You get to be the hero. Turn it off if you need quiet. |
 
+If you're outside, a pin shows where you are on everybody's map for five minutes. The calls from the last half hour are listed at the bottom, with **Show on map**.
+
 You can ask once every 30 seconds. Want it even faster? Put it on a key: see [Commands and keys](Commands-and-Key-Bindings).
+
+## Map
+
+**What it does:** shows guildies on your world map, as long as they have the add-on.
+
+**Why it's here:** it's nice to see you're not alone out there. And if somebody's close, you can go say hello.
+
+**How it helps you:** open your map and there they are, each one as their class icon. Point at one for the name, level and class. It takes a few seconds the first time.
+
+| What you see | What it does |
+|---|---|
+| **Show guildies on my map** | Turns the icons on or off. The shield in the corner of the map does the same. |
+| **Share where I am with the guild** | Uncheck it and you're off everybody's map right away. |
+| **Put a pin on my map when a guildie calls for help** | See [Help](#help). |
+| **Who's out there?** | Asks everybody's add-on again. |
+| **Show on map** | Opens the map where that person is. |
+
+Only guildies can see you. You're never on the map while you're in a dungeon, raid or battleground.
+
+## Groups
+
+**What it does:** keeps track of which guildies have run dungeons and raids together in the last three weeks.
+
+**How it helps you:** pick **Who I play with most** to see your regulars, or **Saved to raids** to see who can't go again until the reset.
+
+- It fills in by itself, when somebody with the add-on was in the group for at least ten minutes.
+- Officers also see groups marked **Probably**: guildies who were in the same dungeon at the same time. And they get a list of people who haven't had a guild group yet, so nobody gets forgotten.
 
 ## Runs
 

@@ -35,7 +35,7 @@
 
 **What they're for:** things worth remembering about somebody. "Great healer, wants to try tanking." "Away until March, new baby."
 
-**Who sees them:** the Watch Commander and Captains. Nobody else, not the person, and not the website. If you're a Sergeant or Corporal, you'll see a line telling you so.
+**Who sees them:** the Guild Leader and Captains. Nobody else, not the person, and not the website. If you're a Sergeant or Corporal, you'll see a line telling you so.
 
 **How they help you:** the other Captains know what you know, even when you're not on.
 

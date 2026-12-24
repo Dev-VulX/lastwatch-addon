@@ -141,10 +141,11 @@ local function ReadRoster()
   if not IsInGuild() then return end
   local fresh = {}
   for i = 1, (GetNumGuildMembers() or 0) do
-    local name, rankName, rankIndex, level, _, _, _, _, online, _, class = GetGuildRosterInfo(i)
+    local name, rankName, rankIndex, level, _, zone, _, _, online, status, class = GetGuildRosterInfo(i)
     name = ns.Short(name)
     if name then
-      fresh[name] = { rank = rankName, rankIndex = rankIndex, level = level, online = online and true or false, class = class }
+      fresh[name] = { rank = rankName, rankIndex = rankIndex, level = level, online = online and true or false, class = class,
+        zone = type(zone) == "string" and not (issecretvalue and issecretvalue(zone)) and zone or nil, away = status == 1 or nil }
       if online and not onlineSince[name] then onlineSince[name] = GetTime() end
       if not online then onlineSince[name] = nil end
       local old = roster[name]

@@ -306,10 +306,10 @@ local function RefreshRanks()
   end
   List("Trials up for review", s.trials, "No trials due.", function(it)
     return { { "Reviewed", function() O().MarkReviewed(it.m.name) end, "Marks the trial as reviewed and adds an officer note." },
-             { "Promote", function() O().Promote(it.m.name, true) end, "Opens the game's guild window: right-click them and choose Promote (Sentinel), or set Watchman there." } }
-  end, "Recruits who've been here " .. O().TRIAL_DAYS .. " days. Sentinel for raiders, Watchman for social members.")
+             { "Promote", function() O().Promote(it.m.name, true) end, "Opens the game's guild window: right-click them and choose Promote (Member)." } }
+  end, "Recruits who've been here " .. O().TRIAL_DAYS .. " days.")
   for _, it in ipairs(s.trials) do it.why = it.days .. " days in the guild" end
-  List("Ready for Vanguard", s.vanguard, "Nobody right now. Vanguard needs level 60 and 30 days in the guild.", function(it)
+  List("Ready for Raider", s.vanguard, "Nobody right now. Raider needs level 60 and 30 days in the guild.", function(it)
     return { { "Promote", function() O().Promote(it.m.name, true) end, "Opens the game's guild window: right-click them and choose Promote." } }
   end)
   for _, it in ipairs(s.inactive) do it.why = it.days .. " days away" .. (it.m.rank and (", " .. it.m.rank) or "") end
@@ -923,7 +923,7 @@ function ns.ShowBlacklistAlert(list)
   U.ShowPrompt(alertBox)
 end
 
--- 1.28.0: boxes about someone who's gone. Kicked: only for the Watch Commander. Left: any officer who turned it on.
+-- 1.28.0: boxes about someone who's gone. Kicked: only for the Guild Leader. Left: any officer who turned it on.
 local newsBoxes = {}
 local function NewsBox(key, title, list, foot)
   local f = newsBoxes[key]

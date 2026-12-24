@@ -9,13 +9,15 @@ local GOLD, GREY, GREEN, RED = GL.GOLD, GL.GREY, GL.GREEN, GL.RED
 local Rn = {}
 ns.Runs = Rn
 
-Rn.DUNGEONS = {
-  { "The Deadmines", 17, 26 }, { "Wailing Caverns", 17, 24 }, { "Shadowfang Keep", 22, 30 }, { "The Stockade", 24, 32 },
-  { "Blackfathom Deeps", 24, 32 }, { "Gnomeregan", 29, 38 }, { "Razorfen Kraul", 29, 38 }, { "Scarlet Monastery", 34, 45 },
-  { "Razorfen Downs", 37, 46 }, { "Uldaman", 41, 51 }, { "Zul'Farrak", 42, 46 }, { "Maraudon", 46, 55 },
-  { "Sunken Temple", 50, 56 }, { "Blackrock Depths", 52, 60 }, { "Lower Blackrock Spire", 55, 60 }, { "Dire Maul", 55, 60 },
-  { "Scholomance", 58, 60 }, { "Stratholme", 58, 60 }, { "Upper Blackrock Spire", 58, 60, 10 },
-}
+-- 1.29.0: the list lives in GroupReader.lua, with WoW Forever's own dungeons and level ranges.
+Rn.DUNGEONS = {}
+for _, d in ipairs(ns.Reader.DUNGEONS) do Rn.DUNGEONS[#Rn.DUNGEONS + 1] = { d[1], d[2], d[3], d[4] > 5 and d[4] or nil } end
+-- The ones near your level, so the list fits on the screen. all = every one.
+function Rn.Choices(all)
+  local lvl, o = UnitLevel("player") or 1, {}
+  for _, d in ipairs(Rn.DUNGEONS) do if all or (lvl >= d[2] - 6 and lvl <= d[3] + 6) then o[#o + 1] = d end end
+  return o
+end
 Rn.RAIDS = { "Onyxia's Lair", "Barrow Deeps", "Hyjal Summit" }
 Rn.SPOTS = { [5] = { tank = 1, heal = 1, dps = 3 }, [10] = { tank = 2, heal = 3, dps = 5 },
              [20] = { tank = 3, heal = 5, dps = 12 }, [40] = { tank = 5, heal = 10, dps = 25 } }
@@ -189,13 +191,16 @@ GL.Add("runs", "Runs", "Interface\\Icons\\INV_Misc_Key_03", function(p)
   ui.what = ns.UI.Dropdown(form, 210, function()
     local o = {}
     local lvl = UnitLevel("player") or 1
-    for _, d in ipairs(Rn.DUNGEONS) do
+    for _, d in ipairs(Rn.Choices(ui.all)) do
       local fits = lvl >= d[2] - 3 and lvl <= d[3] + 2
       o[#o + 1] = { label = (fits and "" or GREY) .. d[1] .. " (" .. d[2] .. "-" .. d[3] .. ")" .. (fits and "" or "|r"), value = "d:" .. d[1], current = ui.whatKey == "d:" .. d[1] }
     end
     for _, r in ipairs(Rn.RAIDS) do o[#o + 1] = { label = r .. " (raid)", value = "r:" .. r, current = ui.whatKey == "r:" .. r } end
+    if not ui.all then o[#o + 1] = { label = GREY .. "Show every dungeon|r", value = "all" } end
     return o
   end, function(v)
+    if v == "all" then ui.all = true; ns.After(0, function() ui.what:Click() end); return end
+    ui.all = false
     ui.whatKey = v
     ui.whatName = v:sub(3)
     ui.size = v:sub(1, 1) == "r" and 40 or 5

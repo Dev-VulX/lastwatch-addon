@@ -601,6 +601,7 @@ local function MakeWindow()
   local update = Button(p3, "Update my character", 170, function() ns.Profile.UpdateAll(); U.Refresh() end)
   update:SetPoint("TOPLEFT", 20, -6)
   update.tip = "Re-reads your level, gear and professions. Open a profession window to update its recipes."
+  if ns.ChatNames then ns.ChatNames.BuildChecks(p3, update) end
   local panel3 = Panel(p3)
   panel3:SetPoint("TOPLEFT", 18, -44); panel3:SetPoint("BOTTOMRIGHT", -18, 6)
   local s3, h3, t3 = ScrollText(panel3, 500)
@@ -873,6 +874,7 @@ function U.Refresh()
     if U.RefreshOfficerTab then U.RefreshOfficerTab() end
   else
     win.mine:SetText(MineText())
+    if ns.ChatNames and ns.ChatNames.Sync then ns.ChatNames.Sync() end
     win.mineHolder:SetHeight(math.max(100, win.mine:GetStringHeight() + 8))
     if #ns.Profile.MyCharacters() > 1 then
       win.mainDrop.label:SetText((ns.Profile.Main()))

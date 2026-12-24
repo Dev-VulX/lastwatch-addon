@@ -98,6 +98,8 @@ local FUNCTIONS = {
   "GetNumGuildBankMoneyTransactions", "GetGuildBankMoney", "GetNumGuildBankTabs", "GetGuildBankTabInfo", "QueryGuildBankTab", "GetGuildBankItemInfo", "GetGuildBankItemLink", "QueryGuildBankLog", "FCF_Close", "QueryGuildEventLog", "GetNumGuildEvents", "GetGuildEventInfo", "GetServerTime", "C_GuildInfo.SetNote",
   "C_Calendar.OpenCalendar", "C_Calendar.GetNumDayEvents", "C_Calendar.GetDayEvent", "C_DateAndTime.GetCurrentCalendarTime",
   "CombatLogGetCurrentEventInfo", "C_CombatLog.GetCurrentEventInfo", "issecretvalue", "GetStatistic", "GetComparisonStatistic",
+  "ChatFrameUtil.AddMessageEventFilter", "ChatFrame_AddMessageEventFilter", "TooltipDataProcessor.AddTooltipPostCall", "C_Map.GetWorldPosFromMapPos", "C_Map.GetMapPosFromWorldPos",
+  "C_Map.GetMapInfo", "OpenWorldMap", "GetInstanceInfo", "GetNumSavedInstances", "GetSavedInstanceInfo", "RequestRaidInfo", "UnitIsAFK", "C_PartyInfo.InviteUnit",
   "UnitPosition", "C_Map.GetBestMapForUnit", "C_Map.GetPlayerMapPosition", "IsFlying", "UnitOnTaxi", "IsMounted", "IsSwimming",
   "GetNumGroupMembers", "IsInRaid", "GetRaidRosterInfo", "C_PartyInfo.GetLootMethod", "GetLootMethod", "GetMasterLootCandidate",
   "C_LootHistory.GetItem", "GetLootSlotLink", "C_TooltipInfo.GetHyperlink", "GetTargetTradeMoney", "GetTradeTargetItemInfo", "GetTradeTargetItemLink", "C_GuildInfo.Promote", "GuildPromote", "GuildControlGetNumRanks", "GetGuildRosterMOTD", "C_Item.GetItemCount", "UnitResistance", "C_Item.GetItemInfoInstant", "SendChatMessage", "C_ChatInfo.SendChatMessage", "IsInInstance", "GetInstanceInfo", "C_EncounterJournal.GetEncounterInfo",
@@ -121,6 +123,7 @@ local EVENTS = {
   "QUEST_TURNED_IN", "TAXIMAP_OPENED", "PLAYER_CONTROL_LOST", "PLAYER_CONTROL_GAINED", "DUEL_FINISHED",
   "ENCOUNTER_START", "ENCOUNTER_END", "BOSS_KILL", "LOOT_OPENED", "TRADE_SHOW", "TRADE_ACCEPT_UPDATE", "UI_INFO_MESSAGE", "START_LOOT_ROLL", "GROUP_ROSTER_UPDATE",
   "GUILD_MOTD", "CALENDAR_UPDATE_EVENT_LIST", "GUILDBANKLOG_UPDATE", "GUILDBANKBAGSLOTS_CHANGED", "TRADE_ACCEPT_UPDATE", "TRADE_MONEY_CHANGED", "GUILD_EVENT_LOG_UPDATE",
+  "CHAT_MSG_GUILD", "CHAT_MSG_OFFICER", "UPDATE_INSTANCE_INFO",
   "CHAT_MSG_SYSTEM", "TIME_PLAYED_MSG", "UNIT_SPELLCAST_SUCCEEDED", "PLAYER_LEVEL_UP", "CHARACTER_POINTS_CHANGED", "UPDATE_SHAPESHIFT_FORM", "PLAYER_REGEN_ENABLED", "MAIL_SHOW", "MAIL_CLOSED", "BAG_UPDATE_DELAYED",
 }
 
@@ -175,6 +178,20 @@ function D.RunChecks()
   Fact("guild MOTD readable", function() return GetGuildRosterMOTD and (GetGuildRosterMOTD() ~= nil) end)
   Fact("can edit MOTD", function() return CanEditMOTD and CanEditMOTD() end)
   Fact("in instance", function() return IsInInstance() end)
+  -- 1.29.0
+  Fact("your spot on the map", function() local m, x, y = ns.GuildMap.Where(); return m and (m .. ": " .. x .. "," .. y) or ("none: " .. tostring(x)) end)
+  Fact("guildies on the map", function()
+    local n, h = 0, #ns.GuildMap.calls
+    for _ in pairs(ns.GuildMap.people) do n = n + 1 end
+    return n .. " known, " .. ns.GuildMap.sentCount .. " spots sent, " .. ns.GuildMap.gotCount .. " heard, " .. tostring(ns.GuildMap.drawn or 0) .. " icons drawn last, map layer " .. (ns.GuildMap.layer and "ready" or "missing") .. ", help calls " .. h
+  end)
+  Fact("your zone on the roster", function() local r = ns.Announce.Roster()[ns.Me()]; return r and tostring(r.zone) end)
+  Fact("group pings", function()
+    local n = 0
+    for _ in pairs(ns.Ping.open) do n = n + 1 end
+    return ns.Ping.Mode() .. ", " .. n .. " open, " .. ns.Ping.stats.boxes .. " boxes, " .. ns.Ping.stats.lines .. " lines, " .. ns.Ping.stats.held .. " held, " .. (ns.Ping.hidden or 0) .. " chat lines hidden by the game"
+  end)
+  Fact("runs written down / likely / group requests noted", function() return #ns.Board.List("ran") .. " / " .. #(ns.db.likelyRuns or {}) .. " / " .. #(ns.db.asked or {}) end)
   r.facts = facts
   Store().checks = r
   ns.Log("checks", r.present .. "/" .. #FUNCTIONS .. " functions present, " .. #r.missing .. " missing, " .. #r.blockedEvents .. " events blocked")
@@ -227,6 +244,11 @@ function D.Report()
   for k, n in pairs(ns.Profile.scanNote or {}) do any = true; Add("  " .. k .. ": " .. tostring(n.text or "read fine")) end
   if not any then Add("  none opened since login") end
   Add("")
+  if ns.db.pingWrong and #ns.db.pingWrong > 0 then
+    Add("GROUP PINGS MARKED NOT A REQUEST")
+    for _, w in ipairs(ns.db.pingWrong) do Add("  " .. date("%m-%d %H:%M", w.t) .. "  " .. w.x) end
+    Add("")
+  end
   Add("RECENT ACTIVITY (newest last)")
   local from = math.max(1, #s.log - 150)
   for i = from, #s.log do Add("  " .. s.log[i]) end

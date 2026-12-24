@@ -96,6 +96,13 @@ function ns.Chat(text, chatType, target)
   return pcall(f, text, chatType, nil, target)
 end
 
+-- Look at chat lines before they show. WoW Forever keeps this in ChatFrameUtil; older games have the plain function.
+function ns.ChatFilter(event, fn)
+  if ChatFrameUtil and ChatFrameUtil.AddMessageEventFilter then return pcall(ChatFrameUtil.AddMessageEventFilter, event, fn) end
+  if ChatFrame_AddMessageEventFilter then return pcall(ChatFrame_AddMessageEventFilter, event, fn) end
+  return false
+end
+
 -- Strings we store or send never contain "|" (the chat escape character).
 function ns.Clean(s)
   if type(s) ~= "string" then return s end
@@ -285,11 +292,11 @@ function ns.RequestRoster()
   elseif GuildRoster then GuildRoster() end
 end
 
--- Who counts as an officer: Watch Commander, Captain, Sergeant and Corporal. One rule for everything, by guild
+-- Who counts as an officer: Guild Leader, Captain, Sergeant and Corporal. One rule for everything, by guild
 -- rank alone, so your own add-on and everyone else's always agree. (It used to be "can read officer notes" for
 -- yourself but the top two ranks for others, so what a Sergeant did in the Officers tab stayed on their computer.)
 -- Officer notes, join dates and donation amounts still go to Captains and up only (Officer.lua).
-local OFFICER_RANKS = { ["watch commander"] = true, captain = true, sergeant = true, corporal = true }
+local OFFICER_RANKS = { ["guild leader"] = true, ["watch commander"] = true, captain = true, sergeant = true, corporal = true }
 function ns.IsOfficerRank(rankName, rankIndex)
   if type(rankIndex) == "number" and rankIndex <= 1 then return true end
   return type(rankName) == "string" and OFFICER_RANKS[rankName:lower()] == true

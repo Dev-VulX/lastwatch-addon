@@ -137,6 +137,8 @@ function U.BuildPartyPage(p)
   end, function(v) S().range = v; U.Refresh() end)
   top.range:SetPoint("LEFT", top.me, "RIGHT", 10, 0)
 
+  if ns.Ping then ns.Ping.BuildControls(p, U) end
+
   -- your own roles
   local lab = p:CreateFontString(nil, "OVERLAY", "GameFontNormal")
   lab:SetPoint("TOPLEFT", 22, -42)
@@ -196,6 +198,7 @@ function U.RefreshParty()
   local mine = ns.Profile.Mine().roles or {}
   for k, cb in pairs(top.checks) do cb:SetChecked(mine[k] and true or false) end
   top.note:SetChecked(s.note ~= false)
+  if ns.Ping then ns.Ping.SyncControls() end
   local near = PU.Near()
   for _, ro in ipairs(ROLES) do
     local col, list = cols[ro.key], near[ro.key]
