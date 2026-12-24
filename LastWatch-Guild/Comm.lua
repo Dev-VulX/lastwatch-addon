@@ -91,7 +91,7 @@ end
 
 -- These answer something happening right now (the map, calls for help, the group ping), so they go ahead of the catching up
 -- after a login, which can be hundreds of pieces. Each fits in one piece.
-local URGENT = { a = true, l = true, q = true, f = true, w = true, d = true }
+local URGENT = { a = true, h = true, l = true, q = true, f = true, w = true, d = true }
 C.stats = { sent = 0, held = 0, gaveUp = 0 }
 
 -- kind: one letter. payload: a string (already encoded).
@@ -186,7 +186,7 @@ end
 
 -- 1.29.0: a cap per person on the quick messages (map, help, group pings), well above what the add-on itself ever sends,
 -- so nobody's changed copy can flood everyone else. Counted over 30 seconds.
-local LIMIT, WINDOW = { a = 2, q = 6, l = 14, f = 8, w = 4, d = 4 }, 30
+local LIMIT, WINDOW = { a = 2, h = 2, q = 6, l = 14, f = 8, w = 4, d = 4 }, 30
 local heard = {}                           -- sender -> { kind -> { since, count } }
 local function TooMany(sender, kind)
   local max = LIMIT[kind]

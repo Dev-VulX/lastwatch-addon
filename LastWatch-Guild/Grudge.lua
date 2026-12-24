@@ -62,8 +62,34 @@ function H.Ask(kind)
   if Set().helpGuildChat then
     ns.Chat(("[Last Watch] %s %s in %s (level %d)%s. Whisper me!"):format(ns.Me(), k.say, zone, level, ganker and (", by " .. ganker) or ""), "GUILD")
   end
-  ns.Print(GREEN .. "Asked the guild for help.|r")
+  H.mine = { t = GetTime(), chat = Set().helpGuildChat and true or false }
+  ns.Print(GREEN .. "Asked the guild for help.|r When you don't need it anymore, right-click the shield by your minimap and pick I'm okay now.")
+  if ns.RefreshWindow then ns.RefreshWindow() end
 end
+
+-- I don't need help anymore: takes the pin off everyone's map and tells the people who got the call. (Message h. Its own letter,
+-- because an older add-on would take a new kind of "a" for another call for help.)
+function H.Asking()
+  if H.mine and GetTime() - H.mine.t > 1800 then H.mine = nil end
+  return H.mine ~= nil
+end
+function H.Okay()
+  if not H.Asking() then return end
+  local chat = H.mine.chat
+  H.mine = nil
+  C.Send("h", "1", "GUILD")
+  if chat then ns.Chat(("[Last Watch] %s is okay now. Thank you!"):format(ns.Me()), "GUILD") end
+  ns.Log("help", "told the guild you're okay now")
+  ns.Print(GREEN .. "Told the guild you're okay now.|r")
+  if ns.RefreshWindow then ns.RefreshWindow() end
+end
+C.On("h", function(sender)
+  if not ns.Sync.InGuild(sender) then return end
+  if not (ns.GuildMap and ns.GuildMap.EndCall(sender)) then return end      -- only if we got the call
+  ns.Print(GREEN .. sender .. " is okay now.|r No more help needed.")
+  ns.Log("help", sender .. " is okay now")
+  if ns.RefreshWindow then ns.RefreshWindow() end
+end)
 
 C.On("a", function(sender, payload)
   if not ns.Sync.InGuild(sender) or not Set().helpAlerts then return end
@@ -182,6 +208,9 @@ GL.Add("help", "Help", "Interface\\Icons\\Ability_Warrior_BattleShout", function
     if prev then b:SetPoint("LEFT", prev, "RIGHT", 12, 0) else b:SetPoint("TOPLEFT", t, "BOTTOMLEFT", 0, -16) end
     prev = b
   end
+  help.okay = ns.UI.Button(p, "I'm okay now", 130, H.Okay)
+  help.okay:SetPoint("TOPRIGHT", -4, -2)
+  help.okay.tip = "Takes your pin off everyone's map and tells the guild you don't need help anymore."
   local gk = GL.Text(p, "GameFontHighlightSmall", 0.75, 0.75, 0.75)
   gk:SetPoint("TOPLEFT", t, "BOTTOMLEFT", 0, -60); gk:SetPoint("RIGHT", -6, 0)
   gk:SetText("Getting ganked also puts the enemy you have targeted on the Grudge List. You can put these on keys: Key Bindings > Last Watch.")
@@ -199,7 +228,7 @@ GL.Add("help", "Help", "Interface\\Icons\\Ability_Warrior_BattleShout", function
     r.go:SetShown(c.m ~= nil)
   end)
   help.list.panel:SetPoint("TOPLEFT", ch, "BOTTOMLEFT", 0, -6); help.list.panel:SetPoint("BOTTOMRIGHT", 0, 0)
-end, function() help.chat.Sync(); help.alerts.Sync(); help.list:SetData(ns.GuildMap and ns.GuildMap.Calls() or {}, "Nobody has called for help.") end, 10)
+end, function() help.okay:SetShown(H.Asking()); help.chat.Sync(); help.alerts.Sync(); help.list:SetData(ns.GuildMap and ns.GuildMap.Calls() or {}, "Nobody has called for help.") end, 10)
 
 local gr = {}
 GL.Add("grudge", "Grudge List", "Interface\\Icons\\Ability_Rogue_FeignDeath", function(p)

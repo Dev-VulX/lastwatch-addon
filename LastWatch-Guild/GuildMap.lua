@@ -162,6 +162,12 @@ function GM.AddCall(call)
   GM.dirty = true
   if call.m then ns.Log("map", "help pin for " .. call.who .. " on map " .. call.m) else ns.Log("map", "help call from " .. call.who .. " came without a spot") end
 end
+function GM.EndCall(who)
+  local had = false
+  for i = #calls, 1, -1 do if calls[i].who == who then table.remove(calls, i); had = true end end
+  if had then GM.dirty = true end
+  return had
+end
 function GM.Calls()
   for i = #calls, 1, -1 do if GetTime() - calls[i].t > 1800 then table.remove(calls, i) end end
   return calls
@@ -444,6 +450,7 @@ ns.On("GUILD_ROSTER_UPDATE", function()
   local roster = ns.Announce and ns.Announce.Roster and ns.Announce.Roster()
   if not roster then return end
   for name in pairs(people) do if roster[name] and roster[name].online == false then people[name] = nil; GM.dirty = true end end
+  for i = #calls, 1, -1 do local r = roster[calls[i].who]; if r and r.online == false and GetTime() - calls[i].t > 90 then table.remove(calls, i); GM.dirty = true end end
 end)
 
 ---------------------------------------------------------------------------
@@ -468,7 +475,7 @@ GL.Add("map", "Map", "Interface\\Icons\\INV_Misc_Map_01", function(p)
   ui.status = GL.Text(p, "GameFontDisableSmall"); ui.status:SetPoint("BOTTOMLEFT", 6, 2); ui.status:SetPoint("BOTTOMRIGHT", -6, 2)
   if ui.status.SetWordWrap then ui.status:SetWordWrap(true) end
   local tick = 0
-  p:SetScript("OnUpdate", function(_, dt) tick = tick + dt; if tick > 1 then tick = 0; ui.status:SetText(GM.Status()) end end)
+  p:SetScript("OnUpdate", function(_, dt) tick = tick + dt; if tick > 1 then tick = 0; ui.status:SetText((ns.db.settings.debug or tostring(ns.VERSION):find("test")) and GM.Status() or "") end end)
   ui.list = GL.List(p, 34, function(r)
     r.name = GL.Text(r, "GameFontNormal"); r.name:SetPoint("LEFT", 6, 0); r.name:SetWidth(230); r.name:SetWordWrap(false)
     r.where = GL.Text(r, "GameFontHighlightSmall"); r.where:SetPoint("LEFT", r.name, "RIGHT", 6, 0); r.where:SetPoint("RIGHT", -110, 0); r.where:SetWordWrap(false)

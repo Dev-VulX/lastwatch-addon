@@ -5,4 +5,7 @@
 	<Binding name="LASTWATCH_GANKED" category="ADDONS">
 		if LastWatch and LastWatch.Help then LastWatch.Help.Ask("gank") end
 	</Binding>
+	<Binding name="LASTWATCH_MENU" category="ADDONS">
+		if LastWatch and LastWatch.QuickMenu then LastWatch.QuickMenu.Toggle() end
+	</Binding>
 </Bindings>

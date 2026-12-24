@@ -22,7 +22,7 @@
 
 ## Keys
 
-You can put two things on a key. That's worth doing, because when you're in trouble you don't have time to open a window.
+You can put three things on a key. That's worth doing, because when you're in trouble you don't have time to open a window.
 
 Press **Escape**, then **Key Bindings**, then **Last Watch Guild**:
 
@@ -30,3 +30,4 @@ Press **Escape**, then **Key Bindings**, then **Last Watch Guild**:
 
 - **Ask the guild for a hand** calls for help and says where you are.
 - **Getting ganked!** does the same, and puts whoever's attacking you on the [Grudge List](Guild-Life#grudge-list) if you've clicked on them.
+- **Quick menu** opens the [quick menu](The-Main-Window#the-quick-menu), the same as right-clicking the shield.

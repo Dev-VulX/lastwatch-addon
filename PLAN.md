@@ -28,10 +28,11 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
     pop up the "blocked from an action" window.
 - Left out on purpose: a shared herb and ore map (Dec 24, 2026: other add-ons already do that).
 
-## 1.29.0 (built Dec 24, 2026, on the build-129 branch, NOT released: he tests 1.29.0-test1 first)
+## 1.29.0 (built Dec 24, 2026, on the build-129 branch; he said release, then asked for the quick menu, so test5 first)
 
 He said go on Dec 24, 2026. Test copies are versioned 1.29.0-test1 and so on, so nobody's add-on tells members an update is out.
 
+- **Quick menu** (QuickMenu.lua): right-click the shield. **I'm okay now** ends a call for help (message `h`).
 - **Security and speed pass** (test3): a cap per person on the quick messages (Comm.lua `LIMIT`); an alt's main only counts when the
   main's own add-on lists that alt (`alts` in the record, `ns.MainOf`); line breaks taken out of what's sent; the website copy is built
   a sliver a frame (Export.lua `Background`); the who-can-make list is kept up to date a person at a time. A zone can have two map

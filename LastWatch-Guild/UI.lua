@@ -935,11 +935,12 @@ local function MakeMinimapButton()
   border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
   border:SetSize(53, 53); border:SetPoint("TOPLEFT")
   b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
-  -- Any mouse button opens it, every time. We use the plain mouse-up instead of the game's click
+  -- Right button: the quick menu. Any other button opens the window, every time. We use the plain mouse-up instead of the game's click
   -- handling, which can end up listening to only one button depending on the game's settings.
   b:SetScript("OnMouseUp", function(self, button)
     if self.dragged == true then self.dragged = false; ns.Log("minimap", "drag finished"); return end
     if not self:IsMouseOver() then return end
+    if button == "RightButton" and ns.QuickMenu then ns.QuickMenu.Toggle(self); return end
     local was = LastWatchFrame and LastWatchFrame:IsShown()
     ns.ToggleWindow()
     ns.Log("minimap", tostring(button) .. " click: window was " .. (was and "open" or "closed") .. ", now " .. ((LastWatchFrame and LastWatchFrame:IsShown()) and "open" or "closed"))
@@ -958,7 +959,9 @@ local function MakeMinimapButton()
   b:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     GameTooltip:AddLine("Last Watch Guild", GOLDC[1], GOLDC[2], GOLDC[3])
-    GameTooltip:AddLine("Click to open. Drag to move.", 1, 1, 1)
+    GameTooltip:AddLine("Click: open the window", 1, 1, 1)
+    GameTooltip:AddLine("Right-click: help, groups and shortcuts", 1, 1, 1)
+    GameTooltip:AddLine("Drag to move", 0.7, 0.7, 0.7)
     GameTooltip:Show()
   end)
   b:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -981,11 +984,13 @@ function U.UpdateMinimapButton()
 end
 
 -- Also listed in the game's add-on button by the minimap, where the game has one.
-function LastWatch_OnAddonCompartmentClick() ns.ToggleWindow() end
+function LastWatch_OnAddonCompartmentClick(_, button)
+  if button == "RightButton" and ns.QuickMenu then ns.QuickMenu.Toggle() else ns.ToggleWindow() end
+end
 
 ns.OnReady(function()
   U.UpdateMinimapButton()
-  ns.Print("loaded. Click the shield by your minimap to open it.")
+  ns.Print("loaded. Click the shield by your minimap to open it, or right-click it for help, groups and shortcuts.")
 end)
 
 ---------------------------------------------------------------------------

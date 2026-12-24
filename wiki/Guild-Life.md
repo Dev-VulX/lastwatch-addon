@@ -1,6 +1,6 @@
 # Guild life
 
-This is the "let's do something together" tab. It has nine parts, picked from the buttons on the left. It opens on whichever one you used last.
+This is the "let's do something together" tab. It has eleven parts, picked from the buttons on the left. It opens on whichever one you used last.
 
 [Help](#help) · [Runs](#runs) · [Grudge List](#grudge-list) · [Mentors](#mentors) · [Onyxia](#onyxia) · [Raid prep](#raid-prep) · [Bounties](#bounties) · [Contests](#contests) · [Milestones](#milestones)
 
@@ -21,6 +21,8 @@ This is the "let's do something together" tab. It has nine parts, picked from th
 | **Getting ganked!** | Says the Horde is on you. If you've clicked on the one attacking you, their name goes on the [Grudge List](#grudge-list). | Help for you, and a reminder for the rest of us. |
 | **Also say it in guild chat** | Puts it in guild chat too. It's on to start with. | People without the add-on see it as well, so more help comes. |
 | **Show me when a guildie asks for help** | Lets other people's calls show on your screen. It's on to start with. | You get to be the hero. Turn it off if you need quiet. |
+
+Don't need help anymore? Click **I'm okay now** at the top right. Your pin goes away and everybody who got the call hears you're fine.
 
 If you're outside, a pin shows where you are on everybody's map for five minutes. The calls from the last half hour are listed at the bottom, with **Show on map**.
 
