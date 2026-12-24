@@ -102,7 +102,16 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
 
 DON'T BUILD YET (Dec 23, 2026): he said stop and talk first. Wait for him to say go.
 
-- Items in the guild bank come once the first tab is bought: read the tab, show it on the shelves.
+## 1.28.0 (Dec 24, 2026)
+
+- **Items from the real guild bank** (GuildTabs.lua). Released on its own, with his go: the bank character is deleted and everything moved.
+  Walks every tab when the bank opens (`QueryGuildBankTab`), saves a count only if every tab was read, and puts each tab's item log in
+  the ledger (`via = "bank"`). Log entries have no ID, so they're matched like the Money Log. What the old bank character put in is
+  skipped: it was only moved. Shelves carry `src = "bank"`; that always beats an older add-on's bank character.
+- Export: `guildBank.src = "bank"`, `bankRead` = when it was counted. The site keeps the newest count and matches log entries again,
+  since two officers' copies have different IDs.
+- To test in game: the three 1.28.0 entries on the Tests checklist. Not known yet: whether Forever gives add-ons the item functions
+  (Debug report and Checkup say), and how surnames look in the item log.
 
 ## 1.27.0 (Dec 23, 2026)
 

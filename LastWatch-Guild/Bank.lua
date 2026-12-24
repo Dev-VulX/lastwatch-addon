@@ -1,6 +1,6 @@
 -- Last Watch: the guild bank, in game, for everyone.
 --
---   * The officer whose Stashwise knows the guild bank character shares what it holds with the
+--   * An officer opens the guild bank, and their add-on counts it (GuildTabs.lua) and shares it with the
 --     whole guild on the add-on channel. Everyone's Guild bank tab shows the same shelves.
 --   * Anyone can ask for something on the shelves: pick how many, add a note, send.
 --     Every officer online gets a line in chat and a sound; the request waits in the Guild bank tab.
@@ -65,12 +65,13 @@ end
 ---------------------------------------------------------------------------
 -- The shelves
 ---------------------------------------------------------------------------
--- { at, by, name, gold, bankRead, items = { {id, n, b (bank), g (bags), m (mail)} } }
+-- { at, by, name, src, gold, bankRead, items = { {id, n, b (bank), g (bags), m (mail)} } }
 -- "at" is when the banker's things were last read, so everyone keeps the freshest copy.
 
 -- Built from Stashwise, if this account has the guild bank character.
 -- 1.22.0: "gold" is what's in the real guild bank (MoneyLog.lua), not what the bank character carries.
 local function FromStashwise()
+  if ns.GuildBank.Real() then return nil end      -- the bank character is retired
   local gb = ns.GuildBank and ns.GuildBank.Status()
   if type(gb) ~= "table" then return nil end
   local items = {}
@@ -90,12 +91,42 @@ local function FromStashwise()
   return { at = at, by = ns.Me(), name = ns.Clean(gb.name), gold = ns.Money.Gold(), bankRead = gb.bankRead, items = items, ledger = ledger }
 end
 
+-- 1.28.0: the real guild bank. Ours if we've counted it, or another officer's newer count.
+local function FromBank()
+  local d, t = DB(), ns.Tabs.DB()
+  local s = d.shelves and d.shelves.src == "bank" and d.shelves or nil
+  if t.read and (not s or t.read >= s.at) then
+    s = { at = t.read, by = t.by or ns.Me(), name = "Guild bank", src = "bank", bankRead = t.read, items = {} }
+    for _, e in ipairs(t.items or {}) do s.items[#s.items + 1] = { id = e.id, n = e.n, b = e.n } end
+  end
+  if not s then return nil end
+  local out = { at = s.at, by = s.by, name = s.name, src = "bank", bankRead = s.bankRead, items = s.items, gold = ns.Money.Known() and ns.Money.Gold() or s.gold, ledger = s.ledger or {} }
+  if ns.IsOfficer() then
+    out.ledger = {}
+    for _, e in ipairs(ns.Ledger.Recent(60)) do
+      local its = {}
+      for _, it in ipairs(e.items or {}) do its[#its + 1] = { id = it.id, n = it.n } end
+      out.ledger[#out.ledger + 1] = { t = e.t, k = e.kind, v = e.via, w = e.who, i = its, m = e.money }
+    end
+  end
+  return out
+end
+-- What we can share: the real bank, or the bank character on an account that still has one.
+local function Holdings() return FromBank() or FromStashwise() end
+
+-- Keeps the newest shelves. The old bank character's name is remembered, so it's never thanked as a person.
+local function Keep(s)
+  local d = DB()
+  if s.src == "bank" and d.shelves and d.shelves.src ~= "bank" then d.oldBanker = d.shelves.name end
+  d.shelves = s
+end
+
 local function Num(v, lo, hi) if type(v) == "number" and v >= lo and v <= hi then return math.floor(v) end end
 local function Str(v, max) if type(v) == "string" and v ~= "" then return ns.Clean(v:sub(1, max)) end end
 
 local function CleanShelves(t)
   if type(t) ~= "table" then return nil end
-  local s = { at = Num(t.at, 1, 4102444800), by = Str(t.by, 40), name = Str(t.name, 40), gold = Num(t.gold, 0, 1e11) or 0,
+  local s = { at = Num(t.at, 1, 4102444800), by = Str(t.by, 40), name = Str(t.name, 40), src = t.src == "bank" and "bank" or nil, gold = Num(t.gold, 0, 1e11) or 0,
               bankRead = Num(t.bankRead, 1, 4102444800), items = {} }
   if not (s.at and s.by and s.name) then return nil end
   for i, e in ipairs(type(t.items) == "table" and t.items or {}) do
@@ -122,8 +153,8 @@ end
 -- The shelves everyone sees: our own Stashwise copy if we have one, otherwise the shared copy.
 function B.Shelves()
   local d = DB()
-  local mineNow = ns.GuildBank.MayShare() and FromStashwise()
-  if mineNow and (not d.shelves or mineNow.at >= (d.shelves.at or 0)) then d.shelves = mineNow end
+  local mineNow = (ns.GuildBank.MayShare() or ns.Tabs.Known()) and Holdings()
+  if mineNow and (mineNow.src == "bank" or not d.shelves or mineNow.at >= (d.shelves.at or 0)) then Keep(mineNow) end
   return d.shelves
 end
 
@@ -138,9 +169,9 @@ end
 local lastShared = 0
 function B.ShareShelves(why)
   if not IsInGuild() or not ns.GuildBank.MayShare() then return end
-  local s = FromStashwise()
+  local s = Holdings()
   if not s then return end
-  DB().shelves = s
+  Keep(s)
   C.Send("G", S.Encode(s), "GUILD")
   lastShared = GetTime()
   ns.Log("gbank", "shared the shelves with the guild (" .. why .. "): " .. #s.items .. " kinds of items")
@@ -153,10 +184,26 @@ C.On("G", function(sender, payload)
   local d = DB()
   -- From an officer, or from the bank character itself (it must be the bank an officer already told us about).
   local function First(n) return (n or ""):match("^[^%- ]+") or "" end
-  local fromBank = d.shelves and d.shelves.name and First(sender) == First(d.shelves.name) and First(s.name) == First(d.shelves.name)
+  local real = d.shelves and d.shelves.src == "bank"
+  local fromBank = not real and d.shelves and d.shelves.name and First(sender) == First(d.shelves.name) and First(s.name) == First(d.shelves.name)
   if not (IsOfficerName(sender) or fromBank) then return end
-  if d.shelves and (d.shelves.at or 0) >= s.at then return end
-  d.shelves = s
+  if real and s.src ~= "bank" then return end      -- an older add-on still sending the old bank character
+  -- Officers put the bank's log entries in their own ledger too, so any officer's upload has them all.
+  if s.src == "bank" and ns.IsOfficer() then
+    local log = {}
+    for i = #s.ledger, 1, -1 do
+      local e = s.ledger[i]
+      if e.v == "bank" and #e.i > 0 then
+        for _, it in ipairs(e.i) do it.name = ns.ItemInfo(it.id) end
+        log[#log + 1] = { t = e.t, kind = e.k, who = e.w, items = e.i }
+      end
+    end
+    local new = ns.Tabs.Take(log)
+    if new > 0 then ns.Log("tabs", new .. " new item log entries from " .. sender) end
+  end
+  if d.shelves and (d.shelves.at or 0) >= s.at and (real or s.src ~= "bank") then return end
+  Keep(s)
+  if s.src == "bank" and ns.IsOfficer() and ns.Export and ns.Export.SaveUpload then ns.Debounce("tabsUpload", 10, function() ns.Export.SaveUpload("guild bank items") end) end
   ns.Log("gbank", "got the shelves from " .. sender .. ": " .. #s.items .. " kinds of items")
   Changed()
 end)
@@ -164,7 +211,7 @@ end)
 C.On("Y", function(sender, payload)
   if not ns.GuildBank.MayShare() then return end
   local theirs = tonumber(payload) or 0
-  local s = FromStashwise()
+  local s = Holdings()
   if not s or s.at <= theirs then return end
   -- Several officers may answer; a short random wait keeps it to one or two.
   ns.After(1 + math.random() * 4, function()
@@ -324,7 +371,7 @@ function B.WaitingOnMe()
   return n
 end
 
--- Officers: fill in the mail to the asker and attach the item from the bags, if the bank character is the one at the mailbox.
+-- Officers: fill in the mail to the asker and attach the item, if it's been taken out of the guild bank into the bags.
 function B.Mail(r)
   if not (ns.Orders and ns.Orders.FillMail) then return end
   ns.Orders.FillMail({ id = r.id, by = r.by, qty = r.qty, recipe = r.name, item = r.item,
@@ -376,7 +423,7 @@ ns.OnReady(function()
   B.Prune()
   quietUntil = GetTime() + 90
   ns.After(35 + math.random() * 10, CatchUp)
-  ns.After(50, function() B.ShareShelves("after login") end)
+  ns.After(50, function() if not ns.GuildBank.Real() then B.ShareShelves("after login") end end)   -- the real bank goes out when asked (Y)
   ns.After(110, function()
     local n = B.WaitingOnMe()
     if n > 0 then

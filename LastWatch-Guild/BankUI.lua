@@ -1,5 +1,5 @@
 -- Last Watch: the Guild bank tab and the "Ask for this" window.
---   * Shelves: everything on the guild bank character, with search and a shelf picker.
+--   * Shelves: everything in the guild bank, with search and a shelf picker.
 --     Hover an item for its tooltip; click Ask to request it.
 --   * Gold log: what the game's guild bank Money Log says, saved for good. Officers can fix an entry.
 --   * Gold givers: everyone who has put gold in, added up.
@@ -309,7 +309,7 @@ local function RequestButtons(r)
   if Bk.CanAnswer(r) then
     list[#list + 1] = { "Sent it", function() Bk.Sent(r) end, "Click once it's in the mail or traded. " .. r.by .. " gets told.", 70 }
     list[#list + 1] = { "Can't", function() Bk.Decline(r) end, "Not this time. " .. r.by .. " gets told to ask in guild chat.", 60 }
-    list[#list + 1] = { "Mail it", function() Bk.Mail(r) end, "At a mailbox on the bank character: fills in the mail to " .. r.by .. " and attaches a stack.", 70 }
+    list[#list + 1] = { "Mail it", function() Bk.Mail(r) end, "Take it out of the guild bank first. Then, at a mailbox, this fills in the mail to " .. r.by .. " and attaches a stack.", 70 }
   elseif Bk.IsMe(r.by) and s == "open" then
     list[#list + 1] = { "Cancel", function() Bk.Cancel(r) end, "Takes the request back." }
   elseif Bk.IsMe(r.by) and s == "sent" then
@@ -328,10 +328,10 @@ function BU.Refresh()
     page.search:Show(); page.shelfDrop:Show()
     local list, s = ShelvesRows()
     if s then
-      page.info:SetText("Banker " .. GOLD .. s.name .. "|r  ·  " .. #s.items .. " kinds of items" ..
+      page.info:SetText((s.src == "bank" and "" or ("Banker " .. GOLD .. s.name .. "|r  ·  ")) .. #s.items .. " kinds of items" ..
         GREY .. "  ·  counted " .. date("%b %d, %I:%M %p", s.at) .. "|r" .. (ns.Money.Known() and ("  ·  " .. Money(ns.Money.Gold()) .. GREY .. " in the guild bank|r") or ""))
     else
-      page.info:SetText(GREY .. "The shelves haven't reached you yet. They come from an officer with the add-on and Stashwise.|r")
+      page.info:SetText(GREY .. "The shelves haven't reached you yet. They come from an officer who has the add-on and has opened the guild bank.|r")
     end
     for i, x in ipairs(list) do
       local r = page.rows[i] or MakeRow(i)
@@ -354,7 +354,7 @@ function BU.Refresh()
     page.search:Hide(); page.shelfDrop:Hide()
     local officer = ns.IsOfficer()
     local list = BU.LedgerEntries()
-    page.info:SetText(GREY .. (officer and "Every item that came to the banker and everything that went out, newest first."
+    page.info:SetText(GREY .. (officer and "Every item that went into the guild bank and everything that came out, newest first."
       or "Everyone who has given items to the guild bank. Thank you!") .. "|r")
     for _, e in ipairs(list) do
       -- Gold is in the guild bank now, so its log is the one that counts (Gold log). Gold that only passed
@@ -376,7 +376,7 @@ function BU.Refresh()
         if gold > 0 then parts[#parts + 1] = officer and Money(gold) or (GOLD .. "gold|r") end
         local what = table.concat(parts, ", ")
         r.title:SetText(e.k == "in" and (GREEN .. e.w .. "|r put in " .. what) or (what .. " went out to " .. GOLD .. e.w .. "|r"))
-        local via = ({ mail = "by mail", trade = "in a trade", auction = "Auction House sale", returned = "returned mail" })[e.v] or e.v
+        local via = ({ mail = "by mail", trade = "in a trade", auction = "Auction House sale", returned = "returned mail", bank = "guild bank" })[e.v] or e.v
         r.line2:SetText(GREY .. date("%b %d, %I:%M %p", e.t) .. "  ·  " .. via .. "|r")
         r.extra = nil
         SetButtons(r, {})
@@ -384,7 +384,7 @@ function BU.Refresh()
       end
     end
     if n == 0 then
-      page.empty:SetText(GREY .. "Nothing written in the ledger yet. Things show up here once they're mailed to the guild bank (or sent from it).|r"); page.empty:Show()
+      page.empty:SetText(GREY .. "Nothing written in the ledger yet. It fills in once an officer with the add-on opens the guild bank.|r"); page.empty:Show()
     else page.empty:Hide() end
   else
     page.search:Hide(); page.shelfDrop:Hide()

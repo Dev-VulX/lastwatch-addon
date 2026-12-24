@@ -18,7 +18,7 @@ It's only for Corporals and up. If you were just promoted, close the window and 
 Your add-on gets them from somebody who has them, and nobody like that is on right now. Try again later.
 
 **The guild bank looks out of date.**
-Somebody has to log in on the bank character and open its bank for things to be counted again.
+An officer with the add-on has to open the guild bank for things to be counted again.
 
 **I clicked Promote and nothing happened.**
 The game only lets you change ranks in its own guild window. The button opens that for you. Right-click the person there and pick Promote.

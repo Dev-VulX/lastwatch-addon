@@ -80,7 +80,10 @@ local function IsBanker(name)
   local shelves = ns.db.gbank and ns.db.gbank.shelves
   local b = shelves and shelves.name
   if not b and api then local s = ns.GuildBank.Status(); b = type(s) == "table" and s.name end
-  if not b or not name then return false end
+  -- The guild's old bank character, retired once the bank had a tab (1.28.0).
+  local old = ns.db.gbank and ns.db.gbank.oldBanker or "Lastwatch Bank"
+  if name and (name == old or name == old:match("^%S+") or name:match("^%S+") == old) then return true end
+  if not b or not name or (shelves and shelves.src == "bank") then return false end
   return name == b or name:match("^%S+") == b
 end
 M.IsBanker = IsBanker

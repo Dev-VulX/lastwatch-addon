@@ -183,7 +183,14 @@ local function Steps()
     if not ns.CanExport() then return NotOfficer() end
     if not ns.Export.SaveUpload("checkup") then return false, ns.db.uploadError or "roster not readable" end
   end)
+  Add("Guild bank items", function()
+    if not ns.Tabs.Supported() then return false, "the game doesn't give add-ons the guild bank's tabs" end
+    if not ns.GuildBank.Real() then return "SKIP", "nobody has opened the guild bank with 1.28.0 yet" end
+    local gb = ns.GuildBank.Export()
+    return #gb.items .. " kinds of items for the website, " .. #gb.ledger .. " ledger entries, counted " .. tostring(gb.bankRead)
+  end)
   Add("Guild bank character (Stashwise)", function()
+    if ns.GuildBank.Real() then return "SKIP", "not used anymore: the items are in the real guild bank" end
     if not ns.GuildBank.API() then return "SKIP", "Stashwise isn't installed or is too old" end
     local key = ns.GuildBank.PickedKey()
     if not key then return "SKIP", "no guild bank character picked" end
@@ -214,7 +221,7 @@ local function Steps()
   end)
   Add("Share the bank shelves with the guild (one message)", function()
     if not Officer() then return NotOfficer() end
-    if not ns.GuildBank.API() then return "SKIP", "Stashwise isn't installed" end
+    if not ns.GuildBank.Real() and not ns.GuildBank.API() then return "SKIP", "nothing counted yet" end
     ns.Bank.ShareShelves("checkup")
   end, { server = true, wait = 4 })
 

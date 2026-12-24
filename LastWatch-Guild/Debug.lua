@@ -95,7 +95,7 @@ local FUNCTIONS = {
   "GuildSetMOTD", "GetGuildRosterMOTD", "CanEditMOTD", "GuildRosterSetOfficerNote", "GuildRosterSetPublicNote",
   "GuildInvite", "C_GuildInfo.Invite", "GuildPromote", "GuildDemote", "GuildUninvite", "C_GuildInfo.RemoveFromGuild",
   "GetGuildRosterLastOnline", "GetGuildBankTransaction", "GetNumGuildBankTransactions", "GetGuildBankMoneyTransaction",
-  "GetNumGuildBankMoneyTransactions", "GetGuildBankMoney", "GetNumGuildBankTabs", "QueryGuildBankLog", "FCF_Close",
+  "GetNumGuildBankMoneyTransactions", "GetGuildBankMoney", "GetNumGuildBankTabs", "GetGuildBankTabInfo", "QueryGuildBankTab", "GetGuildBankItemInfo", "GetGuildBankItemLink", "QueryGuildBankLog", "FCF_Close",
   "C_Calendar.OpenCalendar", "C_Calendar.GetNumDayEvents", "C_Calendar.GetDayEvent", "C_DateAndTime.GetCurrentCalendarTime",
   "CombatLogGetCurrentEventInfo", "C_CombatLog.GetCurrentEventInfo", "issecretvalue", "GetStatistic", "GetComparisonStatistic",
   "UnitPosition", "C_Map.GetBestMapForUnit", "C_Map.GetPlayerMapPosition", "IsFlying", "UnitOnTaxi", "IsMounted", "IsSwimming",
@@ -120,7 +120,7 @@ local EVENTS = {
   "PLAYER_DEAD", "CHAT_MSG_COMBAT_HONOR_GAIN", "CHAT_MSG_LOOT", "CHAT_MSG_MONEY",
   "QUEST_TURNED_IN", "TAXIMAP_OPENED", "PLAYER_CONTROL_LOST", "PLAYER_CONTROL_GAINED", "DUEL_FINISHED",
   "ENCOUNTER_START", "ENCOUNTER_END", "BOSS_KILL", "LOOT_OPENED", "TRADE_SHOW", "TRADE_ACCEPT_UPDATE", "UI_INFO_MESSAGE", "START_LOOT_ROLL", "GROUP_ROSTER_UPDATE",
-  "GUILD_MOTD", "CALENDAR_UPDATE_EVENT_LIST", "GUILDBANKLOG_UPDATE", "TRADE_ACCEPT_UPDATE", "TRADE_MONEY_CHANGED",
+  "GUILD_MOTD", "CALENDAR_UPDATE_EVENT_LIST", "GUILDBANKLOG_UPDATE", "GUILDBANKBAGSLOTS_CHANGED", "TRADE_ACCEPT_UPDATE", "TRADE_MONEY_CHANGED",
   "CHAT_MSG_SYSTEM", "TIME_PLAYED_MSG", "UNIT_SPELLCAST_SUCCEEDED", "PLAYER_LEVEL_UP", "CHARACTER_POINTS_CHANGED", "UPDATE_SHAPESHIFT_FORM", "PLAYER_REGEN_ENABLED", "MAIL_SHOW", "MAIL_CLOSED", "BAG_UPDATE_DELAYED",
 }
 

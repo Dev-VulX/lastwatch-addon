@@ -2,7 +2,7 @@
 
 **What it does:** shows you everything the guild has saved up, and lets you ask for it.
 
-**Why it's here:** we don't have a bank tab in the game yet. Our things are on a bank character, and normally only the person playing it could see them. This opens the doors for everybody.
+**Why it's here:** in the game, you have to go to a city to see what's in the guild bank. This way you can look from anywhere.
 
 **How it helps you:** the potion or cloth you need might already be sitting there, free. Look before you buy.
 
@@ -16,7 +16,7 @@
 | **Search the shelves** | Type part of an item's name. | Faster than scrolling. |
 | **Every shelf** | Shows one kind of thing, like only recipes or only weapons. | Good for browsing. |
 
-The line underneath tells you the bank character's name, when things were last counted, and how much gold the guild has.
+The line underneath tells you when things were last counted, and how much gold the guild has.
 
 ## Shelves
 
@@ -48,7 +48,7 @@ You can have 10 requests waiting. If nobody answers one in 14 days, it ends and 
 |---|---|---|---|
 | **Sent it** | Officers | It's in the mail, or handed over. | The person is told to check their mail. |
 | **Can't** | Officers | Not this time. | The person isn't left waiting. |
-| **Mail it** | Officers, on the bank character at a mailbox | Fills in the letter and puts the item in. | No typing, no wrong names. |
+| **Mail it** | Officers, at a mailbox | Fills in the letter and puts the item in. | No typing, no wrong names. |
 | **Cancel** | You | Takes your request back. | You don't need it anymore. |
 | **Got it** | You | It's in your bags. | Closes the request. |
 
@@ -84,16 +84,10 @@ These two are about items instead of gold.
 
 **Ledger** is the officers' version. It shows what went out too, and who it went to. That way there's never a question about where something went.
 
-It writes itself. Mail something to the bank character, and it's down as your gift as soon as they open the letter.
+It writes itself. Put something in the guild bank, and it's down as your gift the next time an officer with the add-on opens it.
 
-- **Sending something in for somebody else?** Put their name as the subject of the letter, and they get the credit.
-- **Mailed some gold?** It still has to be put in the guild bank. The add-on reminds whoever opens the letter.
+- **Handed yours to an officer?** If they put it in for you, the game writes down their name. Put it in yourself when you can, so the thanks go to you.
 
 ## Setting it up (officers)
 
-You only need this if you play the bank character. You need our other add-on, **Stashwise**, because that's the one that can see into bags and banks.
-
-1. Go to [Officers > Donations](Officer-Donations) and pick the character.
-2. Log in on it and open its bank once.
-
-After that, everybody can see what's there. Open the bank now and then to keep it fresh.
+There's nothing to pick or install besides this add-on. Open the guild bank, in any capital city, and wait a few seconds. Chat tells you how many things were counted. After that, everybody can see them. Open the bank now and then to keep it fresh.

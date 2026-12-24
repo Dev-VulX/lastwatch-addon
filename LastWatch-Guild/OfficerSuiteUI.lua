@@ -317,17 +317,22 @@ local function RefreshDonations()
   Begin(views[3])
   local d = O().DB()
   local c = V.ctl
-  H("Guild bank character")
+  local real = ns.GuildBank.Real()
+  H(real and "Guild bank" or "Guild bank character")
   local gb, why = ns.GuildBank and ns.GuildBank.Status()
-  if gb then
-    local api = ns.GuildBank.API()
+  if real then
+    local s = ns.Bank.Shelves()
+    Note(#s.items .. " kinds of items on the shelves. " .. GREY .. "Counted " .. date("%b %d, %I:%M %p", s.at) .. " by " .. tostring(s.by) .. ".\n" ..
+      "Open the guild bank to count it again. It goes on the Guild Bank page of lastwatch.gg with the next upload.|r")
+  elseif gb then
     Note(GOLD .. tostring(gb.name) .. "|r holds " .. #(gb.items or {}) .. " kinds of items. " ..
       (gb.bankRead and (GREY .. "Bank last read " .. date("%b %d, %I:%M %p", gb.bankRead) .. ".|r") or "|cffff8040Its bank hasn't been read yet: log in on it and open the bank once.|r") ..
       GREY .. "\nEverything on it goes on the Guild Bank page of lastwatch.gg with your next upload.|r")
   else
     Note("|cffff8040" .. tostring(why) .. "|r")
   end
-  if ns.GuildBank and ns.GuildBank.API() then
+  if real and c.gbDrop then c.gbDrop:Hide() end
+  if not real and ns.GuildBank and ns.GuildBank.API() then
     if not c.gbDrop then
       c.gbDrop = U.Dropdown(V.content, 200, function()
         local cur = ns.GuildBank.PickedKey()

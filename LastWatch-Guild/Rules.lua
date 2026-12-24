@@ -29,7 +29,7 @@ R.SECTIONS = {
       { "Trading", "Give guildies a fair deal, always. We look after our own." },
       { "Accounts", "Keep your account to yourself and turn on the authenticator. A safe account is a happy one." },
     } },
-  { title = "Guild bank", intro = "We're saving up for our guild bank (it costs 100 gold). Until we have it, our banker holds donations, and the same rules apply. The bank belongs to everyone, so a few simple rules keep it fair.",
+  { title = "Guild bank", intro = "Our guild bank holds the guild's gold and items, and you can open it in any capital city. It belongs to everyone, so a few simple rules keep it fair.",
     items = {
       "Deposits are always welcome. Spare herbs, ore, cloth, potions and green gear all help someone.",
       "Withdrawals go through an officer. Ask in Discord or whisper an officer, and say what it's for.",

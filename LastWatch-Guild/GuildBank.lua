@@ -1,9 +1,7 @@
 -- Last Watch: the guild bank page on lastwatch.gg.
--- The guild bank has no tab for items yet, so one character looks after the guild's items.
--- The guild's gold is in the real guild bank (MoneyLog.lua), so this character's own gold isn't counted.
--- Stashwise already keeps track of every character's bags, bank and mail;
--- Last Watch asks it what the guild bank character holds and adds that to the
--- officers' website export, so it goes up with the roster and everything else.
+-- 1.28.0: the items come from the real guild bank's tabs (GuildTabs.lua) and the gold from its Money Log (MoneyLog.lua).
+-- Until an officer has opened the bank once with 1.28.0, the old way still works: Stashwise says what the
+-- guild bank character holds. After the first count of the real bank, that character is never asked again.
 
 local _, ns = ...
 local GB = {}
@@ -35,9 +33,24 @@ local function Info(id)
   if C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, id) end
 end
 
+-- True once the real guild bank has been counted, by us or by another officer.
+function GB.Real()
+  local s = ns.db.gbank and ns.db.gbank.shelves
+  return ns.Tabs.Known() or (s and s.src == "bank") or false
+end
+
 -- The guild bank, ready for the website export (or nil).
 function GB.Export()
-  local b = GB.Status()
+  local real = GB.Real()
+  local b
+  if real then
+    local s = ns.Bank.Shelves()
+    if not s then return nil end
+    b = { name = "Guild bank", bankRead = s.bankRead or s.at, items = {} }
+    for _, e in ipairs(s.items) do b.items[#b.items + 1] = { id = e.id, n = e.n, bank = e.n } end
+  else
+    b = GB.Status()
+  end
   if not b then return nil end
   local J = ns.Json
   local items, missing = J.Array(), 0
@@ -60,7 +73,7 @@ function GB.Export()
       ledger[#ledger + 1] = { id = e.id, date = Date(e.t), kind = e.kind, via = e.via, who = e.who, by = e.by, items = its, money = e.money or 0, note = e.note }
     end
   end
-  return { name = ns.Clean(b.name), class = b.class, level = b.level, items = items, ledger = ledger,
+  return { src = real and "bank" or nil, name = ns.Clean(b.name), class = b.class, level = b.level, items = items, ledger = ledger,
            bagsRead = Date(b.bagsRead), bankRead = Date(b.bankRead), mailRead = Date(b.mailRead), seen = Date(b.seen) }
 end
 

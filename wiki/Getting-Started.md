@@ -15,8 +15,6 @@ Why do it this way? Because WowUp tells you when there's a new version, and you 
 3. Open the zip and put what's inside into your AddOns folder: `World of Warcraft\_forever_\Interface\AddOns`. When you're done there should be a folder in there called `LastWatch-Guild`.
 4. Start the game. On the character screen, click **AddOns** and make sure **Last Watch Guild** has a check next to it.
 
-You might see another add-on of ours mentioned, [Stashwise](https://github.com/dev-vulx/stashwise-addon). You don't need it. Only the person who plays the guild's bank character does.
-
 ## Your first five minutes
 
 **1. Log in.** You'll see "Last Watch: loaded" in your chat. That means it's working.
