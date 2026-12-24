@@ -39,6 +39,8 @@ Hold your mouse over it. Most buttons tell you what they're for, and items show 
 
 **How it helps you:** when somebody's beating on you, you don't have time to go looking for the right tab.
 
+<!-- screenshot 64: quick-menu.png -->
+
 | Part | What's in it |
 |---|---|
 | **I need help** | **Need a hand**, **Getting ganked!** and **Elite quest** go to the guild right away. When you're fine again, **I'm okay now** is at the top. **Guildies on the map** opens your map. |

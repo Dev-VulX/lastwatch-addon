@@ -20,6 +20,8 @@
 
 **What it does:** asks in guild chat for you, and everybody with the add-on gets a [group ping](#group-pings).
 
+<!-- screenshot 63: find-group.png -->
+
 Click **Find me a group**, pick a dungeon, check who you still need, and click **Ask the guild**. You'll see exactly what it's going to say before you click.
 
 ## Group pings
@@ -29,6 +31,8 @@ Click **Find me a group**, pick a dungeon, check who you still need, and click *
 **Why it's here:** people ask, it scrolls by, and nobody notices. That's a lonely way to start in a guild.
 
 **How it helps you:** you only get a box when you're somebody they need. It says why, like "They need a healer, and you're the right level."
+
+<!-- screenshot 62: ping.png -->
 
 | Button on the box | What it does |
 |---|---|

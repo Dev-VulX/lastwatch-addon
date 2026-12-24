@@ -75,3 +75,4 @@ On the Wiki tab, edit the page, and drag the picture in where the matching hidde
 - [ ] 61 `life-groups.png`: Guild life > Groups with a few runs (Guild Life)
 - [ ] 62 `ping.png`: The group ping. Click Test on Party up (Party Up)
 - [ ] 63 `find-group.png`: Find me a group (Party Up)
+- [ ] 64 `quick-menu.png`: Right-click the shield by the minimap (The Main Window)

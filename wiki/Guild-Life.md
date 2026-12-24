@@ -36,6 +36,8 @@ You can ask once every 30 seconds. Want it even faster? Put it on a key: see [Co
 
 **How it helps you:** open your map and there they are, each one as their class icon. Point at one for the name, level and class. It takes a few seconds the first time.
 
+<!-- screenshot 60: life-map.png -->
+
 | What you see | What it does |
 |---|---|
 | **Show guildies on my map** | Turns the icons on or off. The shield in the corner of the map does the same. |
@@ -51,6 +53,8 @@ Only guildies can see you. You're never on the map while you're in a dungeon, ra
 **What it does:** keeps track of which guildies have run dungeons and raids together in the last three weeks.
 
 **How it helps you:** pick **Who I play with most** to see your regulars, or **Saved to raids** to see who can't go again until the reset.
+
+<!-- screenshot 61: life-groups.png -->
 
 - It fills in by itself, when somebody with the add-on was in the group for at least ten minutes.
 - Officers also see groups marked **Probably**: guildies who were in the same dungeon at the same time. And they get a list of people who haven't had a guild group yet, so nobody gets forgotten.
