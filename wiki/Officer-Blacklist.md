@@ -60,6 +60,10 @@ If the person ends up in the guild, every officer gets [a box](Pop-Ups#blacklist
 
 The reason says who kicked them and when. You can change it later. If you take them off, they stay off.
 
+## In chat
+
+When somebody on the list talks in any chat, **(Blacklisted)** shows in red in front of what they say. If the list only has a first name, it says **(Blacklisted?)**, because it might be somebody else with that name. Only officers see it. The box at the top of the page turns it off.
+
 ## Can they sneak back in?
 
 It's harder than you'd think. If they were in the guild before, the add-on may remember their other characters, and it knows them even with a new name. If they were never with us, it only knows the name you typed.

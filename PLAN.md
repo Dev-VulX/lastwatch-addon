@@ -23,6 +23,7 @@ He said go on Dec 24, 2026. Test copies are versioned 1.29.0-test1 and so on, so
   four weeks, and lastwatch.gg adds, moves and cancels its own to match. Sign-ups, reminders and the Discord events card follow. To check in game:
   that Forever fills the calendar for add-ons, that an event's id stays when it's changed, and the clock (the debug report says how far from UTC).
 - Party up lists you under the roles you checked.
+- **Blacklisted people marked in chat** (test9, asked for Dec 24, 2026): ChatNames.lua `Mark`, officers only, in every chat.
 - **Moving things in the guild bank isn't taking and giving** (test8, asked for Dec 24, 2026). The ledger keeps the game's lines; `L.Net` (Ledger.lua) cancels what one
   person took out and put back within three hours. When a big reshuffle pushed lines off the game's log (25 a tab), `T.Moved` (GuildTabs.lua) holds the new
   lines against the last count and marks the rest (`back`). The site does the same (`lw_ledger_net` in app/addon.php). Gold isn't touched.

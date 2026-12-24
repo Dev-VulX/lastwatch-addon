@@ -1,4 +1,4 @@
--- Last Watch: whose alt is talking, and who can make an item. (1.29.0)
+-- Last Watch: whose alt is talking, who's blacklisted, and who can make an item. (1.29.0)
 --   * Guild and officer chat: an alt's line starts with their main's name in grey. Known for people with the add-on.
 --   * Item tooltips (bags, auction house, chat links): which guildies can make it, online ones first. From the recipes everyone
 --     already shares; nothing extra is sent. The list is kept up to date in the background, a person at a time, out of combat.
@@ -49,6 +49,39 @@ local function Filter(_, _, msg, author, ...)
 end
 N._Filter = Filter
 for _, e in ipairs({ "CHAT_MSG_GUILD", "CHAT_MSG_OFFICER" }) do ns.ChatFilter(e, Filter) end
+
+---------------------------------------------------------------------------
+-- Blacklisted people in chat (officers only: nobody else's add-on has the list)
+---------------------------------------------------------------------------
+-- Any chat they talk in. By full name, the character itself after a name change, or an alt we know of. An entry with only a first name
+-- gets a question mark, because first names aren't unique.
+local BLACK, MAYBE = "|cffff4040(Blacklisted)|r ", "|cffff9040(Blacklisted?)|r "
+local marks, markedAt, marked = {}, 0, 0           -- who -> tag or false, looked up again every 20 seconds
+function N.MarkOn() return Set().black ~= false end
+function N.SetMark(on) Set().black = on and true or false; wipe(marks); ns.Log("names", "blacklisted people in chat: " .. (on and "marked" or "not marked")) end
+function N.MarkFor(name, guid)
+  if GetTime() - markedAt > 20 then wipe(marks); markedAt = GetTime() end
+  local key = name .. (guid or "")
+  if marks[key] == nil then
+    local e, sure = nil, nil
+    if name ~= ns.Me() and not ns.IsOfficerName(name) then e, sure = ns.Blacklist.Find(name, guid) end
+    marks[key] = e and (sure and BLACK or MAYBE) or false
+  end
+  return marks[key] or nil
+end
+local function Mark(_, _, msg, author, ...)
+  if not ns.db or not ns.Blacklist or Secret(msg) or Secret(author) or type(msg) ~= "string" or type(author) ~= "string" or author == "" then return false end
+  local guid = select(10, ...)
+  if Secret(guid) or type(guid) ~= "string" or guid == "" then guid = nil end
+  local ok, tag = pcall(function() return next(ns.Blacklist.DB()) and N.MarkOn() and IsInGuild() and ns.IsOfficer() and N.MarkFor(ns.Short(author), guid) end)
+  if not ok or not tag then return false end
+  if marked == 0 then ns.Log("names", "marked someone on the blacklist in chat") end
+  marked = marked + 1
+  return false, tag .. msg, author, ...
+end
+N._Mark = Mark
+for _, e in ipairs({ "SAY", "YELL", "CHANNEL", "WHISPER", "GUILD", "OFFICER", "PARTY", "PARTY_LEADER", "RAID", "RAID_LEADER", "RAID_WARNING",
+  "INSTANCE_CHAT", "INSTANCE_CHAT_LEADER" }) do ns.ChatFilter("CHAT_MSG_" .. e, Mark) end
 
 ---------------------------------------------------------------------------
 -- Who can make this
