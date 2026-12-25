@@ -9,6 +9,8 @@ profiles, stats and crafting list. Downloads come from this repository's release
 
 Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, and build and release them together.
 
+- **Use the whole window** (seen in his screenshots, Dec 24, 2026): rows on Find a crafter and Orders stop 552 across, but the window is 960. Widen them, so notes and names aren't cut short.
+
 - Left out on purpose: saving the combat log (Dec 24, 2026: it doesn't belong in Last Watch).
 - Left out on purpose: a shared herb and ore map (Dec 24, 2026: other add-ons already do that).
 
