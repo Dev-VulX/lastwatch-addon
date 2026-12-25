@@ -148,6 +148,9 @@ local function MineText()
     if note and note.text then lines[#lines + 1] = "    |cffffd100" .. note.text .. "|r" end
   end
   if unopened then lines[#lines + 1] = GREY .. "Open each profession window once so the guild can see your recipes.|r" end
+  lines[#lines + 1] = GOLD .. "Class trainer|r"
+  for _, l in ipairs(ns.Trainer.Lines()) do lines[#lines + 1] = "  " .. l end
+  lines[#lines + 1] = " "
   SheetLines(lines, r)
   StandingLines(lines, r.name)
   local rows = ns.Stats and ns.Stats.Rows(r.stats) or {}
@@ -508,7 +511,7 @@ local function MakeWindow()
     else U.ShowDebug() end
   end)
   dbg:SetPoint("TOPRIGHT", -40, -14)
-  dbg.tip = "Tests every feature of Last Watch, Tendwell and Stashwise, one at a time, spaced out so the game never throttles you. Catches any errors and saves one report to send to Claude."
+  dbg.tip = "Tests every feature of Last Watch, Tendwell and Stashwise, one at a time, spaced out so the game never throttles you. Catches any errors and puts them in one report."
   f.dvxDebug = dbg
   dbg.alert = dbg:CreateTexture(nil, "OVERLAY")
   dbg.alert:SetSize(10, 10); dbg.alert:SetPoint("TOPRIGHT", -3, -3)

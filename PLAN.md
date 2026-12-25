@@ -75,17 +75,17 @@ Horde kills, contests, bounties, mentors, group pings, website link (none of the
 8. Settings page with every switch, small helpers, and the tour (Helpers.lua).
 
 **Next, in this order (each one linked to the ones before):**
-4. Dungeon guide: pick a dungeon and see its quests, who gives them, the door, who's near your level and a run, on one page.
-5. Training: what your trainer has for you now, what it costs, what comes next, weapon skills. Links to Nearest trainer.
-6. Gear advisor: better gear for your level, where it comes from, how long it stays best, which guildie can make it (Order it) or if it's in the guild bank (Ask).
-7. Quests to pick up on the map. Stands down when Questie is on.
+4. *(done, test7: levels, door, drops the guild has seen, who's the right level; no quest list, since we have no reliable list for WoW Forever)* Dungeon guide: pick a dungeon and see its quests, who gives them, the door, who's near your level and a run, on one page.
+5. *(done, test7: costs and what's next, on My character; weapon skills left)* Training: what your trainer has for you now, what it costs, what comes next, weapon skills. Links to Nearest trainer.
+6. *(done, test7)* Gear advisor: better gear for your level, where it comes from, how long it stays best, which guildie can make it (Order it) or if it's in the guild bank (Ask).
+7. *(left out for now: Questie and the game's own map do this, and it would add a very big list to the add-on)* Quests to pick up on the map. Stands down when Questie is on.
 8. *(done, test4)* Flight times, boats and zeppelins; a countdown while you fly. Learned and shared by the guild.
 9. *(done, test4)* Guild notes left in the world; library books.
-10. Camp helper: what each person in the group can add to the campfire.
-11. Crafting plan: cheapest way to level a profession, a shopping list, what sells. Prices from Auctionator. Links to Orders.
+10. *(done, test7)* Camp helper: what each person in the group can add to the campfire.
+11. *(belongs in Handiwork: it's a profession tool)* Crafting plan: cheapest way to level a profession, a shopping list, what sells. Prices from Auctionator. Links to Orders.
 12. *(done, test4)* Info bar across the top (off at first): online guildies, next run, durability, bags, gold, XP.
 13. *(done, test4)* Raid planner extras: groups, who can bring which buff, availability.
-14. Guild mail for officers. Games between guildies: chess, five in a row, paper soccer, play-money poker.
+14. *(left for Dave to decide: mail costs gold and reaches people who didn't ask; the games would add a lot for little)* Guild mail for officers. Games between guildies: chess, five in a row, paper soccer, play-money poker.
 15. *(done, test4)* A welcome tour, one page of switches, small helpers (auto accept, quest hand-in, fast loot, chat links, class colors), each off at first and standing down for Leatrix.
 
 **Belongs in his other add-ons, so it goes there and Last Watch talks to them:** full-bags helper, sell grey, restock, repair, mail to alts: Stashwise. Buff reminder,

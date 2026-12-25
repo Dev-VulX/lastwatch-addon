@@ -400,6 +400,10 @@ local function Steps()
     end
     return "SKIP", "nobody's recipes are known yet"
   end)
+  Add("Dungeon guide", function() for _, d in ipairs(ns.Dungeons.All()) do ns.Dungeons.Drops(d.name) end; return ns.Dungeons.Status() end)
+  Add("Upgrades", function() local l, wait = ns.Upgrades.List(); return #l .. " found, " .. (wait and "still looking some up, " or "") .. ns.Upgrades.Status() end)
+  Add("Camp helper", function() return ns.Camp.Status() end)
+  Add("Class trainer", function() ns.Trainer.Lines(); return ns.Trainer.Status() end)
   Add("Flight times", function() return ns.Flights.Status() end)
   Add("Notes left in the world", function() ns.LeftNotes._Look(); return ns.LeftNotes.Status() end)
   Add("Info bar", function()

@@ -30,6 +30,8 @@ local PARTS = {
     { "Find me a group", function() ns.Ping.Find() end, "Pick a dungeon and who you need. You see the words before anything is sent." },
     { "Who's near my level", function() Tab(9) end, "Who's on, close to your level, and what they play." },
     { "Runs", function() ns.GuildLife.Show("runs") end, "Sign up for a dungeon or raid, or post one." },
+    { "Dungeon guide", function() ns.GuildLife.Show("dungeons") end, "Levels, where the door is, and what has dropped there." },
+    { "Camp", function() ns.GuildLife.Show("camp") end, "Who brings what to a campfire." },
     { "Who I play with", function() ns.GuildLife.Show("together") end, "Recent groups, who you play with most, and who's saved to which raid." },
   } },
   { "Take me to", items = {
@@ -40,6 +42,7 @@ local PARTS = {
     { "Nearest flight master", function() ns.Places.GoNearest("flight") end, "Marked on your map." },
   } },
   { "Get something", items = {
+    { "Upgrades for me", function() ns.GuildLife.Show("upgrades") end, "Better gear you can get through the guild, and how long it stays the best.", wide = true },
     { "Find a crafter", function() Tab(1) end, "Who in the guild can make it?" },
     { "Orders", function() Tab(6) end, "Ask for something, or make something for a guildie." },
     { "Guild bank", function() Tab(7) end, "What's in it, and ask for what you can use." },
