@@ -34,7 +34,7 @@ He said go on Dec 24, 2026. Test copies are versioned 1.29.0-test1 and so on, so
 - **Guildies on the world map** (GuildMap.lua). Messages `q` (I have the map open) and `l` (my spot, `0` = take me off). Nobody sends unless someone looked in the last
   45 seconds; then every 5 to 20 seconds, only if they moved. Nothing from instances. Own frames over the map's canvas: no game code hooked, clicks pass through.
 - **Horde kills on the world map** (Kills.lua, test11, asked for Dec 24, 2026). Message `x`. A very small skull (10 across) for each kill, growing and turning red where there are many
-  (his idea: hotspots, from 10 kills, biggest at 50, Southshore for one), name, level, race and class on
+  (his idea: hotspots, from 10 kills, biggest at 50, Southshore for one; never over 22 across and a little see-through, so the map isn't hidden), name, level, race and class on
   mouse-over, its own on/off button next to the shield. Noticed from `PARTY_KILL` and the honorable kill line, since the combat log is off
   limits. To check in game: that both arrive, whether the game hides the names in a fight, and how a surname looks in them.
 - **Pins on calls for help.** Message `a` carries the spot (`m`, `x`, `y`); older versions ignore it.

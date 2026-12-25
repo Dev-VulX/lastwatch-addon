@@ -425,11 +425,12 @@ local function Hotspots(list)
   return out
 end
 
--- How big and how red, for this many kills: a tiny pale skull for one, growing to a big red one.
+-- How big and how red, for this many kills: a tiny pale skull for one, growing to a red one.
+-- Never bigger than 22 (a guildie is 30) and a little see-through, so it doesn't cover the town it's on. The color says the rest.
 function K.Size(n)
   if n < HOT_FROM then return 10 + math.min(3, (n - 1) * 0.4), 1, 1, 1 end
   local f = math.min(1, (n - HOT_FROM) / (HOT_FULL - HOT_FROM))
-  return 18 + 18 * f, 1, 0.55 - 0.45 * f, 0.5 - 0.45 * f
+  return 14 + 8 * f, 1, 0.55 - 0.45 * f, 0.5 - 0.45 * f
 end
 
 -- Called by the map (GuildMap.lua) with its own pin maker, so everything shares one set of icons.
@@ -457,7 +458,7 @@ function K.Draw(map, w, h, scale, level, Pin, Place)
     p.icon:SetTexture(SKULL); p.icon:SetTexCoord(0, 1, 0, 1)
     local size, r, g, b = K.Size(n)
     p.icon:SetVertexColor(r, g, b)
-    p:SetAlpha(0.95)
+    p:SetAlpha(n >= HOT_FROM and 0.8 or 0.95)
     p:SetSize(size, size); p:SetFrameLevel(level)
     p:SetHitRectInsets(-4, -4, -4, -4)                          -- a little room around it, so it's still easy to point at
     Place(p, c.x, c.y, w, h, scale)
