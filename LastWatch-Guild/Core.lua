@@ -58,6 +58,24 @@ function ns.UnitFull(unit)
   return first
 end
 
+-- 1.30.0: which guildie is this? By their ID, so a stranger who shares a first name is never taken for one of ours.
+-- Without an ID (the game is hiding it) only the whole name will do. nil when it isn't a guildie.
+function ns.Guildie(unit)
+  local guid = UnitGUID and UnitGUID(unit)
+  if type(guid) ~= "string" or (issecretvalue and issecretvalue(guid)) then guid = nil end
+  local full, ids = ns.UnitFull(unit), false
+  for i = 1, ns.GuildCount() do
+    local info = { GetGuildRosterInfo(i) }
+    local name, id = ns.Short(info[1]), info[17]
+    if type(id) == "string" and not (issecretvalue and issecretvalue(id)) and id ~= "" then
+      ids = true
+      if guid and id == guid then return name end
+    elseif full and name == full then return name end
+  end
+  if guid and ids then return nil end
+  for i = 1, ns.GuildCount() do local name = ns.Short((GetGuildRosterInfo(i))); if full and name == full then return name end end
+end
+
 -- WoW Forever characters can have a surname ("Pip Longname"). The game's UnitName gives
 -- only the first part, but the guild roster and add-on messages use the full name, so we learn
 -- ours from the roster and use that everywhere.

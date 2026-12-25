@@ -266,7 +266,7 @@ local function ReadTrade()
   trade.gaveMoney = (GetPlayerTradeMoney and GetPlayerTradeMoney()) or 0
   trade.gotMoney = (GetTargetTradeMoney and GetTargetTradeMoney()) or 0
 end
-ns.On("TRADE_SHOW", function() if L.Here() then trade = { who = ns.Short(UnitName("NPC") or "") } end end)
+ns.On("TRADE_SHOW", function() if L.Here() then trade = { who = ns.Guildie("NPC") or ns.UnitFull("NPC") or "" } end end)
 ns.On("TRADE_ACCEPT_UPDATE", function() ReadTrade() end)
 ns.On("TRADE_MONEY_CHANGED", function() ReadTrade() end)
 ns.On("TRADE_PLAYER_ITEM_CHANGED", function() ReadTrade() end)

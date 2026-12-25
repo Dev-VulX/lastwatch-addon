@@ -122,11 +122,11 @@ local function GroupNames()
   if IsInRaid and IsInRaid() then
     for i = 1, (GetNumGroupMembers() or 0) do
       local name, _, _, _, _, class, _, online = GetRaidRosterInfo(i)
-      if name then out[#out + 1] = { name = ns.Short(name), class = class, online = online } end
+      if name then out[#out + 1] = { name = ns.Guildie("raid" .. i) or ns.UnitFull("raid" .. i) or ns.Short(name), class = class, online = online } end
     end
   else
     out[#out + 1] = { name = ns.Me() }
-    for i = 1, 4 do local u = "party" .. i; if UnitExists(u) then out[#out + 1] = { name = ns.Short(UnitName(u)), online = not UnitIsConnected or UnitIsConnected(u) and true or false } end end
+    for i = 1, 4 do local u = "party" .. i; if UnitExists(u) then out[#out + 1] = { name = ns.Guildie(u) or ns.UnitFull(u) or ns.Short(UnitName(u)) or "?", online = not UnitIsConnected or UnitIsConnected(u) and true or false } end end
   end
   return out
 end

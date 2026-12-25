@@ -28,31 +28,14 @@ end
 
 local function Safe(fn, ...) if not fn then return nil end local ok, v = pcall(fn, ...) if ok then return v end end
 
--- The game gives a unit's first name only; the roster has the full name.
--- Match on first name and class; use level only if two guild members would otherwise match.
-local function FullName(unit)
-  local first = ns.Short(UnitName(unit))
-  if not first then return nil end
-  local _, classFile = UnitClass(unit)
-  local level = UnitLevel(unit)
-  local hits = {}
-  for i = 1, (GetNumGuildMembers() or 0) do
-    local name, _, _, rLevel, _, _, _, _, _, _, rClass = GetGuildRosterInfo(i)
-    name = ns.Short(name)
-    if name and (name == first or name:sub(1, #first + 1) == first .. " ") and (not rClass or not classFile or rClass == classFile) then
-      hits[#hits + 1] = { name = name, level = rLevel }
-    end
-  end
-  if #hits == 1 then return hits[1].name, first end
-  for _, h in ipairs(hits) do if h.level == level then return h.name, first end end
-  return nil, first
-end
+-- 1.30.0: by ID (Core.lua). It went by first name before, so a level 60 stranger with the same first name ended up on a guildie's page.
+local FullName = ns.Guildie
 
 local tried = {}   -- name -> when we last asked, so a person who never answers isn't asked nonstop
 
 local function Wanted(unit)
   if not UnitExists(unit) or not UnitIsPlayer(unit) or UnitIsUnit(unit, "player") then return nil end
-  local name, first = FullName(unit)
+  local name = FullName(unit)
   if not name then return nil end                                       -- not in Last Watch: never inspected
   local r = ns.db.members[name]
   if r and r.addon then return nil end                                  -- their own add-on is better
@@ -182,6 +165,22 @@ ns.OnReady(function()
     if not ok then I.status._error = { t = GetTime(), text = "Add-on error while looking for people to inspect: " .. tostring(err) } end
   end)
 end)
+-- Sheets saved from the wrong person before 1.30.0: a higher level than the guildie has ever been, or another class. They're looked at again
+-- the next time they're near.
+function I.DropWrong()
+  local n = 0
+  for i = 1, GetNumGuildMembers() do
+    local name, _, _, level, _, _, _, _, _, _, class = GetGuildRosterInfo(i)
+    name = ns.Short(name)
+    local r = name and ns.db.members[name]
+    if r and r.source == "inspect" and ((r.level or 0) > (level or 100) or (r.class and class and r.class ~= class)) then
+      ns.db.members[name] = nil; n = n + 1
+      ns.Log("inspect", "threw out the sheet saved for " .. name .. ": level " .. tostring(r.level) .. ", but they're " .. tostring(level))
+    end
+  end
+  return n
+end
+ns.OnReady(function() ns.After(20, function() if IsInGuild() then ns.Safe("inspect tidy", I.DropWrong) end end) end)
 ns.On("PLAYER_TARGET_CHANGED", function() ns.Debounce("inspect", 1, function() pcall(I.Look) end) end)
 ns.On("UPDATE_MOUSEOVER_UNIT", function() ns.Debounce("inspect", 1, function() pcall(I.Look) end) end)
 ns.On("GROUP_ROSTER_UPDATE", function() ns.Debounce("inspect", 2, function() pcall(I.Look) end) end)

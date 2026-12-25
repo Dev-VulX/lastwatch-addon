@@ -28,6 +28,7 @@ Bd.Define("run", {
              state = { "s", 10 }, signups = { "map", 60, 20 } },   -- name -> "role@time signed up"
   -- The person who posted it (or an officer) runs it; everyone else can only sign themselves up or off.
   may = function(new, old, who)
+    if not new.gone and not (new.what and new.size) then return false end
     if who == (old or new).by or Bd.IsOfficerName(who) then return Bd.OwnId(new) or old ~= nil end
     if not (old and old.state == "open" and Bd.SameExcept(new, old, "signups", who)) then return false end
     local v = new.signups[who]

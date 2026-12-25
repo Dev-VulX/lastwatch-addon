@@ -449,7 +449,7 @@ function BU.GoldRows()
     for _, e in ipairs(M.Recent(200)) do
       local out, who, raw, note = M.Kind(e) == "out", M.Who(e), M.Raw(e), M.Note(e)
       local r = Put((out and GOLD or GREEN) .. who .. "|r " .. (WHAT[e.v] or (out and "took out" or "put in")) .. " " .. Money(e.m),
-        date("%b %d, %I %p", e.t) .. (who ~= raw and ("  ·  " .. (out and "taken out" or "handed in") .. " by " .. raw) or "") .. (note and ("  ·  " .. note) or ""))
+        date("%b %d, %I %p", e.t) .. (who ~= raw and ("  ·  " .. (out and "taken out" or "handed in") .. " by " .. raw) or "") .. (note and ("  ·  " .. note) or "") .. (e.odd and "  ·  not in the bank's own log, so it isn't counted" or not M.Sure(e) and "  ·  waiting for the bank's own log" or ""))
       if officer then SetButtons(r, { { "Fix", function() BU.OpenFix(e) end, "Wrong name, or worth saying where the gold came from? Fix it here.", 60 } }) end
     end
   else

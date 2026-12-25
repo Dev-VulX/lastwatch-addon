@@ -30,6 +30,7 @@ Bd.Define("contest", {
   -- Officers run contests and can set anyone's score; members only post their own (fish and hunt are counted by their add-on).
   may = function(new, old, who)
     if old and new.rules == nil then new.rules, new.stops = old.rules, old.stops end       -- an add-on from before 1.29.0 leaves the rules out
+    if not new.gone and not (new.title and new.kind) then return false end
     if Bd.IsOfficerName(who) then return Bd.OwnId(new) or old ~= nil end
     if not (old and old.state == "open" and (old.kind == "fish" or old.kind == "hunt" or old.kind == "race" and #(old.stops or {}) > 0)) then return false end
     return Bd.SameExcept(new, old, "scores", who)

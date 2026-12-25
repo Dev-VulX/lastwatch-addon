@@ -13,6 +13,7 @@ Bd.Define("bounty", {
              state = { "s", 10 }, claims = { "map", 40, 10 } },
   -- Officers post and run bounties; members can only add or drop their own claim.
   may = function(new, old, who)
+    if not new.gone and not new.title then return false end
     if Bd.IsOfficerName(who) then return Bd.OwnId(new) or old ~= nil end
     return old ~= nil and old.state == "open" and Bd.SameExcept(new, old, "claims", who)
       and (new.claims[who] == nil or new.claims[who] == "on")

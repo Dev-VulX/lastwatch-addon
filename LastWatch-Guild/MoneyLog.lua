@@ -75,6 +75,10 @@ function M.Who(e) return (e.fix and e.fix.who) or M.Raw(e) end
 function M.Note(e) return e.fix and e.fix.note or nil end
 function M.Kind(e) return DIR[e.v] or "in" end
 
+-- 1.30.0: gold counts once it's sure: read off the bank by this add-on, or sent by a Captain, the Raid Leader or two different people.
+-- Until then it shows in the log as waiting, and nobody is credited or thanked.
+function M.Sure(e) return not e.odd and (e.mine or not e.src or e.two or e.fix ~= nil and ns.MayRunName(e.fix.by) or ns.MayRunName(e.src)) and true or false end
+
 local function IsBanker(name)
   local api = ns.GuildBank and ns.GuildBank.API()
   local shelves = ns.db.gbank and ns.db.gbank.shelves
@@ -127,7 +131,7 @@ local function Take(entries, own, from)
   for i, x in ipairs(entries) do
     local e = found[i] or Match(d.log, used, x, true)
     if e then
-      if own then e.mine, e.odd = true, nil end
+      if own then e.mine, e.odd = true, nil elseif e.src and from and from ~= e.src then e.two = true end
       if x.raw and not e.raw then e.raw = x.raw; new.named = true end
       if x.fix and (not e.fix or (x.fix.t or 0) > (e.fix.t or 0)) then e.fix = x.fix; new.fixed = true end
       if x.thanked and not e.thanked then e.thanked = true end
@@ -280,7 +284,7 @@ function M.IsFixed(e) return e.fix ~= nil and (e.fix.who ~= nil or e.fix.note ~=
 function M.Givers()
   local by, out = {}, {}
   for _, e in ipairs(DB().log) do
-    if e.v == "deposit" and not e.odd then
+    if e.v == "deposit" and M.Sure(e) then
       local who = M.Who(e)
       local g = by[who]
       if not g then g = { who = who, m = 0, n = 0, last = 0 }; by[who] = g; out[#out + 1] = g end
@@ -304,7 +308,7 @@ function M.Export()
   local d, J = DB(), ns.Json
   local log = J.Array()
   for _, e in ipairs(M.Recent(500)) do
-    if not e.odd then log[#log + 1] = { id = e.id, date = date("!%Y-%m-%dT%H:%M:%SZ", e.t), kind = M.Kind(e), type = e.v, who = M.Who(e),
+    if M.Sure(e) then log[#log + 1] = { id = e.id, date = date("!%Y-%m-%dT%H:%M:%SZ", e.t), kind = M.Kind(e), type = e.v, who = M.Who(e),
                       by = M.Who(e) ~= M.Raw(e) and M.Raw(e) or nil, money = e.m, from = M.Note(e) } end
   end
   return { gold = d.gold or 0, read = date("!%Y-%m-%dT%H:%M:%SZ", d.read), tabs = d.tabs or 0, log = log }
@@ -320,7 +324,7 @@ local function Thank()
   for _, e in ipairs(M.Recent(25)) do
     local who = M.Who(e)
     local mine = ns.Bank and ns.Bank.IsMe(who) or who == ns.Me()
-    if e.v == "deposit" and not e.odd and not e.thanked and time() - e.t < 6 * HOUR and time() - (e.seen or 0) > 150 and not IsBanker(who) and not mine then
+    if e.v == "deposit" and M.Sure(e) and not e.thanked and time() - e.t < 6 * HOUR and time() - (e.seen or 0) > 150 and not IsBanker(who) and not mine then
       local r = A.Roster()[who]
       if r and r.online then
         e.thanked = true

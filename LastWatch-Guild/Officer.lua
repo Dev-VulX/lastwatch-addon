@@ -270,7 +270,7 @@ end
 ---------------------------------------------------------------------------
 local trade
 ns.On("TRADE_SHOW", function()
-  trade = { who = ns.Short(UnitName("NPC") or "") }
+  trade = { who = ns.Guildie("NPC") or ns.UnitFull("NPC") or "" }
 end)
 local function ReadTrade()
   if not trade then return end

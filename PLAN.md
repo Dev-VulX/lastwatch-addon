@@ -19,7 +19,7 @@ Dave asked for everything we ever started and didn't finish, across every plan a
 - [x] Safety pass (chat B, test3): Captains and the Raid Leader look after loot points and announcements (Trust.lua, picked on the Raid tab), Eastern time for raid night, limits on what one person can send. After updating: Dave picks the Raid Leader once.
 - [ ] 1.30.0, the twelve pieces left below (dungeon guide first).
 - [ ] The guide on the website for Places, Find anything and Reputation, live when 1.30.0 is.
-- [ ] Some guildies' saved gear showed a level far above their real one (found Dec 23). Find out why and fix it.
+- [x] (test6: people were matched by first name, now by ID; wrong sheets are thrown out) Some guildies' saved gear showed a level far above their real one (found Dec 23). Find out why and fix it.
 - [ ] The officer pages are still on the public GitHub wiki, though the guide on the website replaced them. Take them down.
 
 **Tendwell**
