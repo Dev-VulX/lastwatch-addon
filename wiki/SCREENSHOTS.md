@@ -26,7 +26,7 @@ On the Wiki tab, edit the page, and drag the picture in where the matching hidde
 
 ## Guild life, one for each button down the left
 
-- [ ] 11 `life-help.png`: Help (Guild Life)
+- [x] 11 `life-help.png`: Help (Guild Life)
 - [ ] 12 `life-runs.png`: Runs, with a run posted (Guild Life)
 - [x] 13 `life-grudge.png`: Grudge List, with someone on it (Guild Life)
 - [ ] 14 `life-mentors.png`: Mentors (Guild Life)
@@ -75,7 +75,7 @@ On the Wiki tab, edit the page, and drag the picture in where the matching hidde
 - [ ] 61 `life-groups.png`: Guild life > Groups with a few runs (Guild Life)
 - [ ] 62 `ping.png`: The group ping. Click Test on Party up (Party Up)
 - [ ] 63 `find-group.png`: Find me a group (Party Up)
-- [ ] 64 `quick-menu.png`: Right-click the shield by the minimap (The Main Window)
+- [x] 64 `quick-menu.png`: Right-click the shield by the minimap (The Main Window)
 - [ ] 65 `life-kills.png`: The world map with a few skulls on it, pointing at one (Guild Life)
 - [ ] 66 `life-busy.png`: Guild life > Busy hours (Guild Life)
 - [x] 67 `item-tooltip.png`: Point at an item a guildie can make (Find a Crafter)
