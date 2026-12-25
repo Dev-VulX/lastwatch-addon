@@ -757,6 +757,7 @@ function A.ClearOldOrder()
 end
 
 function A.Changed()
+  if not ns.MayRun() then ns.Print(ns.Trust.WHO); return end
   local a = DB()
   a.rev = (a.rev or 0) + 1
   a.by = ns.Me()
@@ -765,11 +766,12 @@ function A.Changed()
 end
 
 ns.Comm.On("S", function(sender, payload)
-  if not OfficerRank(sender) then return end
+  if not ns.MayRunName(sender) then return end          -- 1.30.0: Captains and up, and the Raid Leader
   local t = ns.Serialize.Decode(payload)
   if type(t) ~= "table" or type(t.rev) ~= "number" or type(t.messages) ~= "table" then return end
   local a = DB()
-  if t.rev <= (a.rev or 0) then return end
+  if (a.rev or 0) > 1e9 then a.rev = 1000000 end
+  if t.rev <= (a.rev or 0) or t.rev > (a.rev or 0) + 100000 or t.rev ~= math.floor(t.rev) then return end
   local msgs = {}
   for _, msg in ipairs(t.messages) do
     if type(msg) == "table" and type(msg.text) == "string" and type(msg.id) == "number" then
@@ -791,7 +793,7 @@ end)
 
 -- Ask for the latest settings after logging in (the answer is an S from whoever has a newer one).
 ns.Comm.On("Q", function(sender, payload)
-  if not ns.IsOfficer() then return end
+  if not ns.MayRun() or ns.Comm.TooOften(sender, "Q", 3, 300) then return end
   local theirs = tonumber(payload) or 0
   if (DB().rev or 0) > theirs then
     ns.After(math.random() * 5, function()

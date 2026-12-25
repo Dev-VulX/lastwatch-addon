@@ -61,6 +61,12 @@ end
 ---------------------------------------------------------------------------
 -- The shared list
 ---------------------------------------------------------------------------
+function W.Solid(o)
+  if o.why == "file" or (o.saw or {})[ns.Me()] then return true end
+  local n = 0
+  for name in pairs(o.saw or {}) do n = n + (ns.IsOfficerName(name) and 2 or 1) end
+  return n >= 2
+end
 local function Id(o) return "o#" .. o.who .. "#" .. o.key .. "#" .. o.to end
 Bd.Define("oddity", {
   fields = { who = { "s", 40 }, key = { "s", 20 }, from = { "n", 0, 1e12 }, to = { "n", 0, 1e12 }, mins = { "n", 0, 1e9 },
@@ -79,7 +85,8 @@ Bd.Define("oddity", {
   keepDays = SHOW_DAYS,
   expire = function(o) return time() - (o.at or 0) > SHOW_DAYS * DAY end,
   onChange = function(o, old)
-    if not old and not o.gone and ns.IsOfficer() and o.who ~= ns.Me() then
+    -- 1.30.0: one add-on on its own proves nothing, so it takes two (or your own) before it's worth anybody's time.
+    if not o.gone and W.Solid(o) and not (old and W.Solid(old)) and ns.IsOfficer() and o.who ~= ns.Me() then
       ns.Print(GOLD .. "Worth a look:|r " .. o.who .. ", " .. W.Say(o) .. " Guild life > Milestones.")
     end
   end,
@@ -128,7 +135,7 @@ end
 -- Everything still open for one person, newest first; key = only that number (and the clock, which counts for all of them).
 function W.About(who, key)
   local l = {}
-  for _, o in ipairs(Bd.List("oddity")) do if o.who == who and (not key or o.key == key or o.key == "played") then l[#l + 1] = o end end
+  for _, o in ipairs(Bd.List("oddity")) do if o.who == who and (not key or o.key == key or o.key == "played") and W.Solid(o) then l[#l + 1] = o end end
   table.sort(l, function(a, b) return (a.at or 0) > (b.at or 0) end)
   return l
 end

@@ -67,7 +67,7 @@ function B.List(find)
 end
 
 -- Their other characters, as linked by their own add-on. Officers are never counted.
-local function MainOf(name) return ns.Raid and ns.Raid.Main and ns.Raid.Main(name) or name end
+local function MainOf(name) return ns.MainOf(name) or name end
 local function AltsOf(name)
   local out, main = {}, MainOf(name)
   for n in pairs(ns.db.members) do
@@ -225,7 +225,7 @@ end
 -- Receiving
 ---------------------------------------------------------------------------
 local function Num(v) return type(v) == "number" and v >= 0 and v <= time() + 86400 and math.floor(v) or nil end
-local function Take(r)
+local function Take(r, sender)
   if type(r) ~= "table" then return false end
   local k, name = Key(r.name)
   local at, t, by, last = Num(r.at), Num(r.t), Tidy(r.by, 40), Tidy(r.last, 40)
@@ -242,6 +242,8 @@ local function Take(r)
   local e = { name = name, id = r.gone ~= true and Tidy(r.id, 60) or nil, alts = alts, why = why, by = by, at = at, t = t, last = last, gone = r.gone == true or nil }
   local old = DB()[k]
   if not Newer(e, old) then return false end
+  if not e.gone and ns.IsOfficerName(name) then ns.Log("blacklist", "ignored " .. name .. " from " .. sender .. ": an officer"); return false end
+  B.Noted(e, old, sender)
   if not old then
     local n = 0
     for _ in pairs(DB()) do n = n + 1 end
@@ -251,13 +253,27 @@ local function Take(r)
   return true
 end
 
+-- 1.30.0: anyone put on or taken off without the permanent record knowing gets written down as well, by one add-on.
+B.Noted = function(e, old, sender)
+  local k = e.gone and "unblack" or "black"
+  if not ns.Records or time() - e.t > 86400 or (not e.gone and old and not old.gone) or (e.gone and (not old or old.gone)) then return end
+  ns.After(180, function()
+    if ns.Records.Poster() ~= ns.Me() then return end
+    for _, x in pairs(ns.Records.DB()) do
+      if x.k == k and x.n:lower() == e.name:lower() and math.abs(x.t - e.t) < 3600 then return end
+    end
+    ns.Records.Note(k, e.name, { by = e.last, why = (e.why or "taken off") .. (sender ~= e.last and (" (it came from " .. sender .. "'s add-on)") or ""), g = e.id })
+    ns.Log("blacklist", k .. " " .. e.name .. " wasn't on the record: written down, from " .. sender)
+  end)
+end
+
 local greeted = {}   -- officers we've swapped lists with since they came online
 C.On("k", function(sender, payload)
   if not ns.IsOfficer() or not ns.IsOfficerName(sender) then return end
   local m = S.Decode(payload)
   if type(m) ~= "table" or type(m.l) ~= "table" then return end
   local n = 0
-  for i = 1, math.min(#m.l, BATCH) do if Take(m.l[i]) then n = n + 1 end end
+  for i = 1, math.min(#m.l, BATCH) do if Take(m.l[i], sender) then n = n + 1 end end
   if m.hi == true then greeted[sender] = true; Send(Everything(), sender, true) end
   if n > 0 or m.all then ns.Log("blacklist", "got the list from " .. sender .. " (" .. n .. " new)") end
   if n > 0 then

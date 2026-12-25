@@ -46,6 +46,7 @@ function B.Post(title, reward, points, details)
   if not ns.IsOfficer() then return ns.Print("Only officers post bounties.") end
   title = title and title:gsub("^%s+", ""):gsub("%s+$", "")
   if not title or title == "" then return ns.Print("Give the bounty a title first.") end
+  if (points or 0) > 0 and not ns.MayRun() then points = 0; ns.Print("Posted without loot points. " .. ns.Trust.WHO) end
   local o = Bd.Write("bounty", Bd.NewId(), { title = title, reward = (reward ~= "" and reward) or nil, points = points or 0,
     details = (details ~= "" and details) or nil, state = "open", claims = {} })
   if o then ns.Print("Bounty posted: " .. o.title) end
@@ -63,6 +64,10 @@ function B.MarkDone(o, name)
   local claims = {}
   for k, v in pairs(o.claims or {}) do claims[k] = v end
   if claims[name] == "done" then return end
+  if (o.points or 0) > 0 then
+    local no = ns.Raid.CantAdjust(name, o.points, 0)
+    if no then return ns.Print("This one has loot points on it. " .. no) end
+  end
   claims[name] = "done"
   if not Bd.Write("bounty", o.id, { claims = claims }) then return end
   ns.Chat(("[Last Watch] Thanks %s for the bounty: %s!%s"):format(name, o.title, (o.reward and (" Reward: " .. o.reward .. ".")) or ""), "GUILD")

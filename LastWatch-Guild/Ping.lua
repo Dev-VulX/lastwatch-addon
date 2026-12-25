@@ -360,6 +360,13 @@ C.On("f", function(sender, payload)
   end
 end)
 
+-- "LFG The Deadmines, need a tank"
+function P.InShort(r)
+  local need = {}
+  for _, x in ipairs({ { "tank", "a tank" }, { "heal", "a healer" }, { "dps", "DPS" } }) do if r.needs and r.needs[x[1]] then need[#need + 1] = x[2] end end
+  return (r.quest and not r.d and "LF help with a quest" or "LFG " .. (r.d or "a dungeon")) .. (#need > 0 and (", need " .. table.concat(need, " and ")) or "")
+end
+
 -- What's still open? One add-on answers; the rest hear it and stay quiet.
 local answeredAt = -999
 local function Ask() if IsInGuild() and Mode() ~= "off" then C.Send("w", "1", "GUILD") end end
@@ -389,6 +396,7 @@ C.On("d", function(sender, payload)
       local text = ns.Line(e.k:sub(1, 220))
       local r = RD.Read(text, (Roster()[e.w] or {}).level)
       if r then
+        text = P.InShort(r)                                    -- 1.30.0: what they're after, never "their words" from somebody else
         P.last = P.last or {}
         P.last[e.w] = GetTime() - e.t
         ns.Log("ping", "heard about " .. e.w .. "'s request from " .. sender)

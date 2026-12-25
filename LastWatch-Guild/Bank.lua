@@ -180,7 +180,7 @@ end
 C.On("G", function(sender, payload)
   local ok, t = pcall(S.Decode, payload)
   local s = ok and CleanShelves(t)
-  if not s then ns.Log("gbank", "ignored bad shelves from " .. sender); return end
+  if not s or s.at > time() + 900 then ns.Log("gbank", "ignored bad shelves from " .. sender); return end
   local d = DB()
   -- From an officer, or from the bank character itself (it must be the bank an officer already told us about).
   local function First(n) return (n or ""):match("^[^%- ]+") or "" end
@@ -209,7 +209,7 @@ C.On("G", function(sender, payload)
 end)
 
 C.On("Y", function(sender, payload)
-  if not ns.GuildBank.MayShare() then return end
+  if not ns.GuildBank.MayShare() or C.TooOften(sender, "Y", 3, 300) then return end
   local theirs = tonumber(payload) or 0
   local s = Holdings()
   if not s or s.at <= theirs then return end
@@ -229,7 +229,7 @@ local function CleanReq(r)
   local o = {
     id = Str(r.id, 60), by = Str(r.by, 40), item = Num(r.item, 1, 99999999), name = Str(r.name, 100), qty = Num(r.qty, 1, B.MAX_QTY),
     note = Str(r.note, 100), reply = Str(r.reply, 100), state = Str(r.state, 12), officer = Str(r.officer, 40),
-    made = Num(r.made, 0, 4102444800), t = Num(r.t, 0, 4102444800), rev = Num(r.rev, 1, 100000), last = Str(r.last, 40),
+    made = Num(r.made, 0, 4102444800), t = Num(r.t, 0, 4102444800), rev = Num(r.rev, 1, 1e9), last = Str(r.last, 40),
   }
   if not (o.id and o.by and o.item and o.qty and o.state and o.made and o.t and o.rev and o.last) then return nil end
   if not B.STATES[o.state] then return nil end
@@ -320,7 +320,7 @@ local function Change(r, fields, what)
   for k, v in pairs(r) do copy[k] = v end
   for k, v in pairs(fields) do if v == false then copy[k] = nil else copy[k] = v end end
   copy.rev = (r.rev or 0) + 1
-  copy.t = math.max(time(), r.t or 0)
+  copy.t = (r.t or 0) < time() + 2 * DAY and math.max(time(), r.t or 0) or time()
   copy.last = ns.Me()
   DB().reqs[copy.id] = copy
   Send(copy)
@@ -388,12 +388,17 @@ C.On("U", function(sender, payload)
   if who ~= r.last and not IsOfficerName(who) then
     ns.Log("gbank", "ignored request " .. r.id .. ": changed by " .. tostring(r.last) .. " but sent by " .. tostring(who)); return
   end
+  -- 1.30.0: the same limit everybody's own add-on has, and nothing from the future.
+  local old = DB().reqs[r.id]
+  if r.t > time() + 2 * DAY or r.made > time() + 2 * DAY or r.rev - (old and old.rev or 0) > 1000 or (not old and r.state == "open" and B.OpenCount(r.by) >= B.MAX_OPEN) then
+    ns.Log("gbank", "ignored request " .. r.id .. " from " .. who .. ": too many waiting, or a time that can't be right"); return
+  end
   Store(r, true)
 end)
 
 -- Catch-up after logging in: say what we know; anyone with something newer whispers it.
 C.On("Z", function(sender, payload)
-  if not ns.Sync.InGuild(sender) then return end
+  if not ns.Sync.InGuild(sender) or C.TooOften(sender, "Z", 3, 300) then return end
   local theirs = {}
   for id, rev in tostring(payload):gmatch("([^,=]+)=(%d+)") do theirs[id] = tonumber(rev) end
   local n = 0

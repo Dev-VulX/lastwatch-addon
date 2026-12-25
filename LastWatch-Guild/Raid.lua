@@ -13,6 +13,7 @@ ns.Raid = R
 -- The written rules (lastwatch.gg/loot)
 ---------------------------------------------------------------------------
 R.RULES = {
+  notice = "17:00", away = 600, most = 100000,   -- 1.30.0: late notice is due by 5 PM Eastern; gone longer than 10 minutes earns nothing
   baseGP = 100, onTime = 50, stayed = 50, latePenalty = 50, noShowPenalty = 50, progPerHour = 100,
   roleBonus = 0.20, decay = 0.10, cutoff = "17:50", bidSeconds = 20,
   bossEP = { ["Barrow Deeps"] = 75, ["Hyjal Summit"] = 45, ["Onyxia's Lair"] = 200 },
@@ -54,6 +55,7 @@ local function DB()
   ns.db.raid = ns.db.raid or {}
   local d = ns.db.raid
   d.rev = d.rev or 0
+  if d.rev > 1e9 or d.rev ~= math.floor(d.rev) then d.rev = 1000000 end      -- 1.30.0: a number nobody could get past
   d.standings = d.standings or {}   -- main -> { ep, gp, items }
   d.log = d.log or {}               -- every change: { at, who, ep, gp, why, by }
   d.history = d.history or {}       -- finished raids
@@ -65,7 +67,7 @@ end
 R.DB = DB
 
 local function Main(name)
-  return ns.MainOf(name) or name           -- 1.29.0: a claimed main whose own add-on says otherwise doesn't count
+  return ns.MainOf(name, true) or name     -- 1.30.0: points only follow an alt when the main's own add-on lists it too
 end
 R.Main = Main
 
@@ -92,7 +94,16 @@ local function Keep(main, e1, g1, why)
   end
 end
 
+-- Nobody gives points to themselves, on any of their characters. Returns why not, or nil when it's fine.
+function R.CantAdjust(who, ep, gp)
+  if not ns.MayRun() then return ns.Trust.WHO end
+  if ns.SamePlayer(who, ns.Me()) or (ns.Profile.IsMine and ns.Profile.IsMine(who)) then
+    if (ep or 0) > 0 or (gp or 0) < 0 then return "Nobody gives points to themselves. Ask another Captain or the Raid Leader." end
+  end
+end
 function R.Adjust(who, ep, gp, why)
+  local no = R.CantAdjust(who, ep, gp)
+  if no then ns.Print(no); return false end
   local s = Standing(Main(who))
   local e1, g1 = s.ep or 0, s.gp or R.RULES.baseGP
   s.ep = math.max(0, (s.ep or 0) + (ep or 0))
@@ -100,6 +111,7 @@ function R.Adjust(who, ep, gp, why)
   Log(Main(who), ep or 0, gp or 0, why or "adjustment")
   Keep(Main(who), e1, g1, "by hand: " .. (why or "adjustment"))
   R.Changed()
+  return true
 end
 
 ---------------------------------------------------------------------------
@@ -114,7 +126,7 @@ local function GroupNames()
     end
   else
     out[#out + 1] = { name = ns.Me() }
-    for i = 1, 4 do local u = "party" .. i; if UnitExists(u) then out[#out + 1] = { name = ns.Short(UnitName(u)) } end end
+    for i = 1, 4 do local u = "party" .. i; if UnitExists(u) then out[#out + 1] = { name = ns.Short(UnitName(u)), online = not UnitIsConnected or UnitIsConnected(u) and true or false } end end
   end
   return out
 end
@@ -170,9 +182,19 @@ function R.Role(name)
   return (c and c.roles[name]) or R.Spec(name)
 end
 
+-- 1.30.0: a quick disconnect is fine. Gone for more than 10 minutes isn't being there, the same as in the written rules.
+local function Away(c, m, full)
+  c.off = c.off or {}
+  if m.online ~= false then c.off[full] = nil; return false end
+  c.off[full] = c.off[full] or time()
+  return time() - c.off[full] > R.RULES.away
+end
 local function Present(c)
   local list = {}
-  for _, m in ipairs(GroupNames()) do list[FullName(m.name)] = true end
+  for _, m in ipairs(GroupNames()) do
+    local n = FullName(m.name)
+    if not Away(c, m, n) then list[n] = true end
+  end
   for n in pairs(c.standby) do list[n] = true end
   for n in pairs(c.swapped) do list[n] = true end
   return list
@@ -191,6 +213,7 @@ end
 function R.Start()
   local d = DB()
   if d.current then return end
+  if not ns.MayRun() then ns.Print("The raid is tracked by a Captain or the Raid Leader."); return end
   R.DecayIfDue()
   local name = GetInstanceInfo and select(1, GetInstanceInfo()) or "Raid"
   d.current = {
@@ -207,10 +230,11 @@ end
 local function CheckCutoff(c)
   if c.cutoffDone then return end
   local h, m = R.RULES.cutoff:match("(%d+):(%d+)")
-  local now = tonumber(date("%H")) * 60 + tonumber(date("%M"))
+  local east = ns.Eastern()                                  -- 1.30.0: it went by the raid leader's own time zone
+  local now = east.h * 60 + east.m
   if now >= tonumber(h) * 60 + tonumber(m) then
     c.cutoffDone = true
-    for _, mm in ipairs(GroupNames()) do local n = FullName(mm.name); c.onTime[n] = true end
+    for _, mm in ipairs(GroupNames()) do local n = FullName(mm.name); if not Away(c, mm, n) then c.onTime[n] = true end end
     for n in pairs(c.standby) do c.onTime[n] = true end
     ns.Log("raid", "on-time check done")
   end
@@ -222,11 +246,12 @@ local function RosterChanged()
   local now = {}
   for _, m in ipairs(GroupNames()) do
     local n = FullName(m.name); now[n] = true
+    Away(c, m, n)
     if not c.joined[n] then
       c.joined[n] = time()
       -- Joined after the cutoff: late, without notice unless an officer marks it "warned".
       if c.cutoffDone and not c.onTime[n] and not c.status[n] then
-        local told = DB().lateNotes and DB().lateNotes[n] == date("%Y-%m-%d")
+        local told = DB().lateNotes and DB().lateNotes[n] == ns.Eastern().day
         c.status[n] = told and "warned" or "late"
       end
     end
@@ -322,13 +347,10 @@ end
 ---------------------------------------------------------------------------
 -- Weekly decay: every Tuesday, EP and GP down 10%, GP never below the base
 ---------------------------------------------------------------------------
-local function LastTuesday()
-  local t = time()
-  local wday = tonumber(date("%w", t))          -- 0 = Sunday, 2 = Tuesday
-  local back = (wday - 2) % 7
-  return date("%Y-%m-%d", t - back * 86400)
-end
-function R.DecayDue() return DB().lastDecay ~= LastTuesday() end
+-- 1.30.0: Tuesday in Eastern time by the game's clock, and only ever forward, so it can't come off twice when officers
+-- live in different time zones.
+local function LastTuesday() return ns.Eastern().tuesday end
+function R.DecayDue() local l = DB().lastDecay; return l == nil or l < LastTuesday() end
 function R.DecayIfDue()
   local d = DB()
   if not R.DecayDue() then return false end
@@ -482,6 +504,10 @@ function R.Winner(b)
   b = b or R.bid
   if not b then return nil end
   local row = ROW[b.row] or ROW.open
+  -- The written rules: one main per person, and alts roll once every main has passed.
+  local bids = {}
+  for name, kind in pairs(b.bids) do bids[name] = ns.MainOf(name, true) and "alt" or kind end
+  b = { row = b.row, bids = bids }
   local function Best(list) table.sort(list, function(x, y) return Better(x, y, b.row) end); return list[1] end
   for _, group in ipairs(row.groups) do
     local inGroup = {}
@@ -552,6 +578,7 @@ for _, e in ipairs({ "CHAT_MSG_RAID", "CHAT_MSG_RAID_LEADER", "CHAT_MSG_PARTY", 
 
 -- Raiders with the add-on: a small bid window when the loot master opens bidding.
 ns.Comm.On("B", function(sender, payload)
+  if not ns.Comm.InMyGroup(sender) then return end            -- 1.30.0: only from your own group
   local link, row = tostring(payload):match("^(.-)\t(%a+)$")
   if link and ns.ShowBidPopup then ns.ShowBidPopup(link, row, sender) end
 end)
@@ -561,12 +588,49 @@ end)
 --   E  full standings to officers (newest revision wins)
 --   L  everyone's EP/GP for all add-on users, so raiders see their own points
 ---------------------------------------------------------------------------
+local function Everything(d)
+  return ns.Serialize.Encode({ rev = d.rev, by = d.revBy, standings = d.standings, lastDecay = d.lastDecay, killedEver = d.killedEver, specs = d.specs })
+end
 function R.Changed()
   local d = DB()
   d.rev = d.rev + 1
   d.revBy = ns.Me()
   if ns.RefreshWindow then ns.RefreshWindow() end
-  ns.Debounce("raid share", 10, function() if IsInGuild() then ns.Comm.Send("E", ns.Serialize.Encode({ rev = d.rev, by = d.revBy, standings = d.standings, lastDecay = d.lastDecay, killedEver = d.killedEver, specs = d.specs }), "GUILD") end end)
+  ns.Debounce("raid share", 10, function() if IsInGuild() and ns.MayRun() then ns.Comm.Send("E", Everything(d), "GUILD") end end)
+end
+
+-- Points that changed without the permanent record saying why get written down too, by one add-on, a few minutes later.
+local function Explained(main, was, now)
+  for _, e in pairs(ns.Records.DB()) do
+    if e.k == "points" and e.n == main and e.e2 == now.ep and e.g2 == now.gp then return true end
+  end
+  local ep, gp = was.ep, was.gp                                -- the weekly 10%
+  for _ = 1, 8 do
+    if ep == now.ep and gp == now.gp then return true end
+    ep, gp = math.floor(ep * (1 - R.RULES.decay) + 0.5), math.max(R.RULES.baseGP, math.floor(gp * (1 - R.RULES.decay) + 0.5))
+  end
+  return false
+end
+local function CheckChange(old, new, sender)
+  if not ns.Records or not ns.IsOfficer() then return end
+  ns.After(180, function()
+    if ns.Records.Poster() ~= ns.Me() then return end
+    local n = 0
+    local all = {}
+    for m in pairs(old) do all[m] = true end
+    for m in pairs(new) do all[m] = true end
+    for m in pairs(all) do
+      local a, b = old[m] or { ep = 0, gp = R.RULES.baseGP }, new[m] or { ep = 0, gp = R.RULES.baseGP }
+      if (a.ep ~= b.ep or a.gp ~= b.gp) and n < 60 and not Explained(m, a, b) then
+        n = n + 1
+        ns.Records.Note("points", m, { ep = b.ep - a.ep, gp = b.gp - a.gp, e1 = a.ep, e2 = b.ep, g1 = a.gp, g2 = b.gp, by = sender, why = "no reason came with it" })
+      end
+    end
+    if n > 0 then
+      ns.Print("|cffd4af37Worth a look:|r " .. n .. (n == 1 and " person's loot points" or " people's loot points") .. " changed without a reason, sent by " .. sender .. ". Officers > Activity has the details.")
+      ns.Log("raid", n .. " unexplained point changes from " .. sender)
+    end
+  end)
 end
 
 function R.Broadcast()
@@ -576,19 +640,27 @@ function R.Broadcast()
 end
 
 ns.Comm.On("E", function(sender, payload)
-  if not (ns.Announce and ns.Announce.IsOfficerName(sender)) then return end
+  if payload:sub(1, 1) == "?" then                             -- "I just logged in and have revision 12": send it when ours is newer
+    local theirs = tonumber(payload:sub(2)) or 0
+    if ns.MayRun() and ns.IsOfficerName(sender) and DB().rev > theirs and not ns.Comm.TooOften(sender, "E", 3, 300) then
+      ns.After(1 + math.random() * 6, function() ns.Comm.Send("E", Everything(DB()), "WHISPER", sender) end)
+    end
+    return
+  end
+  if not ns.MayRunName(sender) then return end
   local t = ns.Serialize.Decode(payload)
   local d = DB()
-  if type(t) ~= "table" or type(t.rev) ~= "number" or t.rev <= d.rev or type(t.standings) ~= "table" then return end
+  if type(t) ~= "table" or type(t.rev) ~= "number" or t.rev <= d.rev or t.rev > d.rev + R.RULES.most or t.rev ~= math.floor(t.rev) or type(t.standings) ~= "table" then return end
   if d.current then return end   -- never overwrite a raid in progress on this computer
   local st = {}
   for main, s in pairs(t.standings) do
     if type(main) == "string" and type(s) == "table" and type(s.ep) == "number" and type(s.gp) == "number" then
-      st[ns.Clean(main):sub(1, 64)] = { ep = math.max(0, s.ep), gp = math.max(R.RULES.baseGP, s.gp), items = tonumber(s.items) or 0 }
+      st[ns.Clean(main):sub(1, 64)] = { ep = math.min(1e6, math.max(0, s.ep)), gp = math.min(1e6, math.max(R.RULES.baseGP, s.gp)), items = tonumber(s.items) or 0 }
     end
   end
+  CheckChange(d.standings, st, sender)
   d.standings, d.rev, d.revBy = st, t.rev, sender
-  if type(t.lastDecay) == "string" then d.lastDecay = t.lastDecay end
+  if type(t.lastDecay) == "string" and t.lastDecay:match("^%d%d%d%d%-%d%d%-%d%d$") and t.lastDecay <= ns.Eastern().day then d.lastDecay = t.lastDecay end
   if type(t.killedEver) == "table" then for k, v in pairs(t.killedEver) do if type(k) == "string" and v then d.killedEver[k] = true end end end
   if type(t.specs) == "table" then for k, v in pairs(t.specs) do if type(k) == "string" and R.SPEC_LABEL[v] then d.specs[k] = v end end end
   ns.Log("raid", "got standings revision " .. t.rev .. " from " .. sender)
@@ -596,28 +668,38 @@ ns.Comm.On("E", function(sender, payload)
 end)
 
 -- "I'll be late tonight" from a member's Raid tab. Counts the same as the website's running-late button.
+-- 1.30.0: notice is due by 5:00 PM Eastern, like the written rules say. After that the button says so instead.
+function R.NoticeOpen()
+  local e = ns.Eastern()
+  local h, m = R.RULES.notice:match("(%d+):(%d+)")
+  return e.h * 60 + e.m < tonumber(h) * 60 + tonumber(m), e.day
+end
 function R.TellLate()
-  ns.db.lateSent = date("%Y-%m-%d")
-  ns.Comm.Send("T", date("%Y-%m-%d"), "GUILD")
+  local open, day = R.NoticeOpen()
+  if not open then ns.Print("It's past 5:00 PM Eastern, so it's too late to count as notice. Tell the raid leader in guild chat so nobody waits for you."); return end
+  ns.db.lateSent = day
+  ns.Comm.Send("T", day, "GUILD")
   ns.Log("raid", "told officers I'll be late")
   if ns.RefreshWindow then ns.RefreshWindow() end
 end
 ns.Comm.On("T", function(sender, payload)
-  if type(payload) ~= "string" or payload ~= date("%Y-%m-%d") then return end
+  local open, day = R.NoticeOpen()
+  if type(payload) ~= "string" or not (payload == day or payload == date("%Y-%m-%d")) then return end
+  if not open then ns.Log("raid", sender .. " said they'd be late, after 5:00 PM Eastern: not counted as notice"); return end
   local d = DB()
   d.lateNotes = d.lateNotes or {}
-  d.lateNotes[sender] = payload
-  local c = d.current
-  if c and c.status[sender] == "late" then c.status[sender] = "warned" end
+  d.lateNotes[sender] = day
   ns.Log("raid", sender .. " says they'll be late tonight")
   if ns.RefreshWindow then ns.RefreshWindow() end
 end)
 
 ns.Comm.On("L", function(sender, payload)
-  if not (ns.Announce and ns.Announce.IsOfficerName(sender)) then return end
+  if not ns.MayRunName(sender) then return end
   local t = ns.Serialize.Decode(payload)
   if type(t) ~= "table" or type(t.s) ~= "table" then return end
-  if ns.db.standingsSeen and (ns.db.standingsSeen.rev or 0) >= (t.rev or 0) then return end
+  local had = ns.db.standingsSeen and ns.db.standingsSeen.rev or 0
+  if had > 1e9 then had = 0 end
+  if type(t.rev) ~= "number" or t.rev <= had or t.rev > 1e9 then return end
   local out = {}
   for main, v in pairs(t.s) do if type(main) == "string" and type(v) == "table" and type(v[1]) == "number" and type(v[2]) == "number" then out[main] = { v[1], v[2] } end end
   ns.db.standingsSeen = { rev = t.rev or 0, s = out, at = time() }
@@ -642,12 +724,13 @@ ns.On("ENCOUNTER_END", function(id, name, _, _, success) if success == 1 or succ
 ns.On("PLAYER_ENTERING_WORLD", function()
   ns.After(5, function()
     local _, kind = IsInInstance()
-    if kind == "raid" and not R.Current() and ns.IsOfficer() and IsInRaid() and (UnitIsGroupLeader("player") or UnitIsGroupAssistant("player")) then
+    if kind == "raid" and not R.Current() and ns.MayRun() and IsInRaid() and (UnitIsGroupLeader("player") or UnitIsGroupAssistant("player")) then
       R.Start(); ns.Print("started tracking this raid. Open the Raid tab in the Last Watch window.")
     end
   end)
 end)
 ns.OnReady(function()
   DB()
+  ns.After(45 + math.random() * 10, function() if IsInGuild() and ns.IsOfficer() then ns.Comm.Send("E", "?" .. DB().rev, "GUILD") end end)
   C_Timer.NewTicker(30, ns.Guard("raid cutoff", function() local c = R.Current(); if c then CheckCutoff(c); RosterChanged() end end))
 end)

@@ -21,6 +21,7 @@ ns.Board = Bd
 local S, C = ns.Serialize, ns.Comm
 local DAY = 86400
 local kinds = {}
+local FUTURE, JUMP = 2 * DAY, 100000    -- 1.30.0: nobody's clock is further ahead, and no entry changes that often, so nothing can be locked for good
 
 local function DB(kind)
   ns.db.board = ns.db.board or {}
@@ -47,7 +48,7 @@ local function Clean(kind, r)
   local spec = kinds[kind]
   if not spec or type(r) ~= "table" then return nil end
   local o = { id = Str(r.id, 80), by = Str(r.by, 40), last = Str(r.last, 40),
-              rev = Num(r.rev, 1, 1000000), t = Num(r.t, 0, 4102444800), made = Num(r.made, 0, 4102444800),
+              rev = Num(r.rev, 1, 1e9), t = Num(r.t, 0, 4102444800), made = Num(r.made, 0, 4102444800),
               gone = r.gone == true or nil }
   if not (o.id and o.by and o.last and o.rev and o.t and o.made) then return nil end
   for f, def in pairs(spec.fields) do
@@ -86,7 +87,7 @@ end
 local function Gone(kind, o)
   local spec = kinds[kind]
   local keep = (spec.keepDays or 2) * DAY
-  if (o.gone or (spec.finished and spec.finished(o))) and time() - (o.t or 0) > keep then return true end
+  if (o.gone or (spec.finished and spec.finished(o))) and (time() - (o.t or 0) > keep or (o.t or 0) > time() + FUTURE) then return true end
   if spec.expire and spec.expire(o) then return true end
   return false
 end
@@ -131,7 +132,7 @@ function Bd.Write(kind, id, fields)
   new.by = new.by or ns.Me()
   new.made = new.made or time()
   new.rev = ((old and old.rev) or 0) + 1
-  new.t = math.max(time(), (old and old.t) or 0)
+  new.t = (old and old.t > time() and old.t < time() + FUTURE) and old.t or time()
   new.last = ns.Me()
   local clean = Clean(kind, new)
   if not clean then return nil, "that entry isn't valid" end
@@ -217,6 +218,11 @@ C.On("b", function(sender, payload, channel)
   if not o then ns.Log("board", "ignored a bad " .. tostring(kind) .. " entry from " .. sender); return end
   local db = DB(kind)
   local old = db[o.id]
+  if o.t > time() + FUTURE or o.made > time() + FUTURE or o.rev - (old and old.rev or 0) > JUMP then
+    ns.Log("board", "ignored " .. kind .. " " .. o.id .. " from " .. sender .. ": its number or its time can't be right"); return
+  end
+  -- Whose entry it is never changes, whatever the message says.
+  if old then o.by, o.made = old.by, old.made end
   -- 1.29.0: a copy passed along counts only from an officer, or from someone who could have written it themselves (the same
   -- rule orders and bank requests have). Otherwise a changed add-on could put any officer's name on an entry.
   local vouched = sender == o.last or Bd.IsOfficerName(sender)
@@ -241,7 +247,7 @@ C.On("b", function(sender, payload, channel)
 end)
 
 C.On("n", function(sender, payload)
-  if not ns.Sync.InGuild(sender) then return end
+  if not ns.Sync.InGuild(sender) or C.TooOften(sender, "n", 3, 300) then return end
   local theirs = {}
   for kind, id, rev in tostring(payload):gmatch("([%a]+):([^,=]+)=(%d+)") do theirs[kind .. "\001" .. id] = tonumber(rev) end
   local want = {}
@@ -273,7 +279,7 @@ C.On("n", function(sender, payload)
 end)
 
 C.On("p", function(sender, payload)
-  if not ns.Sync.InGuild(sender) then return end
+  if not ns.Sync.InGuild(sender) or C.TooOften(sender, "p", 6, 300) then return end
   local n = 0
   for kind, id in tostring(payload):gmatch("([%a]+):([^,]+)") do
     local o = kinds[kind] and DB(kind)[id]

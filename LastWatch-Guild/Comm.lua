@@ -170,6 +170,7 @@ local function InMyGroup(name)
   end
   return false
 end
+C.InMyGroup = InMyGroup
 local ignored = 0
 function C.Ignored() return ignored end
 local toldIgnored = {}
@@ -187,10 +188,10 @@ end
 -- 1.29.0: a cap per person on the quick messages (map, help, group pings), well above what the add-on itself ever sends,
 -- so nobody's changed copy can flood everyone else. Counted over 30 seconds.
 local LIMIT, WINDOW = { a = 2, h = 2, q = 6, l = 14, f = 8, w = 4, d = 4, x = 100, t = 6 }, 30
+local MOST = 200                           -- 1.30.0: everything else. The add-on itself can't send more than 86 pieces in that time.
 local heard = {}                           -- sender -> { kind -> { since, count } }
 local function TooMany(sender, kind)
-  local max = LIMIT[kind]
-  if not max then return false end
+  local max = LIMIT[kind] or MOST
   heard[sender] = heard[sender] or {}
   local h = heard[sender][kind]
   if not h or GetTime() - h.since > WINDOW then heard[sender][kind] = { since = GetTime(), count = 1 }; return false end
@@ -198,6 +199,19 @@ local function TooMany(sender, kind)
   if h.count <= max then return false end
   if h.count == max + 1 then ns.Log("comm", "too many " .. kind .. " messages from " .. sender .. ", ignoring them for a bit") end
   return true
+end
+
+-- 1.30.0: answering a small question can take a lot of sending ("what did I miss?"), so each person gets it answered a few times
+-- and then has to wait a bit. True when this one is too often.
+local asks = {}
+function C.TooOften(sender, what, max, secs)
+  local k, now = what .. ":" .. sender, GetTime()
+  local l = asks[k] or {}
+  asks[k] = l
+  while l[1] and now - l[1] > secs do table.remove(l, 1) end
+  if #l >= max then return true end
+  l[#l + 1] = now
+  return false
 end
 
 local function Receive(prefix, text, channel, sender)

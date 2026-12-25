@@ -168,6 +168,10 @@ T.LIST = {
   { id = "wowup", group = "The website", title = "WowUp updates", how = "Install from github.com/Dev-VulX/lastwatch-addon in WowUp. It sees new versions.", changed = "1.5.5" },
 
   -- Raids
+  { id = "seat", group = "Raids", officer = true, title = "Pick the Raid Leader", how = "Guild Leader or a Captain: Raid tab, the Raid Leader drop-down at the top. That person can then change loot points and announcements. Other officers can read them.", changed = "1.30.0",
+    seen = { "^%[trust%] raid leader" }, err = { "seat", "board seat" } },
+  { id = "lateeastern", group = "Raids", title = "Late notice goes by Eastern time", how = "Raid tab, I'll be late tonight. Before 5:00 PM Eastern it counts. After that it tells you to say so in guild chat.", changed = "1.30.0",
+    seen = { "^%[raid%] told officers I'll be late" } },
   { id = "raidtab", group = "Raids", title = "Raid tab", how = "Open the Raid tab. Your EP, GP and priority show.", changed = "1.3.0" },
   { id = "late", group = "Raids", title = "Running late", how = "On the Raid tab, click the running late button. Officers get told.", changed = "1.3.0",
     seen = { "^%[raid%] told officers I'll be late" } },

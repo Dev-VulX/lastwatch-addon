@@ -138,6 +138,29 @@ function ns.MainOf(name, sure)
   return nil
 end
 
+-- The same player on two characters? Only when the main's add-on and the alt's add-on both say so.
+function ns.SamePlayer(a, b)
+  if not a or not b then return false end
+  return a == b or (ns.MainOf(a, true) or a) == (ns.MainOf(b, true) or b)
+end
+
+-- 1.30.0: raid night goes by Eastern time wherever you are. { h, m, day = "2026-12-25", tuesday = the day of the last Tuesday }
+-- US daylight time runs from the second Sunday in March to the first Sunday in November, 2 AM.
+local function Sunday(day1, nth) return (7 - day1) % 7 + 1 + (nth - 1) * 7 end
+function ns.Eastern(at)
+  at = at or (GetServerTime and GetServerTime()) or time()
+  local std = at - 5 * 3600
+  local mo, d, h, w = date("!%m %d %H %w", std):match("(%d+) (%d+) (%d+) (%d+)")
+  mo, d, h, w = tonumber(mo), tonumber(d), tonumber(h), tonumber(w)
+  local day1 = (w - (d - 1)) % 7                                            -- which weekday the 1st was
+  local summer = mo > 3 and mo < 11
+  if mo == 3 then local s = Sunday(day1, 2); summer = d > s or (d == s and h >= 2)
+  elseif mo == 11 then local s = Sunday(day1, 1); summer = d < s or (d == s and h < 1) end
+  local t = at - (summer and 4 or 5) * 3600
+  local back = (tonumber(date("!%w", t)) - 2) % 7
+  return { h = tonumber(date("!%H", t)), m = tonumber(date("!%M", t)), day = date("!%Y-%m-%d", t), tuesday = date("!%Y-%m-%d", t - back * 86400) }
+end
+
 -- Item name, quality and level. WoW Forever has C_Item.GetItemInfo; older games have GetItemInfo.
 function ns.ItemInfo(item)
   local fn = (C_Item and C_Item.GetItemInfo) or GetItemInfo

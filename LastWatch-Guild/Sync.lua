@@ -61,7 +61,7 @@ local function CleanRecord(sender, r)
     t = Num(r.t, 0, 4102444800) or 0,
     gear = {}, profs = {},
   }
-  if not out.level or not out.class then return nil end
+  if not out.level or not out.class or out.t > time() + 2 * 86400 then return nil end      -- 1.30.0: from the future, it would never be replaced
   if type(r.alts) == "table" then
     out.alts = {}
     for i = 1, math.min(30, #r.alts) do out.alts[#out.alts + 1] = Str(r.alts[i], 40) end
@@ -198,7 +198,7 @@ C.On("D", function(sender, payload, channel)
   if not r then return end
   local old = ns.db.members[sender]
   -- Their own add-on always beats gear we saw by inspecting them.
-  if old and old.source ~= "inspect" and (old.t or 0) > r.t then return end
+  if old and old.source ~= "inspect" and (old.t or 0) > r.t and old.t < time() + 2 * 86400 then return end
   r.seen = time()
   ns.db.members[sender] = r
   if ns.Update then ns.Update.Saw(sender, r.addon) end
@@ -209,7 +209,7 @@ C.On("D", function(sender, payload, channel)
 end)
 
 C.On("W", function(sender)
-  if not Y.InGuild(sender) then return end
+  if not Y.InGuild(sender) or C.TooOften(sender, "W", 3, 300) then return end
   local stamp = ns.Profile.Mine().t or 0
   ns.After(1 + math.random() * 7, function() C.Send("H", tostring(stamp), "WHISPER", sender) end)
 end)

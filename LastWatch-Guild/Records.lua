@@ -175,6 +175,13 @@ local function Add(k, name, t, fields, from)
   local mine = Match(e)
   if mine then
     local was = mine.k
+    -- 1.30.0: what the game itself told us about who did it beats what somebody else's add-on said.
+    local wire = mine.l and mine.l.wire
+    if wire then mine.l.wire = nil end
+    if wire and e.by and mine.by and mine.by ~= e.by and (from == "the game's line" or from == "event log") then
+      ns.Log("records", "the game says " .. e.by .. ", not " .. mine.by .. " (" .. mine.k .. " " .. mine.n .. "): put right")
+      mine.by = nil
+    end
     if FillIn(mine, e) then
       ns.Log("records", "filled in " .. mine.k .. " " .. mine.n .. " (" .. from .. ")")
       if was ~= mine.k then OnNew(mine, false) end
@@ -296,6 +303,7 @@ local function Take(r, captain)
     if was ~= mine.k then OnNew(mine, true) end
     return changed
   end
+  e.l = { wire = true }                                -- heard from another add-on, not seen here
   if not Store(e) then return false end
   OnNew(e, true)
   return true
@@ -681,7 +689,7 @@ local function TellBoss()
     if e.k == "kick" and Fresh(e) and not (e.l and e.l.told) then
       e.l = e.l or {}
       e.l.told = true
-      if not MyCharacter(e.by) and Now() - e.t < 60 * DAY then list[#list + 1] = e end
+      if (not MyCharacter(e.by) or e.l.wire) and Now() - e.t < 60 * DAY then list[#list + 1] = e end
     end
   end
   if #list == 0 then return end

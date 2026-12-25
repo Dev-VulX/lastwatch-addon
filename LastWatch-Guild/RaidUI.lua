@@ -119,7 +119,7 @@ local function StandRow(i)
     r.cols[c] = t
   end
   local hl = r:CreateTexture(nil, "HIGHLIGHT"); hl:SetAllPoints(); hl:SetColorTexture(U.GOLDC[1], U.GOLDC[2], U.GOLDC[3], 0.12)
-  r:SetScript("OnClick", function() if ns.IsOfficer() then ctl.adjWho = r.who; Refresh() end end)
+  r:SetScript("OnClick", function() if ns.MayRun() then ctl.adjWho = r.who; Refresh() end end)
   standRows[i] = r
   return r
 end
@@ -191,7 +191,7 @@ end
 
 function U.RefreshRaid()
   if not content or not page:IsShown() then return end
-  local officer = ns.IsOfficer()
+  local officer = ns.MayRun()                    -- 1.30.0: Captains and up, and the Raid Leader (Trust.lua)
   local c = R().Current()
   local d = R().DB()
 
@@ -203,7 +203,7 @@ function U.RefreshRaid()
     local bosses = {}
     for _, b in ipairs(c.bosses) do bosses[#bosses + 1] = b.name end
     lines[#lines + 1] = GOLD .. "Raid running:|r " .. c.instance .. GREY .. ", started " .. date("%I:%M %p", c.started):gsub("^0", "") .. " by " .. First(c.by) .. "|r"
-    lines[#lines + 1] = GREY .. "On-time check (" .. R().RULES.cutoff .. "): |r" .. (c.cutoffDone and GREEN .. "done|r" or "waiting") ..
+    lines[#lines + 1] = GREY .. "On-time check (5:50 PM Eastern): |r" .. (c.cutoffDone and GREEN .. "done|r" or "waiting") ..
       GREY .. "   Bosses: |r" .. (#bosses > 0 and table.concat(bosses, ", ") or "none yet") ..
       (c.progression and ("   " .. GOLD .. "Progression night|r") or "")
   elseif officer then
@@ -215,11 +215,23 @@ function U.RefreshRaid()
   -- Anyone can let the officers know they'll be late (counts as late with notice).
   if not ctl.late then
     ctl.late = U.Button(content, "I'll be late tonight", 170, function() R().TellLate() end)
-    ctl.late.tip = "Lets the officers' add-ons know, so you're marked late with notice (you only miss the on-time EP)."
+    ctl.late.tip = "Lets the officers' add-ons know, so you're marked late with notice (you only miss the on-time EP). It has to be before 5:00 PM Eastern on raid day."
   end
-  local told = ns.db.lateSent == date("%Y-%m-%d")
+  local told = ns.db.lateSent == ns.Eastern().day
   ctl.late.label:SetText(told and "Officers know you'll be late" or "I'll be late tonight")
   Place(ctl.late, 0, 34)
+
+  -- Who the Raid Leader is. Only the Guild Leader and Captains get the drop-down.
+  local lead, captain = ns.Trust.RaidLeader(), ns.Trust.IsCaptain(ns.Me())
+  if captain and not ctl.lead then
+    ctl.lead = U.Dropdown(content, 270, ns.Trust.Choices, function(v) ns.Trust.SetRaidLeader(v or nil); Refresh() end)
+    ctl.lead.tip = "The Raid Leader can change loot points and announcements, like a Captain."
+  end
+  if ctl.lead then
+    ctl.lead:SetShown(captain)
+    ctl.lead.label:SetText("Raid Leader: " .. (lead or "pick one"))
+    ctl.lead:ClearAllPoints(); ctl.lead:SetPoint("LEFT", ctl.late, "RIGHT", 10, 0)
+  end
 
   local section = 0
   local function Sec(text) section = section + 1; H(section, text) end
@@ -478,12 +490,13 @@ function U.RefreshRaid()
         local why = ns.Clean(ctl.adjWhy:GetText() or "")
         if not ctl.adjWho or (ep == 0 and gp == 0) then ns.Print("pick a name and type some EP or GP (use - to take away)."); return end
         if why == "" then ns.Print("add a reason so the log makes sense later."); return end
-        R().Adjust(ctl.adjWho, ep, gp, why); R().Broadcast()
+        if R().Adjust(ctl.adjWho, ep, gp, why) == false then return end
+        R().Broadcast()
         ctl.adjEP:SetText(""); ctl.adjGP:SetText(""); ctl.adjWhy:SetText("")
       end)
       ctl.attune = U.Button(content, "+50 EP attunement help", 190, function()
         if not ctl.adjWho then ns.Print("pick a name first."); return end
-        R().Adjust(ctl.adjWho, 50, 0, "attunement help"); R().Broadcast()
+        if R().Adjust(ctl.adjWho, 50, 0, "attunement help") then R().Broadcast() end
       end)
     end
     y = y - 14
@@ -496,6 +509,10 @@ function U.RefreshRaid()
     y = y - 32
     Place(ctl.attune, 0, 36)
 
+  else
+    for _, k in ipairs({ "adj", "adjEP", "adjGP", "adjEPl", "adjGPl", "adjWhy", "adjWhyl", "adjGo", "attune", "start", "prog", "progText" }) do if ctl[k] then ctl[k]:Hide() end end
+  end
+  if ns.IsOfficer() then
     -- Change log and history
     local log = {}
     for i = #d.log, math.max(1, #d.log - 14), -1 do
@@ -513,8 +530,6 @@ function U.RefreshRaid()
     end
     Sec("Past raids")
     Note(10, #hist > 0 and table.concat(hist, "\n") or (GREY .. "None yet.|r"))
-  else
-    for _, k in ipairs({ "adj", "adjEP", "adjGP", "adjEPl", "adjGPl", "adjWhy", "adjWhyl", "adjGo", "attune", "start", "prog", "progText" }) do if ctl[k] then ctl[k]:Hide() end end
   end
   for i = section + 1, #heads do heads[i]:Hide() end
   content:SetHeight(math.max(200, -y + 20))

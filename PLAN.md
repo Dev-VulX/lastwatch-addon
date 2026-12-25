@@ -16,6 +16,7 @@ Dave asked for everything we ever started and didn't finish, across every plan a
 **Last Watch add-on**
 - Two chats are on this at once (Dec 25). To stay out of each other's way: **chat A** (the one that made this list) has the old wiki pages, the gear levels, and pieces
   4, 5, 6, 7, 10, 11 and 14. **Chat B** has the safety pass (points, shared lists, limits) and pieces 8, 9, 12, 13 and 15. Fetch before you push; new pieces go in their own file.
+- [x] Safety pass (chat B, test3): Captains and the Raid Leader look after loot points and announcements (Trust.lua, picked on the Raid tab), Eastern time for raid night, limits on what one person can send. After updating: Dave picks the Raid Leader once.
 - [ ] 1.30.0, the twelve pieces left below (dungeon guide first).
 - [ ] The guide on the website for Places, Find anything and Reputation, live when 1.30.0 is.
 - [ ] Some guildies' saved gear showed a level far above their real one (found Dec 23). Find out why and fix it.

@@ -120,13 +120,14 @@ local function Sort(list)
 end
 
 -- Adds what's new (oldest first). Returns the new entries.
-local function Take(entries)
+local function Take(entries, own, from)
   local d, used, new, found = DB(), {}, {}, {}
   -- Every exact match first, so a nameless entry never takes one that belongs to somebody.
   for i, x in ipairs(entries) do found[i] = Match(d.log, used, x) end
   for i, x in ipairs(entries) do
     local e = found[i] or Match(d.log, used, x, true)
     if e then
+      if own then e.mine, e.odd = true, nil end
       if x.raw and not e.raw then e.raw = x.raw; new.named = true end
       if x.fix and (not e.fix or (x.fix.t or 0) > (e.fix.t or 0)) then e.fix = x.fix; new.fixed = true end
       if x.thanked and not e.thanked then e.thanked = true end
@@ -135,6 +136,7 @@ local function Take(entries)
   for _, x in ipairs(new) do
     x.id = "m" .. x.t .. ":" .. math.random(1000, 9999)
     x.seen = time()
+    x.src = from
     d.log[#d.log + 1] = x
   end
   if #new > 0 then
@@ -193,7 +195,18 @@ local function Read()
   local gold = GetGuildBankMoney and Num(GetGuildBankMoney(), 0, 1e12)
   local tabs = GetNumGuildBankTabs and Num(GetNumGuildBankTabs(), 0, 20)
   local first, before = not d.read, d.gold
-  local new = Take(list)
+  local new = Take(list, true)
+  -- 1.30.0: the bank's own log goes back to its oldest line. Anything newer than that, sent by somebody's add-on, that isn't in it
+  -- didn't happen. It stops counting, and officers hear about it once.
+  if list[1] then
+    for _, e in ipairs(d.log) do
+      if not e.mine and e.src and not e.fix and e.t > list[1].t + 27 * HOUR and e.t < now - 2 * HOUR and not e.odd then
+        e.odd = true
+        if ns.IsOfficer() then ns.Print("|cffd4af37Worth a look:|r the bank's log doesn't show " .. ns.Ledger.MoneyText(e.m) .. " by " .. M.Who(e) .. ". It came from " .. e.src .. "'s add-on, so it isn't counted.") end
+        ns.Log("money", "not in the bank's log: " .. tostring(e.raw) .. " " .. e.m .. " from " .. e.src)
+      end
+    end
+  end
   for _, x in ipairs(new) do x.mine = true end       -- read by this add-on, off the bank itself
   if #new > 0 and ns.Records then ns.After(1, function() ns.Records.Gold() end) end
   if gold then d.gold = gold end
@@ -267,7 +280,7 @@ function M.IsFixed(e) return e.fix ~= nil and (e.fix.who ~= nil or e.fix.note ~=
 function M.Givers()
   local by, out = {}, {}
   for _, e in ipairs(DB().log) do
-    if e.v == "deposit" then
+    if e.v == "deposit" and not e.odd then
       local who = M.Who(e)
       local g = by[who]
       if not g then g = { who = who, m = 0, n = 0, last = 0 }; by[who] = g; out[#out + 1] = g end
@@ -291,8 +304,8 @@ function M.Export()
   local d, J = DB(), ns.Json
   local log = J.Array()
   for _, e in ipairs(M.Recent(500)) do
-    log[#log + 1] = { id = e.id, date = date("!%Y-%m-%dT%H:%M:%SZ", e.t), kind = M.Kind(e), type = e.v, who = M.Who(e),
-                      by = M.Who(e) ~= M.Raw(e) and M.Raw(e) or nil, money = e.m, from = M.Note(e) }
+    if not e.odd then log[#log + 1] = { id = e.id, date = date("!%Y-%m-%dT%H:%M:%SZ", e.t), kind = M.Kind(e), type = e.v, who = M.Who(e),
+                      by = M.Who(e) ~= M.Raw(e) and M.Raw(e) or nil, money = e.m, from = M.Note(e) } end
   end
   return { gold = d.gold or 0, read = date("!%Y-%m-%dT%H:%M:%SZ", d.read), tabs = d.tabs or 0, log = log }
 end
@@ -307,7 +320,7 @@ local function Thank()
   for _, e in ipairs(M.Recent(25)) do
     local who = M.Who(e)
     local mine = ns.Bank and ns.Bank.IsMe(who) or who == ns.Me()
-    if e.v == "deposit" and not e.thanked and time() - e.t < 6 * HOUR and time() - (e.seen or 0) > 150 and not IsBanker(who) and not mine then
+    if e.v == "deposit" and not e.odd and not e.thanked and time() - e.t < 6 * HOUR and time() - (e.seen or 0) > 150 and not IsBanker(who) and not mine then
       local r = A.Roster()[who]
       if r and r.online then
         e.thanked = true
@@ -363,11 +376,11 @@ end
 local function Clean(t)
   if type(t) ~= "table" then return nil end
   local o = { read = Num(t.read, 1, MAXT), by = Str(t.by, 40), gold = Num(t.gold, 0, 1e12), tabs = Num(t.tabs, 0, 20), log = {} }
-  if not (o.read and o.gold) or o.read > time() + DAY then return nil end
+  if not (o.read and o.gold) or o.read > time() + 900 then return nil end
   for i, x in ipairs(type(t.log) == "table" and t.log or {}) do
     if i > SEND + 5 then break end
-    if type(x) == "table" and DIR[x.v] and Num(x.t, 1, MAXT) and Num(x.m, 1, 1e12) then
-      local f = type(x.f) == "table" and Num(x.f.t, 1, MAXT) and { who = Str(x.f.w, 40), note = Str(x.f.n, 80), t = x.f.t, by = Str(x.f.b, 40) } or nil
+    if type(x) == "table" and DIR[x.v] and Num(x.t, 1, time() + 2 * HOUR) and Num(x.m, 1, 1e12) then
+      local f = type(x.f) == "table" and Num(x.f.t, 1, time() + 2 * DAY) and { who = Str(x.f.w, 40), note = Str(x.f.n, 80), t = x.f.t, by = Str(x.f.b, 40) } or nil
       o.log[#o.log + 1] = { t = math.floor(x.t), v = x.v, raw = Str(x.r, 40), m = math.floor(x.m), thanked = x.k == true or nil, fix = f }
     end
   end
@@ -380,7 +393,7 @@ C.On("g", function(sender, payload)
   local o = ok and Clean(t)
   if not o then ns.Log("money", "ignored bad guild bank gold from " .. sender); return end
   local d = DB()
-  local new = Take(o.log)
+  local new = Take(o.log, false, sender)
   if o.read > (d.read or 0) then d.read, d.by, d.gold, d.tabs = o.read, o.by or sender, o.gold, o.tabs or d.tabs end
   ns.Log("money", "got the guild bank's gold from " .. sender .. ": " .. o.gold .. " copper, " .. #new .. " new entries")
   if ns.Export and ns.Export.SaveUpload and ns.IsOfficer() then ns.Debounce("moneyUpload", 10, function() ns.Export.SaveUpload("guild bank gold") end) end
@@ -388,7 +401,7 @@ C.On("g", function(sender, payload)
 end)
 
 C.On("y", function(sender, payload)
-  if not ns.IsOfficer() or not M.Known() or DB().read <= (tonumber(payload) or 0) then return end
+  if not ns.IsOfficer() or not M.Known() or DB().read <= (tonumber(payload) or 0) or C.TooOften(sender, "y", 3, 300) then return end
   ns.After(1 + math.random() * 5, function()
     if GetTime() - lastShared < 30 then return end
     lastShared = GetTime()

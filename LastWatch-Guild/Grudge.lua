@@ -126,7 +126,7 @@ Bd.Define("grudge", {
   -- Anyone in the guild can add or update one; only whoever added it or an officer can take it off.
   may = function(new, old, who)
     if not new.name or new.id ~= GrudgeId(new.name) then return false end
-    if new.gone then return Bd.IsOfficerName(who) or (old and old.by == who) or new.by == who end
+    if new.gone then return Bd.IsOfficerName(who) or (old or new).by == who end
     return true
   end,
   keepDays = 7,

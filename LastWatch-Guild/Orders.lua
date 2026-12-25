@@ -177,7 +177,7 @@ local function Clean(r)
     qty = Num(r.qty, 1, O.MAX_QTY), to = Str(r.to, 40), mats = (r.mats == "crafter") and "crafter" or "me",
     tip = Num(r.tip, 0, O.MAX_TIP) or 0, note = Str(r.note, 100), item = Num(r.item, 1, 99999999),
     state = Str(r.state, 12), crafter = Str(r.crafter, 40), was = Str(r.was, 40),
-    made = Num(r.made, 0, 4102444800), t = Num(r.t, 0, 4102444800), rev = Num(r.rev, 1, 100000), last = Str(r.last, 40),
+    made = Num(r.made, 0, 4102444800), t = Num(r.t, 0, 4102444800), rev = Num(r.rev, 1, 1e9), last = Str(r.last, 40),
   }
   if not (o.id and o.by and o.qty and o.state and o.made and o.t and o.rev and o.last) then return nil end
   -- an order names a recipe and its profession; a request is a need in words (profession optional)
@@ -191,6 +191,22 @@ local function Clean(r)
   if not (who == o.by or who == o.crafter or who == o.was or IsOfficerName(who)) then return nil end
   return o
 end
+
+-- 1.30.0: may `who` make this change to this order? The one who asked can change their own, and officers can help out. A crafter can
+-- take it, let it go or say it's made, and nothing else on it moves: not the tip, not the note, not who it's for.
+local FIXED = { "qty", "to", "mats", "tip", "note", "want" }
+local function May(o, old, who)
+  if IsOfficerName(who) then return true end
+  if not old then return ns.SamePlayer(who, o.by) end                -- a new one comes from whoever asked for it
+  if ns.SamePlayer(who, old.by) then return true end
+  for _, f in ipairs(FIXED) do if o[f] ~= old[f] then return false end end
+  if not old.want and (o.recipe ~= old.recipe or o.prof ~= old.prof or o.item ~= old.item) then return false end
+  if o.state == "taken" or o.state == "made" then
+    return ns.SamePlayer(o.crafter, who) and (old.state == "open" or ns.SamePlayer(old.crafter, who))
+  end
+  return o.state == "open" and ns.SamePlayer(old.crafter or o.was, who)
+end
+O._May = May
 
 -- Is `a` newer than `b`? Everyone's add-on picks the same winner: higher revision, then later time, then name.
 local function Newer(a, b)
@@ -335,7 +351,7 @@ local function Change(o, fields, what)
   for k, v in pairs(o) do copy[k] = v end
   for k, v in pairs(fields) do if v == false then copy[k] = nil else copy[k] = v end end
   copy.rev = (o.rev or 0) + 1
-  copy.t = math.max(time(), (o.t or 0))
+  copy.t = (o.t or 0) < time() + 2 * DAY and math.max(time(), o.t or 0) or time()
   copy.last = fields.last or ns.Me()
   DB()[copy.id] = copy
   O.Tally(copy)
@@ -589,12 +605,17 @@ C.On("O", function(sender, payload, channel)
   -- 1.18.3: the name inside the message has to be the player who sent it. Copies passed along at
   -- login catch-up are taken only from officers. Stops a tampered add-on changing someone's order.
   local who = ns.Short(sender)
-  if who ~= o.last and not IsOfficerName(who) then
+  if not ns.SamePlayer(who, o.last) and not IsOfficerName(who) and who ~= o.by then
     ns.Log("orders", "ignored order " .. o.id .. ": changed by " .. tostring(o.last) .. " but sent by " .. tostring(who)); return
   end
+  local old = DB()[o.id]
+  if o.t > time() + 2 * DAY or o.made > time() + 2 * DAY or o.rev - (old and old.rev or 0) > 1000 or not May(o, old, who) then
+    ns.Log("orders", "ignored order " .. o.id .. " from " .. who .. ": not theirs to change that way"); return
+  end
+  if old then o.by, o.made = old.by, old.made end
   if channel == "GUILD" then heard[o.id] = { rev = o.rev, when = GetTime() } end
   -- Placing orders in bulk isn't allowed: at most 10 open orders per person.
-  if o.rev == 1 and o.state == "open" and not DB()[o.id] and O.OpenCount(o.by) >= O.MAX_OPEN_PER_PERSON then
+  if o.state == "open" and not old and O.OpenCount(o.by) >= O.MAX_OPEN_PER_PERSON then
     ns.Log("orders", "ignored order " .. o.id .. ": " .. o.by .. " has too many open"); return
   end
   if Store(o, true) then ns.Log("orders", "got order " .. o.id .. " rev " .. o.rev .. " (" .. O.State(o) .. ") from " .. sender) end
@@ -603,7 +624,7 @@ end)
 -- Someone logged in and listed what they know. Fill in what they're missing, a few seconds apart, and
 -- only if nobody else already has.
 C.On("C", function(sender, payload)
-  if not ns.Sync.InGuild(sender) then return end
+  if not ns.Sync.InGuild(sender) or C.TooOften(sender, "C", 3, 300) then return end
   local theirs = {}
   for id, rev in tostring(payload):gmatch("([^,]+)=(%d+)") do theirs[id] = tonumber(rev) end
   local mine = DB()

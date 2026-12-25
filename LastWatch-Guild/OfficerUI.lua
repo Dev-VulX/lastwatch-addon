@@ -244,6 +244,7 @@ local function NumberRow(i, n, value)
 end
 
 -- Your own ad boxes, and how many people the guild has
+local function Lock(w, may) if w and w.SetEnabled then pcall(w.SetEnabled, w, may) end end
 local function RecruitingSection(a)
   H(6, "Recruiting ads")
   Note(7, "The box is your own choice: ticking it changes nothing for the other officers. It only comes up while we have fewer people than the number below. Alts we know of don't count.")
@@ -258,7 +259,7 @@ local function RecruitingSection(a)
     end)
   end
   ctl.ads:SetChecked(a.set.ads and true or false); Place(ctl.ads, 0, 30)
-  NumberRow("goal", GOAL, a.set.adGoal)
+  NumberRow("goal", GOAL, a.set.adGoal); Lock(numbers.goal.box, ns.MayRun())
   local need, people, goal, alts = A().NeedPeople()
   local line = not people and (GREY .. "Counting: the guild roster is still loading.|r")
     or (GOLD .. people .. " people|r right now, not counting " .. alts .. (alts == 1 and " alt" or " alts") .. ". " ..
@@ -273,9 +274,11 @@ function U.RefreshOfficer()
   local a = A().DB()
   local poster = A().Poster()
   local canMotd = CanEditMOTD and CanEditMOTD()
+  local may = ns.MayRun()                          -- 1.30.0: everyone here can read it; Captains and the Raid Leader change it (Trust.lua)
   status:SetText(GOLD .. "Posting now:|r " .. (poster and (poster .. (poster == ns.Me() and GREY .. " (you)|r" or "")) or GREY .. "nobody|r") ..
     "\n" .. GREY .. "Settings revision " .. (a.rev or 0) .. (a.by and (" by " .. a.by) or "") .. ". Changes go to the other officers right away.|r" ..
     (canMotd and "" or ("\n|cffff8040This character can't set the message of the day, so it won't rotate it.|r")))
+  if not may then status:SetText(status:GetText() .. "\n|cffff8040You can read these. Captains and the Raid Leader change them.|r") end
   y = -4 - status:GetStringHeight() - 14
 
   -- Messages
@@ -287,6 +290,7 @@ function U.RefreshOfficer()
     r.on:SetChecked(msg.on)
     r.kind.label:SetText(msg.kind == "motd" and "MOTD" or msg.kind == "ad" and "Ad" or "Note")
     if not r.text:HasFocus() then r.text:SetText(msg.text or "") end
+    for _, w in ipairs({ r.on, r.kind, r.text, r.up, r.down, r.del }) do Lock(w, may) end
     Place(r, 0, 30); r:Show()
   end
   for i = #a.messages + 1, #rows do rows[i]:Hide() end
@@ -319,6 +323,7 @@ function U.RefreshOfficer()
     ctl.test.tip = "Posts your switched-on notes to guild chat every 5 seconds so you can watch it work. Click again to stop (it also stops by itself after 2 minutes). Your real timers aren't changed."
     ctl.testNote = content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   end
+  for _, w in ipairs({ ctl.addNote, ctl.addMotd, ctl.postNow, ctl.addAd, ctl.test }) do Lock(w, may) end
   Place(ctl.addNote, 0, 0); ctl.addMotd:ClearAllPoints(); ctl.addMotd:SetPoint("LEFT", ctl.addNote, "RIGHT", 8, 0)
   ctl.postNow:ClearAllPoints(); ctl.postNow:SetPoint("LEFT", ctl.addMotd, "RIGHT", 8, 0)
   y = y - 34
@@ -343,6 +348,7 @@ function U.RefreshOfficer()
     local c = toggles[i]
     if not c then c = Check(content, t.label, nil, function(v) A().DB().set[t.key] = v end); toggles[i] = c end
     c:SetChecked(a.set[t.key] and true or false)
+    Lock(c, may)
     Place(c, 0, 26); c:Show()
   end
   y = y - 8
@@ -351,7 +357,7 @@ function U.RefreshOfficer()
   H(3, "Timers")
   Note(2, "These are hard limits: nothing posts sooner, whatever the smart timing would like. Welcomes and shout-outs aren't held up by them; they're bundled instead.")
   for i, n in ipairs(NUMBERS) do
-    NumberRow(i, n, a.set[n.key])
+    NumberRow(i, n, a.set[n.key]); Lock(numbers[i].box, may)
   end
   y = y - 8
 
