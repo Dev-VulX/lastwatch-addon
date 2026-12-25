@@ -24,6 +24,7 @@ local PARTS = {
     { "Getting ganked!", function() ns.Help.Ask("gank") end, "The same, and puts the enemy you have targeted on the Grudge List. It goes right away." },
     { "Elite quest", function() ns.Help.Ask("elite") end, "Asks for help with a tough quest. It goes right away." },
     { "Guildies on the map", function() Q.Map() end, "Opens your map with everyone who's sharing on it." },
+    { "Add my target to the Grudge List", function() ns.Help.AddGrudge("target") end, "Click on the Horde player first. This only puts them on the list, it doesn't call for help. Already on it? It counts them again.", wide = true },
   } },
   { "Get a group", items = {
     { "Find me a group", function() ns.Ping.Find() end, "Pick a dungeon and who you need. You see the words before anything is sent." },

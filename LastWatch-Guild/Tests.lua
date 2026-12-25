@@ -22,7 +22,7 @@ T.LIST = {
     seen = { "^%[login%] version" }, err = { "startup" } },
   { id = "minimap", group = "Getting started", title = "Minimap shield opens the window", how = "Click the shield by the minimap. The window opens every time, including the very first click after you log in.", changed = "1.13.1",
     seen = { "^%[minimap%] .* click: window was closed, now open" } },
-  { id = "quick", group = "Getting started", title = "Right-click the shield for the quick menu", how = "Right-click the shield by the minimap. A small menu opens with help, groups, the bank and two switches. It closes when you pick something or click somewhere else.", changed = "1.29.0",
+  { id = "quick", group = "Getting started", title = "Right-click the shield for the quick menu", how = "Right-click the shield by the minimap. A small menu opens with help, groups, the bank and two switches. With a Horde player targeted, Add my target to the Grudge List puts them on it. It closes when you pick something or click somewhere else.", changed = "1.29.0",
     seen = { "^%[quick%] opened" } },
   { id = "fullname", group = "Getting started", title = "Knows your full name", how = "Log in while in the guild. The window shows your full name (with surname).", changed = "1.0.10",
     seen = { "^%[name%] full name is" } },

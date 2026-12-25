@@ -43,7 +43,7 @@ Hold your mouse over it. Most buttons tell you what they're for, and items show 
 
 | Part | What's in it |
 |---|---|
-| **I need help** | **Need a hand**, **Getting ganked!** and **Elite quest** go to the guild right away. When you're fine again, **I'm okay now** is at the top. **Guildies on the map** opens your map. |
+| **I need help** | **Need a hand**, **Getting ganked!** and **Elite quest** go to the guild right away. When you're fine again, **I'm okay now** is at the top. **Guildies on the map** opens your map. **Add my target to the Grudge List** saves the Horde player you've clicked on, without calling for help. |
 | **Get a group** | Ask for a group, see who's near your level, or sign up for a run. |
 | **Get something** | Find a crafter, your orders, the guild bank and the members. |
 | **The two boxes** | Share where you are, and hear about it when somebody wants a group. |

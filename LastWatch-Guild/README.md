@@ -74,7 +74,7 @@ Click the shield by your minimap (or the game's add-on button) to open the Last 
 - **Blacklisted people marked in chat (1.29.0, officers only):** (Blacklisted) in red before what they say, in any chat. Officers > Blacklist has the switch.
 - **Guild calendar (1.29.0):** guild events on the in-game calendar go to the website's Events page and the Discord events card with an officer's upload.
 - **Points and bank gold on the record (1.29.0, officers only):** Officers > Activity keeps every loot point change, every bit of gold taken out of the guild bank, and every change to who gets credit.
-- **Quick menu (1.29.0):** right-click the shield by the minimap for the things you want in a hurry: help, a group, the map, the bank, crafters and orders.
+- **Quick menu (1.29.0):** right-click the shield by the minimap for the things you want in a hurry: help, adding your target to the Grudge List, a group, the map, the bank, crafters and orders.
 - **I'm okay now (1.29.0):** after a call for help, one click on the same page takes the pin off everyone's map and says you're fine.
 - **Group ping (1.29.0):** when someone asks for a group in guild chat, everyone with the add-on who fits (level and role) gets a box with a sound that says why.
   Everyone else gets one line in their own chat. It waits while you're busy and stops when the group is full. Party up has the switch, a **Test** button and **Find me a group**.
