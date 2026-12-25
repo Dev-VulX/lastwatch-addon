@@ -32,11 +32,10 @@ This guide goes with version **1.27.0**. It goes through every tab and every but
 | [My character](My-Character) | "How many miles have I walked?" |
 | [Raid](Raid) | "Do I have enough points for that sword?" |
 | [Rules](Rules) | "What are the rules again?" |
-| [Officers](Officers) | Only officers see this one. It's where they look after the guild. |
+| [Officers](https://lastwatch.gg/addon/guide/officers/) | Only officers see this one. It's where they look after the guild. |
 
 ## Good to know
 
-- [Announcements](Announcements): the messages the add-on puts in guild chat (officers)
 - [Pop-ups](Pop-Ups): "A box just came up. What is it?"
 - [Website and uploading](Website-and-Uploading): how the guild gets onto lastwatch.gg
 - [Commands and keys](Commands-and-Key-Bindings): shortcuts, if you like them

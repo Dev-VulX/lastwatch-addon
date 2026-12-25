@@ -40,8 +40,8 @@ Only when you click something, or when you're the officer whose add-on is doing 
 
 | Where | What it might say |
 |---|---|
-| Guild chat | Your call for help, thank-yous for bounties, contest winners, and the guild's [announcements](Announcements) |
-| Officer chat | The reminders officers turned on under [Officer notes](Announcements#officer-notes) |
+| Guild chat | Your call for help, thank-yous for bounties, contest winners, and the guild's [announcements](https://lastwatch.gg/addon/guide/officers/?p=announcements) |
+| Officer chat | The reminders officers turned on under [Officer notes](https://lastwatch.gg/addon/guide/officers/?p=announcements#officer-notes) |
 | Whispers | "Want to group up?" when you click **Ask**, a hello to new members, and a heads-up to people with an old version |
 | Raid or party chat | Your bids, and who won |
 | Public chat | Our recruiting ad, one click at a time |

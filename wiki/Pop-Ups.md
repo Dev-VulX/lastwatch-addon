@@ -16,7 +16,7 @@ A box came up and you're not sure what it is? Look here. You can close any of th
 
 These wait in line. You only ever get one at a time.
 
-When somebody on the blacklist whispers you or turns up near you, you also get a warning across your screen. There's nothing to click. See [Blacklist](Officer-Blacklist#when-youre-warned).
+When somebody on the blacklist whispers you or turns up near you, you also get a warning across your screen. There's nothing to click. See [Blacklist](https://lastwatch.gg/addon/guide/officers/?p=blacklist#when-youre-warned).
 
 ### Recruiting ad
 
@@ -62,7 +62,7 @@ When somebody on the blacklist whispers you or turns up near you, you also get a
 
 ### Blacklist
 
-**What it does:** tells you somebody on the [blacklist](Officer-Blacklist) is in the guild right now, with the reason and who added them.
+**What it does:** tells you somebody on the [blacklist](https://lastwatch.gg/addon/guide/officers/?p=blacklist) is in the guild right now, with the reason and who added them.
 
 **How it helps:** you find out right away instead of after there's trouble.
 

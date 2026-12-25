@@ -14,16 +14,7 @@
 - [Raid](Raid)
 - [Rules](Rules)
 
-**[Officers](Officers)**
-- [Roster](Officer-Roster)
-- [The member card](Officer-Member-Card)
-- [Ranks & trials](Officer-Ranks-and-Trials)
-- [Donations](Officer-Donations)
-- [Activity](Officer-Activity)
-- [Blacklist](Officer-Blacklist)
-- [Announcements](Announcements)
-- [Tests](Officer-Tests)
-- [Officer tools on other tabs](Officer-Tools-Elsewhere)
+**[Officers](https://lastwatch.gg/addon/guide/officers/)** (sign in needed)
 
 **More**
 - [Pop-ups](Pop-Ups)
