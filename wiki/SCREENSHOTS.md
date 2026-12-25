@@ -12,7 +12,7 @@ On the Wiki tab, edit the page, and drag the picture in where the matching hidde
 - [x] 05 `request-window.png`: Orders > Post a request (Orders)
 - [x] 06 `guild-bank-shelves.png`: Guild bank, on Shelves (Guild Bank)
 - [x] 07 `guild-bank-ask.png`: Click Ask on an item (Guild Bank)
-- [ ] 48 `guild-bank-requests.png`: Guild bank > Requests on a character that isn't an officer, with something asked for (Guild Bank)
+- [x] 48 `guild-bank-requests.png`: Guild bank > Requests on a character that isn't an officer, with something asked for (Guild Bank)
 - [x] 49 `guild-bank-gold-log.png`: Guild bank > Gold log (Guild Bank)
 - [x] 50 `guild-bank-fix.png`: Click Fix on a line in the Gold log (Guild Bank)
 - [x] 08 `members.png`: Members, with you picked (Members)
