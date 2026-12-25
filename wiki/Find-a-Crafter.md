@@ -45,3 +45,5 @@ When you click an item, this opens:
 ## Right on the item
 
 Point at an item in your bags, at the auction house or in a chat link. If a guildie can make it, the last line says who. Green means they're on right now. Turn it off on **My character**.
+
+<!-- screenshot 67: item-tooltip.png -->

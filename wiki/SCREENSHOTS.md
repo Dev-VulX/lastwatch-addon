@@ -4,10 +4,10 @@ On the Wiki tab, edit the page, and drag the picture in where the matching hidde
 
 ## Any time, on your own
 
-- [ ] 45 `minimap-shield.png`: The minimap with the Last Watch shield on it (Getting Started)
-- [ ] 01 `main-window.png`: The whole window, just opened (Home, The Main Window)
-- [ ] 02 `find-a-crafter.png`: Find a crafter with a search typed in, like "bag" (Find a Crafter)
-- [ ] 03 `order-window.png`: Click a result there (Find a Crafter)
+- [x] 45 `minimap-shield.png`: The minimap with the Last Watch shield on it (Getting Started)
+- [x] 01 `main-window.png`: The whole window, just opened (Home, The Main Window)
+- [x] 02 `find-a-crafter.png`: Find a crafter with a search typed in, like "bag" (Find a Crafter)
+- [x] 03 `order-window.png`: Click a result there (Find a Crafter)
 - [ ] 04 `orders-tab.png`: Orders, set to Everything in the guild (Orders)
 - [ ] 05 `request-window.png`: Orders > Post a request (Orders)
 - [ ] 06 `guild-bank-shelves.png`: Guild bank, on Shelves (Guild Bank)
@@ -78,3 +78,4 @@ On the Wiki tab, edit the page, and drag the picture in where the matching hidde
 - [ ] 64 `quick-menu.png`: Right-click the shield by the minimap (The Main Window)
 - [ ] 65 `life-kills.png`: The world map with a few skulls on it, pointing at one (Guild Life)
 - [ ] 66 `life-busy.png`: Guild life > Busy hours (Guild Life)
+- [x] 67 `item-tooltip.png`: Point at an item a guildie can make (Find a Crafter)
