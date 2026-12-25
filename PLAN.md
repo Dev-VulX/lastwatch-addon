@@ -11,37 +11,31 @@ Dave asked for everything we ever started and didn't finish, across every plan a
 
 **Finished, waiting to go out**
 - [ ] 1.29.0 (build-129), then 1.30.0 (build-130). Dave says when.
-- [ ] Tendwell and Stashwise: their own section in Keybindings; Stashwise leaves hearthstones and simple tools off tooltips.
+- [ ] (inside the branches below) Tendwell and Stashwise: their own section in Keybindings; Stashwise leaves hearthstones and simple tools off tooltips.
 
 **Last Watch add-on**
-- Two chats are on this at once (Dec 25). To stay out of each other's way: **chat A** (the one that made this list) has the old wiki pages, the gear levels, and pieces
-  4, 5, 6, 7, 10, 11 and 14. **Chat B** has the safety pass (points, shared lists, limits) and pieces 8, 9, 12, 13 and 15. Fetch before you push; new pieces go in their own file.
 - [x] Safety pass (chat B, test3): Captains and the Raid Leader look after loot points and announcements (Trust.lua, picked on the Raid tab), Eastern time for raid night, limits on what one person can send. After updating: Dave picks the Raid Leader once.
-- [ ] 1.30.0, the twelve pieces left below (dungeon guide first).
-- [ ] The guide on the website for Places, Find anything and Reputation, live when 1.30.0 is.
+- [x] 1.30.0, the pieces below (test7). What was left out, and why, is noted next to each one.
+- [ ] The guide on the website for everything new in 1.30.0: written and hidden. On release day set NEXT_IS_OUT to True in the site's tools/guide/build.py and rebuild.
 - [x] (test6: people were matched by first name, now by ID; wrong sheets are thrown out) Some guildies' saved gear showed a level far above their real one (found Dec 23). Find out why and fix it.
-- [ ] The officer pages are still on the public GitHub wiki, though the guide on the website replaced them. Take them down.
+- [ ] The officer pages are still on the public GitHub wiki, though the guide on the website replaced them. The website guide covers everything in them (checked Dec 25). Waiting on Dave's OK to take them down.
 
 **Tendwell**
-- [ ] Damage helpers for warrior, rogue, hunter, mage and shaman (asked for Dec 14).
-- [ ] Damage helpers for priest and paladin, and cat form (their extras so far are for healing and tanking).
+- [ ] Built, not released (branch damage-coach, 2.12.0): the damage coach for warrior, rogue, hunter, mage, shaman, priest, paladin and Cat Form. Needs trying in the game.
 
 **Handiwork**
-- [ ] Hook up to Tendwell (tracking and camp buffs) and to Last Watch (crafting information).
-- [ ] Join the shared Test all check.
-- [ ] Its own section in Keybindings.
+- [ ] Built, not released (branch connect, 0.7.0): joins Test all, its own Keybindings section, and says when the guild bank has an item. Camp buffs are in Last Watch now. Still to do: tracking shared with Tendwell.
 
 **All the smaller add-ons**
-- [ ] Errors page says to send errors to Claude. Same change Last Watch already got.
-- [ ] Chat Scribe has no debugger, only the error list.
+- [ ] Built, not released: errors page wording in all five (See You Soon: branch errors-page), and Chat Scribe's debug report (branch debugger, 1.5.0).
 - [ ] Worthwhile, Layover and Always Logging have no GitHub copy, so no updates and no backup.
-- [ ] Worthwhile and Stashwise: share what sold and for how much.
+- [ ] Worthwhile and Stashwise: share what sold and for how much. Stashwise's half is built (branch sales-door, 0.6.2: StashwiseAPI.Sales and OnSold). Worthwhile's half needs its files.
 
 **Website and Discord**
 - [ ] Facebook group link on the Community page.
 - [ ] Discord: raid, PvP and dungeon voice for guests, and the groups card. Both wait on the bot being let into those channels.
-- [ ] Red (Hardcore) pages still sharing a background: write the picture descriptions.
-- [ ] Pictures still missing on the main site: member pages, the new race's stand-ins, the "officially live" post. Write the descriptions.
+- [x] Picture descriptions written for every red page that shares a background and for the member pages. The new race's stand-ins and the "officially live" post already have theirs. Next: Dave makes the pictures.
+- [ ] 38 drawn pictures in the guide to swap for real screenshots (the site's tools/guide/drawn.txt).
 
 ## Next update (saved up, not built yet)
 
