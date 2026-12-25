@@ -1,6 +1,6 @@
 # Guild life
 
-This is the "let's do something together" tab. It has eleven parts, picked from the buttons on the left. It opens on whichever one you used last.
+This is the "let's do something together" tab. It has a dozen or so parts, picked from the buttons on the left. It opens on whichever one you used last.
 
 [Help](#help) · [Runs](#runs) · [Grudge List](#grudge-list) · [Mentors](#mentors) · [Onyxia](#onyxia) · [Raid prep](#raid-prep) · [Bounties](#bounties) · [Contests](#contests) · [Milestones](#milestones)
 
@@ -73,6 +73,20 @@ Kills in dungeons and battlegrounds aren't on it.
 
 - It fills in by itself, when somebody with the add-on was in the group for at least ten minutes.
 - Officers also see groups marked **Probably**: guildies who were in the same dungeon at the same time. And they get a list of people who haven't had a guild group yet, so nobody gets forgotten.
+
+## Busy hours
+
+**What it does:** shows how many guildies are usually on at each hour of the day.
+
+**Why it's here:** it used to be for officers only, and it's too handy to keep to ourselves.
+
+**How it helps you:** want to run a dungeon? Pick an hour with a tall bar and you'll have more people to ask.
+
+<!-- screenshot 66: life-busy.png -->
+
+- The green bar is this hour. Point at any bar to see about how many people are on.
+- The hours are your own time, and all the days are mixed together.
+- It only shows how many, never who.
 
 ## Runs
 

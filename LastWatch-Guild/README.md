@@ -68,6 +68,7 @@ Click the shield by your minimap (or the game's add-on button) to open the Last 
   name, level and class. Guild life > **Map** has a switch to stop sharing where you are. Never from inside a dungeon, raid or battleground.
 - **Horde kills on the map (1.29.0):** every Horde player a guildie kills out in the world leaves a tiny skull, and hotspots grow and turn red. Point at it for the name, level, race and class,
   who got them and when. The skull in the corner of the map turns them on and off; Guild life > **Horde kills** lists them all.
+- **Busy hours (1.29.0):** Guild life > **Busy hours** shows everybody how many guildies are usually on at each hour of the day. It used to be for officers only. Averages, never names.
 - **Pins on calls for help (1.29.0):** Help and Getting ganked put a pin on everyone's map for five minutes. Recent calls are listed under Guild life > Help.
 - **A smarter guild bank ledger (1.29.0):** rearranging the bank doesn't look like taking and giving. What someone takes out and puts back within three hours cancels out, and only the difference is listed.
 - **Blacklisted people marked in chat (1.29.0, officers only):** (Blacklisted) in red before what they say, in any chat. Officers > Blacklist has the switch.

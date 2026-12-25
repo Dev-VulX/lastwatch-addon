@@ -37,7 +37,7 @@ A bar for every hour of the day. The longer the bar, the more people are usually
 
 **How to use it:** planning a dungeon night? Pick an hour with a long bar.
 
-- It only counts while *you're* on. If you never play at 6 in the morning, it'll say "no data" there.
+- Everybody in the guild can see this one, under Guild life > Busy hours.
 - The hours are your own time.
 - It mixes all the days together, so weekends and weekdays look the same.
 

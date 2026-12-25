@@ -186,7 +186,7 @@ end
 
 -- 1.29.0: a cap per person on the quick messages (map, help, group pings), well above what the add-on itself ever sends,
 -- so nobody's changed copy can flood everyone else. Counted over 30 seconds.
-local LIMIT, WINDOW = { a = 2, h = 2, q = 6, l = 14, f = 8, w = 4, d = 4, x = 100 }, 30
+local LIMIT, WINDOW = { a = 2, h = 2, q = 6, l = 14, f = 8, w = 4, d = 4, x = 100, t = 6 }, 30
 local heard = {}                           -- sender -> { kind -> { since, count } }
 local function TooMany(sender, kind)
   local max = LIMIT[kind]

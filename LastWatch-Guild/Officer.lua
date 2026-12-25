@@ -356,7 +356,7 @@ end
 -- Play times: how many are online, by hour of the week (sampled every 10 minutes)
 ---------------------------------------------------------------------------
 local function SamplePlay()
-  if not IsInGuild() or not ns.IsOfficer() then return end
+  if not IsInGuild() then return end      -- 1.29.0: everybody's add-on counts, for Guild life > Busy hours
   local n = 0
   for _, m in ipairs(O.Roster()) do if m.online then n = n + 1 end end
   local key = tonumber(date("%w")) * 24 + tonumber(date("%H"))
@@ -366,16 +366,7 @@ local function SamplePlay()
   d.play[key] = slot
 end
 
--- Average online by hour of day (all days), and by day.
-function O.PlayByHour()
-  local hours = {}
-  for h = 0, 23 do
-    local s, n = 0, 0
-    for wd = 0, 6 do local x = DB().play[wd * 24 + h]; if x then s, n = s + x.s, n + x.n end end
-    hours[h] = s > 0 and (n / s) or nil
-  end
-  return hours
-end
+-- O.PlayByHour (average online by hour of the day) is in BusyHours.lua.
 
 ---------------------------------------------------------------------------
 -- Sharing between Captains and up, by whisper only

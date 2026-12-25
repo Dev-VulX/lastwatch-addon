@@ -356,6 +356,12 @@ local function Steps()
     if not ns.Kills.button then return false, "the skull button isn't on the map" end
     return ns.Kills.Status()
   end)
+  Add("Busy hours", function()
+    local h, total = ns.BusyHours.Unpack((ns.BusyHours.Pack()))
+    ns.BusyHours.Hours()
+    if select(2, ns.BusyHours.Pack()) ~= total then return false, "what it would send doesn't read back the same" end
+    return ns.BusyHours.Status()
+  end)
   Add("Understanding a group request", function()
     local r = ns.Reader.Read("anyone wanan tnak stocks for me", 25)
     if not r or r.d ~= "The Stockade" or not r.needs.tank then return false, "it didn't recognize a request it should" end

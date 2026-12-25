@@ -503,7 +503,7 @@ local function RefreshActivity()
   local max = 0
   for h = 0, 23 do if hours[h] and hours[h] > max then max = hours[h] end end
   if max == 0 then
-    Note(GREY .. "The add-on counts who's online every 10 minutes while an officer is on. Check back in a few days.|r")
+    Note(GREY .. "The add-on counts who's online every 10 minutes. Check back in a few days.|r")
   else
     local t = {}
     for h = 0, 23 do
@@ -512,7 +512,7 @@ local function RefreshActivity()
       label = string.rep(" ", 5 - #label) .. label
       t[#t + 1] = GREY .. label .. "|r  " .. (v and (GOLD .. string.rep("|", math.max(1, math.floor(v / max * 40))) .. "|r " .. string.format("%.1f", v)) or (GREY .. "no data|r"))
     end
-    Note(table.concat(t, "\n") .. "\n" .. GREY .. "Average number online at each hour, all days together, by your computer's clock.|r")
+    Note(table.concat(t, "\n") .. "\n" .. GREY .. "Average number online at each hour, all days together, by your computer's clock. Everybody can see this, under Guild life > Busy hours.|r")
   end
   Finish()
 end

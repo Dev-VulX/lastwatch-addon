@@ -95,11 +95,12 @@ end
 
 function U.BuildGuildLifePage(p)
   page = p
+  local step = math.min(38, math.floor(430 / math.max(1, #order)))   -- they all fit, however many there are
   for i, key in ipairs(order) do
     local s = sections[key]
     local b = CreateFrame("Button", nil, p)
-    b:SetSize(150, 34)
-    b:SetPoint("TOPLEFT", 18, -4 - (i - 1) * 38)
+    b:SetSize(150, step - 4)
+    b:SetPoint("TOPLEFT", 18, -4 - (i - 1) * step)
     b.bg = b:CreateTexture(nil, "BACKGROUND"); b.bg:SetAllPoints(); b.bg:SetColorTexture(1, 1, 1, 0.05)
     b.sel = b:CreateTexture(nil, "BORDER"); b.sel:SetAllPoints(); b.sel:SetColorTexture(U.GOLDC[1], U.GOLDC[2], U.GOLDC[3], 0.25)
     b.icon = b:CreateTexture(nil, "ARTWORK"); b.icon:SetSize(26, 26); b.icon:SetPoint("LEFT", 4, 0); b.icon:SetTexture(s.icon)

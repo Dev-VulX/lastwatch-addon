@@ -37,6 +37,9 @@ He said go on Dec 24, 2026. Test copies are versioned 1.29.0-test1 and so on, so
   (his idea: hotspots, from 10 kills, biggest at 50, Southshore for one; never over 22 across and a little see-through, so the map isn't hidden), name, level, race and class on
   mouse-over, its own on/off button next to the shield. Noticed from `PARTY_KILL` and the honorable kill line, since the combat log is off
   limits. To check in game: that both arrive, whether the game hides the names in a fight, and how a surname looks in them.
+- **Busy hours for everybody** (BusyHours.lua, test15, asked for Dec 24, 2026: he loves it and it shouldn't be officers only). Guild life > Busy hours. Message `t`: `?` asks,
+  `!` is an officer's answer, 24 hours in UTC. Every add-on counts now; each hour uses whichever count saw it more. Averages only, never names. The rest of
+  Officers > Activity stays with officers.
 - **Pins on calls for help.** Message `a` carries the spot (`m`, `x`, `y`); older versions ignore it.
 - **Group ping** (Ping.lua, GroupReader.lua). `f` progress from the one who asked, `w` what's open, `d` the answer. The game hides chat from add-ons in fights and
   instances, so after an instance the add-on asks the others. The reader caught 50 of 51 real requests and took none of about 4,900 other guild chat lines for one by mistake.
