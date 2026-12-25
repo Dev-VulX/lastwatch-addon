@@ -6,7 +6,7 @@ local _, ns = ...
 local GetNumGuildMembers = ns.GuildCount   -- Last Watch only (Core.lua)
 local U = ns.UI
 local GOLD, GREY, GREEN, RED = "|cffd4af37", "|cff9d9d9d", "|cff40ff40", "|cffff6060"
-local W = 500
+local W = 884
 
 local page, content, status
 local ctl, peopleRows, standRows, bidRows, lootButtons = {}, {}, {}, {}, {}
@@ -112,7 +112,7 @@ local function StandRow(i)
   if r then return r end
   r = CreateFrame("Button", nil, content); r:SetSize(W, 18)
   r.cols = {}
-  local xs, ws = { 4, 30, 230, 300, 370, 440 }, { 24, 196, 66, 66, 66, 56 }
+  local xs, ws = { 4, 30, 480, 580, 680, 790 }, { 24, 440, 80, 80, 80, 80 }
   for c = 1, 6 do
     local t = Text(r); t:SetPoint("LEFT", xs[c], 0); t:SetWidth(ws[c]); t:SetWordWrap(false)
     if c >= 3 then t:SetJustifyH("RIGHT") end

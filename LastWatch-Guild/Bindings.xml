@@ -1,11 +1,11 @@
 <Bindings>
-	<Binding name="LASTWATCH_HELP" header="LASTWATCH" category="ADDONS">
+	<Binding name="LASTWATCH_HELP" category="Last Watch Guild">
 		if LastWatch and LastWatch.Help then LastWatch.Help.Ask("hand") end
 	</Binding>
-	<Binding name="LASTWATCH_GANKED" category="ADDONS">
+	<Binding name="LASTWATCH_GANKED" category="Last Watch Guild">
 		if LastWatch and LastWatch.Help then LastWatch.Help.Ask("gank") end
 	</Binding>
-	<Binding name="LASTWATCH_MENU" category="ADDONS">
+	<Binding name="LASTWATCH_MENU" category="Last Watch Guild">
 		if LastWatch and LastWatch.QuickMenu then LastWatch.QuickMenu.Toggle() end
 	</Binding>
 </Bindings>

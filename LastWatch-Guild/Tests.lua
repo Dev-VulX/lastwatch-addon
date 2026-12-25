@@ -75,7 +75,7 @@ T.LIST = {
     seen = { "^%[orders%] told you about request" } },
   { id = "reqoffer", group = "Crafting orders", title = "I can make it", how = "On a request, click I can make it, then pick one of your recipes (or Something else). The person who asked gets told.", changed = "1.8.0",
     seen = { "^%[orders%] offered on" } },
-  { id = "help", group = "Guild life", title = "Help button", how = "Guild life > Help: click Need a hand. Guildies online with the add-on see it on screen with a sound, and it's said in guild chat too (switchable). Getting ganked! adds your target to the Grudge List. Both can go on keys (Options > Keybindings > AddOns > Last Watch Guild).", changed = "1.15.0",
+  { id = "help", group = "Guild life", title = "Help button", how = "Guild life > Help: click Need a hand. Guildies online with the add-on see it on screen with a sound, and it's said in guild chat too (switchable). Getting ganked! adds your target to the Grudge List. Both can go on keys (Options > Keybindings > Last Watch Guild).", changed = "1.15.0",
     seen = { "^%[help%] asked the guild" }, err = { "help" } },
   { id = "grudge", group = "Guild life", title = "Grudge List", how = "Guild life > Grudge List: target a Horde player and click Add my target. Every guildie's add-on gets the list. When a Grudge is targeted, moused over or their nameplate shows, you get a warning and the guild is told where.", changed = "1.15.0",
     seen = { "^%[board%] grudge " }, err = { "grudge", "board grudge" } },
