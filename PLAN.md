@@ -40,6 +40,7 @@ He said go on Dec 24, 2026. Test copies are versioned 1.29.0-test1 and so on, so
   limits. To check in game: that both arrive, whether the game hides the names in a fight, and how a surname looks in them.
 - **Keys have their own section** (test20): the game doesn't show add-on names inside its AddOns section, so nobody could find them.
 - **Raid tab uses the whole window** (test20). Rules and My character too (test21).
+- **Saved errors page** (test21) says to send errors to us on Discord, not to Claude. Same change for the other add-ons' copies next time.
 - **Shorter key name** (test21): "Getting ganked!" was cut off in Keybindings.
 - **Rows use the whole window** (test19) on Find a crafter, Orders and Guild bank.
 - **Nameless gold log lines** (test19, found in his screenshots): the game sometimes leaves the name off, which saved a second copy as "Someone". Matched now, and old copies are taken out at login.

@@ -21,7 +21,7 @@
 -- Whichever copy loads first sets things up; the others just add their add-on to the list.
 
 local ADDON = ...
-local VERSION = 3
+local VERSION = 4
 
 local R = _G.DevVulxErrors
 if type(R) ~= "table" then
@@ -345,7 +345,7 @@ if (R.version or 0) <= VERSION then
       help:SetPoint("RIGHT", -16, 0)
       help:SetJustifyH("LEFT")
       help:SetText("These are also saved in each add-on's file in WTF\\Account\\(your account)\\SavedVariables. "
-        .. "To send them: click in the box, press Ctrl+A, then Ctrl+C, and paste it to Claude.")
+        .. "To send them: click in the box, press Ctrl+A, then Ctrl+C, and paste it to us on Discord.")
 
       local scroll = CreateFrame("ScrollFrame", "DevVulxErrorScroll", w, "UIPanelScrollFrameTemplate")
       scroll:SetPoint("TOPLEFT", help, "BOTTOMLEFT", 0, -10)
@@ -437,7 +437,7 @@ if not R.loginHooked and CreateFrame then
       txt:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -10); txt:SetWidth(560); txt:SetJustifyH("LEFT")
       txt:SetText("Last Watch, Tendwell, Stashwise, Handiwork, See You Soon and Chat Scribe save every error they hit, "
         .. "with what each add-on was doing just before. It's kept when you log out, exit the game or reload.\n\n"
-        .. "Click the button to see them. Click in the box, press Ctrl+A, then Ctrl+C to copy them for Claude.")
+        .. "Click the button to see them. Click in the box, press Ctrl+A, then Ctrl+C to copy them.")
       local b = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
       b:SetSize(160, 26); b:SetPoint("TOPLEFT", txt, "BOTTOMLEFT", 0, -16); b:SetText("Show errors")
       b:SetScript("OnClick", function() if SettingsPanel and SettingsPanel:IsShown() then HideUIPanel(SettingsPanel) end; _G.DevVulxErrors.Open() end)

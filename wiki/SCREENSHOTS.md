@@ -22,7 +22,7 @@ On the Wiki tab, edit the page, and drag the picture in where the matching hidde
 - [x] 25 `rules.png`: Rules (Rules)
 - [x] 46 `key-bindings.png`: Escape > Options > Keybindings > Last Watch Guild (Commands and Key Bindings)
 - [ ] 38 `website-export.png`: Website export, at the bottom of the window (Website and Uploading)
-- [ ] 39 `errors-window.png`: Escape > Options > AddOns > Add-on errors > Show errors (Testing and Errors)
+- [x] 39 `errors-window.png`: Escape > Options > AddOns > Add-on errors > Show errors (Testing and Errors)
 
 ## Guild life, one for each button down the left
 

@@ -8,12 +8,12 @@ Add-ons break sometimes. This one writes down what went wrong, so it can be fixe
 
 A small box comes up near the top of your screen the first time. Your character is fine, and you can keep playing.
 
-<!-- screenshot 39: errors-window.png -->
-
 - **OK** closes the box.
 - **Show errors** shows you what happened.
 
 You can look any time: press **Escape**, then **Options**, **AddOns**, **Add-on errors**, **Show errors**.
+
+<!-- screenshot 39: errors-window.png -->
 
 **To send it to us:** click in the text, press **Ctrl+A** to select it all, press **Ctrl+C** to copy it, and paste it to us on Discord.
 
