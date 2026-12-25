@@ -18,7 +18,7 @@ There are two ways to ask:
 | What you see | What it does | How it helps you |
 |---|---|---|
 | **The drop-down** | Picks what's on the list: **Orders I can make**, **My orders**, or **Everything in the guild**. | You see only what matters to you. If something is waiting for you, it opens on that. |
-| **New order** | Takes you to Find a crafter. | A shortcut, for when you know what you want. |
+| **New order** | Shows everything the guild can make. Click what you want. | For when you know what you're after. |
 | **Post a request** | Lets you ask in your own words. | Great when you don't know what's out there. |
 | **Clear finished** | Takes your finished orders off the list. | Just tidies up. They go away by themselves after a week anyway. |
 

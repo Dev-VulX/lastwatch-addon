@@ -13,7 +13,7 @@
 | What you see | What it does | How it helps you |
 |---|---|---|
 | **What do you need made?** | Type part of a name, like `bag`. Two letters is enough, and results show while you type. | You don't have to know the exact name. |
-| **All professions** | Shows one profession at a time, like only Tailoring. | Good for browsing. Leave the box empty, pick a profession, and see everything the guild can make with it. |
+| **All professions** | Lists everything the guild can make. Pick one, like Tailoring, to see only that. | Good for browsing. Leave the box empty and scroll. |
 
 Each line shows the item and the people who can make it, with the most skilled first. If it's somebody's other character, it tells you whose.
 

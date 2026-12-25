@@ -40,10 +40,11 @@ local GREY = "|cff9d9d9d"
 ---------------------------------------------------------------------------
 -- Searching everyone's recipes
 ---------------------------------------------------------------------------
-function U.Search(text, onlyProf)
+-- all: with nothing typed and no profession picked, everything anybody can make (1.29.0).
+function U.Search(text, onlyProf, all)
   text = (text or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
   local hits = {}
-  if #text < 2 and not onlyProf then return {} end
+  if #text < 2 and not onlyProf and not all then return {} end
   for name, r in pairs(ns.db.members) do
     if ns.Sync.InGuild(name) or name == ns.Me() then
       for pname, p in pairs(r.profs or {}) do
@@ -89,21 +90,6 @@ local function WhoText(who)
       (who[i].main and (GREY .. " alt of " .. who[i].main .. "|r") or "")
   end
   return table.concat(names, ", ")
-end
-
-local function ResultsText(text, prof)
-  if #(text or "") < 2 and not prof then
-    return GREY .. "Type what you need made, like \"water breathing\" or \"bag\",\nor pick a profession to see everything the guild can make with it.|r"
-  end
-  local list = U.Search(text, prof)
-  if #list == 0 then return "We don't have that one in the guild yet." end
-  local lines = {}
-  for i = 1, math.min(#list, 100) do
-    local h = list[i]
-    lines[#lines + 1] = GOLD .. h.recipe .. "|r " .. GREY .. h.prof .. "|r\n    " .. WhoText(h.who)
-  end
-  if #list > 100 then lines[#lines + 1] = GREY .. "... and " .. (#list - 100) .. " more. Type a little more to narrow it down.|r" end
-  return table.concat(lines, "\n")
 end
 
 ns.Command("craft", "who can make it, e.g. /lw craft water breathing", function(text)
@@ -423,6 +409,9 @@ end
 -- The window: three tabs (Find a crafter, Members, My character)
 ---------------------------------------------------------------------------
 local profFilter        -- nil = all professions
+local PAGE = 60          -- results drawn at a time; more come as you scroll down
+local showing, showingFor = PAGE, nil
+local ordering           -- came from Orders > New order
 local currentTab = 1
 local selectedMember
 local memberFilter = ""
@@ -554,6 +543,14 @@ local function MakeWindow()
   panel1:SetPoint("TOPLEFT", 18, -44); panel1:SetPoint("BOTTOMRIGHT", -18, 6)
   local s1, h1, t1 = ScrollText(panel1, 556)
   s1:SetPoint("TOPLEFT", 10, -10); s1:SetPoint("BOTTOMRIGHT", -30, 10)
+  f.resultScroll = s1
+  s1:HookScript("OnVerticalScroll", function(self, at)
+    if f.moreResults and (at or 0) + (self:GetHeight() or 0) > (f.holder:GetHeight() or 0) - 200 then
+      f.moreResults = nil
+      showing = showing + PAGE
+      ns.After(0, function() if win and win:IsShown() then U.Refresh() end end)
+    end
+  end)
   f.results, f.holder, f.resultRows = t1, h1, {}
 
   -- Tab 2: Members
@@ -796,6 +793,7 @@ local function ResultRow(i)
   hl:SetAllPoints(); hl:SetColorTexture(GOLDC[1], GOLDC[2], GOLDC[3], 0.15)
   r:SetScript("OnClick", function(self)
     if PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.IG_MAINMENU_OPTION) end
+    ordering = nil
     if ns.OrdersUI then ns.OrdersUI.OpenForm(self.recipe, self.profName) end
   end)
   r:SetScript("OnEnter", function(self)
@@ -812,20 +810,27 @@ end
 RefreshResults = function()
   local text = win.search:GetText()
   for _, r in ipairs(win.resultRows) do r:Hide() end
-  if #(text or "") < 2 and not profFilter then
-    win.results:SetText(ResultsText(text, profFilter)); win.results:Show()
-    win.holder:SetHeight(100)
-    return
+  local typed = #(text or "") >= 2
+  local key = (typed and text or "") .. "|" .. tostring(profFilter)
+  if key ~= showingFor then
+    showing, showingFor = PAGE, key
+    if win.resultScroll.SetVerticalScroll then win.resultScroll:SetVerticalScroll(0) end
   end
-  local list = U.Search(text, profFilter)
+  win.moreResults = nil
+  local list = U.Search(text, profFilter, true)
   if #list == 0 then
-    win.results:SetText("We don't have that one in the guild yet."); win.results:Show()
+    win.results:SetText((typed or profFilter) and "We don't have that one in the guild yet."
+      or (GREY .. "Nobody's recipes are here yet. They show up once people with the add-on open their profession windows.|r")); win.results:Show()
     win.holder:SetHeight(100)
     return
   end
-  win.results:SetText(GREY .. "Click anything to see what it takes and order it from a guildie.|r")
+  win.results:SetText(ordering and (GOLD .. "New order:|r |cffffffffclick what you'd like made.|r")
+    or typed and (GREY .. "Click anything to see what it takes and order it from a guildie.|r")
+    or (GREY .. #list .. (#list == 1 and " thing" or " things") .. " the guild can make" .. (profFilter and (" with " .. profFilter) or "") .. ". Click one to order it.|r"))
+  win.results:Show()
   local top = 22
-  local n = math.min(#list, 100)
+  local n = math.min(#list, showing)
+  win.moreResults = #list > n or nil
   for i = 1, n do
     local h = list[i]
     local r = ResultRow(i)
@@ -837,12 +842,7 @@ RefreshResults = function()
     r.who:SetText(WhoText(h.who))
     r:Show()
   end
-  local extra = 0
-  if #list > 100 then
-    extra = 20
-    win.results:SetText(GREY .. "Click anything to order it. Showing 100 of " .. #list .. "; type a little more to narrow it down.|r")
-  end
-  win.holder:SetHeight(top + n * RESULT_H + extra + 8)
+  win.holder:SetHeight(top + n * RESULT_H + 8)
 end
 
 function U.Refresh()
@@ -855,6 +855,7 @@ function U.Refresh()
   for i, page in ipairs(win.pages) do
     if i == currentTab then page:Show(); win.tabs[i].sel:Show() else page:Hide(); win.tabs[i].sel:Hide() end
   end
+  if currentTab ~= 1 then ordering = nil end
   if currentTab == 1 then
     win.profDrop.label:SetText(profFilter or "All professions")
     RefreshResults()
@@ -896,6 +897,16 @@ ns.On("GUILD_ROSTER_UPDATE", function() ns.RefreshWindow() end)
 ns.On("GET_ITEM_INFO_RECEIVED", function() if currentTab == 2 then ns.RefreshWindow() end end)
 
 function U.ShowTab(i) currentTab = i; U.Refresh() end
+
+-- Orders > New order: everything the guild can make, ready to pick from or type in.
+function U.NewOrder()
+  if not win then return end
+  profFilter, currentTab, ordering = nil, 1, true
+  win.search:SetText("")
+  U.Refresh()
+  if win.search.SetFocus then win.search:SetFocus() end
+  ns.Log("orders", "new order: picking from " .. #U.Search("", nil, true) .. " things")
+end
 
 function ns.ToggleWindow()
   if ns.InOtherGuild() then

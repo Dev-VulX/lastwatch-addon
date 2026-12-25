@@ -267,6 +267,8 @@ T.LIST = {
   { id = "killhot", group = "Guild life", title = "Hotspots grow and turn red", how = "Where ten or more Horde have been killed close together, one bigger red skull shows. The more kills, the bigger and redder. Zoom in and it comes apart.", changed = "1.29.0", err = { "kills draw" } },
   { id = "killtoggle", group = "Guild life", title = "Turn the skulls off and on", how = "Click the skull in the bottom left corner of the map, next to the shield. The skulls go away; click again and they're back. The guildies stay either way.", changed = "1.29.0",
     seen = { "^%[kills%] skulls on the map" }, err = { "kills button" } },
+  { id = "neworder", group = "Crafting orders", title = "New order shows everything", how = "Orders > New order. Find a crafter opens and says New order: click what you'd like made, with everything the guild can make under it. Scroll to the bottom and more keeps coming. Click one and the order window opens.", changed = "1.29.0",
+    seen = { "^%[orders%] new order: picking" }, err = { "UI.lua" } },
   { id = "busyhours", group = "Guild life", title = "Busy hours for everybody", how = "Open Guild life > Busy hours. A bar for every hour shows how many people are usually on, and this hour is green. Have someone who isn't an officer open it with you on: theirs fills in within about 15 seconds.", changed = "1.29.0",
     seen = { "^%[busy%] busy hours from", "^%[busy%] told the guild" }, err = { "build busy", "refresh busy" } },
   { id = "blackchat", group = "Officer suite", title = "Blacklisted people are marked in chat", how = "When someone on the blacklist talks in any chat, (Blacklisted) shows in red before their words. Only officers see it. The switch is on Officers > Blacklist.", changed = "1.29.0", officer = true,

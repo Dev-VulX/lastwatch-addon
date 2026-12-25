@@ -119,6 +119,7 @@ local function Steps()
     local profs = U.KnownProfessions()
     if #profs == 0 then return "SKIP", "nobody's recipes are known yet" end
     local hits = U.Search("", profs[1])
+    if #U.Search("", nil, true) < #hits then return false, "All professions lists less than one profession does" end
     local named = U.Search(((hits[1] and hits[1].recipe) or "xx"):sub(1, 4))
     return #hits .. " " .. profs[1] .. " recipes; searching a name found " .. #named
   end)

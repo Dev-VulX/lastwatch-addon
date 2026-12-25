@@ -478,9 +478,9 @@ function OU.BuildPage(p)
     return opts
   end, function(v) view = v; OU.Refresh() end)
   p.viewDrop:SetPoint("TOPLEFT", 20, -6)
-  local new = U().Button(p, "New order", 110, function() ns.UI.ShowTab(1) end)
+  local new = U().Button(p, "New order", 110, function() ns.UI.NewOrder() end)
   new:SetPoint("LEFT", p.viewDrop, "RIGHT", 10, 0)
-  new.tip = "Know exactly what you want? Find it on Find a crafter and click it."
+  new.tip = "Know what you want? Pick it from everything the guild can make."
   local ask = U().Button(p, "Post a request", 130, function() OU.OpenRequest() end)
   ask:SetPoint("LEFT", new, "RIGHT", 6, 0)
   ask.tip = "Not sure what to order? Say what you need in your own words, like \"pre-raid chest for our new rogue\", and crafters offer."
