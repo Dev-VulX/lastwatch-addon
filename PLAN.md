@@ -68,19 +68,25 @@ Horde kills, contests, bounties, mentors, group pings, website link (none of the
 2. Find anything (Find.lua): guildies, recipes, guild bank, places, Grudge List, runs and every page, in one box.
 3. Faction reputation (Standing.lua): on My character, on each member's page, in Find anything, and in Milestones (every faction, and who's furthest along).
 
+4. Flight times (Flights.lua): timed by whoever flies, shared, countdown in the air. Boats and zeppelins are left out: the game doesn't tell add-ons when they leave.
+5. Notes left in the world (LeftNotes.lua): on the map, read when you walk by, ten each.
+6. Info bar (InfoBar.lua): off at first, eight parts to pick from.
+7. Runs say who brings which buff, what's missing, and the raid groups (Runs.lua).
+8. Settings page with every switch, small helpers, and the tour (Helpers.lua).
+
 **Next, in this order (each one linked to the ones before):**
 4. Dungeon guide: pick a dungeon and see its quests, who gives them, the door, who's near your level and a run, on one page.
 5. Training: what your trainer has for you now, what it costs, what comes next, weapon skills. Links to Nearest trainer.
 6. Gear advisor: better gear for your level, where it comes from, how long it stays best, which guildie can make it (Order it) or if it's in the guild bank (Ask).
 7. Quests to pick up on the map. Stands down when Questie is on.
-8. Flight times, boats and zeppelins; a countdown while you fly. Learned and shared by the guild.
-9. Guild notes left in the world; library books.
+8. *(done, test4)* Flight times, boats and zeppelins; a countdown while you fly. Learned and shared by the guild.
+9. *(done, test4)* Guild notes left in the world; library books.
 10. Camp helper: what each person in the group can add to the campfire.
 11. Crafting plan: cheapest way to level a profession, a shopping list, what sells. Prices from Auctionator. Links to Orders.
-12. Info bar across the top (off at first): online guildies, next run, durability, bags, gold, XP.
-13. Raid planner extras: groups, who can bring which buff, availability.
+12. *(done, test4)* Info bar across the top (off at first): online guildies, next run, durability, bags, gold, XP.
+13. *(done, test4)* Raid planner extras: groups, who can bring which buff, availability.
 14. Guild mail for officers. Games between guildies: chess, five in a row, paper soccer, play-money poker.
-15. A welcome tour, one page of switches, small helpers (auto accept, quest hand-in, fast loot, chat links, class colors), each off at first and standing down for Leatrix.
+15. *(done, test4)* A welcome tour, one page of switches, small helpers (auto accept, quest hand-in, fast loot, chat links, class colors), each off at first and standing down for Leatrix.
 
 **Belongs in his other add-ons, so it goes there and Last Watch talks to them:** full-bags helper, sell grey, restock, repair, mail to alts: Stashwise. Buff reminder,
 nameplates, resource bars, aggro colors, glow: Tendwell. Ore and herb places, tracking, leveling plan details: Handiwork. Prices, disenchant value: Worthwhile. Minimap button drawer: See You Soon.

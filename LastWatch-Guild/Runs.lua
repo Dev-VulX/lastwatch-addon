@@ -102,6 +102,57 @@ function Rn.Fill(o)
   return out
 end
 
+-- 1.30.0: what each class brings, and what the group doesn't have yet.
+local BRINGS = {
+  { "Stamina", "PRIEST" }, { "Intellect", "MAGE" }, { "Mark of the Wild", "DRUID" }, { "Blessings", "PALADIN" }, { "Battle Shout", "WARRIOR" },
+  { "Healthstones and summons", "WARLOCK" }, { "Rez in a fight", "DRUID" }, { "Traps and Tranquilizing Shot", "HUNTER" }, { "Locks and Sap", "ROGUE" }, { "Totems", "SHAMAN" },
+}
+local function ClassOf(name)
+  local c = (ns.db.members[name] or {}).class or (ns.Announce.Roster()[name] or {}).class
+  return type(c) == "string" and c:upper() or nil
+end
+function Rn.Brings(o)
+  local have, got, miss, inGuild = {}, {}, {}, {}
+  for _, r in pairs(ns.Announce.Roster()) do if type(r.class) == "string" then inGuild[r.class:upper()] = true end end
+  local fill = Rn.Fill(o)
+  for _, f in pairs(fill) do for _, n in ipairs(f.go) do local c = ClassOf(n); if c then have[c] = have[c] or {}; table.insert(have[c], n) end end end
+  for _, b in ipairs(BRINGS) do
+    if have[b[2]] then got[#got + 1] = { b[1], have[b[2]] } elseif inGuild[b[2]] then miss[#miss + 1] = b[1] end          -- only what somebody in the guild could bring
+  end
+  return got, miss
+end
+-- Raid groups of five: tanks spread out first, then healers, then everybody else, so no group is without a healer while there are enough.
+function Rn.Groups(o)
+  local fill, n = Rn.Fill(o), math.max(1, math.ceil(o.size / 5))
+  local g = {}
+  for i = 1, n do g[i] = {} end
+  local at = 0
+  for _, role in ipairs({ "tank", "heal", "dps" }) do
+    for _, name in ipairs(fill[role].go) do
+      for _ = 1, n do at = at % n + 1; if #g[at] < 5 then break end end
+      table.insert(g[at], { name = name, role = role })
+    end
+  end
+  return g
+end
+local function RunTip(self)
+  local o = self.item
+  GameTooltip:SetOwner(self, "ANCHOR_TOPLEFT"); GameTooltip:ClearLines()
+  GameTooltip:AddLine(o.what .. ", " .. Rn.When(o.at), 0.83, 0.69, 0.22)
+  local got, miss = Rn.Brings(o)
+  for _, b in ipairs(got) do GameTooltip:AddDoubleLine(b[1], table.concat(b[2], ", "), 1, 1, 1, 0.6, 1, 0.6) end
+  if #miss > 0 then GameTooltip:AddLine("Nobody yet for: " .. table.concat(miss, ", "), 0.65, 0.65, 0.65, true) end
+  if o.size > 5 then
+    GameTooltip:AddLine(" "); GameTooltip:AddLine("Groups", 0.83, 0.69, 0.22)
+    for i, g in ipairs(Rn.Groups(o)) do
+      local l = {}
+      for _, m in ipairs(g) do l[#l + 1] = (m.role == "tank" and "|cff66aaff" or m.role == "heal" and GREEN or "|cffffffff") .. (m.name:match("^(%S+)")) .. "|r" end
+      if #l > 0 then GameTooltip:AddDoubleLine("Group " .. i, table.concat(l, ", "), 1, 1, 1, 1, 1, 1) end
+    end
+  end
+  GameTooltip:Show()
+end
+
 function Rn.Post(what, size, at, note)
   if not what then return ns.Print("Pick a dungeon or raid first.") end
   local o = Bd.Write("run", Bd.NewId(), { what = what, size = size, at = at, note = (note ~= "" and note) or nil, state = "open", signups = {} })
@@ -247,6 +298,7 @@ GL.Add("runs", "Runs", "Interface\\Icons\\INV_Misc_Key_03", function(p)
       l:SetPoint("TOPLEFT", r.note, "BOTTOMLEFT", 0, -3 - (i - 1) * 14); l:SetPoint("RIGHT", -240, 0); l:SetWordWrap(false)
       r.lines[role] = l
     end
+    r:EnableMouse(true); r:SetScript("OnEnter", RunTip); r:SetScript("OnLeave", function() GameTooltip:Hide() end)
     r.btn = {}
     local prev
     for _, role in ipairs({ "tank", "heal", "dps" }) do

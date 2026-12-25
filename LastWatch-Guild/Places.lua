@@ -27,6 +27,7 @@ local KINDS = {
   { "forge", "Forges and anvils", "forge", I .. "Trade_BlackSmithing", nil, false },
   { "dungeon", "Dungeons and raids", "dungeon", I .. "INV_Misc_Key_03", nil, true, true },
   { "rare", "Rare monsters", "rare monster", I .. "INV_Misc_Head_Dragon_01", nil, false },
+  { "left", "Notes from guildies", "note", I .. "INV_Misc_Note_01", nil, true },
 }
 local KIND = {}
 for _, k in ipairs(KINDS) do KIND[k[1]] = { key = k[1], label = k[2], one = k[3], icon = k[4], spare = k[5], on = k[6], far = k[7] } end
@@ -78,6 +79,7 @@ local function Build()
   for m, l in pairs(ns.PlacesData or {}) do
     for _, e in ipairs(l) do Add({ kind = e[1], m = m, x = e[2] / 100, y = e[3] / 100, name = e[4], side = e[5], what = e[6] }) end
   end
+  if ns.LeftNotes then for _, o in ipairs(ns.LeftNotes.List()) do Add(ns.LeftNotes.Place(o)) end end
   for _, o in ipairs(Bd.List("place")) do
     if KIND[o.kind] then Add({ kind = o.kind, m = o.m, x = o.x / 10000, y = o.y / 10000, name = o.name, side = o.side or 0, what = o.what or "", by = o.by }) end
   end
@@ -118,6 +120,7 @@ function PL.Title(p)
   return one:sub(1, 1):upper() .. one:sub(2)
 end
 function PL.Label(p)
+  if p.note then return "The note from " .. p.by end
   if p.kind == "dungeon" then return p.name .. (p.what ~= "" and (" (" .. p.what .. ")") or "") end
   if p.kind == "rare" then return p.name .. (p.what ~= "" and (", level " .. p.what) or "") end
   if p.name == "" or p.kind == "forge" then return PL.Title(p) end
@@ -266,6 +269,10 @@ function PL.Draw(map, w, h, scale, level, Pin, Place)
 end
 
 function PL.Tip(tip, p)
+  if p.note then
+    tip:AddLine(ns.LeftNotes.KINDS[p.note.kind] or "Note", 0.83, 0.69, 0.22); tip:AddLine(p.name, 1, 1, 1, true)
+    tip:AddLine("Left by " .. p.by .. ", " .. GL.Ago(p.note.made), 0.65, 0.65, 0.65); return
+  end
   tip:AddLine(p.name ~= "" and p.kind ~= "forge" and p.name or PL.Title(p), 0.83, 0.69, 0.22)
   if p.kind == "dungeon" or p.kind == "rare" then tip:AddLine((p.kind == "rare" and "Rare monster" or "Dungeon entrance") .. (p.what ~= "" and (", level " .. p.what) or ""), 1, 1, 1)
   elseif p.name ~= "" and p.kind ~= "forge" then tip:AddLine(PL.Title(p), 1, 1, 1) end

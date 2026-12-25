@@ -400,6 +400,16 @@ local function Steps()
     end
     return "SKIP", "nobody's recipes are known yet"
   end)
+  Add("Flight times", function() return ns.Flights.Status() end)
+  Add("Notes left in the world", function() ns.LeftNotes._Look(); return ns.LeftNotes.Status() end)
+  Add("Info bar", function()
+    local n = 0
+    for _, p in ipairs(ns.InfoBar.PARTS) do p[3](); n = n + 1 end
+    return n .. " things read, " .. (ns.InfoBar.On() and "on" or "off")
+  end)
+  Add("Settings page", function() local n = 0; for _, p in ipairs(ns.Helpers._Parts()) do for _, it in ipairs(p[2]) do it[2](); n = n + 1 end end; return n .. " switches, helpers: " .. ns.Helpers.Status() end)
+  Add("What a run brings", function() local n = 0; for _, o in ipairs(ns.Runs.List()) do ns.Runs.Brings(o); ns.Runs.Groups(o); n = n + 1 end; return n .. " runs looked at" end)
+  Add("Raid Leader and Eastern time", function() local e = ns.Eastern(); return "Raid Leader " .. tostring(ns.Trust.RaidLeader()) .. ", you may change points: " .. tostring(ns.MayRun()) .. (", Eastern %s %d:%02d"):format(e.day, e.h, e.m) end)
   Add("Groups that played together", function() return #ns.Together.Runs() .. " runs, " .. #ns.Together.Locks() .. " raids with someone saved" end)
   return S
 end
