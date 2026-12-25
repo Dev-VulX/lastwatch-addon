@@ -19,8 +19,8 @@ On the Wiki tab, edit the page, and drag the picture in where the matching hidde
 - [x] 09 `compare.png`: Members > someone with the add-on > Compare with me (Members)
 - [x] 10 `party-up.png`: Party up, with a few people online (Party Up)
 - [x] 20 `my-character.png`: My character (My Character)
-- [ ] 25 `rules.png`: Rules (Rules)
-- [ ] 46 `key-bindings.png`: Escape > Options > Keybindings > Last Watch Guild (Commands and Key Bindings)
+- [x] 25 `rules.png`: Rules (Rules)
+- [x] 46 `key-bindings.png`: Escape > Options > Keybindings > Last Watch Guild (Commands and Key Bindings)
 - [ ] 38 `website-export.png`: Website export, at the bottom of the window (Website and Uploading)
 - [ ] 39 `errors-window.png`: Escape > Options > AddOns > Add-on errors > Show errors (Testing and Errors)
 

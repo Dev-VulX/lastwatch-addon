@@ -601,7 +601,7 @@ local function MakeWindow()
   if ns.ChatNames then ns.ChatNames.BuildChecks(p3, update) end
   local panel3 = Panel(p3)
   panel3:SetPoint("TOPLEFT", 18, -44); panel3:SetPoint("BOTTOMRIGHT", -18, 6)
-  local s3, h3, t3 = ScrollText(panel3, 500)
+  local s3, h3, t3 = ScrollText(panel3, 870)
   s3:SetPoint("TOPLEFT", 12, -10); s3:SetPoint("BOTTOMRIGHT", -30, 10)
   f.mine, f.mineHolder = t3, h3
 

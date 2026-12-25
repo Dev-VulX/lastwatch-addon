@@ -59,7 +59,7 @@ function R.BuildPage(page)
   scroll:SetScrollChild(content)
   R.content, R.scroll = content, scroll
 
-  local W = 600
+  local W = 870
   content:SetWidth(W)
   local y = -4
   local function Text(font, text, x, w, r, g, b)

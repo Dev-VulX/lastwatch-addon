@@ -111,7 +111,7 @@ end)
 -- Options > Keybindings > Last Watch Guild
 BINDING_HEADER_LASTWATCH = "Last Watch Guild"
 BINDING_NAME_LASTWATCH_HELP = "Ask the guild for a hand"
-BINDING_NAME_LASTWATCH_GANKED = "Getting ganked! (adds your target to the Grudge List)"
+BINDING_NAME_LASTWATCH_GANKED = "Getting ganked!"
 
 ---------------------------------------------------------------------------
 -- The Grudge List
