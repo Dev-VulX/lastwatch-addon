@@ -32,6 +32,13 @@ local PARTS = {
     { "Runs", function() ns.GuildLife.Show("runs") end, "Sign up for a dungeon or raid, or post one." },
     { "Who I play with", function() ns.GuildLife.Show("together") end, "Recent groups, who you play with most, and who's saved to which raid." },
   } },
+  { "Take me to", items = {
+    { "Find anything", function() ns.Find.Open() end, "Type a guildie, an item or a place, and go straight to it.", wide = true },
+    { "My class trainer", function() ns.Places.GoNearest("trainer") end, "The closest one, marked on your map." },
+    { "Nearest mailbox", function() ns.Places.GoNearest("mail") end, "Marked on your map." },
+    { "Nearest inn", function() ns.Places.GoNearest("inn") end, "Marked on your map." },
+    { "Nearest flight master", function() ns.Places.GoNearest("flight") end, "Marked on your map." },
+  } },
   { "Get something", items = {
     { "Find a crafter", function() Tab(1) end, "Who in the guild can make it?" },
     { "Orders", function() Tab(6) end, "Ask for something, or make something for a guildie." },

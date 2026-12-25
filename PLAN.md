@@ -13,6 +13,41 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
 - Left out on purpose: saving the combat log (Dec 24, 2026: it doesn't belong in Last Watch).
 - Left out on purpose: a shared herb and ore map (Dec 24, 2026: other add-ons already do that).
 
+## 1.30.0 and after: the big one (Dave, Dec 25, 2026; branch build-130, starts from build-129)
+
+"Add everything they have" (another guild's Forever add-on), only ever upgrade ours, keep our look and feel, and make it all intuitive and linked: everything
+talks to everything. Written by us from scratch: their code is GPL, so ideas only, never their code or data files. 1.29.0 stays on its own branch and can go out by itself.
+
+**How it stays one add-on:** one list of places, one search, one map with one signpost, one quick menu, one window. A new feature joins those (Places kinds,
+`ns.Find.Add`, quick menu items, a Guild life section) instead of bringing a window of its own. Everything has an off switch, and what somebody doesn't need stays hidden.
+
+**We already have it:** find a crafter and who can make it on tooltips, crafting orders (they don't), guild bank with ledger, member gear and character sheets, compare,
+guildies on the map, raid sign-ups, attendance and points, raid prep, ranks helper, online roster, activity log, update notice, a debugger, milestones, help calls, Grudge List,
+Horde kills, contests, bounties, mentors, group pings, website link (none of these last ones are in theirs).
+
+**Built in 1.30.0:**
+1. Places on the map (Places.lua, PlacesData.lua): trainers, flights, inns, mailboxes, banks, auction houses, stables, repairs, forges, dungeons, rares. Nearest, take me there, and it learns new ones for the whole guild.
+2. Find anything (Find.lua): guildies, recipes, guild bank, places, Grudge List, runs and every page, in one box.
+
+**Next, in this order (each one linked to the ones before):**
+3. Dungeon guide: pick a dungeon and see its quests, who gives them, the door, who's near your level and a run, on one page.
+4. Training: what your trainer has for you now, what it costs, what comes next, weapon skills. Links to Nearest trainer.
+5. Gear advisor: better gear for your level, where it comes from, how long it stays best, which guildie can make it (Order it) or if it's in the guild bank (Ask).
+6. Quests to pick up on the map. Stands down when Questie is on.
+7. Flight times, boats and zeppelins; a countdown while you fly. Learned and shared by the guild.
+8. Guild notes left in the world; library books.
+9. Camp helper: what each person in the group can add to the campfire.
+10. Crafting plan: cheapest way to level a profession, a shopping list, what sells. Prices from Auctionator. Links to Orders.
+11. Info bar across the top (off at first): online guildies, next run, durability, bags, gold, XP.
+12. Raid planner extras: groups, who can bring which buff, availability.
+13. Guild mail for officers. Games between guildies: chess, five in a row, paper soccer, play-money poker.
+14. A welcome tour, one page of switches, small helpers (auto accept, quest hand-in, fast loot, chat links, class colors), each off at first and standing down for Leatrix.
+
+**Belongs in his other add-ons, so it goes there and Last Watch talks to them:** full-bags helper, sell grey, restock, repair, mail to alts: Stashwise. Buff reminder,
+nameplates, resource bars, aggro colors, glow: Tendwell. Ore and herb places, tracking, leveling plan details: Handiwork. Prices, disenchant value: Worthwhile. Minimap button drawer: See You Soon.
+
+**Left out unless he asks:** the giant stitched map (430 MB), Zygor skins, the chat window makeover, guild reputation points (our milestones and loot points cover it).
+
 ## 1.29.0 (built Dec 24, 2026, on the build-129 branch; he said release, then asked for the quick menu, so more test copies first)
 
 He said go on Dec 24, 2026. Test copies are versioned 1.29.0-test1 and so on, so nobody's add-on tells members an update is out.

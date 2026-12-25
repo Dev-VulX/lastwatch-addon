@@ -259,6 +259,10 @@ GL.Add("runs", "Runs", "Interface\\Icons\\INV_Misc_Key_03", function(p)
       prev = b
       r.btn[role] = b
     end
+    -- 1.30.0: where's the door?
+    r.door = ns.UI.Button(r, "Show the entrance", 130, function() ns.Places.Go(ns.Places.Dungeon(r.item.what)) end)
+    r.door:SetHeight(22); r.door:SetPoint("BOTTOMRIGHT", -6, 6)
+    r.door.tip = "Opens your map on it and marks the spot."
     r.inv = ns.UI.Button(r, "Invite everyone", 130, function() Rn.InviteAll(r.item) end)
     r.inv:SetHeight(22); r.inv:SetPoint("TOPRIGHT", r.btn.tank, "BOTTOMRIGHT", 0, -6)
     r.cancel = ns.UI.Button(r, "Cancel", 70, function() Rn.Cancel(r.item) end)
@@ -277,6 +281,7 @@ GL.Add("runs", "Runs", "Interface\\Icons\\INV_Misc_Key_03", function(p)
     for role, b in pairs(r.btn) do b.label:SetText((mine == role and GREEN or "") .. ROLE_LABEL[role] .. (mine == role and "|r" or "")) end
     local lead = o.by == ns.Me() or ns.IsOfficer()
     r.inv:SetShown(o.by == ns.Me()); r.cancel:SetShown(lead)
+    r.door:SetShown(ns.Places.Dungeon(o.what) ~= nil)
   end)
   ui.list.panel:SetPoint("TOPLEFT", form, "BOTTOMLEFT", 0, -6)
   ui.list.panel:SetPoint("BOTTOMRIGHT", 0, 0)

@@ -357,6 +357,17 @@ local function Steps()
     if not ns.Kills.button then return false, "the skull button isn't on the map" end
     return ns.Kills.Status()
   end)
+  Add("Places on the map", function()
+    if not ns.Places.button then return false, "the signpost isn't on the map" end
+    if #ns.Places.All() < 1000 then return false, "only " .. #ns.Places.All() .. " places loaded" end
+    local p, far = ns.Places.Nearest(function(p) return p.kind == "flight" and ns.Places.Fits(p, true) end)
+    return ns.Places.Status() .. (p and (", nearest flight master: " .. p.name .. ", " .. far .. " yards") or (", nearest: " .. tostring(far)))
+  end)
+  Add("Find anything", function()
+    local n = select(2, ns.Find.Look("mailbox"))
+    if n < 1 then return false, "it couldn't find a mailbox" end
+    return n .. " answers for mailbox"
+  end)
   Add("Busy hours", function()
     local h, total = ns.BusyHours.Unpack((ns.BusyHours.Pack()))
     ns.BusyHours.Hours()

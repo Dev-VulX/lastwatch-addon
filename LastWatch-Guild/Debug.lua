@@ -186,6 +186,7 @@ function D.RunChecks()
     return n .. " known, " .. ns.GuildMap.sentCount .. " spots sent, " .. ns.GuildMap.gotCount .. " heard, " .. ns.Comm.Pending() .. " messages waiting, " .. ns.Comm.stats.held .. " held back (" .. tostring(ns.Comm.stats.last) .. "), " .. tostring(ns.GuildMap.drawn or 0) .. " icons drawn last, map layer " .. (ns.GuildMap.layer and "ready" or "missing") .. ", help calls " .. h
   end)
   Fact("Horde kills", function() return ns.Kills.Status() end)
+  Fact("Places on the map", function() return ns.Places.Status() end)
   Fact("your zone on the roster", function() local r = ns.Announce.Roster()[ns.Me()]; return r and tostring(r.zone) end)
   Fact("group pings", function()
     local n = 0

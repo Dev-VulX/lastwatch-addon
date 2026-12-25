@@ -125,6 +125,9 @@ function GL.Show(key)
   if U.ShowTab then U.ShowTab(10) else U.Refresh() end
 end
 
+-- Every section, for Find anything.
+function GL.Sections() local o = {} for i, key in ipairs(order) do o[i] = sections[key] end return o end
+
 function GL.Refresh(key) if current == key and ns.RefreshWindow then ns.RefreshWindow() end end
 
 function U.RefreshGuildLife()

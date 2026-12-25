@@ -511,6 +511,10 @@ local function MakeWindow()
   -- doesn't add its own Test all button to this window.
   dbg:Hide(); tst:Hide()
 
+  local fnd = Button(f, "Find anything", 130, function() if ns.Find then ns.Find.Open() end end)
+  fnd:SetPoint("TOPRIGHT", -44, -18)
+  fnd.tip = "A guildie, something you want made, the nearest mailbox: type it and go straight there."
+
   -- Tabs
   f.tabs, f.pages = {}, {}
   -- Tab numbers stay the same as before (Officers is still 5); Orders is 6 but sits next to Find a crafter.
@@ -897,6 +901,13 @@ ns.On("GUILD_ROSTER_UPDATE", function() ns.RefreshWindow() end)
 ns.On("GET_ITEM_INFO_RECEIVED", function() if currentTab == 2 then ns.RefreshWindow() end end)
 
 function U.ShowTab(i) currentTab = i; U.Refresh() end
+-- The Members tab, on one person.
+function U.ShowMember(name)
+  if not (win and win:IsShown()) then ns.ToggleWindow() end
+  if win then win.memberFind:SetText("") end
+  memberFilter, selectedMember = "", name
+  U.ShowTab(2)
+end
 
 -- Orders > New order: everything the guild can make, ready to pick from or type in.
 function U.NewOrder()

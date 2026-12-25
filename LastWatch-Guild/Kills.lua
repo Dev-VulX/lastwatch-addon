@@ -452,7 +452,7 @@ function K.Draw(map, w, h, scale, level, Pin, Place)
   end
   for _, c in ipairs(Hotspots(order)) do
     local n, p = #c.kills, Pin()
-    p.who, p.call, p.kills = nil, nil, c.kills
+    p.who, p.call, p.kills, p.place = nil, nil, c.kills, nil
     p.ring:Hide()
     p.icon:SetTexture(SKULL); p.icon:SetTexCoord(0, 1, 0, 1)
     local size, r, g, b = K.Size(n)

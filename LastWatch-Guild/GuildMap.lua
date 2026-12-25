@@ -262,6 +262,7 @@ function GM.ShowTip(self)
     local p = pins[i]
     if p:IsShown() and math.abs(p.px - self.px) < 12 and math.abs(p.py - self.py) < 12 then
       if p.kills then ns.Kills.Tip(tip, p.kills)
+      elseif p.place then ns.Places.Tip(tip, p.place)
       elseif p.call then
         local c = p.call
         tip:AddLine(c.text, 1, 0.4, 0.3, true)
@@ -320,7 +321,7 @@ function GM.Draw()
           local x, y = GM.Convert(s.m, s.x, s.y, map)
           if x then
             local p = Pin()
-            p.who, p.call, p.kills = name, nil, nil
+            p.who, p.call, p.kills, p.place = name, nil, nil, nil
             p.ring:Show(); p:SetHitRectInsets(0, 0, 0, 0); p.icon:SetVertexColor(1, 1, 1)
             local r = ns.Announce and ns.Announce.Roster and ns.Announce.Roster()[name] or {}
             local class = r.classFile or r.class or (ns.db.members[name] or {}).class
@@ -340,7 +341,7 @@ function GM.Draw()
           local x, y = GM.Convert(c.m, c.x, c.y, map)
           if x then
             local p = Pin()
-            p.who, p.call, p.kills = c.who, c, nil
+            p.who, p.call, p.kills, p.place = c.who, c, nil, nil
             p.ring:Show(); p:SetHitRectInsets(0, 0, 0, 0); p.icon:SetVertexColor(1, 1, 1)
             p.icon:SetTexture(c.k == "gank" and "Interface\\Icons\\Ability_DualWield" or "Interface\\Icons\\Ability_Warrior_BattleShout")
             p.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
@@ -351,6 +352,7 @@ function GM.Draw()
       end
     end
     if ns.Kills then ns.Safe("kills draw", ns.Kills.Draw, map, w, h, sc, math.max(1, low - 1), Pin, Place) end
+    if ns.Places then ns.Safe("places draw", ns.Places.Draw, map, w, h, sc, math.max(1, low - 2), Pin, Place) end
     GM.drawn, GM.lastMap, GM.lastScale = used, map, sc
   end
   for i = used + 1, #pins do pins[i]:Hide() end
@@ -397,6 +399,7 @@ local function Build()
   layer:EnableMouse(false)
   Toggle()
   if ns.Kills then ns.Safe("kills button", ns.Kills.MapButton, toggle) end
+  if ns.Places then ns.Safe("places button", ns.Places.MapButton, ns.Kills and ns.Kills.button or toggle) end
   layer:SetScript("OnShow", function() shownAt = GetTime(); toggle.Sync(); GM.Look(); GM.Draw() end)
   layer:SetScript("OnHide", function() if tip then tip:Hide() end end)
   local since = 0

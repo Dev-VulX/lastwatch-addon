@@ -11,4 +11,7 @@
 	<Binding name="LASTWATCH_MENU" category="Last Watch Guild">
 		if LastWatch and LastWatch.QuickMenu then LastWatch.QuickMenu.Toggle() end
 	</Binding>
+	<Binding name="LASTWATCH_FIND" category="Last Watch Guild">
+		if LastWatch and LastWatch.Find then LastWatch.Find.Open() end
+	</Binding>
 </Bindings>
