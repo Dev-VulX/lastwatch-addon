@@ -22,7 +22,7 @@ local K = {}
 ns.Kills = K
 
 local SAME, KEEP, DAYS, DAY, MAX_REPLY = 45, 2000, 120, 86400, 150
-local NEAR = 16                             -- kills closer than this on the screen share one skull
+local NEAR = 10                             -- kills closer than this on the screen share one skull
 local SKULL = "Interface\\TargetingFrame\\UI-TargetingFrame-Skull"
 K.stats = { partyKill = 0, hiddenKill = 0, honor = 0, saved = 0, heard = 0, noSpot = 0 }
 
@@ -408,8 +408,9 @@ function K.Draw(map, w, h, scale, level, Pin, Place)
     p.ring:Hide()
     p.icon:SetTexture(SKULL); p.icon:SetTexCoord(0, 1, 0, 1)
     p:SetAlpha(0.9)
-    local size = n >= 10 and 24 or n >= 3 and 20 or 16
+    local size = n >= 10 and 14 or n >= 3 and 12 or 10          -- very small (his words); guildies are 30
     p:SetSize(size, size); p:SetFrameLevel(level)
+    p:SetHitRectInsets(-4, -4, -4, -4)                          -- a little room around it, so it's still easy to point at
     Place(p, c.x, c.y, w, h, scale)
     K.shown = K.shown + 1
   end

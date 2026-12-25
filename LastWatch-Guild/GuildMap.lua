@@ -321,7 +321,7 @@ function GM.Draw()
           if x then
             local p = Pin()
             p.who, p.call, p.kills = name, nil, nil
-            p.ring:Show()
+            p.ring:Show(); p:SetHitRectInsets(0, 0, 0, 0)
             local r = ns.Announce and ns.Announce.Roster and ns.Announce.Roster()[name] or {}
             local class = r.classFile or r.class or (ns.db.members[name] or {}).class
             local t = class and CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[class]
@@ -341,7 +341,7 @@ function GM.Draw()
           if x then
             local p = Pin()
             p.who, p.call, p.kills = c.who, c, nil
-            p.ring:Show()
+            p.ring:Show(); p:SetHitRectInsets(0, 0, 0, 0)
             p.icon:SetTexture(c.k == "gank" and "Interface\\Icons\\Ability_DualWield" or "Interface\\Icons\\Ability_Warrior_BattleShout")
             p.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
             p:SetAlpha(1); p:SetSize(34, 34); p:SetFrameLevel(high)
