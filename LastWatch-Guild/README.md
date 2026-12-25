@@ -66,6 +66,8 @@ Click the shield by your minimap (or the game's add-on button) to open the Last 
   online are told and the member gets a line saying the officers asked not to (no reason given). Nobody is removed automatically. It never goes to members or to the website.
 - **Guildies on the world map (1.29.0):** everyone with the add-on who's sharing shows as their class icon while you have the map open. Point at one for
   name, level and class. Guild life > **Map** has a switch to stop sharing where you are. Never from inside a dungeon, raid or battleground.
+- **Horde kills on the map (1.29.0):** every Horde player a guildie kills out in the world leaves a small skull. Point at it for the name, level, race and class,
+  who got them and when. The skull in the corner of the map turns them on and off; Guild life > **Horde kills** lists them all.
 - **Pins on calls for help (1.29.0):** Help and Getting ganked put a pin on everyone's map for five minutes. Recent calls are listed under Guild life > Help.
 - **A smarter guild bank ledger (1.29.0):** rearranging the bank doesn't look like taking and giving. What someone takes out and puts back within three hours cancels out, and only the difference is listed.
 - **Blacklisted people marked in chat (1.29.0, officers only):** (Blacklisted) in red before what they say, in any chat. Officers > Blacklist has the switch.

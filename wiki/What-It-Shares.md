@@ -15,6 +15,7 @@ You should know what other people can see about you. So here it is, in plain wor
 - What's in the guild bank, who gave what, and the gold log
 - Raid points
 - Where you are on the map, while somebody in the guild has their map open. Never from a dungeon, raid or battleground. Turn it off under Guild life > Map
+- Horde players you killed out in the world, and where
 - Who you ran a dungeon with, and which raids you're saved to
 
 **Only officers** can see the blacklist, the record of who joined, left and was removed, and the reminders that go in officer chat. If you invite somebody to the guild, your add-on quietly asks the officers' add-ons whether that name is on the list. It only finds out if the answer is yes.

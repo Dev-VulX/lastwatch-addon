@@ -48,6 +48,21 @@ You can ask once every 30 seconds. Want it even faster? Put it on a key: see [Co
 
 Only guildies can see you. You're never on the map while you're in a dungeon, raid or battleground.
 
+## Horde kills
+
+**What it does:** puts a small skull on the world map everywhere one of us killed a Horde player.
+
+**How it helps you:** point at a skull and it says who it was: name, level, race and class, who got them and when. Kills close together share one skull. The list here has the newest at the top.
+
+<!-- screenshot 65: life-kills.png -->
+
+| What you see | What it does |
+|---|---|
+| **Show Horde kills on my map** | Turns the skulls on or off. The skull in the corner of the map does the same. |
+| **Show on map** | Opens the map where it happened. |
+
+Kills in dungeons and battlegrounds aren't on it.
+
 ## Groups
 
 **What it does:** keeps track of which guildies have run dungeons and raids together in the last three weeks.

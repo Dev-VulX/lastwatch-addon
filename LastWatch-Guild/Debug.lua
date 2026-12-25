@@ -122,7 +122,7 @@ local EVENTS = {
   "PLAYER_DEAD", "CHAT_MSG_COMBAT_HONOR_GAIN", "CHAT_MSG_LOOT", "CHAT_MSG_MONEY",
   "QUEST_TURNED_IN", "TAXIMAP_OPENED", "PLAYER_CONTROL_LOST", "PLAYER_CONTROL_GAINED", "DUEL_FINISHED",
   "ENCOUNTER_START", "ENCOUNTER_END", "BOSS_KILL", "LOOT_OPENED", "TRADE_SHOW", "TRADE_ACCEPT_UPDATE", "UI_INFO_MESSAGE", "START_LOOT_ROLL", "GROUP_ROSTER_UPDATE",
-  "GUILD_MOTD", "CALENDAR_UPDATE_EVENT_LIST", "CALENDAR_UPDATE_GUILD_EVENTS", "GUILDBANKLOG_UPDATE", "GUILDBANKBAGSLOTS_CHANGED", "TRADE_ACCEPT_UPDATE", "TRADE_MONEY_CHANGED", "GUILD_EVENT_LOG_UPDATE",
+  "GUILD_MOTD", "PARTY_KILL", "CHAT_MSG_COMBAT_HONOR_GAIN", "CALENDAR_UPDATE_EVENT_LIST", "CALENDAR_UPDATE_GUILD_EVENTS", "GUILDBANKLOG_UPDATE", "GUILDBANKBAGSLOTS_CHANGED", "TRADE_ACCEPT_UPDATE", "TRADE_MONEY_CHANGED", "GUILD_EVENT_LOG_UPDATE",
   "CHAT_MSG_GUILD", "CHAT_MSG_OFFICER", "UPDATE_INSTANCE_INFO",
   "CHAT_MSG_SYSTEM", "TIME_PLAYED_MSG", "UNIT_SPELLCAST_SUCCEEDED", "PLAYER_LEVEL_UP", "CHARACTER_POINTS_CHANGED", "UPDATE_SHAPESHIFT_FORM", "PLAYER_REGEN_ENABLED", "MAIL_SHOW", "MAIL_CLOSED", "BAG_UPDATE_DELAYED",
 }
@@ -185,6 +185,7 @@ function D.RunChecks()
     for _ in pairs(ns.GuildMap.people) do n = n + 1 end
     return n .. " known, " .. ns.GuildMap.sentCount .. " spots sent, " .. ns.GuildMap.gotCount .. " heard, " .. ns.Comm.Pending() .. " messages waiting, " .. ns.Comm.stats.held .. " held back (" .. tostring(ns.Comm.stats.last) .. "), " .. tostring(ns.GuildMap.drawn or 0) .. " icons drawn last, map layer " .. (ns.GuildMap.layer and "ready" or "missing") .. ", help calls " .. h
   end)
+  Fact("Horde kills", function() return ns.Kills.Status() end)
   Fact("your zone on the roster", function() local r = ns.Announce.Roster()[ns.Me()]; return r and tostring(r.zone) end)
   Fact("group pings", function()
     local n = 0

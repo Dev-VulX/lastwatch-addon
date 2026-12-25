@@ -351,6 +351,11 @@ local function Steps()
     ns.GuildMap.Draw()
     return (ns.GuildMap.drawn or 0) .. " icons drawn"
   end)
+  Add("Horde kills on the map", function()
+    if ns.Kills.HonorName("Grukk Skullsplitter dies, honorable kill Rank: Scout (Estimated Honor Points: 12)") ~= "Grukk Skullsplitter" then return false, "it didn't read the honorable kill line" end
+    if not ns.Kills.button then return false, "the skull button isn't on the map" end
+    return ns.Kills.Status()
+  end)
   Add("Understanding a group request", function()
     local r = ns.Reader.Read("anyone wanan tnak stocks for me", 25)
     if not r or r.d ~= "The Stockade" or not r.needs.tank then return false, "it didn't recognize a request it should" end

@@ -261,7 +261,8 @@ function GM.ShowTip(self)
   for i = 1, used do
     local p = pins[i]
     if p:IsShown() and math.abs(p.px - self.px) < 12 and math.abs(p.py - self.py) < 12 then
-      if p.call then
+      if p.kills then ns.Kills.Tip(tip, p.kills)
+      elseif p.call then
         local c = p.call
         tip:AddLine(c.text, 1, 0.4, 0.3, true)
         tip:AddLine(math.max(0, math.floor((GetTime() - c.t) / 60)) .. " min ago. Whisper them to help.", 0.7, 0.7, 0.7)
@@ -319,7 +320,8 @@ function GM.Draw()
           local x, y = GM.Convert(s.m, s.x, s.y, map)
           if x then
             local p = Pin()
-            p.who, p.call = name, nil
+            p.who, p.call, p.kills = name, nil, nil
+            p.ring:Show()
             local r = ns.Announce and ns.Announce.Roster and ns.Announce.Roster()[name] or {}
             local class = r.classFile or r.class or (ns.db.members[name] or {}).class
             local t = class and CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[class]
@@ -338,7 +340,8 @@ function GM.Draw()
           local x, y = GM.Convert(c.m, c.x, c.y, map)
           if x then
             local p = Pin()
-            p.who, p.call = c.who, c
+            p.who, p.call, p.kills = c.who, c, nil
+            p.ring:Show()
             p.icon:SetTexture(c.k == "gank" and "Interface\\Icons\\Ability_DualWield" or "Interface\\Icons\\Ability_Warrior_BattleShout")
             p.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
             p:SetAlpha(1); p:SetSize(34, 34); p:SetFrameLevel(high)
@@ -347,6 +350,7 @@ function GM.Draw()
         end
       end
     end
+    if ns.Kills then ns.Safe("kills draw", ns.Kills.Draw, map, w, h, sc, math.max(1, low - 1), Pin, Place) end
     GM.drawn, GM.lastMap, GM.lastScale = used, map, sc
   end
   for i = used + 1, #pins do pins[i]:Hide() end
@@ -392,6 +396,7 @@ local function Build()
   layer:SetFrameLevel(math.min(9000, (WorldMapFrame:GetCanvas():GetFrameLevel() or 0) + 2500))
   layer:EnableMouse(false)
   Toggle()
+  if ns.Kills then ns.Safe("kills button", ns.Kills.MapButton, toggle) end
   layer:SetScript("OnShow", function() shownAt = GetTime(); toggle.Sync(); GM.Look(); GM.Draw() end)
   layer:SetScript("OnHide", function() if tip then tip:Hide() end end)
   local since = 0
