@@ -150,7 +150,7 @@ local function MakeFixForm()
   local h1 = Label(f, "They get the credit. A first name is enough.", "GameFontDisableSmall"); h1:SetPoint("TOPLEFT", f.who, "BOTTOMLEFT", 2, -4)
   local noteLabel = Label(f, "Where it came from"); noteLabel:SetPoint("TOPLEFT", 22, -138)
   f.note = Box(f, 256, false); f.note:SetPoint("TOPLEFT", 160, -132); f.note:SetMaxLetters(80)
-  local h2 = Label(f, "Optional. Everyone can see it, here and on lastwatch.gg.", "GameFontDisableSmall"); h2:SetPoint("TOPLEFT", f.note, "BOTTOMLEFT", 2, -4)
+  local h2 = Label(f, "Optional. Everyone can see it.", "GameFontDisableSmall"); h2:SetPoint("TOPLEFT", f.note, "BOTTOMLEFT", 2, -4)
   f.err = Label(f, "", "GameFontNormalSmall"); f.err:SetPoint("TOPLEFT", 22, -188); f.err:SetPoint("RIGHT", -22, 0); f.err:SetTextColor(1, 0.4, 0.4)
   local save = U().Button(f, "Save", 120, function() BU.SaveFix() end)
   save:SetPoint("BOTTOMLEFT", 18, 18)
@@ -197,13 +197,13 @@ local ROW_H = 44
 
 local function MakeRow(i)
   local r = CreateFrame("Frame", nil, page.holder, U().BT)
-  r:SetSize(612, ROW_H - 4)
+  r:SetSize(884, ROW_H - 4)
   U().Skin(r, { 0.04, 0.06, 0.16, 0.9 }, { 0.5, 0.42, 0.15 }, 10)
   r:EnableMouse(true)
   r.icon = r:CreateTexture(nil, "ARTWORK"); r.icon:SetSize(30, 30); r.icon:SetPoint("LEFT", 6, 0)
   r.count = Label(r, "", "NumberFontNormal"); r.count:SetPoint("BOTTOMRIGHT", r.icon, "BOTTOMRIGHT", 0, 1)
-  r.title = Label(r, "", "GameFontNormal"); r.title:SetPoint("TOPLEFT", 44, -5); r.title:SetWidth(330)
-  r.line2 = Label(r, "", "GameFontDisableSmall"); r.line2:SetPoint("TOPLEFT", 44, -22); r.line2:SetWidth(330)
+  r.title = Label(r, "", "GameFontNormal"); r.title:SetPoint("TOPLEFT", 44, -5); r.title:SetWidth(600)
+  r.line2 = Label(r, "", "GameFontDisableSmall"); r.line2:SetPoint("TOPLEFT", 44, -22); r.line2:SetWidth(600)
   if r.title.SetWordWrap then r.title:SetWordWrap(false); r.line2:SetWordWrap(false) end
   r.buttons = {}
   for b = 1, 3 do
@@ -266,11 +266,11 @@ function BU.BuildPage(p)
   local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
   scroll:SetPoint("TOPLEFT", 8, -8); scroll:SetPoint("BOTTOMRIGHT", -28, 8)
   local holder = CreateFrame("Frame", nil, scroll)
-  holder:SetSize(612, 100)
+  holder:SetSize(888, 100)
   scroll:SetScrollChild(holder)
   p.holder, p.rows = holder, {}
   p.empty = Label(holder, "", "GameFontHighlight")
-  p.empty:SetPoint("TOPLEFT", 6, -6); p.empty:SetWidth(590); p.empty:SetSpacing(3)
+  p.empty:SetPoint("TOPLEFT", 6, -6); p.empty:SetWidth(860); p.empty:SetSpacing(3)
 end
 
 local STATE = { open = "Waiting for an officer", sent = "On its way", declined = "Can't right now", cancelled = "Cancelled", done = "Got it", expired = "Ran out of time" }

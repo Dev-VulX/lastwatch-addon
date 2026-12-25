@@ -528,11 +528,11 @@ function OU.BuildPage(p)
   local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
   scroll:SetPoint("TOPLEFT", 8, -8); scroll:SetPoint("BOTTOMRIGHT", -28, 8)
   local holder = CreateFrame("Frame", nil, scroll)
-  holder:SetSize(556, 100)
+  holder:SetSize(888, 100)
   scroll:SetScrollChild(holder)
   p.holder, p.rows = holder, {}
   p.empty = Label(holder, "", "GameFontHighlight")
-  p.empty:SetPoint("TOPLEFT", 6, -6); p.empty:SetWidth(540); p.empty:SetSpacing(3)
+  p.empty:SetPoint("TOPLEFT", 6, -6); p.empty:SetWidth(860); p.empty:SetSpacing(3)
 end
 
 local ROW_H = 64
@@ -540,15 +540,15 @@ local ROW_H = 64
 local function MakeRow(i)
   local holder = page.holder
   local r = CreateFrame("Frame", nil, holder, U().BT)
-  r:SetSize(552, ROW_H - 4)
+  r:SetSize(884, ROW_H - 4)
   U().Skin(r, { 0.04, 0.06, 0.16, 0.9 }, { 0.5, 0.42, 0.15 }, 10)
   r:EnableMouse(true)
   r.icon = r:CreateTexture(nil, "ARTWORK")
   r.icon:SetSize(32, 32); r.icon:SetPoint("TOPLEFT", 8, -8)
-  r.title = Label(r, "", "GameFontNormal"); r.title:SetPoint("TOPLEFT", 48, -7); r.title:SetWidth(300)
+  r.title = Label(r, "", "GameFontNormal"); r.title:SetPoint("TOPLEFT", 48, -7); r.title:SetWidth(640)
   if r.title.SetWordWrap then r.title:SetWordWrap(false) end
-  r.line2 = Label(r, "", "GameFontHighlightSmall"); r.line2:SetPoint("TOPLEFT", 48, -24); r.line2:SetWidth(320)
-  r.line3 = Label(r, "", "GameFontDisableSmall"); r.line3:SetPoint("TOPLEFT", 48, -40); r.line3:SetWidth(320)
+  r.line2 = Label(r, "", "GameFontHighlightSmall"); r.line2:SetPoint("TOPLEFT", 48, -24); r.line2:SetWidth(640)
+  r.line3 = Label(r, "", "GameFontDisableSmall"); r.line3:SetPoint("TOPLEFT", 48, -40); r.line3:SetWidth(640)
   if r.line2.SetWordWrap then r.line2:SetWordWrap(false); r.line3:SetWordWrap(false) end
   r.buttons = {}
   for b = 1, 3 do

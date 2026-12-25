@@ -99,12 +99,14 @@ local function Close(age)
   if age > DAY then return 26 * HOUR end
   return 2 * HOUR
 end
-local function Match(list, used, x)
+-- loose: 1.29.0. Now and then the game hands over an entry without its name. A nameless one is the same as a named
+-- one when the rest agrees, so it isn't saved again as a gift from "Someone".
+local function Match(list, used, x, loose)
   local best, bestD
   local tol = Close(time() - x.t)
   for i = #list, 1, -1 do
     local e = list[i]
-    if not used[e] and e.v == x.v and e.m == x.m and (e.raw or "") == (x.raw or "") then
+    if not used[e] and e.v == x.v and e.m == x.m and (loose and (not e.raw or not x.raw) or not loose and (e.raw or "") == (x.raw or "")) then
       local d = math.abs(e.t - x.t)
       if d <= tol and (not bestD or d < bestD) then best, bestD = e, d end
     end
@@ -119,10 +121,13 @@ end
 
 -- Adds what's new (oldest first). Returns the new entries.
 local function Take(entries)
-  local d, used, new = DB(), {}, {}
-  for _, x in ipairs(entries) do
-    local e = Match(d.log, used, x)
+  local d, used, new, found = DB(), {}, {}, {}
+  -- Every exact match first, so a nameless entry never takes one that belongs to somebody.
+  for i, x in ipairs(entries) do found[i] = Match(d.log, used, x) end
+  for i, x in ipairs(entries) do
+    local e = found[i] or Match(d.log, used, x, true)
     if e then
+      if x.raw and not e.raw then e.raw = x.raw; new.named = true end
       if x.fix and (not e.fix or (x.fix.t or 0) > (e.fix.t or 0)) then e.fix = x.fix; new.fixed = true end
       if x.thanked and not e.thanked then e.thanked = true end
     else new[#new + 1] = x end
@@ -137,6 +142,23 @@ local function Take(entries)
     while #d.log > KEEP do table.remove(d.log, 1) end
   end
   return new
+end
+
+-- Takes out nameless copies saved before 1.29.0: one with no name, never fixed, next to a named one that's otherwise the same.
+function M.DropCopies()
+  local log, used, n = DB().log, {}, 0
+  for i = #log, 1, -1 do
+    local x = log[i]
+    if not x.raw and not x.fix then
+      local twin
+      for _, e in ipairs(log) do
+        if e.raw and not used[e] and e.v == x.v and e.m == x.m and math.abs(e.t - x.t) <= 2 * HOUR then twin = e; break end
+      end
+      if twin then used[twin] = true; table.remove(log, i); n = n + 1 end
+    end
+  end
+  if n > 0 then ns.Log("money", "took out " .. n .. " nameless " .. (n == 1 and "copy" or "copies") .. " of entries already in the log") end
+  return n
 end
 
 ---------------------------------------------------------------------------
@@ -375,6 +397,7 @@ C.On("y", function(sender, payload)
 end)
 
 ns.OnReady(function()
+  ns.Safe("money copies", M.DropCopies)
   DB()
   ns.After(55 + math.random() * 10, function() if IsInGuild() then C.Send("y", tostring(DB().read or 0), "GUILD") end end)
   C_Timer.NewTicker(30, ns.Guard("thank givers", Thank))

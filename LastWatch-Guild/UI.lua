@@ -541,7 +541,7 @@ local function MakeWindow()
   f.profDrop = profDrop
   local panel1 = Panel(p1)
   panel1:SetPoint("TOPLEFT", 18, -44); panel1:SetPoint("BOTTOMRIGHT", -18, 6)
-  local s1, h1, t1 = ScrollText(panel1, 556)
+  local s1, h1, t1 = ScrollText(panel1, 884)
   s1:SetPoint("TOPLEFT", 10, -10); s1:SetPoint("BOTTOMRIGHT", -30, 10)
   f.resultScroll = s1
   s1:HookScript("OnVerticalScroll", function(self, at)
@@ -779,7 +779,7 @@ local function ResultRow(i)
   local rows = win.resultRows
   if rows[i] then return rows[i] end
   local r = CreateFrame("Button", nil, win.holder)
-  r:SetSize(552, RESULT_H - 2)
+  r:SetSize(880, RESULT_H - 2)
   r.title = r:CreateFontString(nil, "OVERLAY", "GameFontNormal")
   r.title:SetPoint("TOPLEFT", 6, -3); r.title:SetJustifyH("LEFT")
   r.prof = r:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
