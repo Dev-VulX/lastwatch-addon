@@ -405,6 +405,7 @@ local function Steps()
     end
     return "SKIP", "nobody's recipes are known yet"
   end)
+  Add("Levels in chat", function() ns.ChatNames.LevelFor(ns.Me()); return ns.ChatNames.LevelStatus() end)
   Add("Dungeon guide", function() for _, d in ipairs(ns.Dungeons.All()) do ns.Dungeons.Drops(d.name) end; return ns.Dungeons.Status() end)
   Add("Upgrades", function() local l, wait = ns.Upgrades.List(); return #l .. " found, " .. (wait and "still looking some up, " or "") .. ns.Upgrades.Status() end)
   Add("Camp helper", function() return ns.Camp.Status() end)

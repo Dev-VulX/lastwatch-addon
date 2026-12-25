@@ -81,6 +81,7 @@ Click the shield by your minimap (or the game's add-on button) to open the Last 
   Everyone else gets one line in their own chat. It waits while you're busy and stops when the group is full. Party up has the switch, a **Test** button and **Find me a group**.
 - **Who can make this (1.29.0):** item tooltips say which guildies can make it, green if they're on.
 - **Whose alt is talking (1.29.0):** in guild chat, an alt's line starts with their main's name.
+- **Levels in chat (1.30.0):** shows how high someone is before what they say. Off until you tick it under Guild life > Settings.
 - **Groups (1.29.0):** Guild life > Groups: who ran what with whom in the last three weeks, who you play with most, and who's saved to which raid.
 - **Rules tab:** the Last Watch guild rules, word for word from the Handbook on lastwatch.gg: the code, guild chat and Discord, out in the world, the guild bank, and how problems are handled.
 - **Guild bank tab:** everything in the guild bank, for everyone in Last Watch with the add-on: search it, pick a shelf, hover an item for its tooltip. Click **Ask** to request some: every officer online gets told right away (or as soon as one logs in), and you get a message when it's on its way. Officers answer on **Requests** with **Sent it**, **Can't** or **Mail it** (fills in the mail at a mailbox, once the item is out of the guild bank).

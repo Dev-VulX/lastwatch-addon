@@ -93,11 +93,13 @@ local function Parts()
   Add("Show guildies", function() return ns.GuildMap.Settings().show end, function(v) ns.GuildMap.Settings().show = v; if ns.GuildMap.toggle then ns.GuildMap.toggle.Sync() end; ns.GuildMap.dirty = true end)
   Add("Show places", function() return ns.Places.Settings().show end, function(v) ns.Places.Settings().show = v; ns.Places.Sync(); ns.GuildMap.dirty = true end, "The signpost on the map picks which kinds.")
   Add("Read guild notes when I walk by", ns.LeftNotes.On, ns.LeftNotes.SetOn, "Notes guildies left in the world.")
-  Head("Groups")
+  Head("Groups and chat")
   Add("Tell me when someone wants a group", function() return ns.Ping.Mode() ~= "off" end, function(on)
     if on then ns.Ping.SetMode(S().pingWas or "sound") else S().pingWas = ns.Ping.Mode(); ns.Ping.SetMode("off") end
     if ns.Ping.SyncControls then ns.Ping.SyncControls() end
   end)
+  Add("Show levels in chat", ns.ChatNames.LevelsOn, function(v) ns.ChatNames.SetLevels(v); if v then ns.ChatNames._LookAtGroup() end end,
+    "Puts someone's level in front of what they say. Guildies and your group always show. Anyone else shows once you've targeted them, pointed at them or found them with /who.")
   Head(Leatrix() and "Small helpers (Leatrix Plus is on, so these are resting)" or "Small helpers")
   Add("Say yes to party invites from guildies", Flip(Set, "invites", false), nil, "Anybody else still gets the usual box.")
   Add("Take and hand in quests for me", Flip(Set, "quests", false), nil, "When there's a reward to pick, you pick it. Hold Shift to do it all yourself.")

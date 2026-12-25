@@ -1,4 +1,4 @@
--- Last Watch: whose alt is talking, who's blacklisted, and who can make an item. (1.29.0)
+-- Last Watch: whose alt is talking, who's blacklisted, what level they are, and who can make an item. (1.29.0)
 --   * Guild and officer chat: an alt's line starts with their main's name in grey. Known for people with the add-on.
 --   * Item tooltips (bags, auction house, chat links): which guildies can make it, online ones first. From the recipes everyone
 --     already shares; nothing extra is sent. The list is kept up to date in the background, a person at a time, out of combat.
@@ -82,6 +82,75 @@ end
 N._Mark = Mark
 for _, e in ipairs({ "SAY", "YELL", "CHANNEL", "WHISPER", "GUILD", "OFFICER", "PARTY", "PARTY_LEADER", "RAID", "RAID_LEADER", "RAID_WARNING",
   "INSTANCE_CHAT", "INSTANCE_CHAT_LEADER" }) do ns.ChatFilter("CHAT_MSG_" .. e, Mark) end
+
+---------------------------------------------------------------------------
+-- What level they are (1.30.0; off until you turn it on under Guild life > Settings)
+---------------------------------------------------------------------------
+-- Guildies come from the roster and your group from the game. Anyone else only once you've come across them since logging in: targeted,
+-- pointed at, or in a /who. The game doesn't tell add-ons a stranger's level, so until then there's no number. Never a guess.
+local met, metCount, levelled, told = {}, 0, 0, false         -- met: full name -> level
+function N.LevelsOn() return Set().levels == true end
+function N.SetLevels(on) Set().levels = on and true or false; ns.Log("chatlevel", "levels in chat " .. (on and "on" or "off")) end
+local function Level(v) return not Secret(v) and type(v) == "number" and v > 0 and v or nil end
+local function Met(name, level)
+  level = Level(level)
+  if not level or Secret(name) or type(name) ~= "string" or name == "" then return end
+  name = ns.Short(name)
+  if not met[name] then
+    if metCount >= 2000 then wipe(met); metCount = 0 end      -- a long day in a city
+    metCount = metCount + 1
+  end
+  met[name] = level
+end
+local function LookAt(unit)
+  if not ns.db or not N.LevelsOn() then return end
+  local there, player = UnitExists(unit), UnitIsPlayer(unit)
+  if Secret(there) or Secret(player) or not there or not player then return end
+  Met(ns.UnitFull(unit), UnitLevel(unit))
+end
+local function LookAtGroup()
+  if not ns.db or not N.LevelsOn() then return end
+  local raid = IsInRaid and IsInRaid()
+  for i = 1, raid and 40 or 4 do LookAt((raid and "raid" or "party") .. i) end
+end
+N._LookAt, N._LookAtGroup = LookAt, LookAtGroup
+ns.On("PLAYER_TARGET_CHANGED", function() LookAt("target") end)
+ns.On("UPDATE_MOUSEOVER_UNIT", function() LookAt("mouseover") end)
+ns.On("GROUP_ROSTER_UPDATE", function() ns.Debounce("chat levels", 1, LookAtGroup) end)
+ns.On("WHO_LIST_UPDATE", function()
+  if not ns.db or not N.LevelsOn() or not (C_FriendList and C_FriendList.GetNumWhoResults and C_FriendList.GetWhoInfo) then return end
+  local n = C_FriendList.GetNumWhoResults()
+  for i = 1, Level(n) and math.min(n, 100) or 0 do
+    local w = C_FriendList.GetWhoInfo(i)
+    if type(w) == "table" then Met(w.fullName, w.level) end
+  end
+end)
+
+function N.LevelFor(name)
+  if name == ns.Me() then return Level(UnitLevel("player")) end
+  local r = ns.Announce and ns.Announce.Roster and ns.Announce.Roster()[name]
+  return r and Level(r.level) or met[name]
+end
+-- The same colors the game uses for quests: red is far above you, grey is far below.
+local function Tint(level)
+  local get = GetQuestDifficultyColor
+  local ok, c = pcall(function() return get and get(level) end)
+  if not ok or type(c) ~= "table" or Secret(c.r) or type(c.r) ~= "number" or type(c.g) ~= "number" or type(c.b) ~= "number" then return GREY end
+  return ("|cff%02x%02x%02x"):format(math.floor(c.r * 255 + 0.5), math.floor(c.g * 255 + 0.5), math.floor(c.b * 255 + 0.5))
+end
+local function AddLevel(_, _, msg, author, ...)
+  if not ns.db or not N.LevelsOn() then return false end
+  if Secret(msg) or Secret(author) or type(msg) ~= "string" or type(author) ~= "string" or author == "" then return false end
+  local ok, level = pcall(function() return IsInGuild() and N.LevelFor(ns.Short(author)) end)
+  if not ok or not level then return false end
+  if not told then told = true; ns.Log("chatlevel", "showing levels in chat") end
+  levelled = levelled + 1
+  return false, Tint(level) .. "[" .. level .. "]|r " .. msg, author, ...
+end
+N._AddLevel = AddLevel
+for _, e in ipairs({ "SAY", "YELL", "CHANNEL", "WHISPER", "GUILD", "OFFICER", "PARTY", "PARTY_LEADER", "RAID", "RAID_LEADER", "RAID_WARNING",
+  "INSTANCE_CHAT", "INSTANCE_CHAT_LEADER" }) do ns.ChatFilter("CHAT_MSG_" .. e, AddLevel) end
+function N.LevelStatus() return (N.LevelsOn() and "on" or "off") .. ", " .. metCount .. " people met, " .. levelled .. " lines shown with a level" end
 
 ---------------------------------------------------------------------------
 -- Who can make this
