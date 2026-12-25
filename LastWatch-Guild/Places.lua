@@ -25,7 +25,7 @@ local KINDS = {
   { "stable", "Stable masters", "stable master", TR .. "StableMaster", I .. "Ability_Hunter_BeastCall", false },
   { "repair", "Repairs", "repair vendor", TR .. "Repair", I .. "Trade_BlackSmithing", false },
   { "forge", "Forges and anvils", "forge", I .. "Trade_BlackSmithing", nil, false },
-  { "dungeon", "Dungeons and raids", "dungeon", I .. "INV_Misc_Key_03", nil, true, true },
+  { "dungeon", "Dungeons and raids", "dungeon", "Interface\\AddOns\\LastWatch-Guild\\Media\\Key", nil, true, true },
   { "rare", "Rare monsters", "rare monster", I .. "INV_Misc_Head_Dragon_01", nil, false },
   { "left", "Notes from guildies", "note", I .. "INV_Misc_Note_01", nil, true },
 }
@@ -240,7 +240,7 @@ function PL.Draw(map, w, h, scale, level, Pin, Place)
     pin.icon:SetTexture(t)
     if t:find("Icons\\", 1, true) then pin.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92) else pin.icon:SetTexCoord(0, 1, 0, 1) end
     pin:SetAlpha(1)
-    local size = big and 30 or 18
+    local size = big and 30 or p.kind == "dungeon" and 24 or 18
     pin:SetSize(size, size); pin:SetFrameLevel(level); pin:SetHitRectInsets(0, 0, 0, 0)
     Place(pin, x, y, w, h, scale)
     PL.shown = PL.shown + 1

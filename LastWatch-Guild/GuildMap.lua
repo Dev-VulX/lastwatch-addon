@@ -257,7 +257,6 @@ function GM.ShowTip(self)
   tip = tip or CreateFrame("GameTooltip", "LastWatchMapTooltip", UIParent, "GameTooltipTemplate")
   tip:SetOwner(self, "ANCHOR_RIGHT")
   tip:ClearLines()
-  tip:AddLine("Last Watch", 0.83, 0.69, 0.22)
   for i = 1, used do
     local p = pins[i]
     if p:IsShown() and math.abs(p.px - self.px) < 12 and math.abs(p.py - self.py) < 12 then
@@ -399,6 +398,10 @@ local function Build()
   layer:EnableMouse(false)
   Toggle()
   if ns.Kills then ns.Safe("kills button", ns.Kills.MapButton, toggle) end
+  if ns.ZoneLevels then
+    local got = ns.Safe("zone levels", ns.ZoneLevels.Build)
+    if got == false then ns.Log("map", "couldn't find the zone name at the top of the map, so no zone levels") end
+  end
   if ns.Places then ns.Safe("places button", ns.Places.MapButton, ns.Kills and ns.Kills.button or toggle) end
   layer:SetScript("OnShow", function() shownAt = GetTime(); toggle.Sync(); GM.Look(); GM.Draw() end)
   layer:SetScript("OnHide", function() if tip then tip:Hide() end end)

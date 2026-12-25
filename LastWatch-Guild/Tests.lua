@@ -296,6 +296,8 @@ T.LIST = {
   { id = "killtoggle", group = "Guild life", title = "Turn the skulls off and on", how = "Click the skull in the bottom left corner of the map, next to the shield. The skulls go away; click again and they're back. The guildies stay either way.", changed = "1.29.0",
     seen = { "^%[kills%] skulls on the map" }, err = { "kills button" } },
   { id = "places", group = "Guild life", title = "Places on the map", how = "Open your map. Your trainers, flight masters, inns, mailboxes and dungeons show as small icons. Click the signpost at the bottom left, next to the skull, to pick what shows.", changed = "1.30.0", err = { "places draw", "places button" } },
+  { id = "zonelevels", group = "Guild life", title = "Zone levels on the map", how = "Open the map of a whole continent and point at a zone. Its levels show right under its name at the top, like Level 20 to 30 for Wetlands.", changed = "1.30.0",
+    seen = { "^%[map%] zone levels ready" }, err = { "zone levels" } },
   { id = "placego", group = "Guild life", title = "Take me to the nearest one", how = "Right-click the shield and click Nearest mailbox. The map opens on it, it's lit up with a gold ring, and the game's own marker points the way.", changed = "1.30.0",
     seen = { "^%[places%] take me to" } },
   { id = "placelearn", group = "Guild life", title = "It learns new places", how = "Talk to a flight master, innkeeper or trainer that isn't on the map yet, like in one of Forever's new zones. It's added for the whole guild.", changed = "1.30.0",

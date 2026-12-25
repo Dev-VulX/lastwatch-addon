@@ -368,6 +368,11 @@ local function Steps()
     local p, far = ns.Places.Nearest(function(p) return p.kind == "flight" and ns.Places.Fits(p, true) end)
     return ns.Places.Status() .. (p and (", nearest flight master: " .. p.name .. ", " .. far .. " yards") or (", nearest: " .. tostring(far)))
   end)
+  Add("Zone levels on the map", function()
+    if not ns.ZoneLevels.Build() then return false, "couldn't find the zone name at the top of the map" end
+    if ns.ZoneLevels.For("Wetlands") ~= "Level 20 to 30" then return false, "Wetlands came back wrong" end
+    return ns.ZoneLevels.Status()
+  end)
   Add("Reputation", function()
     local _, n = ns.Standing.Read()
     if n == 0 then return false, "the game didn't list any factions" end
