@@ -1191,7 +1191,8 @@ end
 ---------------------------------------------------------------------------
 -- 1.27.0: how many people are in the guild. Someone's alts don't count: every character that belongs to the
 -- same player is one person (from their own add-on, see Profile.lua), and the guild's bank character is nobody.
--- An alt of someone without the add-on can't be told apart, so it still counts as a person.
+-- Anyone with the guild rank Alt (Reserve, before it was renamed) is left out too, so it works for people without the add-on.
+-- An alt with neither can't be told apart, so it still counts as a person.
 -- Returns people, characters left out (and how many of those are the bank character); or nil while the roster is still loading.
 ---------------------------------------------------------------------------
 function A.People()
@@ -1201,9 +1202,12 @@ function A.People()
   for _, n in ipairs(ns.Profile.MyCharacters()) do mine[n] = true end
   local seen, people, unread, bank = {}, 0, 0, 0
   for i = 1, total do
-    local name = ns.Short((GetGuildRosterInfo(i)))
+    local name, rank = GetGuildRosterInfo(i)
+    name = ns.Short(name)
+    rank = type(rank) == "string" and rank:lower() or ""
     if not name then unread = unread + 1   -- the game didn't give this one: count it as a person
     elseif ns.Money and ns.Money.IsBanker(name) then bank = bank + 1
+    elseif rank == "alt" or rank == "reserve" then -- somebody's alt: their main is the person
     else
       local r = ns.db.members[name]
       local who = mine[name] and myMain or r and r.main or name
