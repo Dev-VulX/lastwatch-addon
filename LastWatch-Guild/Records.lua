@@ -808,6 +808,7 @@ local function Readers()                             -- an officer besides me, t
 end
 
 local readyAt, holdUntil, alone = nil, 0, {}
+local onSince                                        -- when this login began
 local function Say()
   if not readyAt or GetTime() < readyAt or GetTime() < holdUntil then return end
   if not IsInGuild() or not ns.IsOfficer() or (InCombatLockdown and InCombatLockdown()) then return end
@@ -818,7 +819,13 @@ local function Say()
   if Now() - newest < 20 then return end             -- the event log may still say who, or that it was a kick
   if not Readers() then
     -- Nobody to read it but you: say it here, and in officer chat once another officer is on.
-    for _, e in ipairs(list) do if not alone[e.id] then alone[e.id] = true; if e.k == "leave" then ns.Print(R.Line(e)) end end end
+    -- Whoever left while you were away is in the list you get at login (below), once.
+    for _, e in ipairs(list) do
+      if not alone[e.id] then
+        alone[e.id] = true
+        if e.k == "leave" and (not R.LeftList() or (e.lo or e.t) >= (onSince or 0)) then ns.Print(R.Line(e)) end
+      end
+    end
     return
   end
   if R.Poster() ~= ns.Me() then return end
@@ -842,6 +849,69 @@ local function Say()
   Share(list)
 end
 R._Say = Say
+
+---------------------------------------------------------------------------
+-- Your own chat at login: everyone who left or was kicked since you were last on
+---------------------------------------------------------------------------
+-- Each officer's own choice (Officers > Activity). It starts on for the Guild Leader, who asked for it, and off for everyone else.
+-- e.l.chat: this computer already listed it, or it happened while you were on (the game says those itself).
+function R.LeftList()
+  if ns.db.leftList ~= nil then return ns.db.leftList end
+  return Boss()
+end
+function R.SetLeftList(on)
+  ns.db.leftList = on and true or false
+  ns.Log("records", "list of who left, at login: " .. (on and "on" or "off"))
+end
+local AWAY = 300                                     -- gone less than this is a reload or a change of character
+local LISTED = 12
+local lastOn, listed = nil, false                    -- the login before this one, and whether the list has been shown
+local function LeftSince(peek)
+  local out, first = {}, lastOn == nil
+  for _, e in pairs(DB()) do
+    if (e.k == "leave" or e.k == "kick") and not (e.l and e.l.chat) then
+      local from = e.lo or e.t
+      -- The first time there's no "last on" to go by, so it's the last day.
+      local show = Fresh(e) and from < onSince and not (first and e.t < onSince - DAY) and Now() - e.t < 60 * DAY
+        and not MyCharacter(e.n) and not InGuildNow(e.n)
+      if not peek then e.l = e.l or {}; e.l.chat = true end
+      if show then out[#out + 1] = e end
+    end
+  end
+  table.sort(out, function(a, b) if a.t ~= b.t then return a.t < b.t end return a.n < b.n end)
+  return out
+end
+local function SayLeft()
+  if not onSince or not IsInGuild() or not ns.IsOfficer() then return end
+  if Seen().at < onSince then return end             -- the roster hasn't been compared yet: the next check does it
+  if next(missing) then return end                   -- still finding out why somebody's gone
+  local list, on = LeftSince(), R.LeftList()
+  local again, away = listed, lastOn and onSince - lastOn or nil
+  listed = true
+  ns.db.leftOn = Now()
+  if not on then return end
+  local since = away and "since you were last on" or "in the last day"
+  if #list == 0 then
+    if not again and (not away or away >= AWAY) then
+      ns.Print("Nobody left the guild " .. since .. ".")
+      ns.Log("records", "left list: nobody " .. since)
+    end
+    return
+  end
+  -- Heard about later, from another officer's add-on: the same list, called what it is.
+  ns.Print((again and "Also left the guild " or "Left the guild ") .. since .. " (" .. #list .. "):")
+  for i, e in ipairs(list) do
+    if i <= LISTED then DEFAULT_CHAT_FRAME:AddMessage("   " .. R.Line(e), 1, 0.82, 0) end
+  end
+  if #list > LISTED then DEFAULT_CHAT_FRAME:AddMessage("   And " .. (#list - LISTED) .. " more, under Officers > Activity.", 1, 0.82, 0) end
+  ns.Log("records", "left list: " .. #list .. " " .. since)
+end
+R._SayLeft = SayLeft
+function R._LeftStart() onSince, lastOn, listed = Now(), ns.db.leftOn, false end
+function R.LeftStatus()
+  return (R.LeftList() and "on" or "off") .. ", " .. (listed and "shown this login" or "not shown yet") .. ", last on " ..
+    (lastOn and date("%b %d, %I:%M %p", lastOn) or "not known yet") .. ", waiting: " .. (onSince and #LeftSince(true) or 0)
+end
 
 ---------------------------------------------------------------------------
 -- Reading it back
@@ -950,6 +1020,7 @@ local function Tick()
   end
   for o in pairs(greeted) do if not on[o] then greeted[o], capable[o] = nil, nil end end
   if readyAt and GetTime() >= readyAt then ns.Safe("records gold", Gold) end
+  ns.Safe("records left list", SayLeft)
   Say()
   if readyAt and GetTime() >= readyAt then ns.Safe("records left", TellLeft) end   -- whoever left while you were away, and after a fight
 end
@@ -957,6 +1028,7 @@ R._Tick = Tick
 
 ns.OnReady(function()
   Start()
+  R._LeftStart()
   readyAt = GetTime() + 120                          -- hear from the other officers first
   ns.After(12, function() ns.RequestRoster(); AskLog() end)
   ns.After(45, TellBoss)

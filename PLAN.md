@@ -67,6 +67,7 @@ Horde kills, contests, bounties, mentors, group pings, website link (none of the
 6. Info bar (InfoBar.lua): off at first, eight parts to pick from.
 7. Runs say who brings which buff, what's missing, and the raid groups (Runs.lua).
 8. Settings page with every switch, small helpers, and the tour (Helpers.lua).
+9. (test10, asked for Dec 25, 2026) At login, a list in your own chat of everyone who left or was kicked since you were last on (Records.lua `SayLeft`). Each officer's own switch, on for the Guild Leader. To check in game: Tests, "Who left while you were away".
 
 **Next, in this order (each one linked to the ones before):**
 4. *(done, test7: levels, door, drops the guild has seen, who's the right level; no quest list, since we have no reliable list for WoW Forever)* Dungeon guide: pick a dungeon and see its quests, who gives them, the door, who's near your level and a run, on one page.

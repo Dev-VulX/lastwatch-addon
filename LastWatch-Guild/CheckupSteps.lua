@@ -301,6 +301,11 @@ local function Steps()
       ", event log " .. (GetNumGuildEvents and (tostring(GetNumGuildEvents()) .. " lines") or "NOT AVAILABLE") .. ", " .. #lines .. " game lines known"
   end)
 
+  Add("Officer tools: who left while you were away", function()
+    if not Officer() then return NotOfficer() end
+    return ns.Records.LeftStatus()
+  end)
+
   -- Every window and tab
   Add("Main window opens", function()
     local f = _G.LastWatchFrame

@@ -18,6 +18,7 @@ Everything, newest first, kept for good. Nobody can change or delete any of it, 
 | **Everything** | Pick just one kind: joins, left and kicked, rank changes, notes and message of the day, blacklist, loot points, or guild bank gold. |
 | **Any line** | Click it for that person's whole history. |
 | **Show me a box when someone leaves the guild** | Your own choice. It starts on for the Guild Leader and off for everybody else. |
+| **When I log in, list in my chat everyone who left since I was last on** | The same: your own choice, on for the Guild Leader at first. It comes about a minute after you log in, only you see it, and it says so when nobody left. |
 
 - **Joined** says who invited them. **Kicked**, **promoted** and **demoted** say who did it.
 - **Notes** keep the old words and the new ones. The game doesn't say who changed one, so there's only a name if that officer has the add-on. Officer notes show for Captains and up.
