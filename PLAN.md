@@ -28,6 +28,7 @@ Horde kills, contests, bounties, mentors, group pings, website link (none of the
 **Built in 1.30.0:**
 1. Places on the map (Places.lua, PlacesData.lua): trainers, flights, inns, mailboxes, banks, auction houses, stables, repairs, forges, dungeons, rares. Nearest, take me there, and it learns new ones for the whole guild.
 2. Find anything (Find.lua): guildies, recipes, guild bank, places, Grudge List, runs and every page, in one box.
+3. Faction reputation (Standing.lua): on My character, on each member's page, in Find anything, and in Milestones (every faction, and who's furthest along).
 
 **Next, in this order (each one linked to the ones before):**
 3. Dungeon guide: pick a dungeon and see its quests, who gives them, the door, who's near your level and a run, on one page.
@@ -46,7 +47,7 @@ Horde kills, contests, bounties, mentors, group pings, website link (none of the
 **Belongs in his other add-ons, so it goes there and Last Watch talks to them:** full-bags helper, sell grey, restock, repair, mail to alts: Stashwise. Buff reminder,
 nameplates, resource bars, aggro colors, glow: Tendwell. Ore and herb places, tracking, leveling plan details: Handiwork. Prices, disenchant value: Worthwhile. Minimap button drawer: See You Soon.
 
-**Left out unless he asks:** the giant stitched map (430 MB), Zygor skins, the chat window makeover, guild reputation points (our milestones and loot points cover it).
+**Left out unless he asks:** the giant stitched map (430 MB), Zygor skins, the chat window makeover, their homemade guild points (Dave said no, Dec 25: they'd compete with our milestones and loot points).
 
 ## 1.29.0 (built Dec 24, 2026, on the build-129 branch; he said release, then asked for the quick menu, so more test copies first)
 

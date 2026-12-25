@@ -2,7 +2,7 @@
 ## Title: |cffd4af37Last Watch Guild|r
 ## Notes: The Last Watch guild add-on: profiles, crafters and the website export.
 ## Author: Last Watch
-## Version: 1.30.0-test1
+## Version: 1.30.0-test2
 ## SavedVariables: LastWatchGuildDB, LastWatchDB, LastWatchGuildErrors
 ## OptionalDeps: Stashwise
 ## IconTexture: Interface\AddOns\LastWatch-Guild\Media\Crest.tga
@@ -69,4 +69,5 @@ CheckupSteps.lua
 PlacesData.lua
 Places.lua
 Find.lua
+Standing.lua
 QuickMenu.lua

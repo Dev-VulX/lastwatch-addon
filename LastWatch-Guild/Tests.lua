@@ -272,6 +272,8 @@ T.LIST = {
     seen = { "^%[places%] take me to" } },
   { id = "placelearn", group = "Guild life", title = "It learns new places", how = "Talk to a flight master, innkeeper or trainer that isn't on the map yet, like in one of Forever's new zones. It's added for the whole guild.", changed = "1.30.0",
     seen = { "^%[places%] learned a" } },
+  { id = "rep", group = "Guild life", title = "Faction reputation", how = "My character lists where you stand with each faction, and Members shows other people's. Guild life > Milestones: click Exalted with a faction, then any faction, to see who's furthest along.", changed = "1.30.0",
+    seen = { "^%[standing%] %d+ factions read" }, err = { "standing" } },
   { id = "find", group = "Guild life", title = "Find anything", how = "Click Find anything at the top of the window, or right-click the shield. Type a guildie, something you want made, or \"mailbox\". Click a line or press Enter and it takes you there.", changed = "1.30.0",
     seen = { "^%[find%] picked" }, err = { "find " } },
   { id = "nameless", group = "Guild bank", title = "No gold from \"Someone\" twice", how = "Open the guild bank and its Money Log a few times. Guild bank > Gold log: nothing shows twice, and Gold givers has no Someone.", changed = "1.29.0", officer = true, err = { "MoneyLog.lua", "money" } },

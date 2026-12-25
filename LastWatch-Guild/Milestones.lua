@@ -61,6 +61,7 @@ function M.Board(key)
   return list
 end
 
+local function RepId(key) return type(key) == "string" and tonumber(key:match("^rep:(%d+)$")) end
 local function Unit(key, n) return key == "gold" and (Big(n) .. "g") or key == "level60" and ("level " .. n) or Big(n) end
 local MEDAL = { "|cffffd700", "|cffc9d1d9", "|cffd08a4e" }
 
@@ -75,6 +76,7 @@ end
 
 local function PersonTip(r)
   local e = r.item
+  if RepId(ms.open) or ms.open == "reppoints" then return end
   GameTooltip:SetOwner(r, "ANCHOR_CURSOR")
   GameTooltip:SetText(e.name, 1, 0.82, 0)
   local days = ns.Watch.Days(e.name, ms.open, 6)
@@ -100,7 +102,7 @@ GL.Add("milestones", "Milestones", "Interface\\Icons\\INV_Misc_Trophy_Argent", f
   ms.h = GL.Text(p, "GameFontNormalLarge"); ms.h:SetPoint("TOPLEFT", 4, -4)
   ms.sub = GL.Text(p, "GameFontHighlightSmall", 0.85, 0.85, 0.85)
   ms.sub:SetPoint("TOPLEFT", ms.h, "BOTTOMLEFT", 0, -6); ms.sub:SetPoint("RIGHT", -100, 0)
-  ms.back = ns.UI.Button(p, "Back", 80, function() ms.open = nil; ms.Fill() end); ms.back:SetPoint("TOPRIGHT", -4, -4)
+  ms.back = ns.UI.Button(p, "Back", 80, function() ms.open = RepId(ms.open) and "rep" or nil; ms.Fill() end); ms.back:SetPoint("TOPRIGHT", -4, -4)
   ms.list = GL.List(p, 26, function(r)
     r.l = GL.Text(r, "GameFontHighlight"); r.l:SetPoint("LEFT", 10, 0)
     r.go = GL.Text(r, "GameFontDisableSmall"); r.go:SetPoint("RIGHT", -12, 0); r.go:SetText("See who >")
@@ -125,14 +127,39 @@ GL.Add("milestones", "Milestones", "Interface\\Icons\\INV_Misc_Trophy_Argent", f
   end, function(r, e)
     r.place:SetText((MEDAL[e.place] or GREY) .. e.place .. "|r")
     r.name:SetText(GL.ClassColor(e.class) .. e.name .. "|r" .. (e.name == ns.Me() and (GL.GREEN .. "  you|r") or ""))
-    r.n:SetText(GOLD .. Unit(ms.open, e.n) .. "|r")
+    r.n:SetText(e.f and ns.Standing.Say(e.f) or (GOLD .. Unit(ms.open, e.n) .. "|r"))
     local odd = e.odd and #e.odd > 0
     r.odd:SetShown(odd and true or false)
     r.fine:SetShown(odd and ns.IsOfficer() and e.name ~= ns.Me() and true or false)
   end)
   for _, l in ipairs({ ms.list, ms.board }) do l.panel:SetPoint("TOPLEFT", ms.sub, "BOTTOMLEFT", 0, -8); l.panel:SetPoint("BOTTOMRIGHT", 0, 0) end
   function ms.Fill()
-    ms.back:SetShown(ms.open ~= nil); ms.list.panel:SetShown(ms.open == nil); ms.board.panel:SetShown(ms.open ~= nil)
+    local lists = ms.open == nil or ms.open == "rep"
+    ms.back:SetShown(ms.open ~= nil); ms.list.panel:SetShown(lists); ms.board.panel:SetShown(not lists)
+    if ms.open == "rep" then
+      ms.h:SetText("Reputation")
+      ms.sub:SetText("How far the guild has got with each faction. Click one to see who's furthest along.")
+      local items = {}
+      for _, b in ipairs((ns.Standing.Factions())) do
+        items[#items + 1] = { key = "rep:" .. b.id, label = b.label, value = b.n > 0 and (b.n .. " exalted") or ns.Standing.WORDS[b.best.s] }
+      end
+      ms.list:SetData(items, "Nobody's reputation is here yet. It shows up as people log in with this version.")
+      return
+    end
+    if ms.open == "reppoints" then
+      ms.h:SetText("Reputation points")
+      ms.sub:SetText("Everyone's points with every faction, added together. Most first.")
+      ms.board:SetData((ns.Standing.Total()), "Nobody's on the board yet. It could be you.")
+      return
+    end
+    local faction = RepId(ms.open)
+    if faction then
+      local l, name = ns.Standing.Board(faction), "Reputation"
+      if l[1] then name = l[1].f.n end
+      ms.h:SetText(name); ms.sub:SetText("Everyone in the guild, furthest along first.")
+      ms.board:SetData(l, "Nobody's on the board yet. It could be you.")
+      return
+    end
     if ms.open then
       local label
       for _, row in ipairs(ROWS) do if row[1] == ms.open then label = row[2] end end
@@ -149,6 +176,8 @@ GL.Add("milestones", "Milestones", "Interface\\Icons\\INV_Misc_Trophy_Argent", f
       " characters' stats. Click one to see who's done the most. " .. GREY .. "The same totals show on lastwatch.gg's Hall of Heroes.|r")
     local items = {}
     for _, row in ipairs(ROWS) do items[#items + 1] = { key = row[1], label = row[2], value = Big(t[row[1]]) } end
+    items[#items + 1] = { key = "reppoints", label = "Reputation points", value = Big((select(2, ns.Standing.Total()))) }
+    items[#items + 1] = { key = "rep", label = "Exalted with a faction", value = Big((select(2, ns.Standing.Factions()))) }
     ms.list:SetData(items, "")
   end
 end, function() ms.Fill() end, 80)

@@ -77,6 +77,7 @@ local function CleanRecord(sender, r)
   end
   -- 1.20.0: the character sheet numbers (Strength, armor, crit and the rest).
   if type(r.sheet) == "table" and ns.Sheet then out.sheet = ns.Sheet.Clean(r.sheet) end
+  if ns.Standing then out.rep = ns.Standing.Clean(r.rep) end          -- 1.30.0: faction reputation
   if type(r.ready) == "table" then out.ready = { ony = r.ready.ony == true, fr = Num(r.ready.fr, 0, 1000), step = Num(r.ready.step, 0, 30) } end
   out.gearInfo = {}
   if type(r.gearInfo) == "table" then

@@ -119,6 +119,15 @@ local function SheetLines(lines, r)
   end
 end
 
+-- 1.30.0: where someone stands with each faction, best first.
+local function StandingLines(lines, name)
+  local rows = ns.Standing and ns.Standing.Rows(ns.Standing.Of(name)) or {}
+  if #rows == 0 then return end
+  lines[#lines + 1] = " "
+  lines[#lines + 1] = GOLD .. "Reputation|r"
+  for _, row in ipairs(rows) do lines[#lines + 1] = "   " .. row.label .. ": " .. row.value end
+end
+
 local function MineText()
   local r = ns.Profile.Mine()
   local lines = { GOLD .. r.name .. "|r, level " .. (r.level or "?") .. " " .. (r.race or "") .. " " .. (r.className or "") }
@@ -140,6 +149,7 @@ local function MineText()
   end
   if unopened then lines[#lines + 1] = GREY .. "Open each profession window once so the guild can see your recipes.|r" end
   SheetLines(lines, r)
+  StandingLines(lines, r.name)
   local rows = ns.Stats and ns.Stats.Rows(r.stats) or {}
   if #rows > 0 then
     lines[#lines + 1] = " "
@@ -394,6 +404,7 @@ local function MemberText(m)
       (n > 0 and (GREY .. "   " .. n .. (n == 1 and " recipe" or " recipes") .. "|r") or "")
   end
   SheetLines(lines, r)
+  StandingLines(lines, m.name)
   local srows = ns.Stats and ns.Stats.Rows(r.stats) or {}
   if #srows > 0 then
     lines[#lines + 1] = " "

@@ -363,6 +363,11 @@ local function Steps()
     local p, far = ns.Places.Nearest(function(p) return p.kind == "flight" and ns.Places.Fits(p, true) end)
     return ns.Places.Status() .. (p and (", nearest flight master: " .. p.name .. ", " .. far .. " yards") or (", nearest: " .. tostring(far)))
   end)
+  Add("Reputation", function()
+    local _, n = ns.Standing.Read()
+    if n == 0 then return false, "the game didn't list any factions" end
+    return n .. " factions read"
+  end)
   Add("Find anything", function()
     local n = select(2, ns.Find.Look("mailbox"))
     if n < 1 then return false, "it couldn't find a mailbox" end
