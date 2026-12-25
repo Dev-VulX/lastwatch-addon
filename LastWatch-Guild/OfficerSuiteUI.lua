@@ -414,7 +414,7 @@ local function RefreshDonations()
 end
 
 ---------------------------------------------------------------------------
--- Activity: the permanent record, play times
+-- Activity: the permanent record
 ---------------------------------------------------------------------------
 -- 1.28.0: the permanent record (Records.lua). Click anyone for their whole history, past members too.
 local function Q(t) return (t == nil or t == "") and (GREY .. "nothing|r") or ("\"" .. t .. "\"") end
@@ -498,22 +498,7 @@ local function RefreshActivity()
   y = y - 6
   if #list == 0 then Note(GREY .. (R.Count() == 0 and "Nothing yet. It fills in by itself from now on." or "Nothing matches that.") .. "|r")
   else Note(GREY .. (total > #list and ("The newest " .. #list .. " of " .. total .. ". Type a name to see older ones. ") or "") .. "Click a line for that person's history. Nobody can change or delete any of this.|r") end
-  H("When people are online")
-  local hours = O().PlayByHour()
-  local max = 0
-  for h = 0, 23 do if hours[h] and hours[h] > max then max = hours[h] end end
-  if max == 0 then
-    Note(GREY .. "The add-on counts who's online every 10 minutes. Check back in a few days.|r")
-  else
-    local t = {}
-    for h = 0, 23 do
-      local v = hours[h]
-      local label = date("%I %p", time({ year = 2026, month = 1, day = 1, hour = h })):gsub("^0", "")
-      label = string.rep(" ", 5 - #label) .. label
-      t[#t + 1] = GREY .. label .. "|r  " .. (v and (GOLD .. string.rep("|", math.max(1, math.floor(v / max * 40))) .. "|r " .. string.format("%.1f", v)) or (GREY .. "no data|r"))
-    end
-    Note(table.concat(t, "\n") .. "\n" .. GREY .. "Average number online at each hour, all days together, by your computer's clock. Everybody can see this, under Guild life > Busy hours.|r")
-  end
+  Note(GREY .. "When people are online is under Guild life > Busy hours now, where everybody can see it.|r")
   Finish()
 end
 

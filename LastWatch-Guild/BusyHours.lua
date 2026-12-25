@@ -1,5 +1,5 @@
 -- Last Watch: busy hours (1.29.0). How many guildies are usually on at each hour of the day, for everybody.
--- It used to be on Officers > Activity only. Averages, never names. Every add-on counts for itself every 10 minutes
+-- It moved here from Officers > Activity. Averages, never names. Every add-on counts for itself every 10 minutes
 -- (Officer.lua, SamplePlay), and officers' add-ons, which have counted the longest, answer when somebody opens the page.
 -- Message "t": "?" asks the guild, "!" answers with 24 hours in UTC, each hour=samples.total.
 local _, ns = ...
@@ -44,7 +44,7 @@ function B.Hours()
   end
   return hours
 end
-O.PlayByHour = B.Hours                     -- Officers > Activity shows the same
+O.PlayByHour = B.Hours
 
 function B.Pack()
   local mine, total = Mine()
