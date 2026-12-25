@@ -97,7 +97,8 @@ local PARTS = {
     end, function() Tab(7) end },
   { "xp", "Experience", function()
       local x, m = UnitXP and UnitXP("player"), UnitXPMax and UnitXPMax("player")
-      if not x or Hidden(x) or Hidden(m) or not m or m == 0 then return nil end
+      if Hidden(x) or Hidden(m) then return false end            -- the game is hiding it for now: leave what's there
+      if not x or not m or m == 0 then return nil end
       return math.floor(x / m * 100) .. "% to " .. ((UnitLevel("player") or 0) + 1)
     end, function(t)
       local x, m, r = UnitXP("player"), UnitXPMax("player"), GetXPExhaustion and GetXPExhaustion()
@@ -112,7 +113,10 @@ local PARTS = {
       if z == "" then z = GetRealZoneText and GetRealZoneText() or "" end
       if Hidden(z) then z = "" end
       return z .. (m and (GREY .. (" %d, %d|r"):format(math.floor(x / 100), math.floor(y / 100))) or "")
-    end, function(t) t:AddLine("Where you are", 0.83, 0.69, 0.22); t:AddLine("Click to see who's around on the map.", 1, 1, 1) end, function() ns.QuickMenu.Map() end },
+    end, function(t) t:AddLine("Where you are", 0.83, 0.69, 0.22)
+      local z, sub = GetRealZoneText and GetRealZoneText() or "", GetSubZoneText and GetSubZoneText() or ""
+      if not Hidden(z) and z ~= "" then t:AddLine((not Hidden(sub) and sub ~= "" and sub ~= z) and sub .. ", " .. z or z, 1, 1, 1) end
+      t:AddLine("Click to see who's around on the map.", 0.6, 0.6, 0.6) end, function() ns.QuickMenu.Map() end },
   { "clock", "Clock", function() return (date("%I:%M %p"):gsub("^0", "")) end, function(t)
       local e = ns.Eastern()
       t:AddLine("Clock", 0.83, 0.69, 0.22)
@@ -120,6 +124,14 @@ local PARTS = {
     end, function() if ToggleCalendar then pcall(ToggleCalendar) end end },
 }
 IB.PARTS = PARTS
+-- Every part has a space of its own, as wide as the longest thing it normally says, so nothing slides around when the words change.
+-- A dungeon or zone name that's longer than its space is cut short with dots. The full thing is in the tooltip.
+local ROOM = {
+  guild = "88 online", run = "Blackfathom Deeps tomorrow 8:00 PM", armor = "100% armor", bags = "88 free", gold = "888g 88s 88c",
+  xp = "88% to 88", spot = "Northshire Valley Vineyards 88, 88", clock = "10:08 PM",
+}
+local LONG = { run = true, spot = true }      -- these give up space first when the screen is narrow, and never grow
+local PAD, LEAST = 12, 90
 
 local bar
 local function Make()
@@ -132,7 +144,9 @@ local function Make()
   for i, part in ipairs(PARTS) do
     local b = CreateFrame("Button", nil, bar)
     b:SetHeight(24)
-    b.text = GL.Text(b, "GameFontHighlightSmall"); b.text:SetPoint("CENTER")
+    b.text = GL.Text(b, "GameFontHighlightSmall"); b.text:SetPoint("LEFT", PAD, 0); b.text:SetJustifyH("LEFT")
+    if b.text.SetWordWrap then b.text:SetWordWrap(false) end
+    b.edge = b:CreateTexture(nil, "BORDER"); b.edge:SetSize(1, 12); b.edge:SetPoint("RIGHT"); b.edge:SetColorTexture(U.GOLDC[1], U.GOLDC[2], U.GOLDC[3], 0.35)
     local hl = b:CreateTexture(nil, "HIGHLIGHT"); hl:SetAllPoints(); hl:SetColorTexture(1, 1, 1, 0.08)
     b:SetScript("OnClick", function() GameTooltip:Hide(); ns.Safe("info bar " .. part[1], part[5]) end)
     b:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_BOTTOM", 0, -2); GameTooltip:ClearLines(); ns.Safe("info bar tip " .. part[1], part[4], GameTooltip); GameTooltip:Show() end)
@@ -140,25 +154,69 @@ local function Make()
     bar.parts[i] = b
   end
 end
+-- How wide these words are, measured on a line nobody sees.
+local function Wide(text)
+  if not bar.ruler then bar.ruler = GL.Text(bar, "GameFontHighlightSmall"); bar.ruler:Hide() end
+  bar.ruler:SetText(text)
+  local w = bar.ruler:GetStringWidth()
+  return type(w) == "number" and not Hidden(w) and w > 0 and math.ceil(w) or nil
+end
+local laid                                    -- what the line looked like when it was last laid out
+local function LayOut(see)
+  local screen, wide, long = bar:GetWidth() or 0, 0, {}
+  for _, b in ipairs(see) do
+    b.wide = b.room
+    wide = wide + b.wide
+    if LONG[b.key] then long[#long + 1] = b end
+  end
+  if screen > 0 and wide > screen then
+    for i, b in ipairs(long) do
+      local cut = math.min(math.ceil((wide - screen) / (#long - i + 1)), b.wide - LEAST)
+      if cut > 0 then b.wide = b.wide - cut; wide = wide - cut end
+    end
+  end
+  local key = { math.floor(screen) }
+  for _, b in ipairs(see) do key[#key + 1] = b.key .. b.wide end
+  key = table.concat(key, ",")
+  if key == laid then return end
+  laid = key
+  local x = math.floor(-wide / 2)
+  for i, b in ipairs(see) do
+    b:SetWidth(b.wide); b.text:SetWidth(b.wide - PAD * 2 + 4)
+    b:ClearAllPoints(); b:SetPoint("LEFT", bar, "CENTER", x, 0)
+    b.edge:SetShown(i < #see)
+    x = x + b.wide
+  end
+  ns.Log("infobar", "laid out " .. #see .. " parts, " .. wide .. " of " .. math.floor(screen) .. " wide")
+end
 function IB.Refresh()
   if not bar or not bar:IsShown() then return end
-  local see, wide = {}, 0
+  local see = {}
   for i, part in ipairs(PARTS) do
     local b, text = bar.parts[i], nil
+    b.key = part[1]
     if not Set().off[part[1]] then
       local ok, v = pcall(part[3])
-      text = ok and v or nil
+      if ok then text = v end
+      if text == false then text = b.said end
       if not ok and not b.told then b.told = true; ns.LogError("info bar " .. part[1], v) end
     end
     b:SetShown(text ~= nil)
     if text then
-      b.text:SetText(text)
-      b:SetWidth((b.text:GetStringWidth() or 60) + 24)
-      see[#see + 1] = b; wide = wide + b:GetWidth()
+      if not b.room then
+        local w = Wide(ROOM[part[1]])
+        if w then b.room = w + PAD * 2 end
+      end
+      -- More than usual (1,000 gold, say): the space grows once and stays that way.
+      local need = not LONG[part[1]] and Wide(text)
+      if need and need + PAD * 2 > (b.room or 0) then b.room = need + PAD * 2 end
+      b.room = b.room or 100
+      if text ~= b.said then b.text:SetText(text) end
+      see[#see + 1] = b
     end
+    b.said = text
   end
-  local x = -wide / 2
-  for _, b in ipairs(see) do b:ClearAllPoints(); b:SetPoint("LEFT", bar, "CENTER", x, 0); x = x + b:GetWidth() end
+  LayOut(see)
 end
 function IB.On() return Set().on end
 function IB.Shows(key) return not Set().off[key] end

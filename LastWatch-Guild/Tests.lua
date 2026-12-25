@@ -87,7 +87,7 @@ T.LIST = {
     seen = { "^%[flights%] .*seconds" }, err = { "flight", "flight tip" } },
   { id = "leftnotes", group = "Guild life", title = "Notes left in the world", how = "Guild life > Notes, write one and click Leave it here. It's on your map, and a guildie who walks by gets to read it.", changed = "1.30.0",
     seen = { "^%[leftnotes%]" }, err = { "left notes", "board left" } },
-  { id = "infobar", group = "Guild life", title = "Info bar", how = "Guild life > Settings, tick Info bar across the top. Point at each thing and click it.", changed = "1.30.0",
+  { id = "infobar", group = "Guild life", title = "Info bar", how = "Guild life > Settings, tick Info bar across the top. Point at each thing and click it. Walk around: every part stays in its own space.", changed = "1.30.0",
     seen = { "^%[infobar%] on" }, err = { "info bar" } },
   { id = "helpers", group = "Guild life", title = "Small helpers", how = "Guild life > Settings. Tick one of the small helpers and try it: a guildie's party invite, a quest, looting.", changed = "1.30.0",
     seen = { "^%[helpers%]" }, err = { "PARTY_INVITE_REQUEST", "QUEST_DETAIL", "QUEST_COMPLETE", "LOOT_READY" } },
