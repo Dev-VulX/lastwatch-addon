@@ -14,6 +14,19 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
   - Announce.lua: rename today's `AD_TEXT` to `AD_12`, add it to the list of old ads that get swapped (an ad an officer wrote stays), and make this the new `AD_TEXT`.
   - The starter lines that say "recruiting all classes" (note 1, motd 5, ad 6) go the same way: "Know a good one? When a spot opens up, send them to the waitlist at lastwatch.gg".
 
+- **Guild messages and my own, side by side** (Dave asked Dec 25, 2026: notes, messages of the day and the ad should match his without
+  overwriting what people wrote themselves). Today `S` (Announce.lua) already sends Dave's list to everyone, but it replaces the whole list
+  (`a.messages = msgs`), so anything someone added on their own is lost.
+  - Two lists: **From the guild** (the shared one, as now) and **Mine** (saved apart, never sent, never touched by `S` or an update).
+    The Announcements tab shows both under those headings. Officers who can't change the guild's list can still write their own.
+  - Copy to mine: a button on a guild message, to make your own version of it. The guild's stays as it is.
+  - Each person switches a guild message off for themselves without changing it for anyone else.
+  - First run: messages in the list that aren't from the latest shared revision can't be told apart, so keep a copy of the old list once.
+  - Catching up at login (`Q`) only gets an answer from someone allowed to change them (`MayRunName`). Check it still works when only
+    Corporals and members are on; if they pass it along, the receiver must be able to tell it's really a Captain's.
+  - Tests: own messages survive a new revision, an update and a reload. Debugger: which revision, from whom, and how many are mine.
+  - Add-ons can't go online, so nothing is fetched from the website.
+
 - **Plain rank names** (Dec 24, 2026): Guild Leader, Captain, Sergeant, Corporal, Raider, Member, Alt, Recruit. The site and Discord already use them.
   - Officer.lua `O.Suggestions`: "Ready for Vanguard" looks for the rank `sentinel`, which is gone, so nobody will ever be suggested. Look for
     `member` instead and call it Raider. Same words in OfficerSuiteUI.lua (the Recruit tooltip and that list) and Officer.lua's digest line.
