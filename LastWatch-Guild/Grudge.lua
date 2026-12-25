@@ -167,6 +167,23 @@ local function Save(name, old, short, fields)
   return rec
 end
 
+-- Typed in by hand, for one that only has the first name. They can type the last name or the whole thing.
+function H.SetLastName(g, text)
+  local cur = Bd.Get("grudge", g.id)
+  if not cur or cur.name:find(" ") then return false, "That one already has a last name." end
+  text = (ns.Line(text or ""):gsub("%s+", " "):gsub("^ ", ""):gsub(" $", ""))
+  if text:lower():sub(1, #cur.name + 1) == cur.name:lower() .. " " then text = text:sub(#cur.name + 2) end
+  if text == "" then return false, "Type their last name first." end
+  if text:find("[%s%d%p]") and not text:find("^[^%s%d]+$") or #cur.name + #text + 1 > 40 then return false, "That doesn't look like a last name." end
+  text = text:gsub("^%l", string.upper)
+  local name = cur.name .. " " .. text
+  local twin = Bd.Get("grudge", GrudgeId(name))
+  local rec, why = Save(name, cur, true, { name = name, seen = cur.seen, where = cur.where, seenBy = cur.seenBy, count = (cur.count or 1) + (twin and twin.count or 0) })
+  if not rec then return false, why end
+  ns.Print(RED .. name .. "|r is saved with the last name.")
+  return true
+end
+
 function H.Grudges()
   local l = {}
   for _, g in ipairs(Bd.List("grudge")) do if g.name:find(" ") or not H.FullOf(g) then l[#l + 1] = g end end
@@ -270,7 +287,7 @@ GL.Add("help", "Help", "Interface\\Icons\\Ability_Warrior_BattleShout", function
   help.list.panel:SetPoint("TOPLEFT", ch, "BOTTOMLEFT", 0, -6); help.list.panel:SetPoint("BOTTOMRIGHT", 0, 0)
 end, function() help.okay:SetShown(H.Asking()); help.chat.Sync(); help.alerts.Sync(); help.list:SetData(ns.GuildMap and ns.GuildMap.Calls() or {}, "Nobody has called for help.") end, 10)
 
-local gr = {}
+local gr = { none = "Nobody yet. Target a Horde player who ganked you and click Add my target." }
 GL.Add("grudge", "Grudge List", "Interface\\Icons\\Ability_Rogue_FeignDeath", function(p)
   local h = GL.Text(p, "GameFontNormalLarge"); h:SetPoint("TOPLEFT", 4, -4); h:SetText("The Grudge List")
   local t = GL.Text(p, "GameFontHighlightSmall", 0.85, 0.85, 0.85); t:SetPoint("TOPLEFT", h, "BOTTOMLEFT", 0, -6); t:SetPoint("RIGHT", -6, 0)
@@ -289,16 +306,39 @@ GL.Add("grudge", "Grudge List", "Interface\\Icons\\Ability_Rogue_FeignDeath", fu
     end)
     r.del:SetHeight(22); r.del:SetPoint("RIGHT", -6, 0)
     r.del.tip = "Takes them off the list (whoever added them, or an officer)."
+    -- only the first name? type the last one in
+    local function Done()
+      local ok, why = H.SetLastName(r.item, r.box:GetText())
+      if not ok then return ns.Print(why) end
+      gr.typing = nil; r.box:ClearFocus(); gr.Fill()
+    end
+    r.last = ns.UI.Button(r, "Add last name", 116, function()
+      if gr.typing == r.item.id then return Done() end
+      gr.typing = r.item.id; r.box:SetText(""); gr.Fill(); r.box:SetFocus()
+    end)
+    r.last:SetHeight(22); r.last:SetPoint("RIGHT", r.del, "LEFT", -6, 0)
+    r.last.tip = "Only the first name was saved. Type the last name in, or click on them in the game and it fills in by itself."
+    r.box = CreateFrame("EditBox", nil, r, ns.UI.BT); ns.UI.Skin(r.box, { 0, 0, 0, 0.6 }, ns.UI.GOLDC, 10)
+    r.box:SetFontObject(ChatFontNormal); r.box:SetAutoFocus(false); r.box:SetMaxLetters(40); r.box:SetTextInsets(8, 8, 0, 0)
+    r.box:SetSize(170, 24); r.box:SetPoint("RIGHT", r.last, "LEFT", -6, 0)
+    r.box:SetScript("OnEnterPressed", Done)
+    r.box:SetScript("OnEscapePressed", function(b) gr.typing = nil; b:ClearFocus(); gr.Fill() end)
   end, function(r, g)
     r.name:SetText(GL.ClassColor(g.class) .. g.name .. "|r  " .. GREY .. (g.level and (g.level .. " ") or "") .. (g.race or "") ..
       (g.guild and (" <" .. g.guild .. ">") or "") .. "|r  " .. RED .. "x" .. (g.count or 1) .. "|r")
     r.info:SetText(GREY .. "last seen " .. GL.Ago(g.seen) .. (g.where and (" in " .. g.where) or "") .. (g.seenBy and (" by " .. g.seenBy) or "") ..
       (g.note and (" · " .. g.note) or "") .. "|r")
     r.del:SetShown(Bd.IsOfficerName(ns.Me()) or g.by == ns.Me())
+    local short, typing = not g.name:find(" "), gr.typing == g.id
+    r.last:SetShown(short); r.box:SetShown(short and typing)
+    r.last.label:SetText(typing and "Save" or "Add last name")
+    r.name:SetPoint("RIGHT", short and (typing and -390 or -210) or -90, 0)
+    r.info:SetPoint("RIGHT", short and (typing and -390 or -210) or -90, 0)
   end)
   gr.list.panel:SetPoint("TOPLEFT", add, "BOTTOMLEFT", 0, -10)
   gr.list.panel:SetPoint("BOTTOMRIGHT", 0, 0)
+  function gr.Fill() gr.list:SetData(H.Grudges(), gr.none) end
 end, function()
   gr.alerts.Sync()
-  gr.list:SetData(H.Grudges(), "Nobody yet. Target a Horde player who ganked you and click Add my target.")
+  gr.list:SetData(H.Grudges(), gr.none)
 end, 20)

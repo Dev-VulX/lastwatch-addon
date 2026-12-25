@@ -41,6 +41,7 @@ He said go on Dec 24, 2026. Test copies are versioned 1.29.0-test1 and so on, so
 - **Keys have their own section** (test20): the game doesn't show add-on names inside its AddOns section, so nobody could find them.
 - **Raid tab uses the whole window** (test20). Rules and My character too (test21).
 - **Full names on the Grudge List and the kill skulls** (test23, he asked): in Forever the second return of UnitName is the last name. First-name entries move over when that player is seen again.
+- **Add last name** button on a Grudge with only a first name (test24, he asked).
 - **A key for the Grudge List** (test23, he asked): your target, or whoever you're pointing at.
 - **Add to the Grudge List from the quick menu** (test22, he asked): puts your target on the list without calling for help.
 - **Saved errors page** (test21) says to send errors to us on Discord, not to Claude. Same change for the other add-ons' copies next time.
