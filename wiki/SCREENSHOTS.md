@@ -13,12 +13,12 @@ On the Wiki tab, edit the page, and drag the picture in where the matching hidde
 - [x] 06 `guild-bank-shelves.png`: Guild bank, on Shelves (Guild Bank)
 - [x] 07 `guild-bank-ask.png`: Click Ask on an item (Guild Bank)
 - [ ] 48 `guild-bank-requests.png`: Guild bank > Requests on a character that isn't an officer, with something asked for (Guild Bank)
-- [ ] 49 `guild-bank-gold-log.png`: Guild bank > Gold log (Guild Bank)
+- [x] 49 `guild-bank-gold-log.png`: Guild bank > Gold log (Guild Bank)
 - [x] 50 `guild-bank-fix.png`: Click Fix on a line in the Gold log (Guild Bank)
 - [x] 08 `members.png`: Members, with you picked (Members)
 - [x] 09 `compare.png`: Members > someone with the add-on > Compare with me (Members)
-- [ ] 10 `party-up.png`: Party up, with a few people online (Party Up)
-- [ ] 20 `my-character.png`: My character (My Character)
+- [x] 10 `party-up.png`: Party up, with a few people online (Party Up)
+- [x] 20 `my-character.png`: My character (My Character)
 - [ ] 25 `rules.png`: Rules (Rules)
 - [ ] 46 `key-bindings.png`: Escape > Key Bindings > Last Watch Guild (Commands and Key Bindings)
 - [ ] 38 `website-export.png`: Website export, at the bottom of the window (Website and Uploading)
@@ -28,7 +28,7 @@ On the Wiki tab, edit the page, and drag the picture in where the matching hidde
 
 - [ ] 11 `life-help.png`: Help (Guild Life)
 - [ ] 12 `life-runs.png`: Runs, with a run posted (Guild Life)
-- [ ] 13 `life-grudge.png`: Grudge List, with someone on it (Guild Life)
+- [x] 13 `life-grudge.png`: Grudge List, with someone on it (Guild Life)
 - [ ] 14 `life-mentors.png`: Mentors (Guild Life)
 - [ ] 15 `life-onyxia.png`: Onyxia (Guild Life)
 - [ ] 16 `life-raid-prep.png`: Raid prep (Guild Life)
@@ -57,8 +57,8 @@ On the Wiki tab, edit the page, and drag the picture in where the matching hidde
 
 ## Raid tab
 
-- [ ] 21 `raid-tab.png`: Raid, the top part (Raid)
-- [ ] 51 `raid-standings.png`: Raid, scrolled down to Standings and Adjust points (Raid)
+- [x] 21 `raid-tab.png`: Raid, the top part (Raid)
+- [x] 51 `raid-standings.png`: Raid, scrolled down to Standings and Adjust points (Raid)
 - [ ] 23 `raid-loot.png`: The Loot part. Only there while a raid is being tracked (Raid)
 - [ ] 24 `raid-raiders.png`: The Raiders tonight part. Only there while a raid is being tracked (Raid)
 - [ ] 22 `bid-popup.png`: The box with MS, OS and Pass, when an item goes up for bids (Raid)
