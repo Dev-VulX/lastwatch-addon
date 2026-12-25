@@ -2,7 +2,8 @@ name: Publish wiki
 # The wiki's pages live in wiki/. This copies them to the repository's Wiki tab:
 #   * all of them, the moment the wiki's first page is made on GitHub
 #   * after that, whichever ones change in wiki/
-# A page edited on the Wiki tab itself (to add a picture, say) is never overwritten, and nothing is ever deleted there.
+# A page edited on the Wiki tab itself (to add a picture, say) is never overwritten. Nothing is deleted there except the ten
+# officer pages named below, which moved to the website.
 on:
   push:
     branches: [main]
@@ -30,6 +31,9 @@ jobs:
           fi
           bash .github/publish-wiki.sh out
           cd out
+          # The officer pages moved to the website. Only these ten are ever taken down.
+          for p in Announcements Officers Officer-Activity Officer-Blacklist Officer-Donations Officer-Member-Card \
+                   Officer-Ranks-and-Trials Officer-Roster Officer-Tests Officer-Tools-Elsewhere; do rm -f "$p.md"; done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
