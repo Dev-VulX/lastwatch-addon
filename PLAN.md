@@ -37,6 +37,7 @@ He said go on Dec 24, 2026. Test copies are versioned 1.29.0-test1 and so on, so
   (his idea: hotspots, from 10 kills, biggest at 50, Southshore for one; never over 22 across and a little see-through, so the map isn't hidden), name, level, race and class on
   mouse-over, its own on/off button next to the shield. Noticed from `PARTY_KILL` and the honorable kill line, since the combat log is off
   limits. To check in game: that both arrive, whether the game hides the names in a fight, and how a surname looks in them.
+- **Tips under a gold** (test18, asked for Dec 24, 2026): `OU.ReadTip` takes 0.10, 10s, 1g 50s. The upload carries `tipc`, in copper; `tip` stays whole gold for the site as it was.
 - **All professions means all of them** (test17, he found it Dec 24, 2026): Find a crafter lists everything with nothing typed, 60 rows at a time as you scroll. New order says what to do there.
 - **Busy hours for everybody** (BusyHours.lua, test15, asked for Dec 24, 2026: he loves it and it shouldn't be officers only). Guild life > Busy hours. Message `t`: `?` asks,
   `!` is an officer's answer, 24 hours in UTC. Every add-on counts now; each hour uses whichever count saw it more. Averages only, never names. The rest of

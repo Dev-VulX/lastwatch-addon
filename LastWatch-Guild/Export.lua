@@ -183,7 +183,8 @@ local function Orders(inGuild)
     if s ~= "cancelled" and s ~= "expired" then
       list[#list + 1] = { id = o.id, by = o.by, recipe = o.recipe, prof = o.prof, want = o.want, qty = o.qty,
                           item = o.item, crafter = o.crafter, state = s, placed = Date(o.made), changed = Date(o.t),
-                          tip = (o.tip or 0) > 0 and math.floor(o.tip / 10000) or nil }
+                          tip = (o.tip or 0) > 0 and math.floor(o.tip / 10000) or nil,
+                          tipc = (o.tip or 0) > 0 and o.tip or nil }   -- in copper: tips can be under a gold
     end
   end
   table.sort(list, function(a, b) return (a.placed or "") > (b.placed or "") end)

@@ -222,7 +222,7 @@ function O.Money(copper)
   local out = {}
   if g > 0 then out[#out + 1] = g .. "g" end
   if s > 0 then out[#out + 1] = s .. "s" end
-  if #out == 0 then out[1] = (copper % 100) .. "c" end
+  if copper % 100 > 0 then out[#out + 1] = (copper % 100) .. "c" end
   return table.concat(out, " ")
 end
 

@@ -41,6 +41,51 @@ local function Box(parent, width, numeric)
   return box
 end
 
+-- 1.29.0: tips under a gold. "0.10" is a tenth of a gold (10 silver); "10s", "1g 50s" and "25c" work too.
+-- Returns copper, or nil when it can't be read.
+function OU.ReadTip(text)
+  local t = (text or ""):lower():gsub("%s+", ""):gsub("gold", "g"):gsub("silver", "s"):gsub("copper", "c")
+  if t == "" then return 0 end
+  t = t:gsub(",(%d%d%d)$", "%1"):gsub(",", ".")
+  local n = t:match("^(%d*%.?%d*)$")
+  if n then n = tonumber(n); return n and math.floor(n * 10000 + 0.5) end
+  local total, worth, rest = 0, { g = 10000, s = 100, c = 1 }, t
+  while rest ~= "" do
+    local num, unit, more = rest:match("^(%d*%.?%d*)([gsc])(.*)$")
+    num = tonumber(num)
+    if not num then return nil end
+    total, rest = total + num * worth[unit], more
+  end
+  return math.floor(total + 0.5)
+end
+
+-- The tip box, with what it comes to written next to it as you type.
+local function TipBox(f, y, hint)
+  local label = Label(f, "Tip (gold)")
+  label:SetPoint("TOPLEFT", 22, y - 6)
+  f.tip = Box(f, 80)
+  f.tip:SetPoint("TOPLEFT", 150, y)
+  f.tip:SetMaxLetters(12)
+  local says = Label(f, hint, "GameFontDisableSmall")
+  says:SetPoint("LEFT", f.tip, "RIGHT", 10, 0)
+  f.tip.says = says
+  f.tip:SetScript("OnTextChanged", function(self)
+    local copper = OU.ReadTip(self:GetText())
+    if not copper then says:SetText(RED .. "try 0.10, or 10s|r")
+    elseif copper > O().MAX_TIP then says:SetText(RED .. "10,000 gold at most|r")
+    elseif copper > 0 then says:SetText(GOLD .. "that's " .. O().Money(copper) .. "|r")
+    else says:SetText(hint) end
+  end)
+end
+
+-- Copper for the order, or nil and why not.
+local function TipFrom(f)
+  local copper = OU.ReadTip(f.tip:GetText())
+  if not copper then return nil, "The tip didn't make sense. Type gold like 0.10 or 2, or silver like 10s." end
+  if copper > O().MAX_TIP then return nil, "10,000 gold is the most you can tip." end
+  return copper
+end
+
 local function ItemColor(itemId)
   local _, quality = ns.ItemInfo(itemId)
   local c = ITEM_QUALITY_COLORS and quality and ITEM_QUALITY_COLORS[quality]
@@ -159,13 +204,7 @@ local function MakeForm()
   f.needNote:SetPoint("BOTTOMLEFT", 12, 10); f.needNote:SetPoint("RIGHT", -12, 0)
 
   -- Tip and note
-  local tipLabel = Label(f, "Tip (gold)")
-  tipLabel:SetPoint("TOPLEFT", 22, -380)
-  f.tip = Box(f, 80, true)
-  f.tip:SetPoint("TOPLEFT", 150, -374)
-  f.tip:SetMaxLetters(5)
-  local tipHint = Label(f, "optional, paid when you get it", "GameFontDisableSmall")
-  tipHint:SetPoint("LEFT", f.tip, "RIGHT", 10, 0)
+  TipBox(f, -374, "optional, paid when you get it")
   local noteLabel = Label(f, "Note")
   noteLabel:SetPoint("TOPLEFT", 22, -416)
   f.note = Box(f, 270, false)
@@ -245,10 +284,11 @@ function OU.OpenForm(recipe, prof, to)
 end
 
 function OU.PlaceFromForm()
-  local tipGold = tonumber(form.tip:GetText()) or 0
+  local tip, why = TipFrom(form)
+  if not tip then form.err:SetText(why); return end
   local o, err = O().Place({
     recipe = spec.recipe, prof = spec.prof, qty = spec.qty, to = spec.to, mats = spec.mats,
-    tip = tipGold * 10000, note = form.note:GetText(),
+    tip = tip, note = form.note:GetText(),
   })
   if not o then form.err:SetText(err or "Couldn't place the order."); return end
   form:Hide()
@@ -318,13 +358,7 @@ local function MakeRequestForm()
   end, function(v) req.mats = v; f.mats.label:SetText(v == "crafter" and "Crafter uses their own" or "I'll send the materials") end)
   f.mats:SetPoint("TOPLEFT", 150, -180)
 
-  local tipLabel = Label(f, "Tip (gold)")
-  tipLabel:SetPoint("TOPLEFT", 22, -222)
-  f.tip = Box(f, 80, true)
-  f.tip:SetPoint("TOPLEFT", 150, -216)
-  f.tip:SetMaxLetters(5)
-  local tipHint = Label(f, "optional", "GameFontDisableSmall")
-  tipHint:SetPoint("LEFT", f.tip, "RIGHT", 10, 0)
+  TipBox(f, -216, "optional")
 
   f.err = Label(f, "", "GameFontNormalSmall")
   f.err:SetPoint("TOPLEFT", 22, -256); f.err:SetPoint("RIGHT", -22, 0)
@@ -351,9 +385,11 @@ function OU.OpenRequest()
 end
 
 function OU.PostRequest()
+  local tip, why = TipFrom(reqForm)
+  if not tip then reqForm.err:SetText(why); return end
   local o, err = O().Request({
     want = reqForm.want:GetText(), prof = req.prof, mats = req.mats,
-    tip = (tonumber(reqForm.tip:GetText()) or 0) * 10000,
+    tip = tip,
   })
   if not o then reqForm.err:SetText(err or "Couldn't post it."); return end
   reqForm:Hide()

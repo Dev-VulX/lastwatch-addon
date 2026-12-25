@@ -33,7 +33,7 @@ When you click an item, this opens:
 | **Who makes it** | Leave it on **Anyone who can make it**, or pick one person. A green dot means they're on right now. | Anyone is usually fastest. Pick a person if you have a favorite. |
 | **Materials** | Choose who brings the cloth, herbs or ore: you or the crafter. | You both know up front, so nobody gets a surprise. If the crafter uses theirs, tip enough to cover it. |
 | **What it takes** | Lists everything needed. Green means you have enough. Red means you're short. | You know just what to gather. It counts your bags and your bank for you. |
-| **Tip (gold)** | How much you'd like to give, up to 10,000. You can leave it empty. | It's a thank-you. The add-on never takes your gold. You hand it over yourself when you get your item. |
+| **Tip (gold)** | How much you'd like to give. For less than a gold, type `0.10` or `10s` for 10 silver. You can leave it empty. | It's a thank-you. The add-on never takes your gold. You hand it over yourself when you get your item. |
 | **Note** | A few words for the crafter. | Say things like "no rush" or "I'm on after 8". |
 | **Place order** | Sends it out and takes you to [Orders](Orders). | Everyone who can make it hears about it. You can go back to playing. |
 | **Never mind** | Closes the window. | Nothing gets sent. |
