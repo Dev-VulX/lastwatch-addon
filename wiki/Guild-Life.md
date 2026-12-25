@@ -132,7 +132,7 @@ The person who posted it always has a spot. After that it's first come, first se
 |---|---|---|
 | **Add my target** | Click on the Horde player, then click this. It's also in the menu when you right-click the shield, and you can [put it on a key](Commands-and-Key-Bindings#keys). If they're on the list already, it counts one more time. | Now the whole guild knows. |
 | **Warn me when a Grudge is near me or spotted by the guild** | Turns your warnings on or off. | Leave it on if you like to be ready. |
-| **Add last name** | Shows up when only a first name was saved. Type the last name and click **Save**. | You know exactly who it was. |
+| **Edit name** | Changes somebody's name. Type it and click **Save**. You'll see it if you added them, or if you're an officer. | Fix a typo, or put in a last name that's missing. |
 | **Remove** | Takes somebody off. You'll see it if you added them, or if you're an officer. | For mistakes, or when you've forgiven them. |
 
 You don't have to do anything to spot one. If they come into view, you're warned and the guild is told where. You won't hear about the same person more than once every 5 minutes.

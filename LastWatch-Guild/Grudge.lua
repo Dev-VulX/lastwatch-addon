@@ -167,20 +167,26 @@ local function Save(name, old, short, fields)
   return rec
 end
 
--- Typed in by hand, for one that only has the first name. They can type the last name or the whole thing.
-function H.SetLastName(g, text)
+-- Edit name: whoever added them, or an officer. The new name takes over everything that was saved.
+function H.MayEdit(g) return Bd.IsOfficerName(ns.Me()) or g.by == ns.Me() end
+function H.Rename(g, text)
   local cur = Bd.Get("grudge", g.id)
-  if not cur or cur.name:find(" ") then return false, "That one already has a last name." end
-  text = (ns.Line(text or ""):gsub("%s+", " "):gsub("^ ", ""):gsub(" $", ""))
-  if text:lower():sub(1, #cur.name + 1) == cur.name:lower() .. " " then text = text:sub(#cur.name + 2) end
-  if text == "" then return false, "Type their last name first." end
-  if text:find("[%s%d%p]") and not text:find("^[^%s%d]+$") or #cur.name + #text + 1 > 40 then return false, "That doesn't look like a last name." end
-  text = text:gsub("^%l", string.upper)
-  local name = cur.name .. " " .. text
-  local twin = Bd.Get("grudge", GrudgeId(name))
-  local rec, why = Save(name, cur, true, { name = name, seen = cur.seen, where = cur.where, seenBy = cur.seenBy, count = (cur.count or 1) + (twin and twin.count or 0) })
+  if not cur then return false, "They're not on the list anymore." end
+  if not H.MayEdit(cur) then return false, "Only whoever added them, or an officer, can change that." end
+  local name = (ns.Line(text or ""):gsub("%s+", " "):gsub("^ ", ""):gsub(" $", ""))
+  if name == "" then return false, "Type their name first." end
+  if #name > 40 or name:find("[%d<>|#:;,]") then return false, "That doesn't look like a name." end
+  name = name:gsub("^%l", string.upper):gsub(" %l", string.upper)
+  if name == cur.name then return true end
+  local same = GrudgeId(name) == cur.id
+  local twin = not same and Bd.Get("grudge", GrudgeId(name)) or nil
+  local f = { name = name, count = (cur.count or 1) + (twin and twin.count or 0) }
+  for _, k in ipairs({ "class", "race", "level", "guild", "seen", "where", "seenBy", "note" }) do f[k] = cur[k] end
+  local rec, why = Bd.Write("grudge", GrudgeId(name), f)
   if not rec then return false, why end
-  ns.Print(RED .. name .. "|r is saved with the last name.")
+  if not same then Bd.Remove("grudge", cur.id) end
+  ns.Log("grudge", "name changed: " .. cur.name .. " is now " .. name)
+  ns.Print("Changed to " .. RED .. name .. "|r.")
   return true
 end
 
@@ -306,21 +312,20 @@ GL.Add("grudge", "Grudge List", "Interface\\Icons\\Ability_Rogue_FeignDeath", fu
     end)
     r.del:SetHeight(22); r.del:SetPoint("RIGHT", -6, 0)
     r.del.tip = "Takes them off the list (whoever added them, or an officer)."
-    -- only the first name? type the last one in
     local function Done()
-      local ok, why = H.SetLastName(r.item, r.box:GetText())
+      local ok, why = H.Rename(r.item, r.box:GetText())
       if not ok then return ns.Print(why) end
       gr.typing = nil; r.box:ClearFocus(); gr.Fill()
     end
-    r.last = ns.UI.Button(r, "Add last name", 116, function()
+    r.edit = ns.UI.Button(r, "Edit name", 90, function()
       if gr.typing == r.item.id then return Done() end
-      gr.typing = r.item.id; r.box:SetText(""); gr.Fill(); r.box:SetFocus()
+      gr.typing = r.item.id; r.box:SetText(r.item.name); gr.Fill(); r.box:SetFocus()
     end)
-    r.last:SetHeight(22); r.last:SetPoint("RIGHT", r.del, "LEFT", -6, 0)
-    r.last.tip = "Only the first name was saved. Type the last name in, or click on them in the game and it fills in by itself."
+    r.edit:SetHeight(22); r.edit:SetPoint("RIGHT", r.del, "LEFT", -6, 0)
+    r.edit.tip = "Change the name, then click Save or press Enter. Escape leaves it alone. (Whoever added them, or an officer.)"
     r.box = CreateFrame("EditBox", nil, r, ns.UI.BT); ns.UI.Skin(r.box, { 0, 0, 0, 0.6 }, ns.UI.GOLDC, 10)
     r.box:SetFontObject(ChatFontNormal); r.box:SetAutoFocus(false); r.box:SetMaxLetters(40); r.box:SetTextInsets(8, 8, 0, 0)
-    r.box:SetSize(170, 24); r.box:SetPoint("RIGHT", r.last, "LEFT", -6, 0)
+    r.box:SetSize(230, 24); r.box:SetPoint("RIGHT", r.edit, "LEFT", -6, 0)
     r.box:SetScript("OnEnterPressed", Done)
     r.box:SetScript("OnEscapePressed", function(b) gr.typing = nil; b:ClearFocus(); gr.Fill() end)
   end, function(r, g)
@@ -328,12 +333,12 @@ GL.Add("grudge", "Grudge List", "Interface\\Icons\\Ability_Rogue_FeignDeath", fu
       (g.guild and (" <" .. g.guild .. ">") or "") .. "|r  " .. RED .. "x" .. (g.count or 1) .. "|r")
     r.info:SetText(GREY .. "last seen " .. GL.Ago(g.seen) .. (g.where and (" in " .. g.where) or "") .. (g.seenBy and (" by " .. g.seenBy) or "") ..
       (g.note and (" · " .. g.note) or "") .. "|r")
-    r.del:SetShown(Bd.IsOfficerName(ns.Me()) or g.by == ns.Me())
-    local short, typing = not g.name:find(" "), gr.typing == g.id
-    r.last:SetShown(short); r.box:SetShown(short and typing)
-    r.last.label:SetText(typing and "Save" or "Add last name")
-    r.name:SetPoint("RIGHT", short and (typing and -390 or -210) or -90, 0)
-    r.info:SetPoint("RIGHT", short and (typing and -390 or -210) or -90, 0)
+    local mine = H.MayEdit(g)
+    local typing = mine and gr.typing == g.id
+    r.del:SetShown(mine); r.edit:SetShown(mine); r.box:SetShown(typing)
+    r.edit.label:SetText(typing and "Save" or "Edit name")
+    r.name:SetPoint("RIGHT", mine and (typing and -420 or -184) or -10, 0)
+    r.info:SetPoint("RIGHT", mine and (typing and -420 or -184) or -10, 0)
   end)
   gr.list.panel:SetPoint("TOPLEFT", add, "BOTTOMLEFT", 0, -10)
   gr.list.panel:SetPoint("BOTTOMRIGHT", 0, 0)
