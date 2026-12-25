@@ -209,11 +209,14 @@ There's nothing to click. The quests start around level 50. The full walkthrough
 
 <!-- screenshot 18: life-contests.png -->
 
-There are three kinds:
+There are four kinds:
 
 - **Fishing derby.** Most fish wins. Your add-on counts what you catch.
 - **Scavenger hunt.** Find everything on the list. Your add-on looks in your bags, and what you've found turns green.
-- **Officer-scored.** Anything else, like a costume contest. An officer gives the points.
+- **Race.** First one there wins. An officer clicks people in as they cross the line.
+- **Other contest.** Anything else, like costumes or the best screenshot. An officer gives the points, and the most points wins.
+
+If there are rules, they're right next to the scores. Officers can add a name, a prize and rules when they start one.
 
 Officers set them up here:
 

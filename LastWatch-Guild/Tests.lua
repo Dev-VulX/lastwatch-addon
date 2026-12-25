@@ -91,7 +91,7 @@ T.LIST = {
     err = { "milestones" } },
   { id = "runs", group = "Guild life", title = "Dungeon and raid sign-ups", how = "Guild life > Runs: pick a dungeon or raid, a day and time, Post the run. Guildies click Tank, Healer or Damage (click again to drop). Ten minutes before, everyone signed up is reminded; the leader's Invite everyone sends the party invites.", changed = "1.16.0",
     seen = { "^%[board%] run " }, err = { "board run", "run reminders" } },
-  { id = "contests", group = "Guild life", title = "Contests", how = "Officers: Guild life > Contests, pick Fishing derby, Scavenger hunt (list the items) or Officer-scored, then Start it. Fish and found items count themselves; the leaderboard updates live. Announce winner posts the result in guild chat.", changed = "1.16.0",
+  { id = "contests", group = "Guild life", title = "Contests", how = "Officers: Guild life > Contests, pick Fishing derby, Scavenger hunt (list the items), Race or Other contest, add rules if you like, then Start it. In a race, pick someone and click Finished as they come in. Fish and found items count themselves; the leaderboard updates live. Announce winner posts the result in guild chat.", changed = "1.16.0",
     seen = { "^%[board%] contest " }, err = { "board contest", "contest" } },
   { id = "partyask", group = "The guild", title = "Party up: Ask", how = "On Party up, click Ask next to someone. They get a whisper asking to group (fixed in 1.15.0: Forever needs the newer chat function).", changed = "1.15.0",
     seen = { "^%[party%] asked " }, err = { "party" } },
