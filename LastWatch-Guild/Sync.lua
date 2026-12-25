@@ -201,6 +201,7 @@ C.On("D", function(sender, payload, channel)
   r.seen = time()
   ns.db.members[sender] = r
   if ns.Update then ns.Update.Saw(sender, r.addon) end
+  if ns.Watch then ns.Safe("watch", ns.Watch.Saw, sender, r) end
   if ns.Announce then ns.Safe("epic check", ns.Announce.CheckEpics, sender, r) end
   ns.Log("sync", "got character data from " .. sender .. " (" .. channel .. ", " .. #payload .. " bytes)")
   if ns.RefreshWindow then ns.RefreshWindow() end

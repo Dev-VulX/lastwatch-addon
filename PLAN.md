@@ -41,6 +41,9 @@ He said go on Dec 24, 2026. Test copies are versioned 1.29.0-test1 and so on, so
 - **Keys have their own section** (test20): the game doesn't show add-on names inside its AddOns section, so nobody could find them.
 - **Raid tab uses the whole window** (test20). Rules and My character too (test21).
 - **Full names on the Grudge List and the kill skulls** (test23, he asked): in Forever the second return of UnitName is the last name. First-name entries move over when that player is seen again.
+- **Milestones are a competition** (test27, he asked): click one for the leaderboard. Watch.lua: every add-on remembers what it heard from everybody, and marks jumps nobody could make in the time they played ("Worth a look", shared list `oddity`, with who saw it). Officers can say it's fine, never for themselves. Also checks your own saved file at login against what it was at logout.
+- **Race check-ins** (test27, he asked): up to 12 spots; racers' add-ons check them in within 25 yards, in order, with times.
+- **Two scores at the same moment** (test27, found testing): the shared board turned one away for good. Now both are kept (Board.lua Merge).
 - **Contests: Race, and a place for rules** (test26, he asked). "Officer-scored" is now "Other contest", with a line that says how each kind works.
 - **Edit name** on every Grudge, for whoever added them or an officer (test25, he asked).
 - **A key for the Grudge List** (test23, he asked): your target, or whoever you're pointing at.

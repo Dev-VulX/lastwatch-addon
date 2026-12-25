@@ -37,6 +37,7 @@ function Bd.IsOfficerName(name) return ns.IsOfficerName(name) end
 --   fields = { field = { "s", maxLen } | { "n", lo, hi } | { "b" } | { "list", maxItems, maxLen } },
 --   may = function(new, old, who) -> true if `who` may write this (new or changed) entry
 --   keepDays = how long a deleted or finished entry stays before it's dropped (default 2)
+--   merge = the map field where everybody only writes their own part (live = function(rec) -> true while that's allowed)
 --   finished = function(rec) -> true when the entry is done (then it's dropped after keepDays)
 --   onChange = function(rec, old, fromWire) (optional; tell the player, refresh the window)
 -- }
@@ -177,6 +178,28 @@ function Bd.OwnId(o) return o.id:sub(1, #o.by + 1) == o.by .. "#" end
 ---------------------------------------------------------------------------
 -- Receiving
 ---------------------------------------------------------------------------
+-- 1.29.0: two people posting their own score (or their own name) at the same moment both make "revision 5", and each used to
+-- turn the other's away. For a list that says merge = "field", what's new in that field is taken over instead: only their
+-- own part when it comes from the person themselves, all of it when somebody else passes the entry along.
+local function Merge(spec, o, old, direct)
+  local f = spec.merge
+  if not f or not old or old.gone or o.gone or not direct and o.rev < old.rev then return nil end
+  if spec.live and not (spec.live(old) and spec.live(o)) then return nil end
+  local map, any = {}, false
+  for k, v in pairs(old[f] or {}) do map[k] = v end
+  for k, v in pairs(o[f] or {}) do
+    if not direct or k == o.last then
+      local c = map[k]
+      if c == nil or type(c) == "number" and type(v) == "number" and v > c then map[k] = v; any = true end
+    end
+  end
+  if not any then return nil end
+  local new = {}
+  for k, v in pairs(old) do new[k] = v end
+  new[f], new.rev, new.t, new.last = map, math.max(o.rev, old.rev), math.max(o.t, old.t), o.last
+  return new
+end
+
 C.On("b", function(sender, payload, channel)
   if not ns.Sync.InGuild(sender) then return end
   local msg = S.Decode(payload)
@@ -188,6 +211,10 @@ C.On("b", function(sender, payload, channel)
   if channel == "GUILD" then heard[kind .. "\001" .. o.id] = { rev = o.rev, when = GetTime() } end
   local db = DB(kind)
   local old = db[o.id]
+  if old and not (Newer(o, old) and spec.may(o, old, o.last)) then
+    local both = Merge(spec, o, old, sender == o.last)
+    if both then db[o.id] = both; return Changed(kind, both, old, true) end
+  end
   if old and not Newer(o, old) then return end
   -- The person named as the last writer must be allowed to write it (checked against the roster).
   if not spec.may(o, old, o.last) then ns.Log("board", "ignored " .. kind .. " " .. o.id .. ": " .. o.last .. " can't change it"); return end
