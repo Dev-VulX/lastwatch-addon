@@ -121,6 +121,7 @@ R._Match = Match
 local OnNew                                          -- what happens when something new is written down (below)
 
 -- Fills in what mine is missing. Mine always stays as it is where both have something.
+local disagreed = {}
 local function FillIn(mine, e)
   local changed = false
   if mine.k == "leave" and mine.u and (e.k == "kick" or not e.u) then
@@ -130,7 +131,8 @@ local function FillIn(mine, e)
   if mine.lo and (not e.lo or e.t - e.lo < mine.t - mine.lo) then mine.t, mine.lo = e.t, e.lo; changed = true end
   for f in pairs(TEXT) do
     if e[f] ~= nil and mine[f] == nil then mine[f] = e[f]; changed = true
-    elseif e[f] ~= nil and mine[f] ~= e[f] and f == "by" then
+    elseif e[f] ~= nil and mine[f] ~= e[f] and f == "by" and not disagreed[mine.id] then
+      disagreed[mine.id] = true                          -- once a session is enough
       ns.Log("records", "two copies disagree on who (" .. mine.k .. " " .. mine.n .. "): kept " .. tostring(mine.by) .. ", theirs says " .. tostring(e.by))
     end
   end
@@ -248,13 +250,15 @@ local function Hash(s)
   return h
 end
 -- One short sum a month, so two add-ons can tell what the other is missing without sending everything.
+-- It counts whether an entry says who did it, not the name: when two copies name different people each keeps its own, and with
+-- the name in the sum those two would never add up and send each other the whole month at every hello.
 local function Sums(secret)
   local n, h = {}, {}
   for id, e in pairs(DB()) do
     if (SECRET[e.k] or false) == secret then
       local m = Month(e)
       n[m] = (n[m] or 0) + 1
-      h[m] = ((h[m] or 0) + Hash(id .. e.k .. (e.by or "") .. (e.said and "1" or ""))) % 2147483647
+      h[m] = ((h[m] or 0) + Hash(id .. e.k .. (e.by and "1" or "") .. (e.said and "1" or ""))) % 2147483647
     end
   end
   local out = {}
