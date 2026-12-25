@@ -528,6 +528,9 @@ C_Timer.NewTicker(1, function() if R() and R().bid and page and page:IsShown() a
 ---------------------------------------------------------------------------
 local popup, popupToken = nil, 0
 function ns.ShowBidPopup(link, rowKey, from)
+  -- 1.29.0: only a real item link, nothing else dressed up as one, since anybody in your group can send this.
+  link = type(link) == "string" and link:match("^|c[%w:]+|Hitem:%d[^|]*|h%[[^|%]]+%]|h|r$")
+  if not link then return end
   if not popup then
     popup = CreateFrame("Frame", "LastWatchBidPopup", UIParent, U.BT)
     popup:SetSize(330, 132)

@@ -200,6 +200,13 @@ local function Merge(spec, o, old, direct)
   return new
 end
 
+local MAX_EACH = 200
+local function HowMany(db, who)
+  local n = 0
+  for _, e in pairs(db) do if e.by == who then n = n + 1 end end
+  return n
+end
+
 C.On("b", function(sender, payload, channel)
   if not ns.Sync.InGuild(sender) then return end
   local msg = S.Decode(payload)
@@ -208,11 +215,21 @@ C.On("b", function(sender, payload, channel)
   if not spec then return end
   local o = Clean(kind, msg.r)
   if not o then ns.Log("board", "ignored a bad " .. tostring(kind) .. " entry from " .. sender); return end
-  if channel == "GUILD" then heard[kind .. "\001" .. o.id] = { rev = o.rev, when = GetTime() } end
   local db = DB(kind)
   local old = db[o.id]
+  -- 1.29.0: a copy passed along counts only from an officer, or from someone who could have written it themselves (the same
+  -- rule orders and bank requests have). Otherwise a changed add-on could put any officer's name on an entry.
+  local vouched = sender == o.last or Bd.IsOfficerName(sender)
+  if not vouched and not spec.may(o, old, sender) then
+    ns.Log("board", "ignored " .. kind .. " " .. o.id .. ": changed by " .. o.last .. " but sent by " .. sender); return
+  end
+  -- Nobody but an officer fills everyone's lists: that many of your own on one list is plenty.
+  if not old and not Bd.IsOfficerName(o.by) and HowMany(db, o.by) >= MAX_EACH then
+    ns.Log("board", "ignored " .. kind .. " " .. o.id .. ": " .. o.by .. " has too many already"); return
+  end
+  if channel == "GUILD" then heard[kind .. "\001" .. o.id] = { rev = o.rev, when = GetTime() } end
   if old and not (Newer(o, old) and spec.may(o, old, o.last)) then
-    local both = Merge(spec, o, old, sender == o.last)
+    local both = vouched and Merge(spec, o, old, sender == o.last)
     if both then db[o.id] = both; return Changed(kind, both, old, true) end
   end
   if old and not Newer(o, old) then return end
