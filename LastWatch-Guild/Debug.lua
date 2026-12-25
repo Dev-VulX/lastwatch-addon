@@ -49,7 +49,7 @@ function ns.LogError(where, err)
     if e.text == text then e.count = (e.count or 1) + 1; e.last = Stamp(); return end
   end
   errors[#errors + 1] = { where = tostring(where), text = text, first = Stamp(), last = Stamp(), count = 1,
-                          stack = debugstack and debugstack(3, 6, 0) or nil }
+                          v = ns.VERSION, stack = debugstack and debugstack(3, 6, 0) or nil }
   if #errors > MAX_ERRORS then table.remove(errors, 1) end
   ns.Log("error", where, text)
 end
@@ -264,16 +264,35 @@ function D.Report()
   Add("RECENT ACTIVITY (newest last)")
   local from = math.max(1, #s.log - 150)
   for i = from, #s.log do Add("  " .. s.log[i]) end
+  if s.past and #s.past > 0 then
+    Add("")
+    Add("FROM BEFORE THIS VERSION (" .. #s.past .. ")")
+    for _, e in ipairs(s.past) do Add("  " .. tostring(e.last) .. "  x" .. tostring(e.count) .. "  " .. (e.v and (e.v .. "  ") or "") .. "[" .. tostring(e.where) .. "] " .. (tostring(e.text):match("^[^\n]*") or "")) end
+  end
   return table.concat(out, "\n")
 end
 
 function D.Clear()
   local s = Store()
-  s.log, s.errors = {}, {}
+  s.log, s.errors, s.past = {}, {}, nil
   ns.Log("debug", "cleared")
 end
 
+-- Errors belong to the version they happened in. After an update they're set aside, so the list, the red mark and the
+-- website only show what this version did. The last 30 set aside stay in the saved file and at the end of the report.
+function D.NewVersion()
+  local s = Store()
+  if s.version == ns.VERSION then return end
+  local n, was = #s.errors, s.version
+  s.past = s.past or {}
+  for _, e in ipairs(s.errors) do e.stack = nil; e.v = e.v or was; s.past[#s.past + 1] = e end
+  while #s.past > 30 do table.remove(s.past, 1) end
+  s.errors, s.version = {}, ns.VERSION
+  if n > 0 then ns.Log("debug", "updated to " .. ns.VERSION .. ": set aside " .. n .. " errors from before") end
+end
+
 ns.OnReady(function()
+  D.NewVersion()
   ns.Log("login", "version", ns.VERSION, "character", UnitName("player"))
   ns.After(8, function() ns.Safe("checks", D.RunChecks) end)
 end)
