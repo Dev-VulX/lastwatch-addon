@@ -98,8 +98,8 @@ local function Parts()
     if on then ns.Ping.SetMode(S().pingWas or "sound") else S().pingWas = ns.Ping.Mode(); ns.Ping.SetMode("off") end
     if ns.Ping.SyncControls then ns.Ping.SyncControls() end
   end)
-  Add("Show levels in chat", ns.ChatNames.LevelsOn, function(v) ns.ChatNames.SetLevels(v); if v then ns.ChatNames._LookAtGroup() end end,
-    "Puts someone's level in front of what they say. Guildies and your group always show. Anyone else shows once you've targeted them, pointed at them or found them with /who.")
+  Add("Show level and class in chat", ns.ChatNames.LevelsOn, function(v) ns.ChatNames.SetLevels(v); if v then ns.ChatNames._LookAtGroup() end end,
+    "Puts someone's level and class in words in front of what they say. A stranger's level shows once you've targeted them, pointed at them or found them with /who.")
   Head(Leatrix() and "Small helpers (Leatrix Plus is on, so these are resting)" or "Small helpers")
   Add("Say yes to party invites from guildies", Flip(Set, "invites", false), nil, "Anybody else still gets the usual box.")
   Add("Take and hand in quests for me", Flip(Set, "quests", false), nil, "When there's a reward to pick, you pick it. Hold Shift to do it all yourself.")

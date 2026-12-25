@@ -91,7 +91,7 @@ T.LIST = {
     seen = { "^%[infobar%] on" }, err = { "info bar" } },
   { id = "helpers", group = "Guild life", title = "Small helpers", how = "Guild life > Settings. Tick one of the small helpers and try it: a guildie's party invite, a quest, looting.", changed = "1.30.0",
     seen = { "^%[helpers%]" }, err = { "PARTY_INVITE_REQUEST", "QUEST_DETAIL", "QUEST_COMPLETE", "LOOT_READY" } },
-  { id = "chatlevel", group = "Guild life", title = "Levels in chat", how = "Guild life > Settings, tick Show levels in chat. When a guildie or someone in your group talks, their level shows before the words. A stranger's shows after you've targeted them.", changed = "1.30.0",
+  { id = "chatlevel", group = "Guild life", title = "Level and class in chat", how = "Guild life > Settings, tick Show level and class in chat. When a guildie talks, you see something like [39 Priest] before the words. A stranger shows their class, and their level after you've targeted them.", changed = "1.30.0",
     seen = { "^%[chatlevel%] showing" }, err = { "chat levels", "WHO_LIST_UPDATE" } },
   { id = "tour", group = "Guild life", title = "Show me around", how = "Guild life > Settings, Show me around. Next goes through six steps and opens each page.", changed = "1.30.0",
     seen = { "^%[tour%] step 6" }, err = { "tour" } },
