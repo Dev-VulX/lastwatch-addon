@@ -45,6 +45,19 @@ function ns.Short(name)
   return (name:match("^([^%-]+)")) or name
 end
 
+-- Anyone's first and last name. (1.29.0) In WoW Forever the second thing UnitName gives is the last name, not the realm.
+-- nil when the game is hiding the name from add-ons.
+function ns.UnitFull(unit)
+  local first, last = UnitName(unit)
+  local function Seen(v) return type(v) == "string" and not (issecretvalue and issecretvalue(v)) and v ~= "" and v or nil end
+  first = Seen(first)
+  if not first then return nil end
+  first, last = ns.Short(first), Seen(last)
+  local realm = GetNormalizedRealmName and GetNormalizedRealmName()
+  if last and last ~= realm and not first:find(" ") then return first .. " " .. last end
+  return first
+end
+
 -- WoW Forever characters can have a surname ("Pip Longname"). The game's UnitName gives
 -- only the first part, but the guild roster and add-on messages use the full name, so we learn
 -- ours from the roster and use that everywhere.

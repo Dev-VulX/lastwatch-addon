@@ -130,7 +130,7 @@ The person who posted it always has a spot. After that it's first come, first se
 
 | What you see | What it does | How it helps you |
 |---|---|---|
-| **Add my target** | Click on the Horde player, then click this. It's also in the menu when you right-click the shield. If they're on the list already, it counts one more time. | Now the whole guild knows. |
+| **Add my target** | Click on the Horde player, then click this. It's also in the menu when you right-click the shield, and you can [put it on a key](Commands-and-Key-Bindings#keys). If they're on the list already, it counts one more time. | Now the whole guild knows. |
 | **Warn me when a Grudge is near me or spotted by the guild** | Turns your warnings on or off. | Leave it on if you like to be ready. |
 | **Remove** | Takes somebody off. You'll see it if you added them, or if you're an officer. | For mistakes, or when you've forgiven them. |
 

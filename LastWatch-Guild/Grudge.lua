@@ -112,6 +112,7 @@ end)
 BINDING_HEADER_LASTWATCH = "Last Watch Guild"
 BINDING_NAME_LASTWATCH_HELP = "Ask the guild for a hand"
 BINDING_NAME_LASTWATCH_GANKED = "Getting ganked!"
+BINDING_NAME_LASTWATCH_GRUDGE = "Add to the Grudge List"
 
 ---------------------------------------------------------------------------
 -- The Grudge List
@@ -140,14 +141,41 @@ Bd.Define("grudge", {
   end,
 })
 
+-- Before 1.29.0 the list only had first names, and other people can share one. So the same first name only counts as the
+-- same person when the class and race agree too.
+local function Like(a, class, race) return (not a.class or not class or a.class == class) and (not a.race or not race or a.race == race) end
+function H.FullOf(g)
+  for _, o in ipairs(Bd.List("grudge")) do
+    if o.name:sub(1, #g.name + 1):lower() == g.name:lower() .. " " and Like(o, g.class, g.race) then return o end
+  end
+end
+-- Their entry, and whether it's one that only has the first name.
+local function Find(name, class, race)
+  local g = Bd.Get("grudge", GrudgeId(name))
+  if g then return g end
+  local first = name:match("^(%S+) ")
+  g = first and Bd.Get("grudge", GrudgeId(first))
+  if g and Like(g, class, race) then return g, true end
+end
+-- Saves them, and moves an entry with only the first name over to the full one.
+local function Save(name, old, short, fields)
+  if short then
+    for _, f in ipairs({ "class", "race", "level", "guild", "count", "note" }) do if fields[f] == nil then fields[f] = old[f] end end
+  end
+  local rec = Bd.Write("grudge", GrudgeId(name), fields)
+  if rec and short then Bd.Remove("grudge", old.id); ns.Log("grudge", "now has the full name of " .. name) end
+  return rec
+end
+
 function H.Grudges()
-  local l = Bd.List("grudge")
+  local l = {}
+  for _, g in ipairs(Bd.List("grudge")) do if g.name:find(" ") or not H.FullOf(g) then l[#l + 1] = g end end
   table.sort(l, function(a, b) return (a.seen or a.made or 0) > (b.seen or b.made or 0) end)
   return l
 end
 
 local function UnitInfo(unit)
-  local name = ns.Short(UnitName(unit))
+  local name = ns.UnitFull(unit)
   if not name then return nil end
   local _, classFile = UnitClass(unit)
   local race = UnitRace(unit)
@@ -157,36 +185,48 @@ local function UnitInfo(unit)
 end
 
 -- Add (or count again) the enemy player on `unit`. Returns their name.
+local added = {}
 function H.AddGrudge(unit, note)
   if not (UnitExists(unit) and UnitIsPlayer(unit) and UnitIsEnemy("player", unit)) then
     ns.Print("Target an enemy player first.")
     return nil
   end
   local name, class, race, lvl, guild = UnitInfo(unit)
-  local id = GrudgeId(name)
-  local old = Bd.Get("grudge", id)
-  local rec = Bd.Write("grudge", id, { name = name, class = class, race = race, level = lvl or (old and old.level),
+  if not name then ns.Print("The game is hiding their name right now. Try again after the fight."); return nil end
+  if added[name] and GetTime() - added[name] < 10 then ns.Print(RED .. name .. "|r is already on the Grudge List."); return name end
+  added[name] = GetTime()
+  local old, short = Find(name, class, race)
+  local rec = Save(name, old, short, { name = name, class = class, race = race, level = lvl or (old and old.level),
     guild = guild or (old and old.guild), count = ((old and old.count) or 0) + 1, seen = time(), where = Zone(),
     seenBy = ns.Me(), note = note or (old and old.note) })
   if rec then ns.Print(RED .. name .. "|r is on the Grudge List" .. (rec.count > 1 and (" (" .. rec.count .. " times now)") or "") .. ".") end
   return name
 end
 
+-- The key: whoever you have targeted, or whoever you're pointing at.
+function H.GrudgeKey()
+  if not IsInGuild() then return ns.Print("The Grudge List is for people in the guild.") end
+  for _, unit in ipairs({ "target", "mouseover" }) do
+    if UnitExists(unit) and UnitIsPlayer(unit) and UnitIsEnemy("player", unit) then return H.AddGrudge(unit) end
+  end
+  ns.Print("Target an enemy player, or point at one, then press the key.")
+end
+
 -- Spotting: target, mouseover, nameplates. One warning per Grudge every 5 minutes.
 local warned = {}
 local function Check(unit)
   if not (UnitExists(unit) and UnitIsPlayer(unit) and UnitIsEnemy("player", unit)) then return end
-  local name = ns.Short(UnitName(unit))
-  local g = name and Bd.Get("grudge", GrudgeId(name))
+  local name, class, race, lvl, guild = UnitInfo(unit)
+  if not name then return end
+  local g, short = Find(name, class, race)
   if not g then return end
   if warned[name] and GetTime() - warned[name] < 300 then return end
   warned[name] = GetTime()
-  local _, class, _, lvl = UnitInfo(unit)
   if Set().grudgeAlerts then
     Alert("Grudge nearby: " .. name .. (lvl and (" (" .. lvl .. ")") or ""))
     ns.Print(RED .. "Grudge nearby:|r " .. name .. " · on the list " .. (g.count or 1) .. "x" .. (g.note and (" · " .. g.note) or "") .. ". The guild's been told.")
   end
-  Bd.Write("grudge", g.id, { seen = time(), where = Zone(), seenBy = ns.Me(), level = lvl or g.level, class = class or g.class })
+  Save(name, g, short, { name = name, guild = guild or g.guild, seen = time(), where = Zone(), seenBy = ns.Me(), level = lvl or g.level, class = class or g.class })
   ns.Log("grudge", "spotted " .. name .. " in " .. Zone())
 end
 ns.On("PLAYER_TARGET_CHANGED", function() Check("target") end)

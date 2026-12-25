@@ -22,7 +22,7 @@
 
 ## Keys
 
-You can put three things on a key. That's worth doing, because when you're in trouble you don't have time to open a window.
+You can put four things on a key. That's worth doing, because when you're in trouble you don't have time to open a window.
 
 Press **Escape**, then **Options**, then **Keybindings**. Scroll down and open the **Last Watch Guild** section. On an older version of the add-on, the keys are in the **AddOns** section instead:
 
@@ -30,4 +30,5 @@ Press **Escape**, then **Options**, then **Keybindings**. Scroll down and open t
 
 - **Ask the guild for a hand** calls for help and says where you are.
 - **Getting ganked!** does the same, and puts whoever's attacking you on the [Grudge List](Guild-Life#grudge-list) if you've clicked on them.
+- **Add to the Grudge List** puts the Horde player you've clicked on, or the one you're pointing at, on the list. It doesn't call for help.
 - **Quick menu** opens the [quick menu](The-Main-Window#the-quick-menu), the same as right-clicking the shield.

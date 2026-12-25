@@ -119,8 +119,7 @@ local function Look(unit)
     if not Plain(UnitExists(unit)) or not Plain(UnitIsPlayer(unit)) or not Plain(UnitIsEnemy("player", unit)) then return end
     local side, mine = UnitFactionGroup and Plain((UnitFactionGroup(unit))), UnitFactionGroup and Plain((UnitFactionGroup("player")))
     if side and mine and side == mine then return end
-    local name = Plain((UnitName(unit)))
-    name = name and ns.Short(name)
+    local name = ns.UnitFull(unit)
     if not name then return end
     local _, class = UnitClass(unit)
     local lvl = Plain(UnitLevel(unit))

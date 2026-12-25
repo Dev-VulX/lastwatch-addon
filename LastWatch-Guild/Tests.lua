@@ -77,7 +77,7 @@ T.LIST = {
     seen = { "^%[orders%] offered on" } },
   { id = "help", group = "Guild life", title = "Help button", how = "Guild life > Help: click Need a hand. Guildies online with the add-on see it on screen with a sound, and it's said in guild chat too (switchable). Getting ganked! adds your target to the Grudge List. Both can go on keys (Options > Keybindings > Last Watch Guild).", changed = "1.15.0",
     seen = { "^%[help%] asked the guild" }, err = { "help" } },
-  { id = "grudge", group = "Guild life", title = "Grudge List", how = "Guild life > Grudge List: target a Horde player and click Add my target. Every guildie's add-on gets the list. When a Grudge is targeted, moused over or their nameplate shows, you get a warning and the guild is told where.", changed = "1.15.0",
+  { id = "grudge", group = "Guild life", title = "Grudge List", how = "Guild life > Grudge List: target a Horde player and click Add my target, or use the key (Options > Keybindings > Last Watch Guild > Add to the Grudge List). It shows their first and last name. Every guildie's add-on gets the list. When a Grudge is targeted, moused over or their nameplate shows, you get a warning and the guild is told where.", changed = "1.15.0",
     seen = { "^%[board%] grudge " }, err = { "grudge", "board grudge" } },
   { id = "mentors", group = "Guild life", title = "Mentors", how = "Guild life > Mentors: tick I'll mentor new members. Officers pick a mentor for each Recruit from the drop-down. The recruit is told who their mentor is; the mentor hears when their recruit logs in.", changed = "1.15.0",
     seen = { "^%[board%] mentor " }, err = { "board mentor" } },
