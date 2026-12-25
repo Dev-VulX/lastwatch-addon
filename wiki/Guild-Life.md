@@ -213,10 +213,12 @@ There are four kinds:
 
 - **Fishing derby.** Most fish wins. Your add-on counts what you catch.
 - **Scavenger hunt.** Find everything on the list. Your add-on looks in your bags, and what you've found turns green.
-- **Race.** First one there wins. An officer clicks people in as they cross the line.
+- **Race.** First one to the finish wins. There can be check-ins along the way, and you have to reach them in order. Your add-on checks you in by itself when you get close, and tells you your time and where to go next. **Show me where** marks the next one on your map.
 - **Other contest.** Anything else, like costumes or the best screenshot. An officer gives the points, and the most points wins.
 
 If there are rules, they're right next to the scores. Officers can add a name, a prize and rules when they start one.
+
+**Officers, to set up a race:** pick **Race**, go to each spot in order, and click **Add a check-in here** at every one, up to 12. The last one is the finish. When everybody's lined up, click **Start it**, and the clock starts. If a racer doesn't have the add-on, pick their name and click **Check in** for them.
 
 Officers set them up here:
 
@@ -241,4 +243,6 @@ Officers set them up here:
 
 <!-- screenshot 19: life-milestones.png -->
 
-There's nothing to click.
+**Click one to see who's done the most.** It counts from the day each person got the add-on.
+
+**Keeping it honest:** everybody's add-on remembers the numbers it hears from everybody else. If somebody's number jumps more than it could have in the time they played, it says **Worth a look** next to their name. Point at the name to see what your add-on has seen and who noticed. It could just be a glitch, so ask first. An officer can click **It's fine** to take the mark off, but never on their own name.
