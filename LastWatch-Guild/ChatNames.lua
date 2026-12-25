@@ -88,7 +88,7 @@ for _, e in ipairs({ "SAY", "YELL", "CHANNEL", "WHISPER", "GUILD", "OFFICER", "P
 ---------------------------------------------------------------------------
 -- Guildies come from the roster and your group from the game. Anyone else only once you've come across them since logging in: targeted,
 -- pointed at, or in a /who. The game doesn't tell add-ons a stranger's level, so until then there's no number. Never a guess.
--- The class is in words, for anybody who doesn't go by the class colors. The game knows it for everyone who talks.
+-- The class is in words and in its class color, which is also a way to learn the colors. The game knows it for everyone who talks.
 local met, metCount, levelled, told = {}, 0, 0, false         -- met: full name -> level
 function N.LevelsOn() return Set().levels == true end
 function N.SetLevels(on) Set().levels = on and true or false; ns.Log("chatlevel", "level and class in chat " .. (on and "on" or "off")) end
@@ -132,30 +132,37 @@ function N.LevelFor(name)
   local r = ns.Announce and ns.Announce.Roster and ns.Announce.Roster()[name]
   return r and Level(r.level) or met[name]
 end
--- The same colors the game uses for quests: red is far above you, grey is far below.
-local function Tint(level)
-  local get = GetQuestDifficultyColor
-  local ok, c = pcall(function() return get and get(level) end)
-  if not ok or type(c) ~= "table" or Secret(c.r) or type(c.r) ~= "number" or type(c.g) ~= "number" or type(c.b) ~= "number" then return GREY end
-  return ("|cff%02x%02x%02x"):format(math.floor(c.r * 255 + 0.5), math.floor(c.g * 255 + 0.5), math.floor(c.b * 255 + 0.5))
-end
+-- Their class in words, and the game's own name for it ("PALADIN"), which the class colors go by.
+local SHORT = { PALADIN = "Pally" }
 function N.ClassFor(name, guid)
+  local word, file
   if guid and GetPlayerInfoByGUID then
-    local ok, class = pcall(GetPlayerInfoByGUID, guid)
-    if ok and not Secret(class) and type(class) == "string" and class ~= "" then return class end
+    local ok, w, c = pcall(GetPlayerInfoByGUID, guid)
+    if ok and not Secret(w) and not Secret(c) and type(c) == "string" and c ~= "" then word, file = w, c end
   end
-  if name == ns.Me() then return (UnitClass("player")) end
-  local r = ns.Announce and ns.Announce.Roster and ns.Announce.Roster()[name]
-  local file = r and r.class
-  if type(file) ~= "string" or Secret(file) then return nil end
-  return LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[file] or file:sub(1, 1):upper() .. file:sub(2):lower()
+  if not file and name == ns.Me() then word, file = UnitClass("player") end
+  if not file then
+    local r = ns.Announce and ns.Announce.Roster and ns.Announce.Roster()[name]
+    file = r and r.class
+  end
+  if type(file) ~= "string" or Secret(file) or file == "" then return nil end
+  if type(word) ~= "string" or Secret(word) or word == "" then
+    word = LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[file] or file:sub(1, 1):upper() .. file:sub(2):lower()
+  end
+  if word == "Paladin" then word = SHORT[file] or word end
+  return word, file
+end
+local function ClassColor(file)
+  local c = file and ((CUSTOM_CLASS_COLORS and CUSTOM_CLASS_COLORS[file]) or (RAID_CLASS_COLORS and RAID_CLASS_COLORS[file]))
+  if type(c) ~= "table" or type(c.r) ~= "number" or type(c.g) ~= "number" or type(c.b) ~= "number" then return "|cffffffff" end
+  return ("|cff%02x%02x%02x"):format(math.floor(c.r * 255 + 0.5), math.floor(c.g * 255 + 0.5), math.floor(c.b * 255 + 0.5))
 end
 local function AddLevel(_, _, msg, author, ...)
   if not ns.db or not N.LevelsOn() then return false end
   if Secret(msg) or Secret(author) or type(msg) ~= "string" or type(author) ~= "string" or author == "" then return false end
   local guid = select(10, ...)
   if Secret(guid) or type(guid) ~= "string" or guid == "" then guid = nil end
-  local ok, level, class = pcall(function()
+  local ok, level, class, file = pcall(function()
     if not IsInGuild() then return nil end
     local name = ns.Short(author)
     return N.LevelFor(name), N.ClassFor(name, guid)
@@ -163,8 +170,7 @@ local function AddLevel(_, _, msg, author, ...)
   if not ok or not (level or class) then return false end
   if not told then told = true; ns.Log("chatlevel", "showing level and class in chat") end
   levelled = levelled + 1
-  local tag = (level and Tint(level) .. level .. "|r" or "") .. (level and class and " " or "") .. (class or "")
-  return false, GREY .. "[|r" .. tag .. GREY .. "]|r " .. msg, author, ...
+  return false, ClassColor(file) .. "[" .. (level or "") .. (level and class and " " or "") .. (class or "") .. "]|r " .. msg, author, ...
 end
 N._AddLevel = AddLevel
 for _, e in ipairs({ "SAY", "YELL", "CHANNEL", "WHISPER", "GUILD", "OFFICER", "PARTY", "PARTY_LEADER", "RAID", "RAID_LEADER", "RAID_WARNING",

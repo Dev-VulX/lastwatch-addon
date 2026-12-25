@@ -69,7 +69,7 @@ Horde kills, contests, bounties, mentors, group pings, website link (none of the
 8. Settings page with every switch, small helpers, and the tour (Helpers.lua).
 9. (test10, asked for Dec 25, 2026) At login, a list in your own chat of everyone who left or was kicked since you were last on (Records.lua `SayLeft`). Each officer's own switch, on for the Guild Leader. To check in game: Tests, "Who left while you were away".
 10. (test11, Dec 25, 2026) The guild rank Alt counts as an alt in the number of people, and so in when the ad boxes come up (Announce.lua `A.People`).
-11. (test13, asked for Dec 25, 2026) Someone's level and class, in words, in front of what they say in chat (ChatNames.lua `AddLevel`). Off at first, switch under Guild life > Settings. Strangers only once you've met them: no /who is ever sent by itself.
+11. (test14, asked for Dec 25, 2026) Someone's level and class, in words and in the class color, in front of what they say in chat (ChatNames.lua `AddLevel`). Off at first, switch under Guild life > Settings. Strangers only once you've met them: no /who is ever sent by itself.
 
 **Next, in this order (each one linked to the ones before):**
 4. *(done, test7: levels, door, drops the guild has seen, who's the right level; no quest list, since we have no reliable list for WoW Forever)* Dungeon guide: pick a dungeon and see its quests, who gives them, the door, who's near your level and a run, on one page.
