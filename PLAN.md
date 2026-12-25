@@ -9,6 +9,11 @@ profiles, stats and crafting list. Downloads come from this repository's release
 
 Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, and build and release them together.
 
+- **New recruiting ad** (Dec 25, 2026). The guild only brings people in when a spot opens up, so the ad says that:
+  `<Last Watch> is a tight group of good friends. We only bring people in when a spot opens up, and one just did. If you want to be involved, whisper me or visit lastwatch.gg`
+  - Announce.lua: rename today's `AD_TEXT` to `AD_12`, add it to the list of old ads that get swapped (an ad an officer wrote stays), and make this the new `AD_TEXT`.
+  - The starter lines that say "recruiting all classes" (note 1, motd 5, ad 6) go the same way: "Know a good one? When a spot opens up, send them to the waitlist at lastwatch.gg".
+
 - **Plain rank names** (Dec 24, 2026): Guild Leader, Captain, Sergeant, Corporal, Raider, Member, Alt, Recruit. The site and Discord already use them.
   - Officer.lua `O.Suggestions`: "Ready for Vanguard" looks for the rank `sentinel`, which is gone, so nobody will ever be suggested. Look for
     `member` instead and call it Raider. Same words in OfficerSuiteUI.lua (the Recruit tooltip and that list) and Officer.lua's digest line.
