@@ -2,7 +2,7 @@
 --
 -- Help: one click tells every online guildie with the add-on that you need a hand, with your zone and
 --   level, on their screen and in chat with a sound. Three kinds: Need a hand, Elite quest, Getting ganked.
---   It can also say it in guild chat, so people without the add-on see it. Key Bindings > Last Watch.
+--   It can also say it in guild chat, so people without the add-on see it. Options > Keybindings > AddOns > Last Watch Guild.
 --
 -- Grudge List: Horde players who gank us. Add one by targeting them (or with Getting ganked, which adds
 --   your target). Everyone's add-on shares the list. When a Grudge is spotted (targeted, moused over or
@@ -108,7 +108,7 @@ C.On("a", function(sender, payload)
   ns.Log("help", "help request from " .. sender .. ": " .. tostring(m.k))
 end)
 
--- Key Bindings > Last Watch
+-- Options > Keybindings > AddOns > Last Watch Guild
 BINDING_HEADER_LASTWATCH = "Last Watch Guild"
 BINDING_NAME_LASTWATCH_HELP = "Ask the guild for a hand"
 BINDING_NAME_LASTWATCH_GANKED = "Getting ganked! (adds your target to the Grudge List)"
@@ -213,7 +213,7 @@ GL.Add("help", "Help", "Interface\\Icons\\Ability_Warrior_BattleShout", function
   help.okay.tip = "Takes your pin off everyone's map and tells the guild you don't need help anymore."
   local gk = GL.Text(p, "GameFontHighlightSmall", 0.75, 0.75, 0.75)
   gk:SetPoint("TOPLEFT", t, "BOTTOMLEFT", 0, -60); gk:SetPoint("RIGHT", -6, 0)
-  gk:SetText("Getting ganked also puts the enemy you have targeted on the Grudge List. You can put these on keys: Key Bindings > Last Watch.")
+  gk:SetText("Getting ganked also puts the enemy you have targeted on the Grudge List. You can put these on keys: Options > Keybindings > AddOns > Last Watch Guild.")
   help.chat = GL.Check(p, "Also say it in guild chat (for guildies without the add-on)", function() return Set().helpGuildChat end, function(v) Set().helpGuildChat = v end)
   help.chat:SetPoint("TOPLEFT", gk, "BOTTOMLEFT", -4, -14)
   help.alerts = GL.Check(p, "Show me when a guildie asks for help", function() return Set().helpAlerts end, function(v) Set().helpAlerts = v end)

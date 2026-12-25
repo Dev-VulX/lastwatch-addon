@@ -24,7 +24,7 @@
 
 You can put three things on a key. That's worth doing, because when you're in trouble you don't have time to open a window.
 
-Press **Escape**, then **Key Bindings**, then **Last Watch Guild**:
+Press **Escape**, then **Options**, then **Keybindings**. Open the **AddOns** section and look for **Last Watch Guild**:
 
 <!-- screenshot 46: key-bindings.png -->
 
