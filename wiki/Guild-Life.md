@@ -52,7 +52,7 @@ Only guildies can see you. You're never on the map while you're in a dungeon, ra
 
 **What it does:** puts a small skull on the world map everywhere one of us killed a Horde player.
 
-**How it helps you:** point at a skull and it says who it was: name, level, race and class, who got them and when. Kills close together share one skull. The list here has the newest at the top.
+**How it helps you:** point at a skull and it says who it was: name, level, race and class, who got them and when. Kills close together share one skull, and where we've killed a lot of them it grows and turns red. The list here has the newest at the top.
 
 <!-- screenshot 65: life-kills.png -->
 

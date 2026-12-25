@@ -23,6 +23,7 @@ ns.Kills = K
 
 local SAME, KEEP, DAYS, DAY, MAX_REPLY = 45, 2000, 120, 86400, 150
 local NEAR = 10                             -- kills closer than this on the screen share one skull
+local HOT, HOT_FROM, HOT_FULL = 40, 10, 50   -- a hotspot: this many kills within 40 on the screen. Fully red and biggest at 50.
 local SKULL = "Interface\\TargetingFrame\\UI-TargetingFrame-Skull"
 K.stats = { partyKill = 0, hiddenKill = 0, honor = 0, saved = 0, heard = 0, noSpot = 0 }
 
@@ -384,6 +385,53 @@ local function Spots(map)
   return spots
 end
 
+-- Where a lot of Horde have died, everything around it gathers into one skull (Southshore is a whole town, not one spot).
+-- The busiest places go first. Zoom in and a big one comes apart again.
+local function Hotspots(list)
+  local grid, out = {}, {}
+  local function Near(c)
+    local l, n, cx, cy = {}, 0, math.floor(c.sx / HOT), math.floor(c.sy / HOT)
+    for i = cx - 1, cx + 1 do for j = cy - 1, cy + 1 do
+      for _, o in ipairs(grid[i .. ":" .. j] or {}) do
+        if not o.taken and (o.sx - c.sx) ^ 2 + (o.sy - c.sy) ^ 2 <= HOT * HOT then l[#l + 1] = o; n = n + #o.kills end
+      end
+    end end
+    return l, n
+  end
+  for i, c in ipairs(list) do
+    local key = math.floor(c.sx / HOT) .. ":" .. math.floor(c.sy / HOT)
+    grid[key] = grid[key] or {}; table.insert(grid[key], c)
+    c.i = i
+  end
+  local busy = {}
+  for _, c in ipairs(list) do local _, n = Near(c); c.around = n; if n >= HOT_FROM then busy[#busy + 1] = c end end
+  table.sort(busy, function(a, b) if a.around ~= b.around then return a.around > b.around end return a.i < b.i end)
+  for _, c in ipairs(busy) do
+    if not c.taken then
+      local l, n = Near(c)
+      if n >= HOT_FROM then
+        local h = { x = 0, y = 0, kills = {}, hot = true }
+        for _, o in ipairs(l) do
+          o.taken = true
+          h.x, h.y = h.x + o.x * #o.kills / n, h.y + o.y * #o.kills / n
+          for _, k in ipairs(o.kills) do h.kills[#h.kills + 1] = k end
+        end
+        table.sort(h.kills, function(a, b) return a.t > b.t end)
+        out[#out + 1] = h
+      end
+    end
+  end
+  for _, c in ipairs(list) do if not c.taken then out[#out + 1] = c end end
+  return out
+end
+
+-- How big and how red, for this many kills: a tiny pale skull for one, growing to a big red one.
+function K.Size(n)
+  if n < HOT_FROM then return 10 + math.min(3, (n - 1) * 0.4), 1, 1, 1 end
+  local f = math.min(1, (n - HOT_FROM) / (HOT_FULL - HOT_FROM))
+  return 18 + 18 * f, 1, 0.55 - 0.45 * f, 0.5 - 0.45 * f
+end
+
 -- Called by the map (GuildMap.lua) with its own pin maker, so everything shares one set of icons.
 function K.Draw(map, w, h, scale, level, Pin, Place)
   K.shown = 0
@@ -402,13 +450,14 @@ function K.Draw(map, w, h, scale, level, Pin, Place)
     end
     c.kills[#c.kills + 1] = s.k
   end
-  for _, c in ipairs(order) do
+  for _, c in ipairs(Hotspots(order)) do
     local n, p = #c.kills, Pin()
     p.who, p.call, p.kills = nil, nil, c.kills
     p.ring:Hide()
     p.icon:SetTexture(SKULL); p.icon:SetTexCoord(0, 1, 0, 1)
-    p:SetAlpha(0.9)
-    local size = n >= 10 and 14 or n >= 3 and 12 or 10          -- very small (his words); guildies are 30
+    local size, r, g, b = K.Size(n)
+    p.icon:SetVertexColor(r, g, b)
+    p:SetAlpha(0.95)
     p:SetSize(size, size); p:SetFrameLevel(level)
     p:SetHitRectInsets(-4, -4, -4, -4)                          -- a little room around it, so it's still easy to point at
     Place(p, c.x, c.y, w, h, scale)
@@ -417,7 +466,7 @@ function K.Draw(map, w, h, scale, level, Pin, Place)
 end
 
 function K.Tip(tip, kills)
-  tip:AddLine(#kills == 1 and "Horde killed here" or (#kills .. " Horde killed here"), 1, 0.35, 0.3)
+  tip:AddLine(#kills == 1 and "Horde killed here" or ((#kills >= HOT_FROM and "Hotspot: " or "") .. #kills .. " Horde killed here"), 1, 0.35, 0.3)
   for i = 1, math.min(#kills, 8) do
     local k = kills[i]
     tip:AddDoubleLine(GL.ClassColor(k.c) .. k.n .. "|r", About(k), 1, 1, 1, 0.9, 0.9, 0.9)

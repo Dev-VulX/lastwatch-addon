@@ -264,6 +264,7 @@ T.LIST = {
     seen = { "^%[kills%] saved " }, err = { "PARTY_KILL", "CHAT_MSG_COMBAT_HONOR_GAIN", "kills draw" } },
   { id = "killshare", group = "Guild life", title = "Guildies' Horde kills show up too", how = "When a guildie with this version kills a Horde player, the skull shows on your map as well.", changed = "1.29.0",
     seen = { "^%[kills%] .* new from" } },
+  { id = "killhot", group = "Guild life", title = "Hotspots grow and turn red", how = "Where ten or more Horde have been killed close together, one bigger red skull shows. The more kills, the bigger and redder. Zoom in and it comes apart.", changed = "1.29.0", err = { "kills draw" } },
   { id = "killtoggle", group = "Guild life", title = "Turn the skulls off and on", how = "Click the skull in the bottom left corner of the map, next to the shield. The skulls go away; click again and they're back. The guildies stay either way.", changed = "1.29.0",
     seen = { "^%[kills%] skulls on the map" }, err = { "kills button" } },
   { id = "blackchat", group = "Officer suite", title = "Blacklisted people are marked in chat", how = "When someone on the blacklist talks in any chat, (Blacklisted) shows in red before their words. Only officers see it. The switch is on Officers > Blacklist.", changed = "1.29.0", officer = true,
