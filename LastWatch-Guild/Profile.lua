@@ -378,10 +378,23 @@ function P.MainFor(name)
   return main
 end
 
+-- 1.30.0: your other characters hear about your pick right away, here on your own computer. They used to keep saying "no main picked",
+-- or name the old main, until you logged each one in.
+function P.SettleMain()
+  local main, picked = P.Main()
+  if not main or not picked then return end
+  for _, n in ipairs(P.MyCharacters()) do
+    local r = ns.db.members[n]
+    if r then r.mainPicked = true; r.main = n ~= main and main or nil end
+  end
+end
+ns.OnReady(function() P.SettleMain() end)
+
 function P.SetMain(name)
   local acct = AccountChars()
   if not acct.chars[name] then return false end
   acct.main = name
+  P.SettleMain()
   P.UpdateAll()
   if ns.RefreshWindow then ns.RefreshWindow() end
   return true
