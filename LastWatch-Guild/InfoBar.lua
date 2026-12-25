@@ -61,7 +61,7 @@ local PARTS = {
     end, function() Tab(9) end },
   { "run", "Next run", function()
       local o = ns.Runs.List()[1]
-      return o and (o.what .. " " .. ns.Runs.When(o.at)) or "no runs yet"
+      return o and (o.what .. " " .. ns.Runs.When(o.at)) or "none yet"
     end, function(t)
       t:AddLine("Dungeon and raid sign-ups", 0.83, 0.69, 0.22)
       for i, o in ipairs(ns.Runs.List()) do
@@ -74,7 +74,7 @@ local PARTS = {
     end, function() GL.Show("runs") end },
   { "armor", "Durability", function()
       local w = Durability()
-      return w and ((w < 25 and RED or w < 50 and GOLD or "|cffffffff") .. w .. "%|r armor") or "armor ?"
+      return w and ((w < 25 and RED or w < 50 and GOLD or "|cffffffff") .. w .. "%|r") or "?"
     end, function(t)
       local _, l = Durability()
       t:AddLine("Durability", 0.83, 0.69, 0.22)
@@ -82,11 +82,11 @@ local PARTS = {
       for _, e in ipairs(l) do t:AddDoubleLine((GetInventoryItemLink and GetInventoryItemLink("player", e.slot)) or "?", e.pct .. "%", 1, 1, 1, 1, 1, 1) end
       t:AddLine("Click for the nearest repair vendor.", 0.6, 0.6, 0.6)
     end, function() ns.Places.GoNearest("repair") end },
-  { "bags", "Bag space", function() local f = Bags(); return f and ((f < 4 and RED or "|cffffffff") .. f .. "|r free") or "bags ?" end, function(t)
+  { "bags", "Bag space", function() local f = Bags(); return f and ((f < 4 and RED or "|cffffffff") .. f .. "|r free") or "?" end, function(t)
       local f, a = Bags()
       t:AddLine("Bags", 0.83, 0.69, 0.22); t:AddLine((f or "?") .. " of " .. (a or "?") .. " spaces free", 1, 1, 1)
     end, function() if ToggleAllBags then pcall(ToggleAllBags) end end },
-  { "gold", "Gold", function() local g = GetMoney and GetMoney(); return g and not Hidden(g) and ns.Ledger.MoneyText(g) or "gold ?" end, function(t)
+  { "gold", "Gold", function() local g = GetMoney and GetMoney(); return g and not Hidden(g) and ns.Ledger.MoneyText(g) or "?" end, function(t)
       t:AddLine("Gold", 0.83, 0.69, 0.22)
       local g = GetMoney and GetMoney() or 0
       if start.gold and not Hidden(g) then
@@ -112,7 +112,7 @@ local PARTS = {
       if Hidden(z) then z = "" end
       if z == "" then z = GetRealZoneText and GetRealZoneText() or "" end
       if Hidden(z) then z = "" end
-      return z .. (m and (GREY .. (" %d, %d|r"):format(math.floor(x / 100), math.floor(y / 100))) or "")
+      return z, m and ("%d, %d"):format(math.floor(x / 100), math.floor(y / 100)) or ""
     end, function(t) t:AddLine("Where you are", 0.83, 0.69, 0.22)
       local z, sub = GetRealZoneText and GetRealZoneText() or "", GetSubZoneText and GetSubZoneText() or ""
       if not Hidden(z) and z ~= "" then t:AddLine((not Hidden(sub) and sub ~= "" and sub ~= z) and sub .. ", " .. z or z, 1, 1, 1) end
@@ -124,14 +124,18 @@ local PARTS = {
     end, function() if ToggleCalendar then pcall(ToggleCalendar) end end },
 }
 IB.PARTS = PARTS
--- Every part has a space of its own, as wide as the longest thing it normally says, so nothing slides around when the words change.
--- A dungeon or zone name that's longer than its space is cut short with dots. The full thing is in the tooltip.
+-- Three groups: the guild on the left, where you are in the middle, and your own things on the right. Every part has a space of its own,
+-- as wide as the longest thing it normally says, so nothing slides around when the words change. A name that's longer than its space
+-- is cut short with dots, and the full thing is in the tooltip.
+local LEFT, RIGHT = { "guild", "run" }, { "xp", "armor", "bags", "gold", "clock" }
+local LABEL = { guild = "Guild", run = "Next run", xp = "XP", armor = "Armor", bags = "Bags", gold = "Gold" }
 local ROOM = {
-  guild = "88 online", run = "Blackfathom Deeps tomorrow 8:00 PM", armor = "100% armor", bags = "88 free", gold = "888g 88s 88c",
-  xp = "88% to 88", spot = "Northshire Valley Vineyards 88, 88", clock = "10:08 PM",
+  guild = "88 online", run = "Blackfathom Deeps tomorrow 8:00 PM", armor = "100%", bags = "88 free", gold = "88g 88s 88c",
+  xp = "88% to 88", clock = "10:08 PM",
 }
-local LONG = { run = true, spot = true }      -- these give up space first when the screen is narrow, and never grow
-local PAD, LEAST = 12, 90
+local PLACE, SPOT = "Northshire Valley Vineyards", "88, 88"
+local PAD, GAP, LEAST = 11, 8, 110
+local function Say(key, text) return LABEL[key] and GOLD .. LABEL[key] .. "|r  " .. text or text end
 
 local bar
 local function Make()
@@ -146,6 +150,10 @@ local function Make()
     b:SetHeight(24)
     b.text = GL.Text(b, "GameFontHighlightSmall"); b.text:SetPoint("LEFT", PAD, 0); b.text:SetJustifyH("LEFT")
     if b.text.SetWordWrap then b.text:SetWordWrap(false) end
+    if part[1] == "spot" then         -- the place ends and the numbers start at the same spot, so walking doesn't move either
+      b.text:ClearAllPoints(); b.text:SetJustifyH("RIGHT")
+      b.at = GL.Text(b, "GameFontHighlightSmall"); b.at:SetTextColor(0.62, 0.62, 0.62); b.at:SetPoint("LEFT", b.text, "RIGHT", GAP, 0)
+    end
     b.edge = b:CreateTexture(nil, "BORDER"); b.edge:SetSize(1, 12); b.edge:SetPoint("RIGHT"); b.edge:SetColorTexture(U.GOLDC[1], U.GOLDC[2], U.GOLDC[3], 0.35)
     local hl = b:CreateTexture(nil, "HIGHLIGHT"); hl:SetAllPoints(); hl:SetColorTexture(1, 1, 1, 0.08)
     b:SetScript("OnClick", function() GameTooltip:Hide(); ns.Safe("info bar " .. part[1], part[5]) end)
@@ -162,61 +170,82 @@ local function Wide(text)
   return type(w) == "number" and not Hidden(w) and w > 0 and math.ceil(w) or nil
 end
 local laid                                    -- what the line looked like when it was last laid out
-local function LayOut(see)
-  local screen, wide, long = bar:GetWidth() or 0, 0, {}
-  for _, b in ipairs(see) do
-    b.wide = b.room
-    wide = wide + b.wide
-    if LONG[b.key] then long[#long + 1] = b end
-  end
-  if screen > 0 and wide > screen then
-    for i, b in ipairs(long) do
-      local cut = math.min(math.ceil((wide - screen) / (#long - i + 1)), b.wide - LEAST)
-      if cut > 0 then b.wide = b.wide - cut; wide = wide - cut end
+local function LayOut()
+  local screen, by = math.floor(bar:GetWidth() or 0), {}
+  for _, b in ipairs(bar.parts) do if b:IsShown() then by[b.key] = b end end
+  local left, right, all, mine, yours = {}, {}, {}, 0, 0
+  for _, k in ipairs(LEFT) do local b = by[k]; if b then left[#left + 1] = b; all[#all + 1] = b; b.wide = b.room; mine = mine + b.wide end end
+  for _, k in ipairs(RIGHT) do local b = by[k]; if b then right[#right + 1] = b; all[#all + 1] = b; b.wide = b.room; yours = yours + b.wide end end
+  local spot, place, spotAt = by.spot, 0, 0
+  if spot then
+    local num = Wide(SPOT) or 40
+    place = Wide(PLACE) or 160
+    local both = PAD * 2 + place + GAP + num
+    -- A place name of the usual length sits in the middle of the screen, or as near to it as there's room for.
+    spotAt = math.max(mine, math.min(math.floor(screen / 2) + 24 - place - PAD, screen - yours - both))
+    if by.run and mine + both + yours > screen then           -- a narrow screen: the run gives up space first, then the place
+      local cut = math.min(mine + both + yours - screen, by.run.wide - LEAST)
+      if cut > 0 then by.run.wide = by.run.wide - cut; mine = mine - cut end
+      spotAt = mine
     end
+    local over = spotAt + both + yours - screen
+    if over > 0 then place = math.max(50, place - over) end
+    spot.wide = PAD * 2 + place + GAP + num
+  elseif by.run and mine + yours > screen then
+    by.run.wide = math.max(LEAST, by.run.wide - (mine + yours - screen))
   end
-  local key = { math.floor(screen) }
-  for _, b in ipairs(see) do key[#key + 1] = b.key .. b.wide end
+  local key = { screen, spotAt, place }
+  for _, b in ipairs(all) do key[#key + 1] = b.key .. b.wide end
   key = table.concat(key, ",")
   if key == laid then return end
   laid = key
-  local x = math.floor(-wide / 2)
-  for i, b in ipairs(see) do
+  local x = 0
+  for i, b in ipairs(left) do
     b:SetWidth(b.wide); b.text:SetWidth(b.wide - PAD * 2 + 4)
-    b:ClearAllPoints(); b:SetPoint("LEFT", bar, "CENTER", x, 0)
-    b.edge:SetShown(i < #see)
+    b:ClearAllPoints(); b:SetPoint("LEFT", bar, "LEFT", x, 0); b.edge:SetShown(i < #left)
     x = x + b.wide
   end
-  ns.Log("infobar", "laid out " .. #see .. " parts, " .. wide .. " of " .. math.floor(screen) .. " wide")
+  x = 0
+  for i = #right, 1, -1 do
+    local b = right[i]
+    b:SetWidth(b.wide); b.text:SetWidth(b.wide - PAD * 2 + 4)
+    b:ClearAllPoints(); b:SetPoint("RIGHT", bar, "RIGHT", -x, 0); b.edge:SetShown(i < #right)
+    x = x + b.wide
+  end
+  if spot then
+    spot:SetWidth(spot.wide); spot.text:SetWidth(place)
+    spot:ClearAllPoints(); spot:SetPoint("LEFT", bar, "LEFT", spotAt, 0); spot.edge:Hide()
+    spot.text:ClearAllPoints(); spot.text:SetPoint("LEFT", spot, "LEFT", PAD, 0)
+  end
+  ns.Log("infobar", "laid out: guild " .. mine .. ", place at " .. spotAt .. ", you " .. yours .. ", screen " .. screen)
 end
 function IB.Refresh()
   if not bar or not bar:IsShown() then return end
-  local see = {}
   for i, part in ipairs(PARTS) do
-    local b, text = bar.parts[i], nil
+    local b, text, extra = bar.parts[i], nil, nil
     b.key = part[1]
     if not Set().off[part[1]] then
-      local ok, v = pcall(part[3])
-      if ok then text = v end
+      local ok, v, more = pcall(part[3])
+      if ok then text, extra = v, more end
       if text == false then text = b.said end
       if not ok and not b.told then b.told = true; ns.LogError("info bar " .. part[1], v) end
     end
     b:SetShown(text ~= nil)
     if text then
-      if not b.room then
-        local w = Wide(ROOM[part[1]])
-        if w then b.room = w + PAD * 2 end
+      local line = Say(b.key, text)
+      if ROOM[b.key] then
+        if not b.room then local w = Wide(Say(b.key, ROOM[b.key])); if w then b.room = w + PAD * 2 end end
+        -- More than usual (100 gold, say): the space grows once and stays that way.
+        local need = b.key ~= "run" and Wide(line)
+        if need and need + PAD * 2 > (b.room or 0) then b.room = need + PAD * 2 end
+        b.room = b.room or 100
       end
-      -- More than usual (1,000 gold, say): the space grows once and stays that way.
-      local need = not LONG[part[1]] and Wide(text)
-      if need and need + PAD * 2 > (b.room or 0) then b.room = need + PAD * 2 end
-      b.room = b.room or 100
-      if text ~= b.said then b.text:SetText(text) end
-      see[#see + 1] = b
+      if text ~= b.said then b.text:SetText(line) end
+      if b.at then b.at:SetText(extra or "") end
     end
     b.said = text
   end
-  LayOut(see)
+  LayOut()
 end
 function IB.On() return Set().on end
 function IB.Shows(key) return not Set().off[key] end
