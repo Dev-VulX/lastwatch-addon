@@ -628,8 +628,8 @@ R.Look = Look
 
 -- The message of the day. The game doesn't say who changed it, unless it was this add-on or you.
 local function LookMotd()
-  if not IsInGuild() or not ns.IsOfficer() or not GetGuildRosterMOTD then return end
-  local new, seen = Text(GetGuildRosterMOTD()), Seen()
+  if not IsInGuild() or not ns.IsOfficer() or not ns.motd then return end
+  local new, seen = Text(ns.motd), Seen()
   if not new then return end
   if seen.motd == nil then if new ~= "" then seen.motd, seen.motdAt = new, Now() end return end
   if new == seen.motd then seen.motdAt = Now(); return end

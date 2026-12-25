@@ -175,7 +175,7 @@ function D.RunChecks()
   end)
   Fact("UnitPosition(player)", function() local y, x, z, map = UnitPosition("player"); return tostring(x) .. "," .. tostring(y) .. " map " .. tostring(map) end)
   Fact("issecretvalue exists", function() return issecretvalue ~= nil end)
-  Fact("guild MOTD readable", function() return GetGuildRosterMOTD and (GetGuildRosterMOTD() ~= nil) end)
+  Fact("message of the day heard from the game", function() return ns.motd ~= nil end)
   Fact("can edit MOTD", function() return CanEditMOTD and CanEditMOTD() end)
   Fact("in instance", function() return IsInInstance() end)
   -- 1.29.0

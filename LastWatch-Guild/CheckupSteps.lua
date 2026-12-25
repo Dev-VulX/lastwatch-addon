@@ -172,8 +172,8 @@ local function Steps()
     return ns.Calendar.Status()
   end)
   Add("Read the message of the day", function()
-    local motd = GetGuildRosterMOTD and GetGuildRosterMOTD()
-    if motd == nil then return false, "couldn't read it" end
+    local motd = ns.motd
+    if motd == nil then return "SKIP", "the game hasn't sent it since this login" end
     local canSet = CanEditMOTD and CanEditMOTD()
     local d = ns.db.announce
     return "\"" .. motd:sub(1, 60) .. "\"; can set it: " .. tostring(canSet) ..

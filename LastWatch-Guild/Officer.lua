@@ -533,8 +533,8 @@ function O.DigestItems()
   if #s.vanguard > 0 then items[#items + 1] = #s.vanguard .. " could move up to Raider: " .. Names(s.vanguard) end
   if #s.inactive > 0 then items[#items + 1] = #s.inactive .. " haven't logged in for " .. INACTIVE_DAYS .. "+ days: " .. Names(s.inactive) end
   if #s.outdated > 0 then items[#items + 1] = #s.outdated .. " have an older add-on: " .. Names(s.outdated) end
-  local motd = GetGuildRosterMOTD and GetGuildRosterMOTD() or ""
   local d = DB()
+  local motd = ns.motd or d.motdText or ""
   if motd ~= d.motdText then d.motdText, d.motdSince = motd, time() end
   local a = ns.Announce and ns.Announce.DB()
   if a and not a.set.motd and d.motdSince and time() - d.motdSince > 7 * 86400 then

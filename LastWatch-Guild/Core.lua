@@ -149,6 +149,13 @@ function ns.On(event, fn)
   table.insert(handlers[event], fn)
 end
 
+-- The message of the day, as the game last sent it, or nil if it hasn't yet. Never ask the game for it: the game blocks
+-- add-ons that do ("blocked GetGuildRosterMOTD()"), but it sends the text by itself at login and whenever it changes.
+ns.On("GUILD_MOTD", function(text)
+  if type(text) ~= "string" or (issecretvalue and issecretvalue(text)) then return end
+  ns.motd = text
+end)
+
 frame:SetScript("OnEvent", function(_, event, ...)
   local list = handlers[event]
   if not list then return end
