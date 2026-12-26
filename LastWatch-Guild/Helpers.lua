@@ -42,12 +42,81 @@ ns.On("PARTY_INVITE_REQUEST", function(from)
 end)
 
 -- Quests: take them, and hand in the ones with nothing to choose. Hold Shift to do it yourself.
+-- In a group it doesn't rush off (test21): a quest that starts something the moment it's taken (an escort walking away) is left for
+-- you to click, and so is the next quest in a chain while somebody near you still has the last one to hand in. Alone, nothing changes.
 local function Skip() return not Uses("quests") or (IsShiftKeyDown and IsShiftKeyDown()) end
-ns.On("QUEST_DETAIL", function() if not Skip() and AcceptQuest then AcceptQuest(); ns.Log("helpers", "took a quest") end end)
+-- The classic quests the game marks as "ask the whole party to join" (quest flag 2): the escorts, and others where something starts at once.
+local LIVE = {}
+for id in ([[
+  28 29 155 219 309 434 435 452 590 648 660 665 667 731 754 758 760 836 863 898 938 945 976 994 995 1086 1090 1144 1173 1222 1249
+  1270 1273 1324 1393 1440 1447 1560 1640 1651 1950 2278 2460 2480 2520 2561 2608 2742 2744 2755 2765 2767 2784 2801 2843 2845 2904
+  2932 2936 2954 2969 2992 3141 3321 3367 3377 3382 3441 3453 3525 3625 3702 3982 4001 4022 4121 4185 4224 4245 4261 4265 4285 4287
+  4288 4322 4342 4491 4506 4734 4770 4771 4786 4866 4901 4904 4941 4964 4966 4975 5088 5096 5126 5203 5321 5713 5727 5742 5821 5929
+  5930 5943 5944 6001 6002 6061 6062 6063 6064 6082 6083 6084 6085 6087 6088 6101 6102 6132 6403 6482 6523 6544 6566 6622 6624 6627
+  6628 6641 6847 6848 6981 7001 7027 7046 7141 7142 7481 7482 7622 7843 8114 8115 8121 8122 8149 8150 8240 8353 8354 8355 8356 8357
+  8358 8359 8360 8373 8447 8519 8736 8868 9051]]):gmatch("%d+") do LIVE[tonumber(id)] = true end
+local WORDS = { "escort", "to safety", "safely", "%f[%a]protect%f[%A]", "%f[%a]defend%f[%A]" }   -- quests new in Forever aren't on that list
+local function Call(fn, ...)                                       -- what the game says, or nil if it can't or won't
+  if type(fn) ~= "function" then return nil end
+  local ok, v = pcall(fn, ...)
+  if not ok or Hidden(v) then return nil end
+  return v
+end
+local function Grouped() return (Call(IsInGroup) and true) or (Call(GetNumGroupMembers) or 0) > 1 end
+local function StartsAtOnce(id)
+  if id and LIVE[id] then return true end
+  local text = Call(GetObjectiveText)
+  if type(text) ~= "string" then return false end
+  text = text:lower()
+  for _, w in ipairs(WORDS) do if text:find(w) then return true end end
+  return false
+end
+-- Who near me still has this quest?
+local function StillHave(id)
+  local l = {}
+  local has = (C_QuestLog and C_QuestLog.IsUnitOnQuest) or IsUnitOnQuestByQuestID
+  if not id or not has then return l end
+  local raid = Call(IsInRaid)
+  for i = 1, raid and 40 or 4 do
+    local u = (raid and "raid" or "party") .. i
+    if Call(UnitExists, u) and not Call(UnitIsUnit, u, "player") and Call(UnitIsVisible, u) and Call(has, u, id) then
+      l[#l + 1] = Call(UnitName, u) or "someone"
+    end
+  end
+  return l
+end
+local turned, turnedAt, reading                                    -- the quest I just handed in, and when
+local function Fresh() return turned and GetTime() - turnedAt < 10 and turned or nil end
+local function TurnedIn(id) if type(id) == "number" and not Hidden(id) and id > 0 then turned, turnedAt = id, GetTime() end end
+if hooksecurefunc and GetQuestReward then hooksecurefunc("GetQuestReward", function() TurnedIn(reading) end) end   -- by hand counts too
+ns.On("QUEST_TURNED_IN", TurnedIn)
+Hp.held = 0
+-- Why this quest is left for you to take, or nil to take it.
+local function Wait()
+  if not Grouped() then return nil end
+  local id = Call(GetQuestID)
+  local behind = StillHave(Fresh())
+  local who = #behind > 0 and (table.concat(behind, ", ") .. " still " .. (#behind == 1 and "has" or "have") .. " the last one to hand in.") or nil
+  if StartsAtOnce(id) then return "This one can start right away, so I left it for you. " .. (who or "Click Accept when your group is ready."), id, "starts at once" end
+  if who then return "I left this one for you. " .. who, id, "group still handing in" end
+end
+Hp._Wait, Hp._LIVE = Wait, LIVE
+ns.On("QUEST_DETAIL", function()
+  if Skip() or not AcceptQuest then return end
+  local why, id, short = Wait()
+  if why then
+    Hp.held = Hp.held + 1
+    ns.Print(why)
+    ns.Log("helpers", "left quest " .. tostring(id) .. " for you: " .. short)
+    return
+  end
+  AcceptQuest(); ns.Log("helpers", "took quest " .. tostring(Call(GetQuestID)) .. (Grouped() and " (in a group)" or ""))
+end)
 ns.On("QUEST_PROGRESS", function()
   if not Skip() and IsQuestCompletable and IsQuestCompletable() and CompleteQuest and not (GetQuestMoneyToGet and (GetQuestMoneyToGet() or 0) > 0) then CompleteQuest() end
 end)
 ns.On("QUEST_COMPLETE", function()
+  reading = Call(GetQuestID)
   if Skip() or not GetQuestReward or not GetNumQuestChoices then return end
   local n = GetNumQuestChoices() or 0
   if n > 1 then return end                                          -- yours to pick
@@ -103,7 +172,7 @@ local function Parts()
     "Puts someone's level and class in front of what they say, in their class color. A stranger's level shows once you've targeted them, pointed at them or found them with /who.")
   Head(Leatrix() and "Small helpers (Leatrix Plus is on, so these are resting)" or "Small helpers")
   Add("Say yes to party invites from guildies", Flip(Set, "invites", false), nil, "Anybody else still gets the usual box.")
-  Add("Take and hand in quests for me", Flip(Set, "quests", false), nil, "When there's a reward to pick, you pick it. Hold Shift to do it all yourself.")
+  Add("Take and hand in quests for me", Flip(Set, "quests", false), nil, "When there's a reward to pick, you pick it. In a group, escorts are left for you to take, and so is the next quest while someone near you still has the last one to hand in. Hold Shift to do it all yourself.")
   Add("Loot faster", Flip(Set, "loot", false), nil, "Only when auto loot is on, and never with a loot master.")
   Add("Turn down duels from strangers", Flip(Set, "duels", false), nil, "Guildies can still ask.")
   return P
@@ -191,5 +260,5 @@ function Hp.Status()
   local l = {}
   for k, v in pairs(Set()) do if v then l[#l + 1] = k end end
   table.sort(l)
-  return (#l > 0 and table.concat(l, ", ") or "all off") .. (Leatrix() and " (resting: Leatrix Plus is on)" or "")
+  return (#l > 0 and table.concat(l, ", ") or "all off") .. (Leatrix() and " (resting: Leatrix Plus is on)" or "") .. "; quests left for you this session: " .. Hp.held .. ((C_QuestLog and C_QuestLog.IsUnitOnQuest or IsUnitOnQuestByQuestID) and "" or " (the game won't say who still has a quest)")
 end

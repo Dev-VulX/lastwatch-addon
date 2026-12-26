@@ -93,6 +93,8 @@ T.LIST = {
     seen = { "^%[bankrepair%] stopped" }, err = { "MERCHANT_SHOW", "BankRepair.lua" } },
   { id = "helpers", group = "Guild life", title = "Small helpers", how = "Guild life > Settings. Tick one of the small helpers and try it: a guildie's party invite, a quest, looting.", changed = "1.30.0",
     seen = { "^%[helpers%]" }, err = { "PARTY_INVITE_REQUEST", "QUEST_DETAIL", "QUEST_COMPLETE", "LOOT_READY" } },
+  { id = "questwait", group = "Guild life", title = "Quests wait for your group", how = "Guild life > Settings, tick Take and hand in quests for me. In a group, open an escort quest: it stays open for you to click Accept, and a line in chat says so. Hand in a quest before the others do: the next one in the chain waits too, and names who still has it.", changed = "1.30.0",
+    seen = { "^%[helpers%] left quest" }, err = { "QUEST_DETAIL", "QUEST_TURNED_IN" } },
   { id = "chatlevel", group = "Guild life", title = "Level and class in chat", how = "Guild life > Settings, tick Show level and class in chat. When a guildie talks, you see something like [39 Priest] before the words. A stranger shows their class, and their level after you've targeted them.", changed = "1.30.0",
     seen = { "^%[chatlevel%] showing" }, err = { "chat levels", "WHO_LIST_UPDATE" } },
   { id = "tour", group = "Guild life", title = "Show me around", how = "Guild life > Settings, Show me around. Next goes through six steps and opens each page.", changed = "1.30.0",
