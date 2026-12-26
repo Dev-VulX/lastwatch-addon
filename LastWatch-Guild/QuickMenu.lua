@@ -43,6 +43,7 @@ local PARTS = {
   } },
   { "Get something", items = {
     { "Upgrades for me", function() ns.GuildLife.Show("upgrades") end, "Better gear you can get through the guild, and how long it stays the best.", wide = true },
+    { "Darkmoon Faire and reps", function() ns.GuildLife.Show("needs") end, "What to hang on to, what you need, and who needs what you've got.", wide = true },
     { "Find a crafter", function() Tab(1) end, "Who in the guild can make it?" },
     { "Orders", function() Tab(6) end, "Ask for something, or make something for a guildie." },
     { "Guild bank", function() Tab(7) end, "What's in it, and ask for what you can use." },

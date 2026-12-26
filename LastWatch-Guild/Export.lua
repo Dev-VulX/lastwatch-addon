@@ -242,6 +242,11 @@ function E.Build()
     local ok, c = pcall(ns.Calendar.Export)
     if ok then data.calendar = c elseif ns.LogError then ns.LogError("gcal export", c) end
   end
+  -- 1.30.0: who needs what for the Darkmoon Faire and reputations.
+  if ns.Needs and ns.IsOfficer() then
+    local ok, n = pcall(ns.Needs.ForExport, J)
+    if ok then data.needs = n elseif ns.LogError then ns.LogError("needs export", n) end
+  end
   -- 1.17.0: guild milestones and crafting orders (officers' files).
   if ns.IsOfficer() then
     local ok, m = pcall(Milestones, roster, inGuild)

@@ -40,7 +40,7 @@ local PAGES = {
 local LIFE = {
   help = "hand ganked elite call", grudge = "horde ganker enemy pvp", map = "where guildies share", kills = "skull hotspot pvp", runs = "dungeon sign up group", together = "groups saved lockout",
   mentors = "new recruit teach", onyxia = "attunement drakefire", prep = "raid ready consumables", bounty = "jobs bounties", contests = "race fishing derby scavenger prize",
-  dungeons = "loot drops boss guide", upgrades = "gear better best advisor item", camp = "campfire buff fire profession", left = "note warning tip meeting place", settings = "switch option turn off helpers tour info bar repair guild bank gold", milestones = "leaderboard most who", busy = "when online hours",
+  dungeons = "loot drops boss guide", upgrades = "gear better best advisor item", needs = "darkmoon faire reputation rep ticket paw pelt tail plume cards deck jubling timbermaw argent dawn thorium keep sell", camp = "campfire buff fire profession", left = "note warning tip meeting place", settings = "switch option turn off helpers tour info bar repair guild bank gold", milestones = "leaderboard most who", busy = "when online hours",
 }
 F.Add("pages", function(words)
   local out = {}

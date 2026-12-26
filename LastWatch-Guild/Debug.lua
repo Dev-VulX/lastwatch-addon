@@ -102,7 +102,7 @@ local FUNCTIONS = {
   "C_Map.GetMapInfo", "OpenWorldMap", "GetInstanceInfo", "GetNumSavedInstances", "GetSavedInstanceInfo", "RequestRaidInfo", "UnitIsAFK", "C_PartyInfo.InviteUnit",
   "UnitPosition", "C_Map.GetBestMapForUnit", "C_Map.GetPlayerMapPosition", "IsFlying", "UnitOnTaxi", "IsMounted", "IsSwimming",
   "GetNumGroupMembers", "IsInRaid", "GetRaidRosterInfo", "C_PartyInfo.GetLootMethod", "GetLootMethod", "GetMasterLootCandidate",
-  "C_LootHistory.GetItem", "GetLootSlotLink", "C_TooltipInfo.GetHyperlink", "GetTargetTradeMoney", "GetTradeTargetItemInfo", "GetTradeTargetItemLink", "C_GuildInfo.Promote", "GuildPromote", "GuildControlGetNumRanks", "GetGuildRosterMOTD", "C_Item.GetItemCount", "UnitResistance", "C_Item.GetItemInfoInstant", "SendChatMessage", "C_ChatInfo.SendChatMessage", "IsInInstance", "GetInstanceInfo", "C_EncounterJournal.GetEncounterInfo",
+  "C_LootHistory.GetItem", "GetLootSlotLink", "C_TooltipInfo.GetHyperlink", "GetTargetTradeMoney", "GetTradeTargetItemInfo", "GetTradeTargetItemLink", "C_GuildInfo.Promote", "GuildPromote", "GuildControlGetNumRanks", "GetGuildRosterMOTD", "C_Item.GetItemCount", "C_Item.GetItemIconByID", "UnitResistance", "C_Item.GetItemInfoInstant", "SendChatMessage", "C_ChatInfo.SendChatMessage", "IsInInstance", "GetInstanceInfo", "C_EncounterJournal.GetEncounterInfo",
   -- Character sheet (1.20.0)
   "UnitStat", "UnitArmor", "UnitHealthMax", "UnitPowerMax", "UnitPowerType", "GetManaRegen", "UnitDamage", "UnitAttackSpeed",
   "UnitAttackPower", "UnitRangedAttackPower", "GetHitModifier", "GetCritChance", "GetRangedCritChance", "GetSpellBonusDamage",
@@ -189,6 +189,7 @@ function D.RunChecks()
   Fact("Reputation", function() return ns.Standing.Status() end)
   Fact("Dungeon drops", function() return ns.Dungeons.Status() end)
   Fact("Upgrades", function() return ns.Upgrades.Status() end)
+  Fact("Faire and reps", function() return ns.Needs.Status() end)
   Fact("Camp", function() return ns.Camp.Status() end)
   Fact("Class trainer", function() return ns.Trainer.Status() end)
   Fact("Flight times", function() return ns.Flights.Status() end)

@@ -41,25 +41,12 @@ Dave asked for everything we ever started and didn't finish, across every plan a
 
 Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, and build and release them together.
 
-- [ ] **Darkmoon Faire: who needs what** (Dave, Dec 26, 2026; build it once the website's holiday guides are all up). He kept selling paws he needed for the
-  Faire. In the add-on and on lastwatch.gg, everyone shows what they still need, and we collect it for each other.
-  - **Your list:** pick a Faire hand-in and how many you want. It counts down as they reach your bags. Clicks and drop-downs only, no commands.
-  - **On every item the Faire takes:** mousing over it says it's a Faire item, who in the guild needs it and how many each. If nobody has asked for it, it still says
-    the Faire takes it, so it doesn't get sold. Joins the "who can make this" tooltip code (ChatNames.lua, OnItem), not a second hook.
-  - **When you pick one up:** a short line says who needs it, so you know who to send it to. Once per item per session, not on every paw, never in a fight, and with an off switch.
-  - **Sending it:** click a name to have it filled in at a mailbox. You press send yourself.
-  - **Before you sell:** Stashwise and Worthwhile leave Faire items out of sell-everything and say who needs them.
-  - **On the website:** a page, desktop, phone and red Hardcore, with every hand-in and who needs it, filled from the add-on's upload. Nothing typed in by hand.
-  - **The items** (the site's guide, tools/holidays/guides/darkmoon-faire.py, has them by level and tickets): Small Furry Paw, Torn Bear Pelt, Soft Bushy Tail, Vibrant Plume,
-    Evil Bat Eye, Glowing Scorpid Blood; Coarse Weightstone, Heavy Grinding Stone, Green Iron Bracers, Big Black Mace, Dense Grinding Stone; Embossed Leather Boots,
-    Toughened Leather Armor, Barbaric Harness, Turtle Scale Leggings, Rugged Armor Kit; Copper Modulator, Whirring Bronze Gizmo, Green Firework, Mechanical Repair Kit,
-    Thorium Widget. Also Dark Iron Ale Mug and the Darkmoon cards. Match by item ID, not by name.
-  - Needs a debug line and a test checklist entry like everything else.
-- [ ] **Reputations: who needs what** (Dave, Dec 26, 2026; right after the Faire list, and built on the same code). Everyone picks the reputations they're
-  working on. Mouse over or pick up a hand-in for a reputation you're not working on, and it says who in the guild wants it, so you can send it to them.
-  On lastwatch.gg: reputation pages that work like the Faire's, on desktop, phone and red Hardcore, filled from the add-on's upload. One list, one tooltip line, one
-  pick-up line and one off switch for the Faire and reputations together.
-
+- [ ] **Darkmoon Faire and reputations: who needs what** (Dave, Dec 26, 2026). The add-on half is built (1.30.0-test24, Needs.lua): lists, tooltips, pick-up and vendor
+  lines, mail filled in, and it goes along with the website upload (`needs`). Still to do:
+  - The website pages, desktop, phone and red Hardcore: what everyone needs for the Faire, and the same for reputations. Nothing typed in by hand.
+  - Stashwise and Worthwhile ask `LastWatchAPI.Keep(itemID)` before selling everything, and leave out what it says to keep.
+  - Reputations added so far: Gelkis, Magram, Timbermaw, Barkskin Burrow, Argent Dawn, Thorium Brotherhood, Ravenholdt, High Order and our cities' runecloth. More go in REPS.
+  - The 2028 Faire dates, once the game shows them (DATES).
 
 - Left out on purpose: saving the combat log (Dec 24, 2026: it doesn't belong in Last Watch).
 - Left out on purpose: a shared herb and ore map (Dec 24, 2026: other add-ons already do that).

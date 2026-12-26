@@ -263,12 +263,13 @@ N._OnItem = OnItem
 
 ns.OnReady(function()
   if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
-    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tt, data) ns.Safe("makers", OnItem, tt, data) end)
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tt, data) ns.Safe("needs", ns.Needs.OnItem, tt, data); ns.Safe("makers", OnItem, tt, data) end)
     ns.Log("makers", "watching item tooltips")
   elseif GameTooltip and GameTooltip.HookScript then
     local ok = pcall(GameTooltip.HookScript, GameTooltip, "OnTooltipSetItem", function(tt)
       local _, link = tt:GetItem()
-      ns.Safe("makers", OnItem, tt, { id = link and tonumber(link:match("item:(%d+)")) })
+      local data = { id = link and tonumber(link:match("item:(%d+)")) }
+      ns.Safe("needs", ns.Needs.OnItem, tt, data); ns.Safe("makers", OnItem, tt, data)
     end)
     ns.Log("makers", "watching item tooltips the old way: " .. tostring(ok))
   end
