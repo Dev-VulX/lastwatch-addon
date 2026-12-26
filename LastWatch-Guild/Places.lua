@@ -13,6 +13,7 @@ ns.Places = PL
 
 local I = "Interface\\Icons\\"
 local TR = "Interface\\Minimap\\Tracking\\"
+local OWN = "Interface\\AddOns\\LastWatch-Guild\\Media\\"        -- drawn by us with nothing behind them (tools/map_icons.py, dungeon_key.py)
 -- key, what it's called, one of them, icon, spare icon, on at first, also on the continent map
 local KINDS = {
   { "class", "Class trainers", "class trainer", TR .. "Class", I .. "INV_Misc_Book_11", true },
@@ -23,11 +24,11 @@ local KINDS = {
   { "bank", "Banks", "bank", TR .. "Banker", I .. "INV_Misc_Bag_10_Blue", true },
   { "auction", "Auction houses", "auction house", TR .. "Auctioneer", I .. "INV_Misc_Coin_01", true },
   { "stable", "Stable masters", "stable master", TR .. "StableMaster", I .. "Ability_Hunter_BeastCall", false },
-  { "repair", "Repairs", "repair vendor", TR .. "Repair", I .. "Trade_BlackSmithing", false },
-  { "forge", "Forges and anvils", "forge", I .. "Trade_BlackSmithing", nil, false },
-  { "dungeon", "Dungeons and raids", "dungeon", "Interface\\AddOns\\LastWatch-Guild\\Media\\Key", nil, true, true },
-  { "rare", "Rare monsters", "rare monster", I .. "INV_Misc_Head_Dragon_01", nil, false },
-  { "left", "Notes from guildies", "note", I .. "INV_Misc_Note_01", nil, true },
+  { "repair", "Repairs", "repair vendor", TR .. "Repair", OWN .. "Anvil", false },
+  { "forge", "Forges and anvils", "forge", OWN .. "Anvil", nil, false },
+  { "dungeon", "Dungeons and raids", "dungeon", OWN .. "Key", nil, true, true },
+  { "rare", "Rare monsters", "rare monster", OWN .. "Dragon", nil, false },
+  { "left", "Notes from guildies", "note", OWN .. "Note", nil, true },
 }
 local KIND = {}
 for _, k in ipairs(KINDS) do KIND[k[1]] = { key = k[1], label = k[2], one = k[3], icon = k[4], spare = k[5], on = k[6], far = k[7] } end
@@ -318,7 +319,7 @@ function PL.MapButton(after)
   button:SetSize(26, 26)
   button:SetPoint("LEFT", after, "RIGHT", 6, 0)
   button:SetFrameLevel(after:GetFrameLevel())
-  button.icon = button:CreateTexture(nil, "ARTWORK"); button.icon:SetAllPoints(); button.icon:SetTexture(I .. "INV_Misc_Map_01"); button.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+  button.icon = button:CreateTexture(nil, "ARTWORK"); button.icon:SetAllPoints(); button.icon:SetTexture(OWN .. "MapSheet")
   button:SetScript("OnClick", function()
     GameTooltip:Hide()
     if not menu then Menu() end

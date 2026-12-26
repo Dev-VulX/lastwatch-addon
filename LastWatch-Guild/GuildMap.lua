@@ -328,7 +328,7 @@ function GM.Draw()
             if t then p.icon:SetTexture("Interface\\TargetingFrame\\UI-Classes-Circles"); p.icon:SetTexCoord(t[1], t[2], t[3], t[4])
             else ns.SetCrest(p.icon, true); p.icon:SetTexCoord(0, 1, 0, 1) end
             p:SetAlpha(age > STALE and 0.45 or 1)
-            p:SetSize(30, 30); p:SetFrameLevel(low)
+            p:SetSize(20, 20); p:SetFrameLevel(low)       -- small, so it never hides the zone or a quest pin
             Place(p, x, y, w, h, sc)
           end
         end
@@ -361,7 +361,7 @@ end
 local function Toggle()
   toggle = CreateFrame("Button", nil, WorldMapFrame)
   toggle:SetSize(30, 30)
-  toggle:SetPoint("BOTTOMLEFT", WorldMapFrame.ScrollContainer, "BOTTOMLEFT", 8, 8)
+  toggle:SetPoint("BOTTOMLEFT", WorldMapFrame.ScrollContainer, "BOTTOMLEFT", 8, 17)          -- leaves the bottom line free for the "Player: x, y" some add-ons write there
   toggle:SetFrameLevel(layer:GetFrameLevel() + 20)
   toggle.icon = toggle:CreateTexture(nil, "ARTWORK"); toggle.icon:SetAllPoints(); ns.SetCrest(toggle.icon, true)
   toggle.Sync = function() toggle.icon:SetDesaturated(not Set().show); toggle.icon:SetAlpha(Set().show and 1 or 0.6) end

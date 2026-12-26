@@ -71,6 +71,7 @@ Horde kills, contests, bounties, mentors, group pings, website link (none of the
 10. (test11, Dec 25, 2026) The guild rank Alt counts as an alt in the number of people, and so in when the ad boxes come up (Announce.lua `A.People`).
 11. (test14, asked for Dec 25, 2026) Someone's level and class, in words and in the class color, in front of what they say in chat (ChatNames.lua `AddLevel`). Off at first, switch under Guild life > Settings. Strangers only once you've met them: no /who is ever sent by itself.
 12. (test16, asked for Dec 25, 2026) The info bar in three groups: guild on the left, where you are in the middle, your own things on the right. Each part keeps a space of its own, so nothing slides when the words change (InfoBar.lua `ROOM`, `LayOut`).
+13. (test18, asked for Dec 25, 2026) Map icons with nothing behind them: our own anvil, folded map, dragon and note (tools/map_icons.py). Guildies on the map went from 30 to 20, and the corner buttons sit above the coordinates.
 
 **Next, in this order (each one linked to the ones before):**
 4. *(done, test7: levels, door, drops the guild has seen, who's the right level; no quest list, since we have no reliable list for WoW Forever)* Dungeon guide: pick a dungeon and see its quests, who gives them, the door, who's near your level and a run, on one page.
