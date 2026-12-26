@@ -84,10 +84,11 @@ local function Parts()
   local P = {}
   local function Head(t) P[#P + 1] = { t, {} } end
   local function Add(label, get, set, tip) local l = P[#P][2]; l[#l + 1] = { label, get, set, tip } end
-  Head("On your screen")
+  Head("On your screen and at vendors")
   Add("Info bar across the top", ns.InfoBar.On, function(v) ns.InfoBar.SetOn(v) end, "Guildies online, the next run, armor, bags, gold and more, on one thin line.")
   Add("Countdown while you fly", ns.Flights.On, ns.Flights.SetOn, "A small box with how long until you land.")
   Add("Minimap button", function() return not S().hideMinimap end, function(v) S().hideMinimap = not v; ns.UI.UpdateMinimapButton() end)
+  Add("Never repair with guild bank gold", ns.BankRepair.On, ns.BankRepair.SetOn, "Covers the guild bank repair button at vendors and stops add-ons from using the guild's gold for your repairs. Your own gold still works. Only changes it for you.")
   Head("On the map")
   Add("Share where I am with the guild", function() return ns.GuildMap.Settings().share end, ns.GuildMap.SetShare, "Only guildies with the add-on see it. Never from inside a dungeon, raid or battleground.")
   Add("Show guildies", function() return ns.GuildMap.Settings().show end, function(v) ns.GuildMap.Settings().show = v; if ns.GuildMap.toggle then ns.GuildMap.toggle.Sync() end; ns.GuildMap.dirty = true end)

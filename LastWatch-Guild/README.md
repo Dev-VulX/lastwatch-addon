@@ -82,6 +82,7 @@ Click the shield by your minimap (or the game's add-on button) to open the Last 
 - **Who can make this (1.29.0):** item tooltips say which guildies can make it, green if they're on.
 - **Whose alt is talking (1.29.0):** in guild chat, an alt's line starts with their main's name.
 - **Zone levels (1.30.0):** point at a zone on the world map and its levels show under its name at the top.
+- **Never repair with guild bank gold (1.30.0):** covers the guild bank repair button at vendors, for you only. Starts on for the Guild Leader. Switch under Guild life > Settings.
 - **Level and class in chat (1.30.0):** shows something like [39 Priest] before what someone says. Off until you tick it under Guild life > Settings.
 - **Groups (1.29.0):** Guild life > Groups: who ran what with whom in the last three weeks, who you play with most, and who's saved to which raid.
 - **Rules tab:** the Last Watch guild rules, word for word from the Handbook on lastwatch.gg: the code, guild chat and Discord, out in the world, the guild bank, and how problems are handled.

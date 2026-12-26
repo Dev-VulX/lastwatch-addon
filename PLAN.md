@@ -73,6 +73,7 @@ Horde kills, contests, bounties, mentors, group pings, website link (none of the
 12. (test16, asked for Dec 25, 2026) The info bar in three groups: guild on the left, where you are in the middle, your own things on the right. Each part keeps a space of its own, so nothing slides when the words change (InfoBar.lua `ROOM`, `LayOut`).
 13. (test18, asked for Dec 25, 2026) Map icons with nothing behind them: our own anvil, folded map, dragon and note (tools/map_icons.py). Guildies on the map went from 30 to 20, and the corner buttons sit above the coordinates.
 14. (test19, asked for Dec 25, 2026) The guild emblem in the left corner of the info bar; click it for the Last Watch window (InfoBar.lua `CREST`).
+15. (test20, asked for Dec 26, 2026) Never repair with guild bank gold: a switch for your own repairs, since the game has none for the Guild Leader's rank (BankRepair.lua). On for the Guild Leader, off for everyone else.
 
 **Next, in this order (each one linked to the ones before):**
 4. *(done, test7: levels, door, drops the guild has seen, who's the right level; no quest list, since we have no reliable list for WoW Forever)* Dungeon guide: pick a dungeon and see its quests, who gives them, the door, who's near your level and a run, on one page.
