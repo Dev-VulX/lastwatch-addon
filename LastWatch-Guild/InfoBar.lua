@@ -135,6 +135,7 @@ local ROOM = {
 }
 local PLACE, SPOT = "Northshire Valley Vineyards", "88, 88"
 local PAD, GAP, LEAST = 11, 8, 110
+local CREST = 26                             -- the corner kept for the guild emblem
 local function Say(key, text) return LABEL[key] and GOLD .. LABEL[key] .. "|r  " .. text or text end
 
 local bar
@@ -144,6 +145,18 @@ local function Make()
   bar:SetHeight(24); bar:SetPoint("TOPLEFT", 0, 0); bar:SetPoint("TOPRIGHT", 0, 0); bar:SetFrameStrata("LOW")
   bar.bg = bar:CreateTexture(nil, "BACKGROUND"); bar.bg:SetAllPoints(); bar.bg:SetColorTexture(0.055, 0.060, 0.170, 0.88)
   bar.line = bar:CreateTexture(nil, "BORDER"); bar.line:SetHeight(1); bar.line:SetPoint("BOTTOMLEFT"); bar.line:SetPoint("BOTTOMRIGHT"); bar.line:SetColorTexture(U.GOLDC[1], U.GOLDC[2], U.GOLDC[3], 0.7)
+  -- The guild emblem in the corner. Click it for the Last Watch window.
+  local c = CreateFrame("Button", nil, bar)
+  c:SetSize(CREST, 24); c:SetPoint("LEFT")
+  c.icon = c:CreateTexture(nil, "ARTWORK"); ns.SetCrest(c.icon); c.icon:SetSize(21, 21); c.icon:SetPoint("CENTER", 2, 0.5)
+  local glow = c:CreateTexture(nil, "HIGHLIGHT"); glow:SetAllPoints(); glow:SetColorTexture(1, 1, 1, 0.08)
+  c:SetScript("OnClick", function() GameTooltip:Hide(); ns.Safe("info bar emblem", ns.ToggleWindow) end)
+  c:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_BOTTOM", 0, -2); GameTooltip:ClearLines()
+    GameTooltip:AddLine("Last Watch", 0.83, 0.69, 0.22); GameTooltip:AddLine("Click to open or close the window.", 0.6, 0.6, 0.6); GameTooltip:Show()
+  end)
+  c:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  bar.crest = c
   bar.parts = {}
   for i, part in ipairs(PARTS) do
     local b = CreateFrame("Button", nil, bar)
@@ -173,7 +186,7 @@ local laid                                    -- what the line looked like when 
 local function LayOut()
   local screen, by = math.floor(bar:GetWidth() or 0), {}
   for _, b in ipairs(bar.parts) do if b:IsShown() then by[b.key] = b end end
-  local left, right, all, mine, yours = {}, {}, {}, 0, 0
+  local left, right, all, mine, yours = {}, {}, {}, CREST, 0
   for _, k in ipairs(LEFT) do local b = by[k]; if b then left[#left + 1] = b; all[#all + 1] = b; b.wide = b.room; mine = mine + b.wide end end
   for _, k in ipairs(RIGHT) do local b = by[k]; if b then right[#right + 1] = b; all[#all + 1] = b; b.wide = b.room; yours = yours + b.wide end end
   local spot, place, spotAt = by.spot, 0, 0
@@ -199,7 +212,7 @@ local function LayOut()
   key = table.concat(key, ",")
   if key == laid then return end
   laid = key
-  local x = 0
+  local x = CREST
   for i, b in ipairs(left) do
     b:SetWidth(b.wide); b.text:SetWidth(b.wide - PAD * 2 + 4)
     b:ClearAllPoints(); b:SetPoint("LEFT", bar, "LEFT", x, 0); b.edge:SetShown(i < #left)
