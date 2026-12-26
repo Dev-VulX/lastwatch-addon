@@ -6,7 +6,7 @@
 -- go through RepairAllItems, so that's stopped too when it asks for the guild's gold. Repairing with your own gold works as always.
 --
 -- BetterBags puts its own window in front of the vendor's, with its own two hammers (the one with a shield pays with the guild's gold).
--- That one is grayed the same way BetterBags grays a button itself, and its tooltip says why. (test22)
+-- That one is taken off the window altogether (test23; it was gray in test22).
 local _, ns = ...
 local BR = {}
 ns.BankRepair = BR
@@ -49,7 +49,7 @@ local function Cover()
 end
 
 -- BetterBags' vendor window, when it's there. Everything is asked for politely: if a BetterBags update moves things, the gold is still
--- stopped by RepairAllItems below, only the gray is missing, and the debugger says so.
+-- stopped by RepairAllItems below, only the button is back, and the debugger says so.
 local bags
 local function BetterBags()
   if bags then return bags end
@@ -58,11 +58,14 @@ local function BetterBags()
   local bb = ace and ace:GetAddon("BetterBags", true)
   local v = bb and bb:GetModule("NextVendor", true)
   local p = v and v.panel
-  if not (p and p.guildRepairButton and p.SetHeaderButtonEnabled and p.UpdateHeader) then return nil end
-  local update, repair, lines = p.UpdateHeader, p.RepairAll, p.RepairLines
+  if not (p and p.guildRepairButton and p.LayoutHeader and p.UpdateHeader) then return nil end
+  local update, repair = p.UpdateHeader, p.RepairAll
   p.UpdateHeader = function(self, ...)
     update(self, ...)
-    if Stops() then self:SetHeaderButtonEnabled(self.guildRepairButton, false) end
+    if Stops() and self.guildRepairButton:IsShown() then
+      self.guildRepairButton:Hide()
+      self:LayoutHeader()                            -- closes the gap, and gives the vendor's name the room
+    end
   end
   if repair then
     p.RepairAll = function(self, guild, ...)
@@ -70,26 +73,18 @@ local function BetterBags()
       return repair(self, guild, ...)
     end
   end
-  if lines then      -- its tooltip, on the button and in the bag button's menu
-    p.RepairLines = function(self, guild, ...)
-      if guild and Stops() then return { { WHY, 1, 1, 1 }, { "Turn them back on in Last Watch: Guild life > Settings.", 0.8, 0.8, 0.8 } } end
-      return lines(self, guild, ...)
-    end
-  end
-  local b = p.guildRepairButton
-  if b.SetMotionScriptsWhileDisabled then b:SetMotionScriptsWhileDisabled(true) end      -- so the gray one still says why
   bags = p
   ns.Log("bankrepair", "found the BetterBags vendor window")
   return p
 end
-local function Gray()
+local function TakeOff()
   local p = BetterBags()
   if p and p.atMerchant then p:UpdateHeader() end
 end
 
 function BR.Sync()
   Cover()
-  ns.Safe("BetterBags vendor", Gray)
+  ns.Safe("BetterBags vendor", TakeOff)
   if original or not Stops() or type(RepairAllItems) ~= "function" then return end
   original = RepairAllItems
   RepairAllItems = function(guild, ...)
