@@ -55,6 +55,10 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
     Toughened Leather Armor, Barbaric Harness, Turtle Scale Leggings, Rugged Armor Kit; Copper Modulator, Whirring Bronze Gizmo, Green Firework, Mechanical Repair Kit,
     Thorium Widget. Also Dark Iron Ale Mug and the Darkmoon cards. Match by item ID, not by name.
   - Needs a debug line and a test checklist entry like everything else.
+- [ ] **Reputations: who needs what** (Dave, Dec 26, 2026; right after the Faire list, and built on the same code). Everyone picks the reputations they're
+  working on. Mouse over or pick up a hand-in for a reputation you're not working on, and it says who in the guild wants it, so you can send it to them.
+  On lastwatch.gg: reputation pages that work like the Faire's, on desktop, phone and red Hardcore, filled from the add-on's upload. One list, one tooltip line, one
+  pick-up line and one off switch for the Faire and reputations together.
 
 
 - Left out on purpose: saving the combat log (Dec 24, 2026: it doesn't belong in Last Watch).
