@@ -9,6 +9,10 @@ profiles, stats and crafting list. Downloads come from this repository's release
 
 Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, and build and release them together.
 
+- **The true emblem** (Dec 26, 2026, waiting on the `true-emblem` branch: merge it when building the release; pushing Media to main would release it). `Crest.tga` and `CrestRound.tga` are now the
+  gold sword and blades with blue between, no outer shield, at 128x128 so they stay sharp. New pictures need a game restart. After release: set the
+  "emblem" test's `changed` to that version, and redo the site guide's minimap picture (`assets/img/guide/minimap-shield.webp`).
+
 - **New recruiting ad** (Dec 25, 2026). The guild only brings people in when a spot opens up, so the ad says that:
   `<Last Watch> is a tight group of good friends. We only bring people in when a spot opens up, and one just did. If you want to be involved, whisper me or visit lastwatch.gg`
   - Announce.lua: rename today's `AD_TEXT` to `AD_12`, add it to the list of old ads that get swapped (an ad an officer wrote stays), and make this the new `AD_TEXT`.
