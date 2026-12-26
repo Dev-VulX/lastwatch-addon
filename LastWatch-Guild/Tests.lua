@@ -40,7 +40,7 @@ T.LIST = {
     seen = { "^%[gamestats%] working" }, err = { "gamestats", "game stats", "GetStatistic" } },
   { id = "sheet", group = "Your character", title = "Character sheet numbers", how = "Open My character. A Character sheet section shows Strength, Agility, Stamina, Intellect, Spirit, armor, health, mana, attack power, crit, defense and resistances that match the game's own character panel (C). Swap a piece of gear: they update within a few seconds. After your next upload they show on your character sheet on lastwatch.gg.", changed = "1.20.0",
     seen = { "^%[sheet%] read %d+ numbers" }, err = { "sheet", "character sheet" } },
-  { id = "emblem", group = "Getting started", title = "Guild emblem", how = "Restart the game after updating (a reload isn't enough for new pictures). The minimap button, the top of the Last Watch windows and the game's AddOns list show the guild's blue and gold shield.", changed = "1.23.1",
+  { id = "emblem", group = "Getting started", title = "Guild emblem", how = "Restart the game after updating (a reload isn't enough for new pictures). The minimap button, the top of the Last Watch windows and the game's AddOns list show the guild's emblem: a gold sword inside swept gold blades, blue between them, with no shield rim around it.", changed = "1.23.1",
     err = { "emblem" } },
   { id = "look", group = "Getting started", title = "New look on every window", how = "Open the Last Watch window, the debug window and a pop-up. They're deep blue-purple with a thin pale edge and a gold title, flat buttons, square check boxes and a plain X to close. Everything still clicks and types the same.", changed = "1.19.0",
     seen = { "^%[skin%] styled" }, err = { "skin" } },
