@@ -51,7 +51,7 @@ Wait until they're on, or they won't get it.
 
 ## Corporal and up
 
-There's no list for these. The officers talk it over and decide together.
+There's no list for these. The Captains decide them together.
 
 ## Does a date look wrong?
 
