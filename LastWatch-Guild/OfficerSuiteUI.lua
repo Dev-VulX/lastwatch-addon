@@ -241,7 +241,7 @@ local function RefreshRoster()
     if filter.rank and m.rank ~= filter.rank then ok = false end
     if filter.class and m.class ~= filter.class then ok = false end
     if filter.inactive and (m.online or m.away < O().INACTIVE_DAYS) then ok = false end
-    if filter.mains and r and r.main and r.main ~= m.name then ok = false end
+    if filter.mains and (ns.MainOf(m.name) or (m.rank or ""):lower() == "alt") then ok = false end
     if filter.noAddon and r and r.addon then ok = false end
     if ok then list[#list + 1] = m end
   end
@@ -259,7 +259,7 @@ local function RefreshRoster()
   for i, m in ipairs(list) do
     local r = Row(i + 1, function() U.ShowOfficerCard(m.name) end)
     local rec = ns.db.members[m.name]
-    local alt = rec and rec.main and rec.main ~= m.name and (GREY .. " alt|r") or ""
+    local alt = (ns.MainOf(m.name) or (m.rank or ""):lower() == "alt") and (GREY .. " alt|r") or ""
     local ver = rec and rec.addon or (GREY .. "none|r")
     if rec and rec.addon and O().Older(rec.addon, ns.VERSION) then ver = RED .. rec.addon .. "|r" end
     Cols(r, { { 4, 160, ClassHex(m.file) .. m.name .. "|r" .. alt }, { 168, 34, tostring(m.level), "RIGHT" }, { 210, 110, m.rank or "" }, { 324, 86, Away(m) }, { 414, 80, ver } })
@@ -679,10 +679,8 @@ function U.ShowHistory(name)
   else info[1] = RED .. "Not in the guild|r" .. (last and (GREY .. " since " .. date("%b %d, %Y", last.t) .. "|r") or "") end
   local bad, _, how = ns.Blacklist.Find(name, here and here.guid)
   if bad then local say = ns.Blacklist.Say(bad, how); info[#info + 1] = RED .. say:sub(1, 1):upper() .. say:sub(2) .. ":|r " .. ns.Blacklist.Describe(bad) end
-  local main = ns.Raid and ns.Raid.Main and ns.Raid.Main(name) or name
-  local alts = {}
-  for n in pairs(ns.db.members) do if n ~= name and ns.Raid and ns.Raid.Main and ns.Raid.Main(n) == main and n ~= main then alts[#alts + 1] = n end end
-  table.sort(alts)
+  local main = ns.MainOf(name) or name
+  local alts = ns.AltsOf(main)
   if main ~= name then info[#info + 1] = GOLD .. "Alt of:|r " .. main end
   if main == name and #alts > 0 then info[#info + 1] = GOLD .. "Alts:|r " .. table.concat(alts, ", ") end
   if #brought > 0 then
@@ -790,7 +788,10 @@ function U.ShowOfficerCard(name)
     lines[#lines + 1] = GOLD .. "Trial:|r " .. ((p and p.reviewed) and "reviewed" or (days and days >= O().TRIAL_DAYS and (RED .. "due for review|r") or ((days and (O().TRIAL_DAYS - days) .. " days to go") or "?")))
   end
   lines[#lines + 1] = GOLD .. "Raids:|r " .. a .. " of the last " .. t .. " (4 weeks)"
-  if rec.main and rec.main ~= name then lines[#lines + 1] = GOLD .. "Alt of:|r " .. rec.main end
+  local main, noted = ns.MainOf(name), ns.AltsOf(name)
+  if main then lines[#lines + 1] = GOLD .. "Alt of:|r " .. main
+  elseif m and (m.rank or ""):lower() == "alt" then lines[#lines + 1] = GOLD .. "Alt of:|r " .. GREY .. "nobody named yet. Put the main's name in the officer note.|r" end
+  if #noted > 0 then lines[#lines + 1] = GOLD .. "Alts:|r " .. table.concat(noted, ", ") end
   lines[#lines + 1] = GOLD .. "Add-on:|r " .. (rec.addon or (GREY .. "not installed|r"))
   if rec.ready then
     lines[#lines + 1] = GOLD .. "Onyxia attunement:|r " .. (rec.ready.ony and (GREEN .. "yes|r") or "no") .. GREY .. "   |r" .. GOLD .. "Fire resistance:|r " .. (rec.ready.fr or "?")

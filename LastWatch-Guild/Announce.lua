@@ -1210,7 +1210,7 @@ function A.People()
     elseif rank == "alt" or rank == "reserve" then -- somebody's alt: their main is the person
     else
       local r = ns.db.members[name]
-      local who = mine[name] and myMain or r and r.main or name
+      local who = mine[name] and myMain or r and r.main or ns.MainOf(name) or name
       if not seen[who] then seen[who] = true; people = people + 1 end
     end
   end

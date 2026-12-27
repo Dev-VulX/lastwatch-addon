@@ -335,6 +335,8 @@ T.LIST = {
     seen = { "^%[help%] .* okay now" } },
   { id = "makers", group = "The guild", title = "Who can make this, on item tooltips", how = "Point at something a guildie can craft, in your bags, the auction house or a chat link. The tooltip ends with Can make this and their names, green if they're on.", changed = "1.29.0",
     seen = { "^%[makers%] added to an item tooltip" }, err = { "makers" } },
+  { id = "notealts", group = "The guild", title = "Alts from the officer notes", how = "Put a main's full name in an alt's officer note (or guild note). Click the alt in Members or Officers > Roster: it says Alt of, and the main lists them under Alts.", changed = "1.30.0",
+    seen = { "^%[alts%] %d+ alts known" } },
   { id = "mainnames", group = "The guild", title = "Whose alt is talking", how = "When someone's alt talks in guild chat, their main's name shows in grey before the words. Turn it off on My character.", changed = "1.29.0",
     seen = { "^%[names%] showing an alt's main" } },
   { id = "ping", group = "The guild", title = "Group ping", how = "Party up: click Test to see the box. Then have a guildie ask for a dungeon you fit in guild chat. The box comes up with a sound and says why it's for you. I'll come whispers them.", changed = "1.29.0",

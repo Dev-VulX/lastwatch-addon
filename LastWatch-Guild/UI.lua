@@ -53,7 +53,7 @@ function U.Search(text, onlyProf, all)
           for rname in pairs(p.recipes or {}) do
             if profMatch or rname:lower():find(text, 1, true) then
               hits[rname] = hits[rname] or { prof = pname, who = {} }
-              table.insert(hits[rname].who, { name = name, skill = p.skill, main = r.main })
+              table.insert(hits[rname].who, { name = name, skill = p.skill, main = ns.MainOf(name) })
             end
           end
         end
@@ -348,14 +348,7 @@ function U.Roster()
   return list
 end
 
-local function AltsOf(main)
-  local alts = {}
-  for name, r in pairs(ns.db.members) do
-    if r.main == main and ns.Sync.InGuild(name) then alts[#alts + 1] = name end
-  end
-  table.sort(alts)
-  return alts
-end
+local AltsOf = ns.AltsOf
 
 local function Ago(t)
   if not t then return "never" end
@@ -375,7 +368,8 @@ local function MemberText(m)
     (m.className or (r and r.className) or "")
   lines[#lines + 1] = GREY .. (m.rank or "") .. "  ·  " ..
     (m.online and ("|cff40ff40online|r" .. GREY .. (m.zone and (" in " .. m.zone) or "")) or ("last on " .. (m.days == 0 and "today" or m.days == 1 and "yesterday" or ((m.days or "?") .. " days ago")))) .. "|r"
-  if r and r.main then lines[#lines + 1] = "Alt of " .. GOLD .. r.main .. "|r" end
+  local main = ns.MainOf(m.name)
+  if main then lines[#lines + 1] = "Alt of " .. GOLD .. main .. "|r" end
   local alts = AltsOf(m.name)
   if #alts > 0 then lines[#lines + 1] = "Alts: " .. table.concat(alts, ", ") end
   lines[#lines + 1] = " "

@@ -157,6 +157,16 @@ local function Steps()
     if not people then return false, "the guild roster isn't loaded" end
     return people .. " people, " .. alts .. " alts not counted, goal " .. goal .. ": ad boxes " .. (need and "allowed" or "held off")
   end)
+  Add("Match alts to their mains from the notes", function()
+    local n, lost, t = 0, {}, 0
+    for _ in pairs(ns.NoteAlts()) do n = n + 1 end
+    for _, m in ipairs(ns.Officer.Roster()) do
+      t = t + 1
+      if (m.rank or ""):lower() == "alt" and not ns.MainOf(m.name) then lost[#lost + 1] = m.name end
+    end
+    if t == 0 then return false, "the guild roster isn't loaded" end
+    return n .. " from the notes" .. (#lost > 0 and ("; Alt rank but no main named: " .. table.concat(lost, ", ")) or "; everyone with the Alt rank has a main")
+  end)
   Add("Read the guild calendar", function()
     if not (C_Calendar and C_DateAndTime and C_DateAndTime.GetCurrentCalendarTime) then return "SKIP", "no calendar for add-ons" end
     local now = C_DateAndTime.GetCurrentCalendarTime()

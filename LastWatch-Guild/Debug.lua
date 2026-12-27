@@ -250,6 +250,12 @@ function D.Report()
     if ns.Calendar then Add("  calendar for the website: " .. ns.Calendar.Status()) end
     local need, people, goal, alts = A.NeedPeople()
     Add("  people: " .. (people and (people .. ", alts not counted: " .. alts) or "roster not loaded") .. "; goal " .. tostring(goal) .. "; ad boxes allowed: " .. tostring(need))
+    local noted, from = ns.NoteAlts()
+    local l = {}
+    for alt, main in pairs(noted) do l[#l + 1] = "    " .. alt .. " > " .. main .. "  (" .. tostring(from[alt] or "through another alt") .. ")" end
+    table.sort(l)
+    Add("  alts from the guild's notes: " .. #l)
+    for _, x in ipairs(l) do Add(x) end
   end)
   if not okA then Add("  couldn't read: " .. tostring(whyA)) end
   Add("")

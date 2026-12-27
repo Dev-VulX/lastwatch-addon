@@ -145,7 +145,7 @@ function ns.Line(s) return type(s) == "string" and (ns.Clean(s):gsub("%c", " "))
 
 -- Whose alt this is. Everyone's own add-on says whose alt they are, so the main's add-on has to say the same before it's
 -- believed. sure: only when both do. Otherwise also when the main's add-on is too old to say.
-function ns.MainOf(name, sure)
+function ns.ClaimedMain(name, sure)
   local r = ns.db.members[name]
   local main = r and r.main
   if not main or main == name then return nil end
@@ -159,7 +159,161 @@ end
 -- The same player on two characters? Only when the main's add-on and the alt's add-on both say so.
 function ns.SamePlayer(a, b)
   if not a or not b then return false end
-  return a == b or (ns.MainOf(a, true) or a) == (ns.MainOf(b, true) or b)
+  return a == b or (ns.ClaimedMain(a, true) or a) == (ns.ClaimedMain(b, true) or b)
+end
+
+---------------------------------------------------------------------------
+-- 1.30.0: who's whose alt, from the guild's notes (officer notes and guild notes). The website reads them the same way.
+--   A name by itself ("Pip Longname"), "Pip's alt", "Alt of Pip", "Main: Pip", or "Alts: Pip, Pop" on the main.
+--   Officer notes come first. Only people whose rank can read officer notes get anything from those.
+--   Used for showing and counting people. Loot points and orders still go by ClaimedMain.
+---------------------------------------------------------------------------
+local noteAlts, noteWhy, noteStale, noteAt = {}, {}, true, 0
+
+local function OneOff(a, b)                       -- the same, or one letter changed, missing or extra
+  if a == b then return true end
+  local la, lb = #a, #b
+  if la > lb then a, b, la, lb = b, a, lb, la end
+  if lb - la > 1 then return false end
+  local i = 1
+  while i <= la and a:byte(i) == b:byte(i) do i = i + 1 end
+  return a:sub(la == lb and i + 1 or i) == b:sub(i + 1)
+end
+
+-- list: { { name, level, index = rank index, alt = has the Alt rank, on = officer note, pn = guild note } }. Returns alt -> main, alt -> why.
+function ns.ReadNoteAlts(list)
+  local by, sure, maybe, why = {}, {}, {}, {}
+  for _, m in ipairs(list) do
+    by[m.name] = m
+    m.low = m.name:lower(); m.first = m.low:match("^(%S+)")
+  end
+  local function Better(a, b)                     -- which is more likely the main
+    if (a.alt and 1 or 0) ~= (b.alt and 1 or 0) then return not a.alt end
+    if (a.level or 0) ~= (b.level or 0) then return (a.level or 0) > (b.level or 0) end
+    return a.name < b.name
+  end
+  local function Who(words, me)
+    local w = words:gsub("^%s+", ""):gsub("%s+$", "")
+    if w == "" then return nil end
+    local near, nears, best = nil, 0, nil
+    for _, m in ipairs(list) do
+      if m.name ~= me then
+        if m.low == w then return m.name end
+        if m.first == w and (not best or Better(m, best)) then best = m end
+        if w:find(" ", 1, true) and OneOff(m.low, w) then near, nears = m.name, nears + 1 end
+      end
+    end
+    if best then return best.name end
+    return nears == 1 and near or nil
+  end
+  local function Set(to, alt, main, note)
+    if not main or main == alt or not by[alt] or not by[main] or to[alt] or by[alt].index == 0 then return end
+    to[alt] = main; why[alt] = why[alt] or note
+  end
+  for _, m in ipairs(list) do
+    local n, bare = m.name, m.alt
+    for _, note in ipairs({ m.on or "", m.pn or "" }) do
+      local t = note:gsub("\226\128[\152\153]", "'"):gsub("`", "'"):lower():gsub("%s+", " "):gsub("^ ", ""):gsub(" $", "")
+      if t ~= "" then
+        if t == "alt" then bare = true end
+        local mine = t:match("%f[%a]alts ?[:=%-] ?(.+)$") or t:match("%f[%a]alts are (.+)$")
+        if mine then
+          for a in mine:gsub(" and ", ","):gmatch("[^,/;&+]+") do Set(sure, Who(a, n) or "", n, note) end
+        else
+          local w = {}
+          for x in t:gmatch("[%a\128-\255']+") do w[#w + 1] = x end
+          for i = 1, #w do
+            if w[i] == "alt" then
+              if w[i - 1] then
+                local x = w[i - 1]:gsub("'s$", ""):gsub("'$", "")
+                Set(sure, n, w[i - 2] and Who(w[i - 2] .. " " .. x, n) or Who(x, n), note)
+              end
+              if (w[i + 1] == "of" or w[i + 1] == "to" or w[i + 1] == "for") and w[i + 2] then
+                Set(sure, n, w[i + 3] and Who(w[i + 2] .. " " .. w[i + 3], n) or Who(w[i + 2], n), note)
+              end
+            end
+          end
+          local after = t:match("%f[%a]main ?[:=%-] ?(.+)$") or t:match("%f[%a]main is (.+)$")
+          if after then
+            local a, b = after:match("^([%a\128-\255']+) ?([%a\128-\255']*)")
+            if a then Set(sure, n, b ~= "" and Who(a .. " " .. b, n) or Who(a, n), note) end
+          end
+          -- Just another character's name. The Alt rank says which one is the alt; otherwise the higher level is the main.
+          for p in t:gmatch("[^,/|;()%-:]+") do
+            p = p:gsub("^ ", ""):gsub(" $", "")
+            local o = (p:find(" ", 1, true) or (m.alt and p == t)) and Who(p, n)
+            if o then
+              if Better(by[o], m) then Set(maybe, n, o, note) else Set(maybe, o, n, note) end
+            end
+          end
+        end
+      end
+    end
+    if bare then                                  -- only "Alt": the one other person with that first name
+      local same, count = nil, 0
+      for _, x in ipairs(list) do if x.name ~= n and x.first == m.first and not x.alt then same, count = x.name, count + 1 end end
+      if count == 1 then Set(maybe, n, same, "same first name") end
+    end
+  end
+  local all, out = {}, {}
+  for a, x in pairs(maybe) do all[a] = x end
+  for a, x in pairs(sure) do all[a] = x end
+  for alt in pairs(all) do                        -- an alt of an alt belongs to the main at the end of the line
+    local seen, ring, t, loop = { [alt] = true }, { by[alt] }, all[alt], false
+    while true do
+      if seen[t] then loop = true; break end
+      seen[t] = true; ring[#ring + 1] = by[t]
+      if not all[t] then break end
+      t = all[t]
+    end
+    if loop then table.sort(ring, Better); t = ring[1].name end
+    if t ~= alt then out[alt] = t end
+  end
+  return out, why
+end
+
+local function NoteText(v) return type(v) == "string" and not (issecretvalue and issecretvalue(v)) and v or "" end
+function ns.NoteAlts()
+  if noteStale and IsInGuild() and GetTime() - noteAt > 5 then
+    local list = {}
+    for i = 1, GetNumGuildMembers() or 0 do
+      local name, rank, index, level, _, _, pn, on = GetGuildRosterInfo(i)
+      name = ns.Short(name)
+      if name then
+        rank = type(rank) == "string" and rank:lower() or ""
+        list[#list + 1] = { name = name, level = level, index = index, alt = rank == "alt" or rank == "reserve", on = NoteText(on), pn = NoteText(pn) }
+      end
+    end
+    if #list > 0 then
+      noteStale, noteAt = false, GetTime()
+      local had, n = 0, 0
+      for _ in pairs(noteAlts) do had = had + 1 end
+      noteAlts, noteWhy = ns.ReadNoteAlts(list)
+      for _ in pairs(noteAlts) do n = n + 1 end
+      if n ~= had and ns.Log then ns.Log("alts", n .. " alts known from the guild's notes") end
+    end
+  end
+  return noteAlts, noteWhy
+end
+
+-- Whose alt this is, for showing and counting: their add-on's word first, then the guild's notes.
+function ns.MainOf(name, sure)
+  local main = ns.ClaimedMain(name, sure)
+  if main or not name then return main end
+  if ns.Profile and ns.Profile.IsMine and ns.Profile.IsMine(name) then return nil end
+  return ns.NoteAlts()[name]
+end
+
+-- Everybody listed as this character's alts, from both places, sorted.
+function ns.AltsOf(main)
+  local out, seen = {}, {}
+  local function Look(n)
+    if not seen[n] and n ~= main and ns.Sync.InGuild(n) and ns.MainOf(n) == main then seen[n] = true; out[#out + 1] = n end
+  end
+  for n in pairs(ns.db.members) do Look(n) end
+  for n in pairs(ns.NoteAlts()) do Look(n) end
+  table.sort(out)
+  return out
 end
 
 -- 1.30.0: raid night goes by Eastern time wherever you are. { h, m, day = "2026-12-25", tuesday = the day of the last Tuesday }
@@ -202,6 +356,7 @@ function ns.On(event, fn)
   end
   table.insert(handlers[event], fn)
 end
+ns.On("GUILD_ROSTER_UPDATE", function() noteStale = true end)
 
 -- The message of the day, as the game last sent it, or nil if it hasn't yet. Never ask the game for it: the game blocks
 -- add-ons that do ("blocked GetGuildRosterMOTD()"), but it sends the text by itself at login and whenever it changes.

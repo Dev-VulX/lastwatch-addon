@@ -81,7 +81,7 @@ function O.CraftersFor(recipe, prof)
     if ns.Sync.InGuild(name) or O.IsMe(name) then
       local p = r.profs and r.profs[prof]
       if p and p.recipes and p.recipes[recipe] then
-        list[#list + 1] = { name = name, skill = p.skill, main = r.main }
+        list[#list + 1] = { name = name, skill = p.skill, main = ns.MainOf(name) }
       end
     end
   end

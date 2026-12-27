@@ -67,7 +67,7 @@ end
 R.DB = DB
 
 local function Main(name)
-  return ns.MainOf(name, true) or name     -- 1.30.0: points only follow an alt when the main's own add-on lists it too
+  return ns.ClaimedMain(name, true) or name     -- 1.30.0: points only follow an alt when the main's own add-on lists it too
 end
 R.Main = Main
 
@@ -506,7 +506,7 @@ function R.Winner(b)
   local row = ROW[b.row] or ROW.open
   -- The written rules: one main per person, and alts roll once every main has passed.
   local bids = {}
-  for name, kind in pairs(b.bids) do bids[name] = ns.MainOf(name, true) and "alt" or kind end
+  for name, kind in pairs(b.bids) do bids[name] = ns.ClaimedMain(name, true) and "alt" or kind end
   b = { row = b.row, bids = bids }
   local function Best(list) table.sort(list, function(x, y) return Better(x, y, b.row) end); return list[1] end
   for _, group in ipairs(row.groups) do

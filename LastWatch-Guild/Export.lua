@@ -36,7 +36,7 @@ local function Roster()
       list[#list + 1] = {
         name = short, rank = rankName, rankIndex = rankIndex, level = level, class = classDisplay,
         online = online and true or false, lastSeenDays = online and 0 or DaysSince(i),
-        addon = known and known.addon or nil, altOf = known and ns.MainOf(short) or nil,
+        addon = known and known.addon or nil, altOf = known and ns.ClaimedMain(short) or nil,
         mainPicked = known and known.mainPicked, race = race, gender = sex,
       }
     end
@@ -85,7 +85,7 @@ local function Crafters(inGuild)
                               items = next(items) and items or nil, mats = next(mats) and mats or nil, updated = Date(p.scanned) }
       end
       table.sort(profs, function(a, b) return a.name < b.name end)
-      list[#list + 1] = { name = name, class = r.className, altOf = ns.MainOf(name), professions = profs }
+      list[#list + 1] = { name = name, class = r.className, altOf = ns.ClaimedMain(name), professions = profs }
     end
   end
   table.sort(list, function(a, b) return a.name < b.name end)
@@ -128,7 +128,7 @@ local function Characters(inGuild)
                               name = gi and gi.n, quality = gi and gi.q, ilvl = gi and gi.l }
         end
       end
-      list[#list + 1] = { name = name, class = r.className, race = r.race, gender = r.sex, level = r.level, altOf = ns.MainOf(name),
+      list[#list + 1] = { name = name, class = r.className, race = r.race, gender = r.sex, level = r.level, altOf = ns.ClaimedMain(name),
                           gear = gear, addon = r.addon, updated = Date(r.t),
                           source = r.source == "inspect" and "inspect" or nil, inspectedBy = r.inspectedBy,
                           stats = (r.stats and ns.Stats) and J.Array(ns.Stats.Rows(r.stats)) or nil,
