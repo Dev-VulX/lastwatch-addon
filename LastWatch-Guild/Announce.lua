@@ -534,7 +534,8 @@ function A.ReadCalendar(offset, day)
         A.calendarHidden = A.calendarHidden + 1; hidden = hidden + 1
       elseif guild then
         local id = Readable(e.eventID)
-        out[#out + 1] = { title = title, startTime = { hour = hour, minute = minute }, id = id and tostring(id) or nil, eventType = Readable(e.eventType) }
+        out[#out + 1] = { title = title, startTime = { hour = hour, minute = minute }, id = id and tostring(id) or nil, eventType = Readable(e.eventType),
+          signUp = kind == "GUILD_EVENT", index = i }
       end
     end
   end

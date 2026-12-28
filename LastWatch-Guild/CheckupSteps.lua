@@ -179,6 +179,7 @@ local function Steps()
   Add("Guild calendar for the website", function()
     if not ns.IsOfficer() then return NotOfficer() end
     ns.Calendar.Update("checkup")
+    ns.Calendar.LookAtGuests(true)
     if not ns.Calendar.DB().last then return false, ns.Calendar.Status() end
     return ns.Calendar.Status()
   end)

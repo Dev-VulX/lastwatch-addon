@@ -82,6 +82,27 @@ r = py(g.do('local w, s = 0, 0; for n, r in pairs(A.ns.db.members) do if A.ns.Ro
 check("when the copy is too small for everybody, everybody still gets a turn", r[0] == r[1], r)
 noerr(g, "leavers and copies")
 
+# who signed up on the guild calendar
+g = world()
+g.do("""A = JOIN(1, "%s"); G.Advance(60); local e = A.env; WHO = { { name = "Teren Featherbrow", inviteStatus = 3 }, { name = "Some One-Realm", inviteStatus = 6 }, { name = "Third Person", inviteStatus = 6 }, { name = "May Be", inviteStatus = 8 }, { name = "Not Me", inviteStatus = 2 } }
+  local now = e.date("*t", e.time()); OPENS, CLOSES = 0, 0
+  e.C_DateAndTime = e.C_DateAndTime or {}; e.C_DateAndTime.GetCurrentCalendarTime = function() return { year = now.year, month = now.month, monthDay = now.day, hour = now.hour, minute = now.min } end
+  e.C_Calendar = { GetNumDayEvents = function(o, d) return o == 0 and d == now.day and 1 or 0 end, GetMonthInfo = function() return { year = now.year, month = now.month, numDays = 31 } end,
+    GetDayEvent = function() return { calendarType = "GUILD_EVENT", title = "Dungeon Night", eventID = "77", eventType = 1, startTime = { hour = 20, minute = 0 } } end,
+    OpenEvent = function() OPENS = OPENS + 1; if not MUTE then G.Event(A, "CALENDAR_OPEN_EVENT", "GUILD_EVENT") end end, CloseEvent = function() CLOSES = CLOSES + 1 end,
+    GetEventInfo = function() return { title = "Dungeon Night" } end, GetNumInvites = function() return #WHO end, EventGetInvite = function(i) return WHO[i] end }
+  G.cur = A; G.Event(A, "CALENDAR_UPDATE_GUILD_EVENTS"); G.Advance(30); G.cur = A""" % ADDON)
+e = js.loads(g.do('return (A.ns.Export.Build())'))["calendar"]["events"][0]
+check("the website copy says who signed up in the game", e.get("guests", {}).get("goingN") == 3 and e["guests"]["going"] == ["Some One", "Teren Featherbrow", "Third Person"] and e["guests"]["maybe"] == ["May Be"] and e["time"] == "20:00", e)
+check("every event opened is closed again", py(g.do('return OPENS > 0 and OPENS == CLOSES')))
+g.do('A.env.CalendarFrame = { IsShown = function() return true end }; N = OPENS; G.Advance(900)')
+check("nothing is opened while the calendar window is up", py(g.do('return OPENS == N')))
+g.do('A.env.CalendarFrame = nil; WHO[4].inviteStatus = 6; G.Advance(900); G.cur = A')
+check("a change is picked up", js.loads(g.do('return (A.ns.Export.Build())'))["calendar"]["events"][0]["guests"]["goingN"] == 4)
+g.do('MUTE = true; G.Advance(900); G.cur = A')
+check("a game that doesn't answer keeps the last list", js.loads(g.do('return (A.ns.Export.Build())'))["calendar"]["events"][0]["guests"]["goingN"] == 4, py(g.do('return A.ns.Calendar.Status()')))
+noerr(g, "calendar sign-ups")
+
 if OLD:
     g = world()
     g.do('A = JOIN(1, "%s"); B = JOIN(11, "%s"); C2 = JOIN(2, "%s"); D = JOIN(12, "%s"); G.Advance(1500)' % (ADDON, OLD, OLD, ADDON))

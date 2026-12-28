@@ -97,7 +97,7 @@ local FUNCTIONS = {
   "GuildInvite", "C_GuildInfo.Invite", "GuildPromote", "GuildDemote", "GuildUninvite", "C_GuildInfo.RemoveFromGuild",
   "GetGuildRosterLastOnline", "GetGuildBankTransaction", "GetNumGuildBankTransactions", "GetGuildBankMoneyTransaction",
   "GetNumGuildBankMoneyTransactions", "GetGuildBankMoney", "GetNumGuildBankTabs", "GetGuildBankTabInfo", "QueryGuildBankTab", "GetGuildBankItemInfo", "GetGuildBankItemLink", "QueryGuildBankLog", "FCF_Close", "QueryGuildEventLog", "GetNumGuildEvents", "GetGuildEventInfo", "GetServerTime", "C_GuildInfo.SetNote",
-  "C_Calendar.OpenCalendar", "C_Calendar.GetNumDayEvents", "C_Calendar.GetDayEvent", "C_DateAndTime.GetCurrentCalendarTime",
+  "C_Calendar.OpenCalendar", "C_Calendar.GetNumDayEvents", "C_Calendar.GetDayEvent", "C_Calendar.OpenEvent", "C_Calendar.GetNumInvites", "C_Calendar.EventGetInvite", "C_Calendar.CloseEvent", "C_DateAndTime.GetCurrentCalendarTime",
   "CombatLogGetCurrentEventInfo", "C_CombatLog.GetCurrentEventInfo", "issecretvalue", "GetStatistic", "GetComparisonStatistic",
   "ChatFrameUtil.AddMessageEventFilter", "ChatFrame_AddMessageEventFilter", "TooltipDataProcessor.AddTooltipPostCall", "C_Map.GetWorldPosFromMapPos", "C_Map.GetMapPosFromWorldPos",
   "C_Map.GetMapInfo", "OpenWorldMap", "GetInstanceInfo", "GetNumSavedInstances", "GetSavedInstanceInfo", "RequestRaidInfo", "UnitIsAFK", "C_PartyInfo.InviteUnit",
@@ -123,7 +123,7 @@ local EVENTS = {
   "PLAYER_DEAD", "CHAT_MSG_COMBAT_HONOR_GAIN", "CHAT_MSG_LOOT", "CHAT_MSG_MONEY",
   "QUEST_TURNED_IN", "TAXIMAP_OPENED", "PLAYER_CONTROL_LOST", "PLAYER_CONTROL_GAINED", "DUEL_FINISHED",
   "ENCOUNTER_START", "ENCOUNTER_END", "BOSS_KILL", "LOOT_OPENED", "TRADE_SHOW", "TRADE_ACCEPT_UPDATE", "UI_INFO_MESSAGE", "START_LOOT_ROLL", "GROUP_ROSTER_UPDATE",
-  "GUILD_MOTD", "PARTY_KILL", "CHAT_MSG_COMBAT_HONOR_GAIN", "CALENDAR_UPDATE_EVENT_LIST", "CALENDAR_UPDATE_GUILD_EVENTS", "GUILDBANKLOG_UPDATE", "GUILDBANKBAGSLOTS_CHANGED", "TRADE_ACCEPT_UPDATE", "TRADE_MONEY_CHANGED", "GUILD_EVENT_LOG_UPDATE",
+  "GUILD_MOTD", "PARTY_KILL", "CHAT_MSG_COMBAT_HONOR_GAIN", "CALENDAR_UPDATE_EVENT_LIST", "CALENDAR_UPDATE_GUILD_EVENTS", "CALENDAR_OPEN_EVENT", "GUILDBANKLOG_UPDATE", "GUILDBANKBAGSLOTS_CHANGED", "TRADE_ACCEPT_UPDATE", "TRADE_MONEY_CHANGED", "GUILD_EVENT_LOG_UPDATE",
   "CHAT_MSG_GUILD", "CHAT_MSG_OFFICER", "UPDATE_INSTANCE_INFO",
   "CHAT_MSG_SYSTEM", "TIME_PLAYED_MSG", "UNIT_SPELLCAST_SUCCEEDED", "PLAYER_LEVEL_UP", "CHARACTER_POINTS_CHANGED", "UPDATE_SHAPESHIFT_FORM", "PLAYER_REGEN_ENABLED", "MAIL_SHOW", "MAIL_CLOSED", "BAG_UPDATE_DELAYED",
 }
