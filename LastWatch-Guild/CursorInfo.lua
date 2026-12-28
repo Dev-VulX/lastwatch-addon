@@ -4,11 +4,9 @@
 --   Mobs and NPCs: "24 Elite Beast". The game doesn't give those a class worth reading, so it's what kind of creature they are.
 --   The level of anything you can fight is in the game's own difficulty color: gray is easy, red will wreck you, ?? is far above you.
 -- On to begin with. Both switches (on/off, and hide it while fighting) are under Guild life > Settings.
--- "Hide the game's box" takes away the game's own tooltip for whoever you're pointing at, while our words are up. It starts on for
--- the Guild Leader, who asked for it, and off for everyone else. Boxes on items, buttons and party frames are never touched.
 -- Only looks at what you're pointing at. Nothing is saved or shared.
 local _, ns = ...
-local C = { shown = 0, hidden = 0, boxes = 0 }
+local C = { shown = 0, hidden = 0 }
 ns.CursorInfo = C
 
 local GREY = "|cff9d9d9d"
@@ -33,11 +31,6 @@ local function Set()
 end
 function C.On() return Set().on ~= false end
 function C.QuietInFights() return Set().quiet == true end
-function C.NoBox()
-  local s = Set()
-  if s.noBox == nil and Ask(IsGuildLeader) then s.noBox = true end       -- kept, so it holds on alts too
-  return s.noBox == true
-end
 
 local function Color(c, text)
   if type(c) ~= "table" or not c.r then return text end
@@ -101,17 +94,6 @@ C._InWorld = InWorld
 
 local function Fighting() return Ask(InCombatLockdown) or Ask(UnitAffectingCombat, "player") end
 
--- The game's own box for somebody in the world hangs off the screen itself; one for an item or a button hangs off that.
-local function DropBox()
-  local tt = GameTooltip
-  if not tt or not C.NoBox() or not Ask(tt.IsShown, tt) then return end
-  local owner = Ask(tt.GetOwner, tt)
-  if owner ~= UIParent and owner ~= WorldFrame then return end
-  tt:Hide()
-  C.boxes = C.boxes + 1
-  if C.boxes == 1 then ns.Log("cursor", "hid the game's own box") end
-end
-
 local box
 local function Follow()
   local x, y = GetCursorPosition()
@@ -137,7 +119,9 @@ local function Fill()
 end
 
 local function Build()
-  box = CreateFrame("Frame", "LastWatchCursorInfo", UIParent)
+  -- No name on purpose: Skin.lua puts a blue panel behind every frame whose name starts with LastWatch, and did (test26 to 28).
+  box = CreateFrame("Frame", nil, UIParent)
+  box.__dvNoSkin = true
   box:SetFrameStrata("TOOLTIP")
   box:EnableMouse(false)                   -- never in the way of a click
   box:SetSize(1, 1)
@@ -158,7 +142,6 @@ local function Build()
       since = 0
       if not InWorld() or not ns.Safe("cursor info", Fill) then self:Hide(); return end
     end
-    ns.Safe("cursor info", DropBox)
     Follow()
   end)
 end
@@ -187,13 +170,11 @@ end
 function C.SetOn(on) Set().on = on and true or false; ns.Log("cursor", "class and level at the cursor " .. (on and "on" or "off")); C.Look() end
 function C.SetQuiet(on) Set().quiet = on and true or false; ns.Log("cursor", "while fighting: " .. (on and "hidden" or "shown")); C.Look() end
 
-function C.SetNoBox(on) Set().noBox = on and true or false; ns.Log("cursor", "the game's own box: " .. (on and "hidden" or "left alone")) end
-
 ns.On("UPDATE_MOUSEOVER_UNIT", function() ns.Safe("cursor info", C.Look) end)
 ns.On("PLAYER_REGEN_DISABLED", function() if box and C.QuietInFights() then box:Hide() end end)
 ns.On("PLAYER_REGEN_ENABLED", function() if C.QuietInFights() then ns.Safe("cursor info", C.Look) end end)
 
 function C.Status()
   return (C.On() and "on" or "off") .. (C.QuietInFights() and ", hidden while fighting" or "") .. ", shown " .. C.shown .. " times, " .. C.hidden ..
-    " times the game gave nothing, game's box " .. (C.NoBox() and "hidden " .. C.boxes .. " times" or "left alone") .. (box and box.said and (", last: " .. box.said:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) or "")
+    " times the game gave nothing" .. (box and box.said and (", last: " .. box.said:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) or "")
 end
