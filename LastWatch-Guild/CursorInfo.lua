@@ -1,6 +1,6 @@
 -- Last Watch: class and level at your cursor. (1.30.0)
--- Point your sword at anybody in the world and a line of text under it says who you're looking at. No window, just words.
---   Players: "23 Druid" in their class color, with their guild under it (Last Watch in gold).
+-- Point your sword at anybody in the world and a line of text over it says who you're looking at. No window and no box, just words.
+--   Players: "23 Druid" in their class color. Nothing else (test27, Dave: no guild).
 --   Mobs and NPCs: "24 Elite Beast". The game doesn't give those a class worth reading, so it's what kind of creature they are.
 --   The level of anything you can fight is in the game's own difficulty color: gray is easy, red will wreck you, ?? is far above you.
 -- On to begin with. Both switches (on/off, and hide it while fighting) are under Guild life > Settings.
@@ -9,8 +9,8 @@ local _, ns = ...
 local C = { shown = 0, hidden = 0 }
 ns.CursorInfo = C
 
-local GOLD, GREY = "|cffd4af37", "|cff9d9d9d"
-local DROP, FLIP = 34, 70                 -- how far under the tip (the sword itself is about 32 tall), and how close to the bottom before it goes above
+local GREY = "|cff9d9d9d"
+local RISE, DROP, FLIP = 6, 34, 30       -- how far over the tip, how far under it (the sword is about 32 tall), and how close to the top before it goes under
 
 local function Set()
   local s = ns.db.settings
@@ -49,7 +49,7 @@ end
 local KIND = { elite = "Elite", rare = "Rare", rareelite = "Rare Elite", worldboss = "Boss" }
 local KINDC = { elite = { r = 1, g = 0.82, b = 0 }, rare = { r = 0.75, g = 0.82, b = 0.9 }, rareelite = { r = 0.75, g = 0.82, b = 0.9 }, worldboss = RED }
 
--- The first line and the second (or nil), or nothing at all when there's nobody there or the game is hiding them.
+-- The words, or nil when there's nobody there or the game is hiding them.
 function C.Read(unit)
   if not Ask(UnitExists, unit) or Ask(UnitIsUnit, unit, "player") then return nil end
   local parts = {}
@@ -60,10 +60,7 @@ function C.Read(unit)
     Add(Level(unit, c))
     if type(class) == "string" and class ~= "" then Add(Color(c, class)) end
     if #parts == 0 then return nil end
-    local guild = Ask(GetGuildInfo, unit)
-    if type(guild) ~= "string" or guild == "" then guild = nil end
-    local ours = guild == ns.GUILD and Ask(UnitFactionGroup, unit) == Ask(UnitFactionGroup, "player")
-    return table.concat(parts, " "), guild and ((ours and GOLD or GREY) .. "<" .. guild .. ">|r")
+    return table.concat(parts, " ")
   end
   Add(Level(unit))
   local kind = Ask(UnitClassification, unit)
@@ -105,18 +102,17 @@ local function Follow()
   local half = box:GetWidth() / 2
   x = math.max(half + 2, math.min(wide - half - 2, x + 8 / s))
   box:ClearAllPoints()
-  if y * s < FLIP then box:SetPoint("BOTTOM", UIParent, "BOTTOMLEFT", x, y + 8 / s)
-  else box:SetPoint("TOP", UIParent, "BOTTOMLEFT", x, y - DROP / s) end
+  if (UIParent:GetHeight() - y) * s < FLIP then box:SetPoint("TOP", UIParent, "BOTTOMLEFT", x, y - DROP / s)
+  else box:SetPoint("BOTTOM", UIParent, "BOTTOMLEFT", x, y + RISE / s) end
 end
 
 local function Fill()
-  local one, two = C.Read("mouseover")
-  if not one then return false end
-  if one ~= box.said or two ~= box.said2 then
-    box.said, box.said2 = one, two
-    box.one:SetText(one)
-    box.two:SetText(two or "")
-    box:SetSize(math.max(box.one:GetStringWidth(), box.two:GetStringWidth(), 1), box.one:GetStringHeight() + (two and box.two:GetStringHeight() + 1 or 0))
+  local words = C.Read("mouseover")
+  if not words then return false end
+  if words ~= box.said then
+    box.said = words
+    box.text:SetText(words)
+    box:SetSize(math.max(box.text:GetStringWidth(), 1), math.max(box.text:GetStringHeight(), 1))
   end
   return true
 end
@@ -126,16 +122,12 @@ local function Build()
   box:SetFrameStrata("TOOLTIP")
   box:EnableMouse(false)                   -- never in the way of a click
   box:SetSize(1, 1)
-  local function Line(size)
-    local t = box:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    local file = t:GetFont()
-    if file then t:SetFont(file, size, "OUTLINE") end          -- readable over snow and over a cave
-    t:SetShadowColor(0, 0, 0, 1); t:SetShadowOffset(1, -1)
-    return t
-  end
-  box.one, box.two = Line(14), Line(12)
-  box.one:SetPoint("TOP", 0, 0)
-  box.two:SetPoint("TOP", box.one, "BOTTOM", 0, -1)
+  local t = box:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+  local file = t:GetFont()
+  if file then t:SetFont(file, 14, "OUTLINE") end              -- readable over snow and over a cave
+  t:SetShadowColor(0, 0, 0, 1); t:SetShadowOffset(1, -1)
+  t:SetPoint("CENTER")
+  box.text = t
   box:Hide()
   local since = 0
   -- Only runs while there's something on screen.
@@ -143,7 +135,7 @@ local function Build()
     if not Ask(UnitExists, "mouseover") then self:Hide(); return end
     self:SetAlpha(IsMouselooking and IsMouselooking() and 0 or 1)       -- the sword is gone while you turn the camera
     since = since + dt
-    if since > 0.3 then                                                   -- a level up, or a guild name that came in late
+    if since > 0.3 then                                                   -- a level up, or something the game sent late
       since = 0
       if not InWorld() or not ns.Safe("cursor info", Fill) then self:Hide(); return end
     end
