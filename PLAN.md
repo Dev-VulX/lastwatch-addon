@@ -68,7 +68,7 @@ He's growing the guild over two years and wants a big recruiting push at the nex
 - **Look:** gold only for titles, the page you're on and the main button; thin pale edges; Guild life in five groups; gear beside the member; one-line bottom bar.
 - **tools/sim:** a pretend game. `test.py` (checks, also against an old version), `scale.py MEMBERS ONLINE MINUTES`, `look.py DIR` (pictures of every page). Run them before a release.
 - [ ] Before the guild is much past 300 with the add-on: lastwatch.gg refuses files over 8 MB (`api/upload/index.php`, `app/pages/upload.php`). Raise it, and check PHP's `post_max_size` on the server.
-- [ ] A roster of 1,000 is the game's own limit as far as we know. `adGoal` (80) is what stops the ad boxes: raise it when he starts the push.
+- [ ] A roster of 1,000 is the game's own limit as far as we know. `adGoal` is 0 since Dec 28, 2026 (Dave: we do not stop at 80); a saved 80 is lifted once (`noGoal130`).
 - [ ] To check in game: the real speed limit (Debug report, "talking to other add-ons").
 
 ## 1.30.0 and after: the big one (Dave, Dec 25, 2026; branch build-130, starts from build-129)

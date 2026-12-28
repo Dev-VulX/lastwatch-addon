@@ -129,7 +129,7 @@ It stays quiet when you're fighting, where another officer just posted, and in z
 | What you see | What it does | How it helps |
 |---|---|---|
 | **Show me the ad box** | Turns the box on for you. It's off to start with. | It's your own choice. Other officers don't have to. |
-| **people is enough** | Once we have this many, the box stops coming up. It starts at 80. If people leave, it comes back by itself. Put 0 to always advertise. | Nobody has to remember to stop. |
+| **people is enough** | Once we have this many, the box stops coming up. It starts at 0, which means no limit: the box always comes up. If you set a number and people leave, it comes back by itself. | Nobody has to remember to stop. |
 
 The line under it tells you how many people we have now. Somebody's other characters aren't counted. If somebody doesn't have the add-on, it can't tell which characters are theirs, so each one counts as a person.
 

@@ -36,7 +36,7 @@ local DEFAULTS = {
     motdHours = 4,          -- message of the day changes this often
     adMin = 30,             -- after an ad has gone to every channel once, rest this long
     adStepMin = 5,          -- minutes between channels inside one round (General, then Guild Recruitment)
-    adGoal = 80,            -- people we want in the guild, alts not counted: at this many, no ad boxes (0 = no limit)
+    adGoal = 0,             -- people we want in the guild, alts not counted: at this many, no ad boxes (0 = no limit)
     -- 1.27.0: a brand-new install starts with everything off; officers switch on what they want.
     -- Settings that are already saved are never touched (see KeepSaved).
     ads = false,            -- your own choice: never shared with the other officers
@@ -83,6 +83,8 @@ local function DB()
   if not a then a = Copy(DEFAULTS); a.keep127 = true; ns.db.announce = a end
   a.set = a.set or {}
   KeepSaved(a)
+  -- 1.30.0: recruiting no longer stops at 80. The old built-in number is lifted once; one set by hand after that stays.
+  if not a.noGoal130 then a.noGoal130 = true; if a.set.adGoal == 80 then a.set.adGoal = 0 end end
   a.set.adChannels = nil  -- 1.5.13 setting, replaced by rounds
   for k, v in pairs(DEFAULTS.set) do if a.set[k] == nil then a.set[k] = v end end
   a.messages = a.messages or Copy(DEFAULTS.messages)
@@ -1222,7 +1224,7 @@ end
 -- Do we need people? True only when the count is known and under the goal. Also returns the count and the goal.
 local lastNeed
 function A.NeedPeople()
-  local goal = DB().set.adGoal or 80
+  local goal = DB().set.adGoal or 0
   local people, alts = A.People()
   if goal <= 0 then return true, people, goal, alts end
   if not people then return false, nil, goal end

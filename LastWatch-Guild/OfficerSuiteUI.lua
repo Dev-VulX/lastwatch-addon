@@ -196,14 +196,14 @@ end
 ---------------------------------------------------------------------------
 -- Roster
 ---------------------------------------------------------------------------
--- "74 people in the guild  (12 alts not counted, 6 to go to 80)"
+-- "74 people in the guild  (12 alts not counted)", plus "6 to go to 90" if a number is set
 function U.PeopleLine(short)
   local A = ns.Announce
   if not ns.IsOfficer() or not A or not A.People then return nil end
   local people, alts, bank = A.People()
   if not people then return nil end
   alts = (alts or 0) - (bank or 0)
-  local goal = A.DB().set.adGoal or 80
+  local goal = A.DB().set.adGoal or 0
   local text = GOLD .. people .. "|r" .. (people == 1 and " person" or " people") .. (short and "" or " in the guild")
   local more = {}
   if alts > 0 then more[1] = alts .. (alts == 1 and " alt" or " alts") .. " not counted" end
