@@ -101,7 +101,7 @@ Horde kills, contests, bounties, mentors, group pings, website link (none of the
 14. (test19, asked for Dec 25, 2026) The guild emblem in the left corner of the info bar; click it for the Last Watch window (InfoBar.lua `CREST`).
 15. (test20, asked for Dec 26, 2026) Never repair with guild bank gold: a switch for your own repairs, since the game has none for the Guild Leader's rank (BankRepair.lua). On for the Guild Leader, off for everyone else.
 16. (test21, asked for Dec 26, 2026) Quests wait for the group: in a group, escorts are never taken by themselves, and neither is the next quest in a chain while somebody near you still has the last one (Helpers.lua `Wait`). Escorts go by the game's own "ask the party" mark on classic quests, and by the words in the quest for new ones. To check in game: that `IsUnitOnQuest` answers for the party.
-19. (test33, asked for Dec 28, 2026) The button by the minimap is just the shield, twice the size, with no ring around it (UI.lua `MakeMinimapButton`).
+19. (test33, asked for Dec 28, 2026) The button by the minimap is just the shield, twice the size, with no ring around it (UI.lua `MakeMinimapButton`). Trimmed a little in test34 (42 to 35).
 18. (test32, asked for Dec 28, 2026) Busy hours one day at a time, and the best evening by name (BusyHours.lua `Day`, `BestEvening`). It uses the counts by hour of the week everybody already has, so past weeks show right away. Message `t`: `#` is the whole week; `!` still goes out for older versions.
 17. (test23, asked for Dec 26, 2026) The guild repair button is gone from the BetterBags vendor window. The true emblem (no outer shield) is in as well.
 

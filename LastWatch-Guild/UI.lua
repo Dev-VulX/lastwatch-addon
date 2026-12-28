@@ -1025,11 +1025,11 @@ local function MakeMinimapButton()
   local icon = b:CreateTexture(nil, "BACKGROUND")
   -- 1.30.0 (test33): just the shield, big enough to read. No gold ring and no blue circle behind it.
   ns.SetCrest(icon)
-  icon:SetSize(42, 42); icon:SetPoint("CENTER")
+  icon:SetSize(35, 35); icon:SetPoint("CENTER")
   b.icon = icon
   local glow = b:CreateTexture(nil, "HIGHLIGHT")
   ns.SetCrest(glow)
-  glow:SetSize(42, 42); glow:SetPoint("CENTER"); glow:SetBlendMode("ADD"); glow:SetAlpha(0.35)
+  glow:SetSize(35, 35); glow:SetPoint("CENTER"); glow:SetBlendMode("ADD"); glow:SetAlpha(0.35)
   -- Right button: the quick menu. Any other button opens the window, every time. We use the plain mouse-up instead of the game's click
   -- handling, which can end up listening to only one button depending on the game's settings.
   b:SetScript("OnMouseUp", function(self, button)
