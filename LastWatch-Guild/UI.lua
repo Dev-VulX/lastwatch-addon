@@ -1023,12 +1023,13 @@ local function MakeMinimapButton()
   b:SetFrameStrata("MEDIUM"); b:SetFrameLevel(8)
   b:RegisterForDrag("LeftButton")
   local icon = b:CreateTexture(nil, "BACKGROUND")
-  ns.SetCrest(icon, true)
-  icon:SetSize(20, 20); icon:SetPoint("TOPLEFT", 7, -5)
-  local border = b:CreateTexture(nil, "OVERLAY")
-  border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
-  border:SetSize(53, 53); border:SetPoint("TOPLEFT")
-  b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+  -- 1.30.0 (test33): just the shield, big enough to read. No gold ring and no blue circle behind it.
+  ns.SetCrest(icon)
+  icon:SetSize(42, 42); icon:SetPoint("CENTER")
+  b.icon = icon
+  local glow = b:CreateTexture(nil, "HIGHLIGHT")
+  ns.SetCrest(glow)
+  glow:SetSize(42, 42); glow:SetPoint("CENTER"); glow:SetBlendMode("ADD"); glow:SetAlpha(0.35)
   -- Right button: the quick menu. Any other button opens the window, every time. We use the plain mouse-up instead of the game's click
   -- handling, which can end up listening to only one button depending on the game's settings.
   b:SetScript("OnMouseUp", function(self, button)
