@@ -66,7 +66,8 @@ do
   local old = geterrorhandler and geterrorhandler()
   if old and seterrorhandler then
     seterrorhandler(function(msg, ...)
-      if type(msg) == "string" and msg:find("AddOns[/\\]LastWatch[/\\]") then pcall(ns.LogError, "uncaught", msg) end
+      -- 1.30.0: the folder has been LastWatch-Guild since 1.13.0, and this still looked for the old one, so it missed them all.
+      if type(msg) == "string" and msg:find("AddOns[/\\]LastWatch%-Guild[/\\]") then pcall(ns.LogError, "uncaught", msg) end
       return old(msg, ...)
     end)
   end
@@ -205,6 +206,14 @@ function D.RunChecks()
     for _ in pairs(ns.Ping.open) do n = n + 1 end
     return ns.Ping.Mode() .. ", " .. n .. " open, " .. ns.Ping.stats.boxes .. " boxes, " .. ns.Ping.stats.lines .. " lines, " .. ns.Ping.stats.held .. " held, " .. (ns.Ping.hidden or 0) .. " chat lines hidden by the game"
   end)
+  Fact("errors from guildies", function() return ns.ErrorShare.Status() end)
+  Fact("catching up", function() return ns.CatchUp.Status() end)
+  Fact("talking to other add-ons", function()
+    local s, n, big = ns.Comm.stats, 0, 0
+    for _ in pairs(ns.db.members) do n = n + 1 end
+    return s.sent .. " sent, " .. s.held .. " told to wait, " .. s.gaveUp .. " given up on, " .. ns.Comm.Pending() .. " waiting, " .. string.format("%.1f", ns.Comm.Pace()) .. " a second, " .. ns.OnlineCount() .. " guildies on, "
+      .. n .. " sheets saved, website copy " .. math.floor(#(ns.db.upload or "") / 1024) .. " KB"
+  end)
   Fact("runs written down / likely / group requests noted", function() return #ns.Board.List("ran") .. " / " .. #(ns.db.likelyRuns or {}) .. " / " .. #(ns.db.asked or {}) end)
   r.facts = facts
   Store().checks = r
@@ -229,6 +238,7 @@ function D.Report()
     Add("  " .. e.last .. "  x" .. e.count .. "  [" .. e.where .. "] " .. e.text)
     if e.stack then Add("    " .. e.stack:gsub("\n", "\n    ")) end
   end
+  if ns.ErrorShare and ns.IsOfficer() then Add(""); ns.Safe("guild errors", ns.ErrorShare.Report, Add) end
   local ck = ns.db.checkup
   if ck and ck.history and ck.history[1] then
     local h = ck.history[1]

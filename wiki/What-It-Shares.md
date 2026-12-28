@@ -57,3 +57,7 @@ Only when you click something, or when you're the officer whose add-on is doing 
 If your whispers open in little windows, the ones the add-on starts are closed again so they don't clutter your screen. When the person answers, you'll see it as usual.
 
 **It never sends mail, gold or items.** It can fill in a letter for you, but you're the one who clicks Send.
+
+## When something breaks
+
+If one of our own add-ons runs into an error, the error message, where in the code it happened, the version and your character's name go to the Guild Leader's add-on (or an officer's, who passes it on). That's all. You can switch it off under **Guild life > Settings**.

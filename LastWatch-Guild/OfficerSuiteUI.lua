@@ -53,7 +53,7 @@ local function ScrollView(parent)
   local content = CreateFrame("Frame", nil, scroll)
   content:SetSize(W, 1600)
   scroll:SetScrollChild(content)
-  panel.content = content
+  panel.content, panel.scroll = content, scroll
   panel.rows, panel.heads, panel.notes, panel.ctl = {}, {}, {}, {}
   return panel
 end
@@ -61,11 +61,8 @@ end
 -- Builds the Officers tab. The announcements page keeps its own builder (OfficerUI.lua).
 function U.BuildOfficerTab(p)
   for i, label in ipairs(SECTIONS) do
-    local b = U.Button(p, label, i == 2 and 110 or (i == 5 and 118 or (i == 6 and 70 or 84)), function() section = i; U.RefreshOfficerTab() end)
+    local b = U.Tab(p, label, i == 2 and 110 or (i == 5 and 118 or (i == 6 and 70 or 84)), function() section = i; U.RefreshOfficerTab() end)
     b:SetHeight(24)
-    b.sel = b:CreateTexture(nil, "BACKGROUND", nil, 1)
-    b.sel:SetColorTexture(U.GOLDC[1], U.GOLDC[2], U.GOLDC[3], 0.25)
-    b.sel:SetPoint("TOPLEFT", 3, -3); b.sel:SetPoint("BOTTOMRIGHT", -3, 3)
     subButtons[i] = b
   end
   for at, i in ipairs(ORDER) do
@@ -115,9 +112,40 @@ function U.BuildTestsSection(p)
     local errs = ns.db.debug and ns.db.debug.errors
     local n = errs and #errs or 0
     self.alert:SetShown(n > 0)
+    U.RefreshErrors()
     self.dotNote:SetText(n > 0 and ("A red dot means the add-ons have " .. n .. (n == 1 and " error" or " errors") ..
       " saved. Clear them from the debug report (/lw debugreport) once they're fixed.") or "")
   end)
+  -- 1.30.0: what broke on guildies' computers (ErrorShare.lua).
+  U.Main(run)
+  local eh = U.Heading(v, "Errors from guildies", 18, -262)
+  local sum = Text(v, "GameFontHighlight"); sum:SetPoint("TOPLEFT", 18, -286); sum:SetWidth(860)
+  local rows = {}
+  for i = 1, 6 do
+    local t = Text(v, "GameFontHighlightSmall"); t:SetPoint("TOPLEFT", 18, -290 - i * 18); t:SetWidth(860); t:SetWordWrap(false)
+    rows[i] = t
+  end
+  local copy = U.Button(v, "See them all", 140, function() if U.ShowDebug then U.ShowDebug() end end)
+  copy:SetPoint("TOPRIGHT", -18, -256); copy.tip = "The debug report, with every error, where it happened and who it happened to. It's in your saved file too."
+  local clear = U.Button(v, "Clear", 80, function(self)
+    if self.sure then self.sure = nil; self.label:SetText("Clear"); ns.ErrorShare.Clear(); U.RefreshErrors(); return end
+    self.sure = true; self.label:SetText("Sure?"); ns.After(4, function() self.sure = nil; self.label:SetText("Clear") end)
+  end)
+  clear:SetPoint("RIGHT", copy, "LEFT", -6, 0); clear.tip = "Empties this list on your computer, once they're fixed."
+  function U.RefreshErrors()
+    local all = ns.ErrorShare.List()
+    sum:SetText(#all == 0 and (GREEN .. "None.|r " .. GREY .. "When one of our add-ons breaks for a guildie, it shows up here by itself.|r")
+      or (#all .. (#all == 1 and " error" or " different errors") .. ", newest first." .. GREY .. "  They come in by themselves from everybody with the add-on.|r"))
+    for i, t in ipairs(rows) do
+      local e = all[i]
+      if e then
+        local names, n = ns.ErrorShare.People(e)
+        t:SetText(GOLD .. e.a .. " " .. e.v .. "|r  " .. #names .. (#names == 1 and " person, " or " people, ") .. n .. (n == 1 and " time  " or " times  ") .. GREY .. e.m:gsub("\n.*", "") .. "|r")
+      end
+      t:SetShown(e ~= nil)
+    end
+    copy:SetShown(#all > 0); clear:SetShown(#all > 0)
+  end
   U.testsHead = head
   return v
 end
@@ -254,20 +282,40 @@ local function RefreshRoster()
     return a.name < b.name
   end)
   local hdr = Row(1, function() end)
-  Cols(hdr, { { 4, 160, GOLD .. "Name|r" }, { 168, 34, GOLD .. "Lvl|r", "RIGHT" }, { 210, 110, GOLD .. "Rank|r" }, { 324, 86, GOLD .. "Last on|r" }, { 414, 80, GOLD .. "Add-on|r" } })
+  Cols(hdr, { { 4, 230, GOLD .. "Name|r" }, { 240, 34, GOLD .. "Lvl|r", "RIGHT" }, { 300, 150, GOLD .. "Rank|r" }, { 470, 130, GOLD .. "Last on|r" }, { 620, 200, GOLD .. "Add-on|r" } })
   Place(hdr, 0, 22)
-  for i, m in ipairs(list) do
+  -- 1.30.0: a hundred at a time, more as you scroll down.
+  local key = table.concat({ filter.text, tostring(filter.rank), tostring(filter.class), tostring(filter.inactive), tostring(filter.mains), tostring(filter.noAddon), filter.sort }, "|")
+  if V.key ~= key then
+    if V.key then V.scroll:SetVerticalScroll(0) end
+    V.key, V.showing = key, 100
+  end
+  local view = V
+  if not V.more then
+    V.more = true
+    V.scroll:HookScript("OnVerticalScroll", function(self, at)
+      if view.rest and (at or 0) + (self:GetHeight() or 0) > (view.content:GetHeight() or 0) - 200 then
+        view.rest = nil; view.showing = view.showing + 100
+        ns.After(0, U.RefreshOfficerTab)
+      end
+    end)
+  end
+  local shown = math.min(#list, V.showing)
+  V.rest = #list > shown or nil
+  for i = 1, shown do
+    local m = list[i]
     local r = Row(i + 1, function() U.ShowOfficerCard(m.name) end)
     local rec = ns.db.members[m.name]
     local alt = (ns.MainOf(m.name) or (m.rank or ""):lower() == "alt") and (GREY .. " alt|r") or ""
     local ver = rec and rec.addon or (GREY .. "none|r")
     if rec and rec.addon and O().Older(rec.addon, ns.VERSION) then ver = RED .. rec.addon .. "|r" end
-    Cols(r, { { 4, 160, ClassHex(m.file) .. m.name .. "|r" .. alt }, { 168, 34, tostring(m.level), "RIGHT" }, { 210, 110, m.rank or "" }, { 324, 86, Away(m) }, { 414, 80, ver } })
+    r:SetWidth(870)
+    Cols(r, { { 4, 230, ClassHex(m.file) .. m.name .. "|r" .. alt }, { 240, 34, tostring(m.level), "RIGHT" }, { 300, 150, m.rank or "" }, { 470, 130, Away(m) }, { 620, 200, ver } })
     Place(r, 0, 20)
   end
-  for i = #list + 2, #V.rows do V.rows[i]:Hide() end
+  for i = shown + 2, #V.rows do V.rows[i]:Hide() end
   y = y - 6
-  Note(GREY .. #list .. " shown. Click anyone for their card: join date, trial, attendance, raid readiness and officer notes.|r")
+  Note(GREY .. (V.rest and (shown .. " of " .. #list .. ", scroll down for more") or (#list .. " shown")) .. ". Click anyone for their card: join date, trial, attendance, raid readiness and officer notes.|r")
   Finish()
 end
 
@@ -629,7 +677,7 @@ function U.OfficerSection(i) section = i; U.RefreshOfficerTab() end
 
 function U.RefreshOfficerTab()
   if not views[1] then return end
-  for i, b in ipairs(subButtons) do b.sel:SetShown(i == section) end
+  for i, b in ipairs(subButtons) do b.On(i == section) end
   for i, v in ipairs(views) do v:SetShown(i == section) end
   if section == 1 then RefreshRoster()
   elseif section == 2 then RefreshRanks()

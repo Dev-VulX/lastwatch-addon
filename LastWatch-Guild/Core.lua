@@ -538,15 +538,34 @@ function ns.IsOfficer()
   local _, rankName, rankIndex = GetGuildInfo("player")
   return ns.IsOfficerRank(rankName, rankIndex)
 end
+-- 1.30.0: the roster by name, read once each time the game says it changed. Looking someone up used to walk the whole
+-- roster for every message that came in, which a guild of a thousand would feel.
+local rosterMap, rosterCount, rosterOnline, rosterStale, rosterAt = {}, -1, 0, true, 0
+ns.On("GUILD_ROSTER_UPDATE", function() rosterStale = true end)
+function ns.RosterMap()
+  local n = ns.GuildCount()
+  if n == rosterCount and not rosterStale and GetTime() - rosterAt < 60 then return rosterMap, rosterOnline end
+  local map, online = {}, 0
+  for i = 1, n do
+    local name, rankName, rankIndex, _, _, _, _, _, on = GetGuildRosterInfo(i)
+    name = ns.Short(name)
+    if name then
+      map[name] = { rank = rankName, rankIndex = rankIndex, online = on and true or false }
+      if on then online = online + 1 end
+    end
+  end
+  rosterMap, rosterCount, rosterOnline, rosterStale, rosterAt = map, n, online, false, GetTime()
+  return map, online
+end
+-- How many guildies are on right now. The busier the guild, the slower everybody's add-on talks (Sync.lua, CatchUp.lua).
+function ns.OnlineCount() local _, on = ns.RosterMap(); return on end
+
 -- The same rule for anyone else, from the guild roster.
 function ns.IsOfficerName(name)
   if not name then return false end
   if name == ns.Me() then return ns.IsOfficer() end
-  for i = 1, ns.GuildCount() do
-    local n, rankName, rankIndex = GetGuildRosterInfo(i)
-    if n and ns.Short(n) == name then return ns.IsOfficerRank(rankName, rankIndex) end
-  end
-  return false
+  local r = ns.RosterMap()[name]
+  return r ~= nil and ns.IsOfficerRank(r.rank, r.rankIndex)
 end
 
 -- Officers can export from any of their characters, alts included.

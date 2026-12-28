@@ -53,6 +53,24 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
 - Left out on purpose: saving the combat log (Dec 24, 2026: it doesn't belong in Last Watch).
 - Left out on purpose: a shared herb and ore map (Dec 24, 2026: other add-ons already do that).
 
+## Ready for a thousand people (Dave, Dec 27, 2026; 1.30.0-test30)
+
+He's growing the guild over two years and wants a big recruiting push at the next expansion, so this is the first release he really pushes. Treat it like a major release.
+
+- **Only what changed is sent** (Sync.lua, message `i`): a character is parts with a stamp each. A change went from about 26 KB to under 2 KB. Whoever misses a part asks for that part; three or more asking get one answer to the guild. The gap between sends grows with how many are on.
+- **Officers compare sums first** (message `j`), 64 piles, and only send what differs. The permanent record compares days, not months.
+- **Catching up after login** (CatchUp.lua, message `s`): one short sum instead of reading out every order, request and board entry.
+- **Sending** (Comm.lua): three lines (now, normal, background). Learns how fast the game lets it talk. A piece the game turns away waits instead of being lost.
+- **Saved file:** one recipe book for everybody instead of a copy each; sheets of people gone 60 days are put away; members don't keep everybody's statistics page. The permanent record is NOT trimmed: the website doesn't store it, so it would be gone for good.
+- **Website copy has a size** (Export.lua `Choose`, about 3.5 MB): new sheets first, the rest take turns. The site merges one person at a time, so nobody drops off.
+- **Errors from everybody** (ErrorShare.lua, message `z`): go to the Guild Leader's add-on, held by an officer when he's off. Officers > Tests, the debug report, `ns.db.guildErrors` in the saved file. Off switch under Settings. `/lw testerror` tries it.
+- Debug.lua looked for uncaught errors in the old folder name (`LastWatch`), so it missed them since 1.13.0. Fixed.
+- **Look:** gold only for titles, the page you're on and the main button; thin pale edges; Guild life in five groups; gear beside the member; one-line bottom bar.
+- **tools/sim:** a pretend game. `test.py` (checks, also against an old version), `scale.py MEMBERS ONLINE MINUTES`, `look.py DIR` (pictures of every page). Run them before a release.
+- [ ] Before the guild is much past 300 with the add-on: lastwatch.gg refuses files over 8 MB (`api/upload/index.php`, `app/pages/upload.php`). Raise it, and check PHP's `post_max_size` on the server.
+- [ ] A roster of 1,000 is the game's own limit as far as we know. `adGoal` (80) is what stops the ad boxes: raise it when he starts the push.
+- [ ] To check in game: the real speed limit (Debug report, "talking to other add-ons").
+
 ## 1.30.0 and after: the big one (Dave, Dec 25, 2026; branch build-130, starts from build-129)
 
 "Add everything they have" (another guild's Forever add-on), only ever upgrade ours, keep our look and feel, and make it all intuitive and linked: everything

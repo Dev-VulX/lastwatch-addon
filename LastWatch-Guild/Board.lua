@@ -287,7 +287,7 @@ C.On("p", function(sender, payload)
   end
 end)
 
-local function Digest()
+local function Digest()                               -- the whole list, for guildies on a version before 1.30.0
   if not IsInGuild() then return end
   local parts = {}
   for kind in pairs(kinds) do
@@ -299,7 +299,24 @@ local function Digest()
 end
 
 ns.OnReady(function()
-  ns.After(35 + math.random() * 10, Digest)
+  ns.CatchUp.Register("board", {
+    list = function()
+      local out = {}
+      for kind in pairs(kinds) do
+        for id, o in pairs(DB(kind)) do if not Gone(kind, o) then out[kind .. ":" .. id] = o.rev end end
+      end
+      return out
+    end,
+    want = function(ids, who) for i = 1, #ids, 40 do C.Send("p", table.concat(ids, ",", i, math.min(#ids, i + 39)), "WHISPER", who) end end,
+    push = function(ids, who)
+      for i = 1, math.min(#ids, 60) do
+        local kind, id = ids[i]:match("^([^:]+):(.+)$")
+        local o = kinds[kind] and DB(kind)[id]
+        if o then Send(kind, o, "WHISPER", who) end
+      end
+    end,
+    old = Digest,
+  })
   C_Timer.NewTicker(1800, ns.Guard("board prune", function() for kind in pairs(kinds) do Bd.Prune(kind) end end))
 end)
 

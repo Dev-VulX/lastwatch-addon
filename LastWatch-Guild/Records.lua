@@ -14,7 +14,7 @@
 --
 -- Message:
 --   r  { hi = true when asking for theirs back, m = { month = sum }, s = the same for Captains-only entries,
---        l = { entries } } (whisper)
+--        l = { entries }, v = 2 from 1.30.0 on, dd/ds = { day = sum } for the months mm that don't add up } (whisper)
 
 local _, ns = ...
 local IsInGuild = ns.InGuild              -- Last Watch only (Core.lua)
@@ -243,6 +243,7 @@ Share = function(list)
   end)
 end
 
+local function Day(e) return date("!%Y%m%d", tonumber(e.id:match("^(%d+)")) or 0) end
 local function Month(e) return date("!%Y%m", tonumber(e.id:match("^(%d+)")) or 0) end
 local function Hash(s)
   local h = 7
@@ -267,7 +268,7 @@ local function Sums(secret)
 end
 R._Sums = Sums
 local function Hello(who, ask)
-  C.Send("r", S.Encode({ hi = ask or nil, m = Sums(false), s = (Captain() and CaptainName(who)) and Sums(true) or nil }), "WHISPER", who)
+  C.Send("r", S.Encode({ v = 2, hi = ask or nil, m = Sums(false), s = (Captain() and CaptainName(who)) and Sums(true) or nil }), "WHISPER", who)
 end
 -- My entries for the months where theirs doesn't add up to mine.
 local function Missing(theirs, secret)
@@ -277,6 +278,31 @@ local function Missing(theirs, secret)
       local m = Month(e)
       if theirs[m] ~= mine[m] then out[#out + 1] = e end
     end
+  end
+  table.sort(out, function(a, b) return a.id < b.id end)
+  return out
+end
+
+-- 1.30.0: a busy month in a big guild is thousands of lines, and one missing line used to send them all. Now the two compare
+-- days inside the months that differ, and only those days are sent.
+local function DaySums(months, secret)
+  local out = {}
+  for id, e in pairs(DB()) do
+    if (SECRET[e.k] or false) == secret and months[Month(e)] then
+      local d = Day(e)
+      out[d] = ((out[d] or 0) + Hash(id .. e.k .. (e.by and "1" or "") .. (e.said and "1" or ""))) % 2147483647
+    end
+  end
+  return out
+end
+local function Differing(theirs, secret, months)
+  for m, sum in pairs(Sums(secret)) do if theirs[m] ~= sum then months[m] = true end end
+  for m in pairs(theirs) do if type(m) == "string" and #m == 6 and not Sums(secret)[m] then months[m] = true end end
+end
+local function MissingDays(theirs, months, secret)
+  local mine, out = DaySums(months, secret), {}
+  for _, e in pairs(DB()) do
+    if (SECRET[e.k] or false) == secret and months[Month(e)] and theirs[Day(e)] ~= mine[Day(e)] then out[#out + 1] = e end
   end
   table.sort(out, function(a, b) return a.id < b.id end)
   return out
@@ -320,6 +346,14 @@ C.On("r", function(sender, payload)
   if type(m) ~= "table" then return end
   capable[sender] = true
   local captain = CaptainName(sender)
+  if type(m.dd) == "table" and type(m.mm) == "table" then
+    local months = {}
+    for i = 1, math.min(#m.mm, 240) do months[tostring(m.mm[i])] = true end
+    local out = MissingDays(m.dd, months, false)
+    if captain and Captain() and type(m.ds) == "table" then for _, e in ipairs(MissingDays(m.ds, months, true)) do out[#out + 1] = e end end
+    if #out > 0 then ns.Log("records", "sending " .. #out .. " to " .. sender); SendList(out, sender) end
+    return
+  end
   if type(m.l) == "table" then
     local n = 0
     for i = 1, math.min(#m.l, BATCH) do if Take(m.l[i], captain) then n = n + 1 end end
@@ -328,6 +362,14 @@ C.On("r", function(sender, payload)
   if type(m.m) == "table" then
     greeted[sender] = true
     if m.hi == true then Hello(sender) end
+    if m.v == 2 then
+      local both, months, list = captain and Captain() and type(m.s) == "table", {}, {}
+      Differing(m.m, false, months)
+      if both then Differing(m.s, true, months) end
+      for x in pairs(months) do list[#list + 1] = x end
+      if #list > 0 then C.Send("r", S.Encode({ mm = list, dd = DaySums(months, false), ds = both and DaySums(months, true) or nil }), "WHISPER", sender) end
+      return
+    end
     local out = Missing(m.m, false)
     if captain and Captain() and type(m.s) == "table" then for _, e in ipairs(Missing(m.s, true)) do out[#out + 1] = e end end
     if #out > 0 then ns.Log("records", "sending " .. #out .. " to " .. sender); SendList(out, sender) end

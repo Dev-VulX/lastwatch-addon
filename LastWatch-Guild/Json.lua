@@ -1,4 +1,4 @@
--- Last Watch: writes JSON for the website export.
+-- Last Watch: writes JSON for the website export. No line breaks or spaces between things (1.30.0): they were half the file.
 -- Tables made with Json.Array() always come out as [ ... ], even when empty.
 
 local _, ns = ...
@@ -52,11 +52,10 @@ local function Write(v, out, indent)
       out[#out + 1] = "["
       for i = 1, #v do
         if i > 1 then out[#out + 1] = "," end
-        if not simple then out[#out + 1] = "\n" .. inner end
         Write(v[i], out, inner)
         if not simple then Between(out) end
       end
-      out[#out + 1] = simple and "]" or ("\n" .. indent .. "]")
+      out[#out + 1] = "]"
     else
       local keys = {}
       for k, val in pairs(v) do
@@ -67,12 +66,12 @@ local function Write(v, out, indent)
       out[#out + 1] = "{"
       for i, k in ipairs(keys) do
         if i > 1 then out[#out + 1] = "," end
-        out[#out + 1] = "\n" .. inner .. Str(k) .. ": "
+        out[#out + 1] = Str(k) .. ":"
         local val = v[k]
         if val == nil then val = v[tonumber(k)] end
         Write(val, out, inner)
       end
-      out[#out + 1] = "\n" .. indent .. "}"
+      out[#out + 1] = "}"
     end
   else
     out[#out + 1] = "null"

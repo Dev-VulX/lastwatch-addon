@@ -45,6 +45,9 @@ function U.Search(text, onlyProf, all)
   text = (text or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
   local hits = {}
   if #text < 2 and not onlyProf and not all then return {} end
+  -- The same search again within a few seconds (the page redraws as news comes in): the same answer.
+  local key = text .. "|" .. tostring(onlyProf) .. "|" .. tostring(all)
+  if U.lastSearch and U.lastSearch.key == key and GetTime() - U.lastSearch.at < 5 then return U.lastSearch.list end
   for name, r in pairs(ns.db.members) do
     if ns.Sync.InGuild(name) or name == ns.Me() then
       for pname, p in pairs(r.profs or {}) do
@@ -66,6 +69,7 @@ function U.Search(text, onlyProf, all)
     list[#list + 1] = { recipe = rname, prof = h.prof, who = h.who }
   end
   table.sort(list, function(a, b) return a.recipe < b.recipe end)
+  U.lastSearch = { key = key, at = GetTime(), list = list }
   return list
 end
 
@@ -200,16 +204,19 @@ local BT = BackdropTemplateMixin and "BackdropTemplate" or nil
 local NAVY = { 0.03, 0.05, 0.13, 0.96 }
 local PANEL = { 0.07, 0.10, 0.24, 0.85 }
 local GOLDC = { 0.83, 0.69, 0.22 }
-local EDGE = "Interface\\Tooltips\\UI-Tooltip-Border"
+-- 1.30.0: gold is for titles, the page you're on and the one button that matters. Everything else has a thin pale edge, the same
+-- as the rest of our add-ons (Skin.lua), so your eye goes where it should.
+local PALE = { 0.52, 0.60, 0.92 }
+local CREAM = { 0.95, 0.91, 0.80 }
 local FILL = "Interface\\Buttons\\WHITE8X8"
 
 local function Skin(frame, bg, edge, edgeSize)
   if not frame.SetBackdrop then return end
-  frame:SetBackdrop({ bgFile = FILL, edgeFile = EDGE, edgeSize = edgeSize or 14,
-                      insets = { left = 3, right = 3, top = 3, bottom = 3 } })
+  frame:SetBackdrop({ bgFile = FILL, edgeFile = FILL, edgeSize = 1, insets = { left = 1, right = 1, top = 1, bottom = 1 } })
   frame:SetBackdropColor(bg[1], bg[2], bg[3], bg[4])
-  local e = edge or GOLDC
-  frame:SetBackdropBorderColor(e[1], e[2], e[3], 0.9)
+  local pale = not edge or edge == GOLDC
+  local e = pale and PALE or edge
+  frame:SetBackdropBorderColor(e[1], e[2], e[3], pale and 0.38 or 0.9)
 end
 
 local function Divider(parent, y)
@@ -228,7 +235,14 @@ local function Heading(parent, text, x, y)
   return h
 end
 
--- A navy button with a gold edge that lights up under the mouse.
+-- A flat button that lights up under the mouse. U.Main(button) makes it the one that matters on its page.
+local BUTTON, HOVER = { 0.11, 0.14, 0.32, 0.95 }, { 0.20, 0.24, 0.50, 0.95 }
+local function Paint(b, on)
+  if not b.SetBackdropColor or b.flat then return end
+  local c, e = on and HOVER or BUTTON, (on or b.main) and GOLDC or PALE
+  b:SetBackdropColor(c[1], c[2], c[3], c[4])
+  b:SetBackdropBorderColor(e[1], e[2], e[3], (on or b.main) and 0.95 or 0.5)
+end
 local function Button(parent, label, width, onClick)
   local b = CreateFrame("Button", nil, parent, BT)
   b:SetSize(width, 26)
@@ -236,10 +250,9 @@ local function Button(parent, label, width, onClick)
   local fs = b:CreateFontString(nil, "OVERLAY", "GameFontNormal")
   fs:SetPoint("CENTER")
   fs:SetText(label)
+  fs:SetTextColor(CREAM[1], CREAM[2], CREAM[3])
   b.label = fs
-  local hl = b:CreateTexture(nil, "HIGHLIGHT")
-  hl:SetColorTexture(GOLDC[1], GOLDC[2], GOLDC[3], 0.15)
-  hl:SetPoint("TOPLEFT", 3, -3); hl:SetPoint("BOTTOMRIGHT", -3, 3)
+  Paint(b)
   b:SetScript("OnClick", function(self)
     if PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.IG_MAINMENU_OPTION) end
     -- 1.9.4: a button never fails silently. The game hides Lua errors, so say it in chat and save it for the debug report.
@@ -249,8 +262,31 @@ local function Button(parent, label, width, onClick)
       ns.Print("|cffff6060the " .. tostring(label) .. " button hit a problem.|r It's saved in the debug report.")
     end
   end)
-  b:SetScript("OnEnter", function(self) if self.tip then GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText(self.tip, 1, 1, 1, 1, true); GameTooltip:Show() end end)
-  b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  b:SetScript("OnEnter", function(self) Paint(self, true); if self.tip then GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:SetText(self.tip, 1, 1, 1, 1, true); GameTooltip:Show() end end)
+  b:SetScript("OnLeave", function(self) Paint(self); GameTooltip:Hide() end)
+  return b
+end
+function U.Main(b) b.main = true; b.label:SetTextColor(GOLDC[1], GOLDC[2], GOLDC[3]); Paint(b); return b end
+
+-- A tab: just the word, with a gold line under the one you're on. on(true or false) after each change.
+function U.Tab(parent, label, width, onClick)
+  local b = Button(parent, label, width, onClick)
+  if b.SetBackdrop then b:SetBackdrop(nil) end
+  b.flat = true
+  b.sel = b:CreateTexture(nil, "ARTWORK")
+  b.sel:SetColorTexture(GOLDC[1], GOLDC[2], GOLDC[3], 1)
+  b.sel:SetHeight(2)
+  b.sel:SetPoint("BOTTOMLEFT", 8, 0); b.sel:SetPoint("BOTTOMRIGHT", -8, 0)
+  local glow = b:CreateTexture(nil, "BACKGROUND")
+  glow:SetColorTexture(PALE[1], PALE[2], PALE[3], 0.14); glow:SetPoint("TOPLEFT", 0, 0); glow:SetPoint("BOTTOMRIGHT", 0, 0)
+  local hl = b:CreateTexture(nil, "HIGHLIGHT")
+  hl:SetColorTexture(PALE[1], PALE[2], PALE[3], 0.16); hl:SetAllPoints()
+  function b.On(v)
+    b.sel:SetShown(v); glow:SetShown(v)
+    local c = v and GOLDC or CREAM
+    b.label:SetTextColor(c[1], c[2], c[3])
+  end
+  b.On(false)
   return b
 end
 
@@ -381,8 +417,6 @@ local function MemberText(m)
   end
   if r.source == "inspect" then
     lines[#lines + 1] = GREY .. "Doesn't have the Last Watch add-on yet, so no professions. Gear from inspecting them " .. Ago(r.t) .. ".|r"
-    lines[#lines + 1] = " "
-    lines[#lines + 1] = GOLD .. "Gear|r" .. GREY .. "   (hover for details)|r"
     return table.concat(lines, "\n")
   end
   -- Where this copy came from: their own add-on, or passed along by another officer.
@@ -408,8 +442,6 @@ local function MemberText(m)
     lines[#lines + 1] = GOLD .. "Stats|r"
     for _, row in ipairs(srows) do lines[#lines + 1] = row.label .. ": " .. row.value end
   end
-  lines[#lines + 1] = " "
-  lines[#lines + 1] = GOLD .. "Gear|r" .. GREY .. "   (hover for details)  ·  updated " .. Ago(r.t) .. "|r"
   return table.concat(lines, "\n")
 end
 
@@ -524,18 +556,16 @@ local function MakeWindow()
   fnd.tip = "A guildie, something you want made, the nearest mailbox: type it and go straight there."
 
   -- Tabs
+  Divider(f, -94)
   f.tabs, f.pages = {}, {}
   -- Tab numbers stay the same as before (Officers is still 5); Orders is 6 but sits next to Find a crafter.
   local tabNames = { "Find a crafter", "Members", "My character", "Raid", "Officers", "Orders", "Guild bank", "Rules", "Party up", "Guild life" }
   for i, label in ipairs(tabNames) do
-    local t = Button(f, label, 88, function() currentTab = i; U.Refresh() end)
-    t:SetPoint("TOPLEFT", 18, -70)
-    t.sel = t:CreateTexture(nil, "BACKGROUND", nil, 1)
-    t.sel:SetColorTexture(GOLDC[1], GOLDC[2], GOLDC[3], 0.25)
-    t.sel:SetPoint("TOPLEFT", 3, -3); t.sel:SetPoint("BOTTOMRIGHT", -3, 3)
+    local t = U.Tab(f, label, 90, function() currentTab = i; U.Refresh() end)
+    t:SetPoint("TOPLEFT", 18, -68)
     f.tabs[i] = t
     local page = CreateFrame("Frame", nil, f)
-    page:SetPoint("TOPLEFT", 0, -104); page:SetPoint("BOTTOMRIGHT", 0, 80)
+    page:SetPoint("TOPLEFT", 0, -104); page:SetPoint("BOTTOMRIGHT", 0, 54)
     f.pages[i] = page
   end
 
@@ -577,13 +607,17 @@ local function MakeWindow()
   local listHolder = CreateFrame("Frame", nil, listScroll)
   listHolder:SetSize(180, 100)
   listScroll:SetScrollChild(listHolder)
-  f.listHolder, f.memberRows = listHolder, {}
+  f.listHolder, f.memberRows, f.listScroll = listHolder, {}, listScroll
+  listScroll:HookScript("OnVerticalScroll", function() if f.DrawList then f.DrawList() end end)
 
   local detail = Panel(p2)
   detail:SetPoint("TOPLEFT", listPanel, "TOPRIGHT", 8, 0); detail:SetPoint("BOTTOMRIGHT", -18, 6)
-  local s2, h2, t2 = ScrollText(detail, 280)
+  local s2, h2, t2 = ScrollText(detail, 640)
+  t2:SetWidth(300)
   s2:SetPoint("TOPLEFT", 12, -10); s2:SetPoint("BOTTOMRIGHT", -30, 10)
   f.detail, f.detailHolder, f.gearRows = t2, h2, {}
+  f.gearHead = h2:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+  f.gearHead:SetPoint("TOPLEFT", 326, -4)
   local cmp = Button(p2, "Compare with me", 150, function() if selectedMember then U.ShowCompare(selectedMember) end end)
   cmp:SetPoint("TOPRIGHT", -20, -8)
   cmp.tip = "Side by side: what you and they had done after the same number of hours with the add-on."
@@ -591,7 +625,7 @@ local function MakeWindow()
   local legend = p2:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
   legend:SetPoint("LEFT", find, "RIGHT", 14, 0)
   legend:SetText("Green = online now. Members without the add-on show roster info only.")
-  legend:SetWidth(170); legend:SetJustifyH("LEFT")
+  legend:SetWidth(460); legend:SetJustifyH("LEFT")
 
   -- Tab 3: My character
   local p3 = f.pages[3]
@@ -626,16 +660,16 @@ local function MakeWindow()
   if ns.BankUI then ns.BankUI.BuildPage(f.pages[7]) end
   if ns.RulesUI then ns.RulesUI.BuildPage(f.pages[8]) end
 
-  -- Bottom bar
-  Divider(f, -546)
+  -- Bottom bar: one line
+  Divider(f, -572)
   local status = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-  status:SetPoint("BOTTOMLEFT", 20, 50)
+  status:SetPoint("BOTTOMLEFT", 182, 22)
   f.status = status
   local share = Button(f, "Share with guild", 150, function() SlashCmdList.LASTWATCH("sync"); U.Refresh() end)
-  share:SetPoint("BOTTOMLEFT", 18, 16)
+  share:SetPoint("BOTTOMLEFT", 18, 14)
   share.tip = "Sends your data to everyone online with the add-on and picks up theirs."
   local export = Button(f, "Website export", 150, function() ns.Export.Show() end)
-  export:SetPoint("BOTTOMRIGHT", -18, 16)
+  export:SetPoint("BOTTOMRIGHT", -18, 14)
   export.tip = "Officers: the website data as text to copy and paste. Easier: click Export to file, then upload LastWatch-Guild.lua in the Member Hall on lastwatch.gg."
   f.exportButton = export
   -- One click: save the website copy and reload, so LastWatch-Guild.lua is ready to upload right away.
@@ -643,7 +677,7 @@ local function MakeWindow()
     if ns.Export and ns.Export.SaveUpload then ns.Export.SaveUpload("save button") end
     ReloadUI()
   end)
-  save:SetPoint("BOTTOM", 0, 16)
+  save:SetPoint("BOTTOMRIGHT", -174, 14)
   save.tip = "Saves your Last Watch file for lastwatch.gg and reloads your screen (a few seconds). Then upload LastWatch-Guild.lua in the Member Hall."
   f.saveButton = save
   local mm = CreateFrame("CheckButton", nil, f, "UICheckButtonTemplate")
@@ -654,6 +688,7 @@ local function MakeWindow()
   mmText:SetText("Minimap button")
   mm:SetScript("OnClick", function(self) ns.db.settings.hideMinimap = not self:GetChecked(); U.UpdateMinimapButton() end)
   f.mmCheck = mm
+  mm:Hide(); mmText:Hide()      -- 1.30.0: it's with the other switches, under Guild life > Settings
 
   f:SetScript("OnShow", function() search.Hint(); find.Hint(); ns.RequestRoster(); U.Refresh() end)
   return f
@@ -665,7 +700,6 @@ local function MemberRow(i)
   if rows[i] then return rows[i] end
   local r = CreateFrame("Button", nil, win.listHolder)
   r:SetSize(180, 20)
-  r:SetPoint("TOPLEFT", 0, -(i - 1) * 20)
   -- Level on the right in its own column; the name always stays on one line (cut short with ... if needed).
   r.level = r:CreateFontString(nil, "OVERLAY", "GameFontDisable")
   r.level:SetPoint("RIGHT", -4, 0); r.level:SetWidth(24); r.level:SetJustifyH("RIGHT")
@@ -688,11 +722,12 @@ local function GearRow(i)
   local rows = win.gearRows
   if rows[i] then return rows[i] end
   local r = CreateFrame("Button", nil, win.detailHolder)
-  r:SetSize(276, 18)
-  r.slot = r:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-  r.slot:SetPoint("LEFT", 2, 0); r.slot:SetWidth(70); r.slot:SetJustifyH("LEFT")
-  r.text = r:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  r.text:SetPoint("LEFT", 74, 0); r.text:SetPoint("RIGHT", -2, 0); r.text:SetJustifyH("LEFT")
+  r:SetSize(310, 20)
+  r.slot = r:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+  r.slot:SetPoint("LEFT", 2, 0); r.slot:SetWidth(76); r.slot:SetJustifyH("LEFT")
+  r.text = r:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+  if r.text.SetWordWrap then r.text:SetWordWrap(false) end
+  r.text:SetPoint("LEFT", 80, 0); r.text:SetPoint("RIGHT", -2, 0); r.text:SetJustifyH("LEFT")
   r:SetScript("OnEnter", function(self)
     if not self.item then return end
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -721,19 +756,30 @@ local function RefreshMembers()
   end
   if not selectedMember and shown[1] then selectedMember = shown[1].name end
   local current
-  for i, m in ipairs(shown) do
-    local row = MemberRow(i)
-    row.name = m.name
-    local dot = m.online and "|cff40ff40•|r " or "|cff555555•|r "
-    row.text:SetText(dot .. ClassColor(m.class) .. m.name .. "|r")
-    row.level:SetText(m.level or "")
-    if m.name == selectedMember then row.sel:Show(); current = m else row.sel:Hide() end
-    row:Show()
-  end
-  for i = #shown + 1, #win.memberRows do win.memberRows[i]:Hide() end
+  for _, m in ipairs(shown) do if m.name == selectedMember then current = m; break end end
+  -- 1.30.0: only as many rows as fit on the screen, moved along as you scroll, so a thousand names scroll like twenty.
   win.listHolder:SetHeight(math.max(100, #shown * 20))
+  win.DrawList = function()
+    local at = win.listScroll:GetVerticalScroll() or 0
+    local first = math.max(0, math.min(math.floor(at / 20), #shown - 1))
+    local fit = math.ceil((win.listScroll:GetHeight() or 400) / 20) + 2
+    for k = 1, fit do
+      local m, row = shown[first + k], MemberRow(k)
+      if m then
+        row:ClearAllPoints(); row:SetPoint("TOPLEFT", 0, -(first + k - 1) * 20)
+        row.name = m.name
+        row.text:SetText((m.online and "|cff40ff40•|r " or "|cff555555•|r ") .. ClassColor(m.class) .. m.name .. "|r")
+        row.level:SetText(m.level or "")
+        row.sel:SetShown(m.name == selectedMember)
+        row:Show()
+      else row:Hide() end
+    end
+    for k = fit + 1, #win.memberRows do win.memberRows[k]:Hide() end
+  end
+  win.DrawList()
 
   for _, r in ipairs(win.gearRows) do r:Hide() end
+  win.gearHead:SetText("")
   if not current then
     win.detail:SetText(#roster == 0 and (GREY .. "The guild roster is still loading. Give it a moment.|r") or (GREY .. "No one by that name.|r"))
     win.detailHolder:SetHeight(100)
@@ -742,7 +788,7 @@ local function RefreshMembers()
   win.detail:SetText(MemberText(current))
   local theirs = current.data and current.data.stats and current.data.stats.addonPlayed
   if theirs and current.name ~= ns.Me() then win.compareButton:Show() else win.compareButton:Hide() end
-  local top = win.detail:GetStringHeight() + 8
+  local top = 4                                         -- gear sits beside the rest, so a person fits on one page
   local n = 0
   local gear = current.data and current.data.gear
   if gear then
@@ -750,7 +796,7 @@ local function RefreshMembers()
       if gear[slot] then
         n = n + 1
         local r = GearRow(n)
-        r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -top - (n - 1) * 18)
+        r:ClearAllPoints(); r:SetPoint("TOPLEFT", 324, -top - 22 - (n - 1) * 20)
         r.slot:SetText(SLOT_LABELS[slot])
         r.text:SetText(ItemText(gear[slot], current.data.gearInfo and current.data.gearInfo[slot]))
         r.item = gear[slot]
@@ -758,7 +804,8 @@ local function RefreshMembers()
       end
     end
   end
-  win.detailHolder:SetHeight(top + n * 18 + 8)
+  win.gearHead:SetText(n > 0 and (GOLD .. "Gear|r" .. GREY .. "   hover for details|r") or "")
+  win.detailHolder:SetHeight(math.max(win.detail:GetStringHeight() + 12, top + 22 + n * 20 + 8))
 end
 
 -- Tabs left to right: Find a crafter, Orders, Guild bank, Members, Party up, My character, Raid, Rules, Officers (officers only).
@@ -767,7 +814,7 @@ LayoutTabs = function()
   local x = 18
   for _, i in ipairs(TAB_ORDER) do
     local t = win.tabs[i]
-    if t:IsShown() then t:ClearAllPoints(); t:SetPoint("TOPLEFT", x, -70); x = x + 92 end
+    if t:IsShown() then t:ClearAllPoints(); t:SetPoint("TOPLEFT", x, -68); x = x + 93 end
   end
 end
 
@@ -857,6 +904,7 @@ RefreshResults = function()
   win.holder:SetHeight(top + n * RESULT_H + 8)
 end
 
+local Dress
 function U.Refresh()
   if not win or not win:IsShown() then return end
   local officer = ns.IsOfficer()
@@ -865,7 +913,8 @@ function U.Refresh()
   U.UpdateOrdersTab()
   U.UpdateBankTab()
   for i, page in ipairs(win.pages) do
-    if i == currentTab then page:Show(); win.tabs[i].sel:Show() else page:Hide(); win.tabs[i].sel:Hide() end
+    if i == currentTab then page:Show() else page:Hide() end
+    win.tabs[i].On(i == currentTab)
   end
   if currentTab ~= 1 then ordering = nil end
   if currentTab == 1 then
@@ -896,6 +945,7 @@ function U.Refresh()
       win.mainDrop:Hide(); win.mainLabel:Hide()
     end
   end
+  Dress()
   local users = CountUsers()
   local people = U.PeopleLine and U.PeopleLine(true)   -- officers: how many people, alts left out
   win.status:SetText((people and (people .. "  ·  ") or "") .. users .. (users == 1 and " member has" or " members have") .. " the add-on")
@@ -904,11 +954,25 @@ function U.Refresh()
   local errs = ns.db.debug and ns.db.debug.errors
   if errs and #errs > 0 then win.dbg.alert:Show() else win.dbg.alert:Hide() end
 end
-ns.RefreshWindow = function() ns.Debounce("refresh", 0.5, U.Refresh) end
+-- Half a second after something changes. Not half a second after the LAST thing: in a big guild something always just came in, and
+-- the window would never catch up (1.30.0).
+local refreshing
+ns.RefreshWindow = function()
+  if refreshing then return end
+  refreshing = true
+  ns.After(0.5, function() refreshing = nil; U.Refresh() end)
+end
 ns.On("GUILD_ROSTER_UPDATE", function() ns.RefreshWindow() end)
 ns.On("GET_ITEM_INFO_RECEIVED", function() if currentTab == 2 then ns.RefreshWindow() end end)
 
 function U.ShowTab(i) currentTab = i; U.Refresh() end
+-- Boxes and check marks made the first time a page opens get our look too, not only after closing the window and opening it again (1.30.0).
+local dressed = {}
+Dress = function()
+  if dressed[currentTab] or not win or not _G.DevVulxSkin or not _G.DevVulxSkin.Walk then return end
+  dressed[currentTab] = true
+  ns.After(0.1, function() _G.DevVulxSkin.Walk(win, "LastWatch-Guild") end)
+end
 -- The Members tab, on one person.
 function U.ShowMember(name)
   if not (win and win:IsShown()) then ns.ToggleWindow() end

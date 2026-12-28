@@ -93,19 +93,50 @@ function GL.List(parent, rowH, build, fill)
   return L
 end
 
+-- 1.30.0: nineteen pages in one long list was a lot to read through, so they're in groups now. Anything new that isn't in one goes
+-- under "More".
+local GROUPS = {
+  { "Find people", { "together", "runs", "map", "help", "mentors", "busy" } },
+  { "Get ready", { "dungeons", "upgrades", "camp", "prep", "onyxia", "needs" } },
+  { "Player vs player", { "grudge", "kills" } },
+  { "For fun", { "contests", "bounty", "milestones", "left" } },
+  { "More", { "settings" } },
+}
+local function Layout()
+  local out, placed = {}, {}
+  for _, g in ipairs(GROUPS) do for _, key in ipairs(g[2]) do placed[key] = true end end
+  for _, g in ipairs(GROUPS) do
+    local keys = {}
+    if g[1] == "More" then for _, key in ipairs(order) do if not placed[key] then keys[#keys + 1] = key end end end
+    for _, key in ipairs(g[2]) do if sections[key] then keys[#keys + 1] = key end end
+    if #keys > 0 then out[#out + 1] = { head = g[1] }; for _, key in ipairs(keys) do out[#out + 1] = { key = key } end end
+  end
+  return out
+end
+
 function U.BuildGuildLifePage(p)
   page = p
-  local step = math.min(38, math.floor(430 / math.max(1, #order)))   -- they all fit, however many there are
-  for i, key in ipairs(order) do
+  local rows, heads = Layout(), 0
+  for _, r in ipairs(rows) do if r.head then heads = heads + 1 end end
+  local step = math.min(24, math.floor((456 - heads * 20) / math.max(1, #rows - heads)))   -- they all fit, however many there are
+  local y = -2
+  for _, row in ipairs(rows) do
+    if row.head then
+      local h = p:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+      h:SetPoint("TOPLEFT", 20, y - 5); h:SetTextColor(U.GOLDC[1], U.GOLDC[2], U.GOLDC[3]); h:SetText(row.head)
+      y = y - 20
+    else
+    local key = row.key
     local s = sections[key]
     local b = CreateFrame("Button", nil, p)
-    b:SetSize(150, step - 4)
-    b:SetPoint("TOPLEFT", 18, -4 - (i - 1) * step)
-    b.bg = b:CreateTexture(nil, "BACKGROUND"); b.bg:SetAllPoints(); b.bg:SetColorTexture(1, 1, 1, 0.05)
-    b.sel = b:CreateTexture(nil, "BORDER"); b.sel:SetAllPoints(); b.sel:SetColorTexture(U.GOLDC[1], U.GOLDC[2], U.GOLDC[3], 0.25)
-    b.icon = b:CreateTexture(nil, "ARTWORK"); b.icon:SetSize(math.min(26, step - 6), math.min(26, step - 6)); b.icon:SetPoint("LEFT", 4, 0); b.icon:SetTexture(s.icon)
-    b.label = b:CreateFontString(nil, "OVERLAY", "GameFontNormal"); b.label:SetPoint("LEFT", b.icon, "RIGHT", 6, 0); b.label:SetText(s.label)
-    local hl = b:CreateTexture(nil, "HIGHLIGHT"); hl:SetAllPoints(); hl:SetColorTexture(1, 1, 1, 0.08)
+    b:SetSize(150, step)
+    b:SetPoint("TOPLEFT", 18, y)
+    y = y - step
+    b.sel = b:CreateTexture(nil, "BORDER"); b.sel:SetAllPoints(); b.sel:SetColorTexture(0.52, 0.60, 0.92, 0.22)
+    b.bar = b:CreateTexture(nil, "ARTWORK"); b.bar:SetPoint("TOPLEFT", 0, 0); b.bar:SetPoint("BOTTOMLEFT", 0, 0); b.bar:SetWidth(2); b.bar:SetColorTexture(U.GOLDC[1], U.GOLDC[2], U.GOLDC[3], 1)
+    b.icon = b:CreateTexture(nil, "ARTWORK"); b.icon:SetSize(step - 5, step - 5); b.icon:SetPoint("LEFT", 8, 0); b.icon:SetTexture(s.icon)
+    b.label = b:CreateFontString(nil, "OVERLAY", "GameFontHighlight"); b.label:SetPoint("LEFT", b.icon, "RIGHT", 7, 0); b.label:SetText(s.label)
+    local hl = b:CreateTexture(nil, "HIGHLIGHT"); hl:SetAllPoints(); hl:SetColorTexture(0.52, 0.60, 0.92, 0.14)
     b:SetScript("OnClick", function() GL.Show(key) end)
     nav[key] = b
     local pane = CreateFrame("Frame", nil, p)
@@ -113,6 +144,7 @@ function U.BuildGuildLifePage(p)
     pane:Hide()
     s.pane = pane
     ns.Safe("build " .. key, s.build, pane)
+    end
   end
   current = ns.db.settings.lifeSection
   if not sections[current] then current = order[1] end
@@ -132,7 +164,11 @@ function GL.Refresh(key) if current == key and ns.RefreshWindow then ns.RefreshW
 
 function U.RefreshGuildLife()
   if not page then return end
-  for key, b in pairs(nav) do b.sel:SetShown(key == current) end
+  for key, b in pairs(nav) do
+    local on = key == current
+    b.sel:SetShown(on); b.bar:SetShown(on)
+    if on then b.label:SetTextColor(U.GOLDC[1], U.GOLDC[2], U.GOLDC[3]) else b.label:SetTextColor(0.95, 0.91, 0.80) end
+  end
   for key, s in pairs(sections) do if s.pane then s.pane:SetShown(key == current) end end
   local s = sections[current]
   if s and s.refresh then ns.Safe("refresh " .. s.key, s.refresh, s.pane) end

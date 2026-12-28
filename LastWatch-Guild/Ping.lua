@@ -521,7 +521,7 @@ end
 
 local MODES = { { "sound", "Group pings: box and sound" }, { "box", "Group pings: box only" }, { "off", "Group pings: off" } }
 function P.BuildControls(p, U)
-  local b = U.Button(p, "Find me a group", 140, P.Find)
+  local b = U.Main(U.Button(p, "Find me a group", 140, P.Find))
   b:SetPoint("TOPRIGHT", -18, -4)
   b.tip = "Asks in guild chat for you, and everyone with the add-on gets a ping."
   local t = U.Button(p, "Test", 54, P.Test)

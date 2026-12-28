@@ -660,7 +660,15 @@ C.On("K", function(sender, payload)
   end
 end)
 
-local function SendDigest()
+local SendDigest
+ns.CatchUp.Register("orders", {
+  list = function() local out = {}; for id, o in pairs(DB()) do if not Gone(o) then out[id] = o.rev end end return out end,
+  want = function(ids, who) for i = 1, #ids, 40 do C.Send("K", table.concat(ids, ",", i, math.min(#ids, i + 39)), "WHISPER", who) end end,
+  push = function(ids, who) for i = 1, math.min(#ids, 60) do local o = DB()[ids[i]]; if o then Send(o, "WHISPER", who) end end end,
+  old = function() SendDigest() end,
+})
+
+function SendDigest()
   if not IsInGuild() then return end
   O.Prune()
   local parts = {}
@@ -673,7 +681,7 @@ ns.OnReady(function()
   DB()
   O.Prune()
   quietUntil = GetTime() + 90
-  ns.After(30 + math.random() * 10, SendDigest)
+  -- 1.30.0: catching up is one short sum now (CatchUp.lua); the whole list only goes out when nobody understands that.
   -- A little after catching up, one line if anything is waiting on you.
   ns.After(100, function()
     local n = O.WaitingOnMe()

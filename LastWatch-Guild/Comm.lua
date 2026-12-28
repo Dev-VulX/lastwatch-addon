@@ -13,7 +13,10 @@ local GAP = 0.35           -- seconds between pieces
 local MAX_PIECES = 300     -- about 66 KB, far more than any one character needs
 local STALE = 120          -- seconds before a half-received message is thrown away
 
-local queue = {}
+-- 1.30.0: three lines instead of one. What's happening right now goes first, ordinary messages next, and the big background
+-- catching up last, so it can take its time without holding anything up.
+local queue = { {}, {}, {} }
+local URGENT, NORMAL, BULK = 1, 2, 3
 local handlers = {}
 local buffers = {}
 local nextId = 0
@@ -34,11 +37,12 @@ function C.Drop(target, kind)
   local k = Key(target)
   if not k then return 0 end
   local n = 0
-  for i = #queue, 1, -1 do
-    local it = queue[i]
-    if it.channel == "WHISPER" and Key(it.target) == k and (not kind or it.kind == kind) then
-      table.remove(queue, i); n = n + 1
+  for l, line in ipairs(queue) do
+    local keep = {}
+    for _, it in ipairs(line) do
+      if it.channel == "WHISPER" and Key(it.target) == k and (not kind or it.kind == kind) then n = n + 1 else keep[#keep + 1] = it end
     end
+    queue[l] = keep
   end
   return n
 end
@@ -46,8 +50,10 @@ end
 -- Pieces still waiting for this person (optionally of one kind).
 function C.QueuedFor(target, kind)
   local k, n = Key(target), 0
-  for _, it in ipairs(queue) do
-    if it.channel == "WHISPER" and Key(it.target) == k and (not kind or it.kind == kind) then n = n + 1 end
+  for _, line in ipairs(queue) do
+    for _, it in ipairs(line) do
+      if it.channel == "WHISPER" and Key(it.target) == k and (not kind or it.kind == kind) then n = n + 1 end
+    end
   end
   return n
 end
@@ -91,7 +97,9 @@ end
 
 -- These answer something happening right now (the map, calls for help, the group ping), so they go ahead of the catching up
 -- after a login, which can be hundreds of pieces. Each fits in one piece.
-local URGENT = { a = true, h = true, l = true, q = true, f = true, w = true, d = true }
+local FIRST = { a = true, h = true, l = true, q = true, f = true, w = true, d = true }
+-- And these are only ever catching up. Anything else over four pieces waits in the same line.
+local LATER = { D = true, i = true, I = true, M = true, r = true, z = true }
 C.stats = { sent = 0, held = 0, gaveUp = 0 }
 
 -- kind: one letter. payload: a string (already encoded).
@@ -106,47 +114,76 @@ function C.Send(kind, payload, channel, target)
   nextId = (nextId % 999) + 1
   local n = math.max(1, math.ceil(#payload / CHUNK))
   if n > MAX_PIECES then ns.Debug("message too big, not sent", kind, #payload); return end
+  local line = queue[FIRST[kind] and URGENT or (LATER[kind] or n > 4) and BULK or NORMAL]
   for i = 1, n do
     local piece = payload:sub((i - 1) * CHUNK + 1, i * CHUNK)
-    local it = { text = kind .. "~" .. nextId .. "~" .. i .. "~" .. n .. "~" .. piece,
-                 channel = channel, target = target, kind = kind, tries = 0, urgent = URGENT[kind] }
-    if it.urgent then
-      local at = 1
-      while queue[at] and queue[at].urgent do at = at + 1 end
-      table.insert(queue, at, it)
-    else queue[#queue + 1] = it end
+    line[#line + 1] = { text = kind .. "~" .. nextId .. "~" .. i .. "~" .. n .. "~" .. piece,
+                        channel = channel, target = target, kind = kind, tries = 0, id = nextId }
   end
 end
 
-function C.Pending() return #queue end
+function C.Pending() return #queue[1] + #queue[2] + #queue[3] end
 -- Is one of these still waiting to go out?
-function C.Queued(kind) for _, it in ipairs(queue) do if it.kind == kind then return true end end return false end
+function C.Queued(kind)
+  for _, line in ipairs(queue) do for _, it in ipairs(line) do if it.kind == kind then return true end end end
+  return false
+end
+
+-- How fast to talk. The game lets each add-on send a handful at once and then about one a second, and turns the rest away.
+-- This keeps count, slows down the moment it's turned away, and speeds up again little by little.
+local FAST, SLOW, HANDFUL = 2.8, 0.9, 10
+local rate, left, countedAt, smooth = FAST, HANDFUL, 0, 0
+function C.Pace() return rate end
+local BUSY = { [3] = true, [8] = true, [11] = true }    -- too many from this add-on; too many in this channel; not during a boss
+local function Wait(result) return result == false or BUSY[result] == true end
+
+-- Nobody can use half a message, so when one piece is given up on, the rest of it goes too.
+local function DropRest(item)
+  for l, line in ipairs(queue) do
+    local keep = {}
+    for _, it in ipairs(line) do if it.id ~= item.id or it.kind ~= item.kind or it.target ~= item.target then keep[#keep + 1] = it end end
+    queue[l] = keep
+  end
+end
 
 local function Pump()
-  if #queue == 0 then return end
-  if not IsInGuild() then wipe(queue); return end   -- left Last Watch with pieces still waiting
-  if GetTime() < pausedUntil then return end
+  local l = (queue[1][1] and 1) or (queue[2][1] and 2) or (queue[3][1] and 3)
+  if not l then return end
+  if not IsInGuild() then queue = { {}, {}, {} }; return end   -- left Last Watch with pieces still waiting
+  local now = GetTime()
+  if now < pausedUntil then return end
   if InCombatLockdown and InCombatLockdown() then return end
-  local item = table.remove(queue, 1)
+  left = math.min(HANDFUL, left + (now - countedAt) * rate); countedAt = now
+  if left < (l == BULK and 3 or 1) then return end           -- catching up leaves room for what matters more
+  local item = table.remove(queue[l], 1)
   if item.channel == "WHISPER" then
     if C.IsOffline(item.target) then C.Drop(item.target); return end
     local r = ns.Announce and ns.Announce.Roster and ns.Announce.Roster()[ns.Short(item.target)]
     if r and r.online == false then MarkOffline(item.target, "guild roster"); return end
-    lastWhisper[Key(item.target)] = { t = GetTime(), name = item.target }
+    lastWhisper[Key(item.target)] = { t = now, name = item.target }
   end
   local ok, result = pcall(RawSend, item.text, item.channel, item.target)
-  if ok and Succeeded(result) then C.stats.sent = C.stats.sent + 1; return end
-  C.stats.held, C.stats.last = C.stats.held + 1, tostring(result)
-  item.tries = item.tries + 1
-  if item.tries < 6 then
-    local at = 1                                       -- back in line, behind anything urgent that came in meanwhile
-    if not item.urgent then while queue[at] and queue[at].urgent do at = at + 1 end end
-    table.insert(queue, at, item)
-    pausedUntil = GetTime() + 2 * item.tries
-  else
-    C.stats.gaveUp = C.stats.gaveUp + 1
-    ns.Log("comm", "gave up sending to " .. tostring(item.target or item.channel) .. " after 6 tries (" .. tostring(result) .. ")")
+  if ok and Succeeded(result) then
+    C.stats.sent = C.stats.sent + 1
+    left, smooth = left - 1, smooth + 1
+    if smooth >= 60 then rate, smooth = math.min(FAST, rate * 1.1), 0 end
+    return
   end
+  C.stats.held, C.stats.last = C.stats.held + 1, tostring(result)
+  table.insert(queue[l], 1, item)
+  if ok and Wait(result) then                                 -- told to slow down: nothing wrong with the message, so keep it
+    rate, left, smooth = math.max(SLOW, rate * 0.6), 0, 0
+    pausedUntil = now + 1.5
+    item.waits = (item.waits or 0) + 1
+    if item.waits < 200 then return end
+  else
+    item.tries = item.tries + 1
+    pausedUntil = now + 2 * item.tries
+    if item.tries < 6 then return end
+  end
+  C.stats.gaveUp = C.stats.gaveUp + 1
+  DropRest(item)
+  ns.Log("comm", "gave up sending to " .. tostring(item.target or item.channel) .. " after " .. (item.waits or item.tries) .. " tries (" .. tostring(result) .. ")")
 end
 
 -- 1.22.0: only listen to guildies. The guild channel only carries our own guild, but anyone in the game can
@@ -154,12 +191,7 @@ end
 -- are allowed for the two things groups use: raid prep (e) and bids (B).
 local GROUP_KINDS = { e = true, B = true }
 local MAX_HALF = 20        -- half-received messages kept per person
-local function OnRoster(name)
-  for i = 1, (GetNumGuildMembers() or 0) do
-    if ns.Short((GetGuildRosterInfo(i))) == name then return true end
-  end
-  return false
-end
+local function OnRoster(name) return ns.RosterMap()[name] ~= nil end
 local function InMyGroup(name)
   local first = name:match("^(%S+)")
   for _, kind in ipairs({ "raid", "party" }) do
@@ -171,6 +203,9 @@ local function InMyGroup(name)
   return false
 end
 C.InMyGroup = InMyGroup
+-- Whose add-on is 1.30.0 or later: they've sent something only those send.
+local modern, NEWER = {}, { i = true, j = true, s = true, z = true }
+function C.Modern(name) return modern[name] == true end
 local ignored = 0
 function C.Ignored() return ignored end
 local toldIgnored = {}
@@ -187,7 +222,7 @@ end
 
 -- 1.29.0: a cap per person on the quick messages (map, help, group pings), well above what the add-on itself ever sends,
 -- so nobody's changed copy can flood everyone else. Counted over 30 seconds.
-local LIMIT, WINDOW = { a = 2, h = 2, q = 6, l = 14, f = 8, w = 4, d = 4, x = 100, t = 6 }, 30
+local LIMIT, WINDOW = { a = 2, h = 2, q = 6, l = 14, f = 8, w = 4, d = 4, x = 100, t = 6, z = 60 }, 30
 local MOST = 200                           -- 1.30.0: everything else. The add-on itself can't send more than 86 pieces in that time.
 local heard = {}                           -- sender -> { kind -> { since, count } }
 local function TooMany(sender, kind)
@@ -224,6 +259,7 @@ local function Receive(prefix, text, channel, sender)
   if n < 1 or n > MAX_PIECES or i < 1 or i > n then return end
   local fn = handlers[kind]
   if not fn or not Trusted(sender, channel, kind) or TooMany(sender, kind) then return end
+  if NEWER[kind] then modern[sender] = true end
 
   if n == 1 then
     fn(sender, piece, channel)
@@ -331,11 +367,9 @@ end)
 -- When the roster says someone is online again, let whispers to them through.
 ns.On("GUILD_ROSTER_UPDATE", function()
   if not next(offline) or not ns.Announce or not ns.Announce.Roster then return end
-  local roster = ns.Announce.Roster()
-  for k, at in pairs(offline) do
-    for name, r in pairs(roster) do
-      if name:lower() == k and r.online and GetTime() - at > 20 then MarkOnline(name) end
-    end
+  for name, r in pairs(ns.Announce.Roster()) do
+    local at = r.online and offline[name:lower()]
+    if at and GetTime() - at > 20 then MarkOnline(name) end
   end
 end)
 

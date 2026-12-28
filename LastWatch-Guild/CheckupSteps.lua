@@ -441,6 +441,16 @@ local function Steps()
   Add("Settings page", function() local n = 0; for _, p in ipairs(ns.Helpers._Parts()) do for _, it in ipairs(p[2]) do it[2](); n = n + 1 end end; return n .. " switches, helpers: " .. ns.Helpers.Status() end)
   Add("What a run brings", function() local n = 0; for _, o in ipairs(ns.Runs.List()) do ns.Runs.Brings(o); ns.Runs.Groups(o); n = n + 1 end; return n .. " runs looked at" end)
   Add("Raid Leader and Eastern time", function() local e = ns.Eastern(); return "Raid Leader " .. tostring(ns.Trust.RaidLeader()) .. ", you may change points: " .. tostring(ns.MayRun()) .. (", Eastern %s %d:%02d"):format(e.day, e.h, e.m) end)
+  Add("Errors from guildies", function() ns.ErrorShare.List(); return ns.ErrorShare.Status() end)
+  Add("Catching up", function() return ns.CatchUp.Status() end)
+  Add("Your character in parts", function()
+    local r = ns.Profile.Mine()
+    local back = ns.Sync._Join(ns.Sync._Split(r))
+    for _, k in ipairs({ "gear", "gearInfo", "profs", "stats", "sheet", "rep" }) do
+      if r[k] and ns.Serialize.Encode(r[k]) ~= ns.Serialize.Encode(back[k]) and next(r[k]) then return false, k .. " didn't come back the same" end
+    end
+    return "every part comes back the same"
+  end)
   Add("Groups that played together", function() return #ns.Together.Runs() .. " runs, " .. #ns.Together.Locks() .. " raids with someone saved" end)
   return S
 end

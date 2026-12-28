@@ -514,7 +514,7 @@ function OU.BuildPage(p)
     return opts
   end, function(v) view = v; OU.Refresh() end)
   p.viewDrop:SetPoint("TOPLEFT", 20, -6)
-  local new = U().Button(p, "New order", 110, function() ns.UI.NewOrder() end)
+  local new = U().Main(U().Button(p, "New order", 110, function() ns.UI.NewOrder() end))
   new:SetPoint("LEFT", p.viewDrop, "RIGHT", 10, 0)
   new.tip = "Know what you want? Pick it from everything the guild can make."
   local ask = U().Button(p, "Post a request", 130, function() OU.OpenRequest() end)

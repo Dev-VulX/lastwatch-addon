@@ -412,15 +412,26 @@ C.On("Z", function(sender, payload)
   end
 end)
 
+local function MyList(channel, target)
+  local parts = {}
+  for id, r in pairs(DB().reqs) do parts[#parts + 1] = id .. "=" .. r.rev end
+  C.Send("Z", table.concat(parts, ","), channel, target)
+  return #parts
+end
+ns.CatchUp.Register("bank", {
+  list = function() local out = {}; for id, r in pairs(DB().reqs) do if not Gone(r) then out[id] = r.rev end end return out end,
+  want = function(_, who) MyList("WHISPER", who) end,
+  push = function(ids, who)
+    for i = 1, math.min(#ids, 60) do local r = DB().reqs[ids[i]]; if r and (ns.IsOfficer() or B.IsMe(r.by)) then Send(r, "WHISPER", who) end end
+  end,
+  old = function() MyList("GUILD") end,
+})
 local function CatchUp()
   if not IsInGuild() then return end
   B.Prune()
-  local parts = {}
-  for id, r in pairs(DB().reqs) do parts[#parts + 1] = id .. "=" .. r.rev end
-  C.Send("Z", table.concat(parts, ","), "GUILD")
   local s = DB().shelves
   if not (ns.GuildBank.MayShare() and FromStashwise()) then C.Send("Y", tostring(s and s.at or 0), "GUILD") end
-  ns.Log("gbank", "catch-up: " .. #parts .. " requests known, shelves from " .. (s and date("%b %d %H:%M", s.at) or "never"))
+  ns.Log("gbank", "catch-up: shelves from " .. (s and date("%b %d %H:%M", s.at) or "never"))
 end
 
 ns.OnReady(function()

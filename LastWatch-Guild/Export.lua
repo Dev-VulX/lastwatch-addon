@@ -50,17 +50,65 @@ end
 
 local function Date(t) return t and date("!%Y-%m-%dT%H:%M:%SZ", t) or nil end
 
--- The names first, because the list of members can change while a build is spread over several frames.
-local function Names()
-  local l = {}
-  for name in pairs(ns.db.members) do l[#l + 1] = name end
-  return l
+-- 1.30.0: a thousand sheets would make a 60 MB copy, and the website takes 8. The site keeps everybody it already has and only
+-- changes who's in the file, so the copy has a size, and the ones the site hasn't had yet go in first. Whoever doesn't fit is in
+-- the next one. In a guild where everybody fits, everybody is in it, as before.
+-- ns.db.inCopy = { name = { t = which version of the sheet, n = saved files it has been in, at = the last one } }
+local ROOM, TWICE = 5500000, 2                 -- in two saved files before it counts as delivered, in case one never got uploaded
+local function Count(t) local n = 0; for _ in pairs(t or {}) do n = n + 1 end return n end
+local function Weight(r)
+  local w = 900 + Count(r.gear) * 130 + 80 * 95
+  if r.stats then w = w + Count(r.stats.game) * 110 end
+  if r.sheet then w = w + 40 * 95 end
+  for _, p in pairs(r.profs or {}) do w = w + 200 + Count(p.recipes) * 75 + Count(p.mats) * 160 end
+  return w
 end
+local chosen
+local function Choose(inGuild)
+  ns.db.inCopy = ns.db.inCopy or {}
+  local list, was = {}, ns.db.inCopy
+  local names = {}
+  for name in pairs(ns.db.members) do names[#names + 1] = name end
+  for _, name in ipairs(names) do
+    if J.pause then J.pause() end
+    local r = ns.db.members[name]
+    if r and inGuild[name] and (r.level or (r.profs and next(r.profs))) then
+      local w = was[name]
+      local new = not w or w.t ~= r.t or w.n < TWICE
+      list[#list + 1] = { name = name, w = Weight(r), mine = ns.Profile.IsMine(name), new = new, at = w and w.at or 0 }
+    end
+  end
+  table.sort(list, function(a, b)
+    if a.mine ~= b.mine then return a.mine end
+    if a.new ~= b.new then return a.new end
+    if a.at ~= b.at then return a.at < b.at end
+    return a.name < b.name
+  end)
+  local pick, room, waiting = {}, ROOM, 0
+  for _, x in ipairs(list) do
+    if room >= x.w or x.mine then pick[#pick + 1] = x.name; room = room - x.w elseif x.new then waiting = waiting + 1 end
+  end
+  chosen = pick
+  E.fits = { inIt = #pick, of = #list, waiting = waiting }
+  return pick
+end
+E._Choose, E._SetRoom = Choose, function(n) ROOM = n end
+-- The game writes the file at logout, so that's when who's in it counts.
+local function Written()
+  local was, now = ns.db.inCopy or {}, time()
+  for _, name in ipairs(chosen or {}) do
+    local r, w = ns.db.members[name], was[name]
+    if r then was[name] = { t = r.t, n = (w and w.t == r.t and w.n or 0) + 1, at = now } end
+  end
+  for name in pairs(was) do if not ns.db.members[name] then was[name] = nil end end
+  ns.db.inCopy = was
+end
+
 local function Breathe() if J.pause then J.pause() end end
 
-local function Crafters(inGuild)
+local function Crafters(inGuild, names)
   local list = J.Array()
-  for _, name in ipairs(Names()) do
+  for _, name in ipairs(names) do
     Breathe()
     local r = ns.db.members[name]
     if r and inGuild[name] and r.profs and next(r.profs) then
@@ -112,9 +160,9 @@ local function Sheet(sh)
   return list
 end
 
-local function Characters(inGuild)
+local function Characters(inGuild, names)
   local list = J.Array()
-  for _, name in ipairs(Names()) do
+  for _, name in ipairs(names) do
     Breathe()
     local r = ns.db.members[name]
     if r and inGuild[name] and r.level then
@@ -197,13 +245,14 @@ function E.Build()
   local roster = Roster()
   local inGuild = {}
   for _, m in ipairs(roster) do inGuild[m.name] = true end
+  local names = Choose(inGuild)        -- the names first, because the list of members can change while a build is spread over several frames
   local withAddon = 0
   for _, m in ipairs(roster) do if m.addon then withAddon = withAddon + 1 end end
   local data = {
     addon = "Last Watch", version = ns.VERSION, guild = ns.GUILD,   -- only ever built in Last Watch (SaveUpload and Show check)
     exportedBy = ns.Me(), exported = Date(time()), updated = date("%Y-%m-%d"),
     mine = J.Array(ns.Profile.MyCharacters()),   -- the uploader's own characters, for the website upload
-    members = roster, crafters = Crafters(inGuild), characters = Characters(inGuild),
+    members = roster, crafters = Crafters(inGuild, names), characters = Characters(inGuild, names),
   }
   -- Guild bank fund, donor names (no amounts) and the join and leave log, for the website.
   if ns.Officer and ns.IsOfficer() then
@@ -392,7 +441,7 @@ local function Keep(why, text, count, members)
   ns.db.upload = text
   ns.db.uploadSaved = time()
   ns.db.uploadError = nil
-  ns.Log("upload", why .. ": saved website copy, " .. #text .. " bytes, " .. tostring(count) .. " members")
+  ns.Log("upload", why .. ": saved website copy, " .. #text .. " bytes, " .. tostring(count) .. " members" .. (E.fits and E.fits.inIt < E.fits.of and (", sheets of " .. E.fits.inIt .. " of " .. E.fits.of .. ", " .. E.fits.waiting .. " new ones wait for the next") or ""))
 end
 local function Failed(err)
   ns.db.uploadError = tostring(err)
@@ -448,4 +497,4 @@ ns.OnReady(function()
   if C_Timer and C_Timer.NewTicker then C_Timer.NewTicker(300, ns.Guard("upload", function() SaveUpload("every 5 minutes") end)) end
 end)
 ns.On("GUILD_ROSTER_UPDATE", function() ns.Debounce("uploadCopy", 15, function() SaveUpload("roster changed") end) end)
-ns.On("PLAYER_LOGOUT", function() SaveUpload("logout") end)
+ns.On("PLAYER_LOGOUT", function() if SaveUpload("logout") then ns.Safe("website copy", Written) end; ns.Safe("recipe book", ns.Sync.PackBook) end)
