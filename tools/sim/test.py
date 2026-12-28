@@ -7,7 +7,7 @@ def check(what, ok, note=""):
     if not ok: bad += 1
     print(("ok    " if ok else "WRONG ") + what + (("   " + str(note)) if note != "" else ""))
 def world(n=40):
-    g = Game(); g.do((HERE / "guild.lua").read_bytes()); g.do("GUILD(%d)" % n)
+    g = Game(); g.do((HERE / "guild.lua").read_bytes()); g.do("GUILD(%d); G.roster[1].name = 'Teren Featherbrow'" % n)
     g.do('''function JOIN(i, dir, saved) local me = G.Player(G.roster[i]); local r = RECORD(i); r.t = G.base - 3000
       for s = 1, 17 do me.gear[s] = 2000 + s * 13 + i end; saved = saved or {}; saved.members = saved.members or {}; saved.members[me.row.name] = saved.members[me.row.name] or r; saved.settings = saved.settings or {}; saved.account = saved.account or { chars = { [me.row.name] = "Last Watch" } }
       G.Load(me, dir, READ, { LastWatchGuildDB = saved }); G.RosterChanged(); return me end
@@ -31,16 +31,14 @@ n = py(g.do('return (B.byKind.i or 0) - SENT'))
 check("and take a handful of messages, not a hundred", n <= 25, "%d pieces" % n)
 g.do('local r = B.ns.Profile.Mine(); local p = next(r.profs); r.profs[p] = nil; r.t = B.env.time(); G.cur = B; B.ns.Sync.MineChanged(); G.Advance(1500)')
 check("a dropped profession goes away", py(g.do(same)) == "same", py(g.do(same)))
-# errors
-g.do('G.cur = B; B.env.DevVulxErrors.Record("error", "Interface/AddOns/Tendwell/Core.lua:12: attempt to index nil", "stack here", "Tendwell"); G.Advance(400)')
-check("a member's error reaches the Guild Leader", py(g.do('for _, e in ipairs(A.ns.ErrorShare.List()) do if e.a == "Tendwell" and e.who[B.row.name] then return true end end return false')))
-g.do('A.online = false; A.row.online = false; G.RosterChanged(); G.Advance(200); G.cur = B; B.env.DevVulxErrors.Record("error", "Interface/AddOns/LastWatch-Guild/Runs.lua:99: while the leader is away", "", "LastWatch-Guild"); G.Advance(500)')
-check("with him away, an officer holds it", py(g.do('return #C2.ns.ErrorShare.List() == 1')))
-g.do('A.online = true; A.row.online = true; B.online = false; B.row.online = false; G.RosterChanged(); A.reborn = true; G.cur = A; SAVED = A.env.LastWatchGuildDB; table.remove(G.players, 1); A = JOIN(1, "%s", SAVED); G.Advance(700)' % ADDON)
-check("and passes it on when he's back, with the right name", py(g.do('for _, e in ipairs(A.ns.ErrorShare.List()) do if e.m:find("while the leader") and e.who[B.row.name] and not e.who[C2.row.name] then return true end end return false')))
-check("sent once, not over and over", py(g.do('local n = C2.ns.ErrorShare.stats.passed; G.Advance(1800); return C2.ns.ErrorShare.stats.passed == n')))
-check("an outsider can't put an error on the list", py(g.do('local n = #A.ns.ErrorShare.List(); G.Event(A, "CHAT_MSG_ADDON", "LastWatch", "z~1~1~1~" .. A.ns.Serialize.Encode({ e = { { a = "x", v = "1", m = "bad", t = 1.79e9, w = { ["Some One"] = 1 } } } }), "WHISPER", "Some One"); return #A.ns.ErrorShare.List() == n')))
-check("the report has them", py(g.do('G.cur = A; return A.ns.DebugLog.Report():find("while the leader is away", 1, true) ~= nil')))
+# errors: off until switched on, and only ever to the one person who makes the add-ons
+g.do('G.cur = B; B.env.DevVulxErrors.Record("error", "Interface/AddOns/LastWatch-Guild/Core.lua:12: attempt to index nil", "stack here", "LastWatch-Guild"); G.Advance(900)')
+check("a member's error stays put until they switch it on", py(g.do('return #A.ns.ErrorShare.List() == 0 and #C2.ns.ErrorShare.List() == 0 and not B.ns.ErrorShare.On()')))
+g.do('G.cur = B; B.ns.ErrorShare.Set(true); G.Advance(900)')
+check("then it reaches him, with the right name", py(g.do('for _, e in ipairs(A.ns.ErrorShare.List()) do if e.m:find("attempt to index nil") and e.who[B.row.name] then return true end end return false')))
+check("and nobody else, officers included", py(g.do('return #C2.ns.ErrorShare.List() == 0')))
+check("an outsider can't put an error on the list", py(g.do('local n = #A.ns.ErrorShare.List(); G.Event(A, "CHAT_MSG_ADDON", "DVErrors", "1~P~0123456789abcdef~1~1~bad~~", "WHISPER", "Some One"); return #A.ns.ErrorShare.List() == n')))
+check("the report has them", py(g.do('G.cur = A; return A.ns.DebugLog.Report():find("attempt to index nil", 1, true) ~= nil')))
 # saved file
 g.do('G.cur = A; BEFORE = {}; for n, r in pairs(A.ns.db.members) do BEFORE[n] = ENC(A, r.profs or {}) end G.Event(A, "PLAYER_LOGOUT")')
 check("recipe book leaves the lists out of the file", py(g.do('local r = A.env.LastWatchGuildDB.members[C2.row.name]; for _, p in pairs(r.profs) do if p.mats then return false end end return true')))

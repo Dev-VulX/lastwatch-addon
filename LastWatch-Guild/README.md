@@ -26,8 +26,7 @@ Click the shield by your minimap (or the game's add-on button) to open the Last 
   your own words, like "pre-raid chest for our new rogue", optionally picking a profession. Crafters with that
   profession hear a sound and see it; one clicks **I can make it**, picks which of their recipes answers it (or
   **Something else**), and from there it works like any other order.
-- **Errors get to us by themselves (1.30.0):** if one of our add-ons breaks, the error, where in the code it happened, the version and
-  your character's name go to the Guild Leader's add-on so it can be fixed. Nothing else is sent. Switch it off under Guild life > Settings.
+- **Send errors to the author (1.30.0):** off unless you switch it on, under **Guild life > Settings**. If the add-on breaks, the error, where in the code it happened, the version and your character's name go to the person who makes it. Nothing else.
 - **Ad box in every new zone:** walk, ride, fly or port into a new zone and the recruiting ad box pops up for that zone's General chat. One click posts it. Once any officer posts in a zone, every officer's add-on leaves that zone alone for 30 minutes; **Skip this one** also leaves it for 30 minutes. In a fight it waits until the fight's over. **Done for today** (or **Not this flight** on a flight path) stops the boxes.
 - **Only zones at our level:** no ad box in zones whose lowest level is more than 5 above the guild's highest-level member (with the top at 27, Searing Gorge and Burning Steppes are skipped; Stranglethorn still asks). It goes up by itself as the guild levels.
 - **Waits for General:** if you click Post it before the game has moved General to the new zone, the button says Wait... and wakes up once it has. If the game drops the ad, the box comes back and the zone isn't counted.
@@ -132,3 +131,5 @@ See [PLAN.md](PLAN.md) for everything planned.
 ## Errors get saved
 
 An error recorder ships in the whole family of add-ons (Last Watch, Tendwell, Stashwise, Handiwork, See You Soon, Chat Scribe). Any error one of them hits is saved with the add-on, version, message, where it happened and how often, in that add-on's own file in `WTF\Account\<account>\SavedVariables`. The first time a new error happens, a small notice pops up with a **Show errors** button; to copy the list, click in the window and press Ctrl+A, then Ctrl+C.
+
+**Sending them in:** off unless you switch it on, in this add-on's settings or under Options > AddOns > Add-on errors. Errors then go to the person who makes the add-on: one at a time, slowly, each different one once, with a count and your character's name. Nothing else is sent.

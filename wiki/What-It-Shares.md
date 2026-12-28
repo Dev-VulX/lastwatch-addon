@@ -60,4 +60,4 @@ If your whispers open in little windows, the ones the add-on starts are closed a
 
 ## When something breaks
 
-If one of our own add-ons runs into an error, the error message, where in the code it happened, the version and your character's name go to the Guild Leader's add-on (or an officer's, who passes it on). That's all. You can switch it off under **Guild life > Settings**.
+Nothing is sent unless you switch it on, under **Guild life > Settings**. With it on, if this add-on runs into an error, the error message, where in the code it happened, the version and your character's name go to the person who makes the add-on. That's all, and it goes slowly, each error once.

@@ -206,7 +206,7 @@ function D.RunChecks()
     for _ in pairs(ns.Ping.open) do n = n + 1 end
     return ns.Ping.Mode() .. ", " .. n .. " open, " .. ns.Ping.stats.boxes .. " boxes, " .. ns.Ping.stats.lines .. " lines, " .. ns.Ping.stats.held .. " held, " .. (ns.Ping.hidden or 0) .. " chat lines hidden by the game"
   end)
-  Fact("errors from guildies", function() return ns.ErrorShare.Status() end)
+  Fact("errors from other people", function() return ns.ErrorShare.Status() end)
   Fact("catching up", function() return ns.CatchUp.Status() end)
   Fact("talking to other add-ons", function()
     local s, n, big = ns.Comm.stats, 0, 0

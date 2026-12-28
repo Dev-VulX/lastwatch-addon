@@ -266,7 +266,7 @@ function G.Player(p)                       -- p: a roster row { name, rank, rank
   local env = setmetatable({}, { __index = BASE })
   env._G, env.__events, env.__chat = env, {}, {}
   local me = { env = env, row = p, online = true, tokens = 10, at = G.now, out = 0, got = 0, gotBytes = 0, refused = 0, byKind = {} }
-  local first = p.name:match("^(%S+)")
+  local first, family = p.name:match("^(%S+)%s*(.*)$")
   env.UIParent = New("Frame", "UIParent", nil, env); env.UIParent._root = true; env.UIParent._w, env.UIParent._h = 1366, 768
   for f in pairs(FONT) do env[f] = setmetatable({ _n = f, _k = "Font", _size = FONT[f][1] }, meta) end
   for _, n in ipairs({ "DEFAULT_CHAT_FRAME", "GameTooltip", "ItemRefTooltip", "Minimap", "WorldFrame", "ChatFrame1" }) do env[n] = New("Frame", n, env.UIParent, env) end
@@ -297,7 +297,7 @@ function G.Player(p)                       -- p: a roster row { name, rank, rank
   }
   env.geterrorhandler = function() return env.__handler or function(m) end end
   env.seterrorhandler = function(h) env.__handler = h end
-  env.UnitName = function(u) if u == "player" then return first end end
+  env.UnitName = function(u) if u == "player" then return first, family ~= "" and family or nil end end
   env.UnitGUID = function(u) if u == "player" then return p.guid end end
   env.UnitLevel = function() return p.level end
   env.UnitClass = function() return p.class:sub(1, 1) .. p.class:sub(2):lower(), p.class end

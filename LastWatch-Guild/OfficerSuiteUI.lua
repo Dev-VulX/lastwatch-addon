@@ -118,7 +118,7 @@ function U.BuildTestsSection(p)
   end)
   -- 1.30.0: what broke on guildies' computers (ErrorShare.lua).
   U.Main(run)
-  local eh = U.Heading(v, "Errors from guildies", 18, -262)
+  local eh = U.Heading(v, "Errors from other people", 18, -262)
   local sum = Text(v, "GameFontHighlight"); sum:SetPoint("TOPLEFT", 18, -286); sum:SetWidth(860)
   local rows = {}
   for i = 1, 6 do
@@ -134,8 +134,8 @@ function U.BuildTestsSection(p)
   clear:SetPoint("RIGHT", copy, "LEFT", -6, 0); clear.tip = "Empties this list on your computer, once they're fixed."
   function U.RefreshErrors()
     local all = ns.ErrorShare.List()
-    sum:SetText(#all == 0 and (GREEN .. "None.|r " .. GREY .. "When one of our add-ons breaks for a guildie, it shows up here by itself.|r")
-      or (#all .. (#all == 1 and " error" or " different errors") .. ", newest first." .. GREY .. "  They come in by themselves from everybody with the add-on.|r"))
+    sum:SetText(#all == 0 and (GREEN .. "None.|r " .. GREY .. (ns.ErrorShare.Mine() and "When one of our add-ons breaks for somebody who sends their errors, it shows up here." or "These only go to the person who makes the add-ons.") .. "|r")
+      or (#all .. (#all == 1 and " error" or " different errors") .. ", newest first." .. GREY .. "  From people who switched it on.|r"))
     for i, t in ipairs(rows) do
       local e = all[i]
       if e then
