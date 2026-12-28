@@ -95,6 +95,8 @@ T.LIST = {
     seen = { "^%[leftnotes%]" }, err = { "left notes", "board left" } },
   { id = "infobar", group = "Guild life", title = "Info bar", how = "Guild life > Settings, tick Info bar across the top. The guild emblem sits in the left corner and opens this window. Point at each thing and click it. Walk around: every part stays in its own space.", changed = "1.30.0",
     seen = { "^%[infobar%] on" }, err = { "info bar" } },
+  { id = "cursorinfo", group = "Guild life", title = "Class and level at your cursor", how = "Point your sword at a player, a mob and an NPC. Right under it you see something like 23 Druid, with their guild below, or 24 Elite Beast. Turn it off, or hide it in fights, under Guild life > Settings.", changed = "1.30.0",
+    seen = { "^%[cursor%] showing" }, err = { "cursor info" } },
   { id = "bankrepair", group = "Guild bank", title = "No repairs with guild bank gold", how = "Guild life > Settings: Never repair with guild bank gold is ticked for the Guild Leader. At a repair vendor the guild bank button is dark, and clicking it only says it's off. In the BetterBags vendor window the hammer with the shield isn't there at all. The normal repair button still uses your own gold.", changed = "1.30.0",
     seen = { "^%[bankrepair%] stopped" }, err = { "MERCHANT_SHOW", "BankRepair.lua" } },
   { id = "helpers", group = "Guild life", title = "Small helpers", how = "Guild life > Settings. Tick one of the small helpers and try it: a guildie's party invite, a quest, looting.", changed = "1.30.0",

@@ -160,6 +160,8 @@ local function Parts()
   Add("Never repair with guild bank gold", ns.BankRepair.On, ns.BankRepair.SetOn, "Covers the guild bank repair button at vendors and stops add-ons from using the guild's gold for your repairs. Your own gold still works. Only changes it for you.")
   Add("Faire and rep notes on items", function() return ns.Needs.On("tips") end, function(v) ns.Needs.SetOn("tips", v) end, "Pointing at an item says if the Darkmoon Faire or a reputation takes it, and who needs it.")
   Add("Tell me when I pick one up or sell one", function() return ns.Needs.On("chat") end, function(v) ns.Needs.SetOn("chat", v) end, "Something the Darkmoon Faire takes, or a reputation a guildie is working on. Once for each thing until you log out.")
+  Add("Class and level at my cursor", ns.CursorInfo.On, ns.CursorInfo.SetOn, "Point at anybody and it's written right under your sword: level and class, their guild, and elite or rare for mobs.")
+  Add("Hide that while I'm fighting", ns.CursorInfo.QuietInFights, ns.CursorInfo.SetQuiet, "Keeps the text at your cursor out of the way until the fight is over.")
   Head("On the map")
   Add("Share where I am with the guild", function() return ns.GuildMap.Settings().share end, ns.GuildMap.SetShare, "Only guildies with the add-on see it. Never from inside a dungeon, raid or battleground.")
   Add("Show guildies", function() return ns.GuildMap.Settings().show end, function(v) ns.GuildMap.Settings().show = v; if ns.GuildMap.toggle then ns.GuildMap.toggle.Sync() end; ns.GuildMap.dirty = true end)
@@ -199,7 +201,7 @@ GL.Add("settings", "Settings", "Interface\\Icons\\INV_Misc_Gear_01", function(p)
       c:SetPoint("TOPLEFT", 4 + ((i - 1) % 2) * 300, y - math.floor((i - 1) / 2) * 24)
       ui.checks[#ui.checks + 1] = c
     end
-    y = y - math.ceil(#part[2] / 2) * 24 - 10
+    y = y - math.ceil(#part[2] / 2) * 24 - 7
   end
   local t = GL.Text(p, "GameFontNormal"); t:SetPoint("TOPLEFT", 6, y); t:SetText("On the info bar"); y = y - 20
   for i, part in ipairs(ns.InfoBar.PARTS) do

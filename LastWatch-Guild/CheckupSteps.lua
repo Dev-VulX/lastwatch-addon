@@ -433,6 +433,10 @@ local function Steps()
     for _, p in ipairs(ns.InfoBar.PARTS) do p[3](); n = n + 1 end
     return n .. " things read, " .. (ns.InfoBar.On() and "on" or "off")
   end)
+  Add("Class and level at the cursor", function()
+    if not ns.CursorInfo.Read("target") and UnitExists("target") and not UnitIsUnit("target", "player") then return false, "the game gave no level or class for your target" end
+    return ns.CursorInfo.Status()
+  end)
   Add("Guild bank repairs", function() return ns.BankRepair.Status() end)
   Add("Settings page", function() local n = 0; for _, p in ipairs(ns.Helpers._Parts()) do for _, it in ipairs(p[2]) do it[2](); n = n + 1 end end; return n .. " switches, helpers: " .. ns.Helpers.Status() end)
   Add("What a run brings", function() local n = 0; for _, o in ipairs(ns.Runs.List()) do ns.Runs.Brings(o); ns.Runs.Groups(o); n = n + 1 end; return n .. " runs looked at" end)
