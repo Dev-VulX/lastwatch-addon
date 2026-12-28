@@ -162,6 +162,7 @@ local function Parts()
   Add("Tell me when I pick one up or sell one", function() return ns.Needs.On("chat") end, function(v) ns.Needs.SetOn("chat", v) end, "Something the Darkmoon Faire takes, or a reputation a guildie is working on. Once for each thing until you log out.")
   Add("Class and level at my cursor", ns.CursorInfo.On, ns.CursorInfo.SetOn, "Point at anybody and it's written right over your sword: level and class, and elite or rare for mobs.")
   Add("Hide that while I'm fighting", ns.CursorInfo.QuietInFights, ns.CursorInfo.SetQuiet, "Keeps the text at your cursor out of the way until the fight is over.")
+  Add("Hide the game's box when I point", ns.CursorInfo.NoBox, ns.CursorInfo.SetNoBox, "Takes away the game's own box for people and mobs you point at, while the words at your cursor are up. Items, buttons and party frames keep theirs.")
   Head("On the map")
   Add("Share where I am with the guild", function() return ns.GuildMap.Settings().share end, ns.GuildMap.SetShare, "Only guildies with the add-on see it. Never from inside a dungeon, raid or battleground.")
   Add("Show guildies", function() return ns.GuildMap.Settings().show end, function(v) ns.GuildMap.Settings().show = v; if ns.GuildMap.toggle then ns.GuildMap.toggle.Sync() end; ns.GuildMap.dirty = true end)
@@ -198,15 +199,15 @@ GL.Add("settings", "Settings", "Interface\\Icons\\INV_Misc_Gear_01", function(p)
       local get, set = it[2], it[3]
       if type(set) ~= "function" then k = k + 1; local key = KEY[k]; get = function() return Set()[key] == true end; set = function(v) Set()[key] = v end end
       local c = GL.Check(p, it[1], get, set, it[4])
-      c:SetPoint("TOPLEFT", 4 + ((i - 1) % 2) * 300, y - math.floor((i - 1) / 2) * 24)
+      c:SetPoint("TOPLEFT", 4 + ((i - 1) % 2) * 300, y - math.floor((i - 1) / 2) * 22)
       ui.checks[#ui.checks + 1] = c
     end
-    y = y - math.ceil(#part[2] / 2) * 24 - 7
+    y = y - math.ceil(#part[2] / 2) * 22 - 7
   end
   local t = GL.Text(p, "GameFontNormal"); t:SetPoint("TOPLEFT", 6, y); t:SetText("On the info bar"); y = y - 20
   for i, part in ipairs(ns.InfoBar.PARTS) do
     local c = GL.Check(p, part[2], function() return ns.InfoBar.Shows(part[1]) end, function(v) ns.InfoBar.SetShows(part[1], v) end)
-    c:SetPoint("TOPLEFT", 4 + ((i - 1) % 4) * 150, y - math.floor((i - 1) / 4) * 24)
+    c:SetPoint("TOPLEFT", 4 + ((i - 1) % 4) * 150, y - math.floor((i - 1) / 4) * 22)
     ui.checks[#ui.checks + 1] = c
   end
 end, function() for _, c in ipairs(ui.checks) do c.Sync() end end, 99)
