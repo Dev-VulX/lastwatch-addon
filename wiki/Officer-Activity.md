@@ -40,6 +40,6 @@ A bar for every hour of the day. The longer the bar, the more people are usually
 
 - Everybody in the guild can see this one, under Guild life > Busy hours.
 - The hours are your own time.
-- It mixes all the days together, so weekends and weekdays look the same.
+- Pick a day along the top to compare weekdays and weekends.
 
 Give it a few days before you trust it.

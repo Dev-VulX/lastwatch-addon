@@ -85,7 +85,8 @@ Kills in dungeons and battlegrounds aren't on it.
 <!-- screenshot 66: life-busy.png -->
 
 - The green bar is this hour. Point at any bar to see about how many people are on.
-- The hours are your own time, and all the days are mixed together.
+- Pick a day along the top to see just that day, or **All days** to see them together. All days also names the best evening.
+- The hours are your own time.
 - It only shows how many, never who.
 
 ## Runs

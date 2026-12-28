@@ -397,6 +397,10 @@ local function Steps()
     local h, total = ns.BusyHours.Unpack((ns.BusyHours.Pack()))
     ns.BusyHours.Hours()
     if select(2, ns.BusyHours.Pack()) ~= total then return false, "what it would send doesn't read back the same" end
+    local text, week = ns.BusyHours.PackWeek()
+    if select(2, ns.BusyHours.Unpack(text, 167)) ~= week then return false, "the days of the week don't read back the same" end
+    for d = 0, 6 do ns.BusyHours.Day(d) end
+    ns.BusyHours.BestEvening()
     return ns.BusyHours.Status()
   end)
   Add("Understanding a group request", function()
