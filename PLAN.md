@@ -9,6 +9,15 @@ profiles, stats and crafting list. Downloads come from this repository's release
 
 Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, and build and release them together.
 
+- **Guild Bank tab like the game's own bank window** (Dave asked Dec 29, 2026, with a screenshot). Instead of a list going down: small square
+  item icons side by side in rows of 8, the count in the corner, the border in the item's quality color, empty slots drawn as dark boxes, a Search
+  box at the top right and the gold along the bottom right. Hover shows the game's tooltip; clicking asks for the item, as now. It keeps our deep
+  blue-purple and gold window. The website's Guild Bank page has the same layout (`assets/css/gbank.css` in lastwatch-site): match it.
+- **Character page like the game's own character window** (same day, with a screenshot). Icon slots down the left and right with the character
+  between them (a DressUpModel or PlayerModel, their portrait when they aren't near), weapons along the bottom, and a panel on the right with item
+  level and attributes. Tooltips on hover. The website's character sheets have the same layout.
+- **Debugger**: say which items had no icon yet (GetItemInfo not loaded) and which characters had no model.
+
 - **The true emblem** (Dec 26, 2026, waiting on the `true-emblem` branch: merge it when building the release; pushing Media to main would release it). `Crest.tga` and `CrestRound.tga` are now the
   gold sword and blades with blue between, no outer shield, at 128x128 so they stay sharp. New pictures need a game restart. After release: set the
   "emblem" test's `changed` to that version, and redo the site guide's minimap picture (`assets/img/guide/minimap-shield.webp`).
