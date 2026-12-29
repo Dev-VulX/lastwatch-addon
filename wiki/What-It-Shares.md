@@ -17,7 +17,7 @@ You should know what other people can see about you. So here it is, in plain wor
 
 **Only officers** can see the blacklist and the reminders that go in officer chat. If you invite somebody to the guild, your add-on quietly asks the officers' add-ons whether that name is on the list. It only finds out if the answer is yes.
 
-**Only the Watch Commander and Captains** can see the notes about a person, join dates, how much people gave to an officer, and the list of who joined and left.
+**Only the Guild Leader and Captains** can see the notes about a person, join dates, how much people gave to an officer, and the list of who joined and left.
 
 Your add-on only sends out *your* characters. Officers' add-ons pass things along, so people who are never on at the same time still see each other.
 

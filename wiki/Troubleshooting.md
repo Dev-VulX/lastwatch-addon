@@ -27,7 +27,7 @@ The game only lets you change ranks in its own guild window. The button opens th
 The game doesn't allow it. Type `/ginvite` and their name.
 
 **I clicked Set it, but the message of the day didn't change.**
-Your rank has to be allowed to change it. Ask the Watch Commander.
+Your rank has to be allowed to change it. Ask the Guild Leader.
 
 **The recruiting boxes stopped.**
 One of three things. We have enough people right now. Or your box is turned off under **Officers > Announcements > Recruiting ads**. Or you clicked **Done for today**, and it'll be back after midnight. **Advertise now** always works.

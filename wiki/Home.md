@@ -10,7 +10,7 @@ This is the add-on we made for our own guild, **Last Watch**, in World of Warcra
 
 You don't have to use it. Nobody in Last Watch is made to. It only works on characters who are in the guild.
 
-This guide goes with version **1.27.0**. It goes through every tab and every button, and tells you what each one is good for.
+This guide goes with version **1.28.0**. It goes through every tab and every button, and tells you what each one is good for.
 
 <!-- screenshot 01: main-window.png -->
 
