@@ -43,6 +43,7 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
 
 - [x] **Alts from the officer notes** (Dave, Dec 27, 2026; 1.30.0-test25, Core.lua `ReadNoteAlts`). Officer notes, then guild notes, say whose alt someone is; the website reads them the same way (app/alts.php). Showing and counting only: loot points and orders still need the main's own add-on (`ClaimedMain`), because not everybody can read officer notes.
 - [x] **Class and level at the cursor** (Dave, Dec 27, 2026; 1.30.0-test27, CursorInfo.lua). Just words over the sword (test27: above, and no guild; test29: the blue box behind it was our own Skin.lua, gone), players, mobs and NPCs; elite and rare, difficulty colors, an off switch and hide in fights. To check in game: whether the game hides an enemy's level in a fight (Debug report, "Class and level at the cursor").
+- [x] **Where to go tonight** (Dave, Dec 30, 2026; 1.30.0-test36, Tonight.lua and DungeonLoot.lua). Every dungeon with an upgrade in it for you, against who's on and needs it too: a box (Invite them, Ask in guild chat, Show me), a page under Guild life and a switch. It works with the add-on alone: what drops where ships with it (`php tools/loot.php` makes that file from the website's list) and everybody's gear is already shared, so guildies on an older version count too. No app, no website. Tests: the "tonight" part of tools/sim/test.py. To check in game: the first box, and Invite with more than one person on.
 - [ ] **Darkmoon Faire and reputations: who needs what** (Dave, Dec 26, 2026). The add-on half is built (1.30.0-test24, Needs.lua): lists, tooltips, pick-up and vendor
   lines, mail filled in, and it goes along with the website upload (`needs`). Still to do:
   - The website pages, desktop, phone and red Hardcore: what everyone needs for the Faire, and the same for reputations. Nothing typed in by hand.
@@ -51,7 +52,7 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
   - The 2028 Faire dates, once the game shows them (DATES).
 
 - Left out on purpose: saving the combat log (Dec 24, 2026: it doesn't belong in Last Watch).
-- Left out on purpose: the website's dungeon list in the add-on (Dec 30, 2026, built as test36 and taken out the same night). It only worked with the Last Watch Windows app, and Dave won't ask members to install an exe. Anything like it has to work with the add-on alone.
+- Left out on purpose: anything that needs the Last Watch Windows app (Dave, Dec 30, 2026). He won't ask members to install an exe, so everything has to work with the add-on alone.
 - Left out on purpose: a shared herb and ore map (Dec 24, 2026: other add-ons already do that).
 
 ## Ready for a thousand people (Dave, Dec 27, 2026; 1.30.0-test30)

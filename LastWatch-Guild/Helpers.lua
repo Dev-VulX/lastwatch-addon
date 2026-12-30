@@ -173,6 +173,7 @@ local function Parts()
     if on then ns.Ping.SetMode(S().pingWas or "sound") else S().pingWas = ns.Ping.Mode(); ns.Ping.SetMode("off") end
     if ns.Ping.SyncControls then ns.Ping.SyncControls() end
   end)
+  Add("Tell me when somebody needs the same dungeon as me", ns.Tonight.On, ns.Tonight.SetOn, "A small box when you and a guildie who's on both need something from the same place. At most one every half hour, never in a fight or a dungeon.")
   Add("Show level and class in chat", ns.ChatNames.LevelsOn, function(v) ns.ChatNames.SetLevels(v); if v then ns.ChatNames._LookAtGroup() end end,
     "Puts someone's level and class in front of what they say, in their class color. A stranger's level shows once you've targeted them, pointed at them or found them with /who.")
   Head(Leatrix() and "Small helpers (Leatrix Plus is on, so these are resting)" or "Small helpers")

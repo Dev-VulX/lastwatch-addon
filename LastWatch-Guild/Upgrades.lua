@@ -44,8 +44,8 @@ local STYLE = { tank = "tanking", bear = "bear tanking", heal = "healing", caste
 
 local function Class() return select(2, UnitClass("player")) end
 -- Picked on the page, or else the first role ticked on Party up, or else what the class usually does.
-function Up.Styles()
-  local c = Class()
+function Up.Styles(c)
+  c = c or Class()
   if c == "DRUID" then return { "bear", "cat", "heal", "caster" } elseif c == "PALADIN" then return { "tank", "heal", "str" } elseif c == "WARRIOR" then return { "tank", "str" }
   elseif c == "PRIEST" then return { "heal", "caster" } elseif c == "SHAMAN" then return { "heal", "caster", "str" } elseif c == "ROGUE" then return { "agi" } elseif c == "HUNTER" then return { "hunter" } end
   return { "caster" }
@@ -53,49 +53,66 @@ end
 function Up.Style()
   local all, saved = Up.Styles(), (ns.db.settings.upStyle or {})[ns.Me()]
   for _, s in ipairs(all) do if s == saved then return s end end
-  local r = ns.Profile.Mine().roles or {}
+  return Up.StyleFor(Class(), ns.Profile.Mine().roles)
+end
+-- The same for anybody: from the roles they ticked, or else what their class usually does.
+function Up.StyleFor(class, r)
+  local all = Up.Styles(class)
+  r = r or {}
   for _, s in ipairs(all) do
     if (r.tank and (s == "tank" or s == "bear")) or (r.heal and s == "heal" and not r.tank) or (r.dps and not r.tank and not r.heal and s ~= "tank" and s ~= "bear" and s ~= "heal") then return s end
   end
   return all[#all]
 end
 
-local info = {}                             -- item id -> what we worked out; false when it can't be used
+local info = {}                             -- item id -> what we worked out; false when it isn't worn
 local waiting = false
-local function Info(id)
+-- What an item is, whoever wears it. nil while the game hasn't sent it yet.
+local function Raw(id)
   if info[id] ~= nil then return info[id] end
   local fn = (C_Item and C_Item.GetItemInfo) or GetItemInfo
   local stats = (C_Item and C_Item.GetItemStats) or GetItemStats
   if not fn or not stats then return nil end
   local ok, name, link, q, ilvl, req, _, _, _, loc, _, _, class, sub = pcall(fn, id)
-  if not ok or not name then waiting = true; return nil end
+  if not ok or not name then return nil end
   local slot = SLOTS[loc or ""]
   if not slot then info[id] = false; return false end
-  local c = Class()
-  if class == 4 and (sub or 0) >= 1 and sub <= 4 and loc ~= "INVTYPE_CLOAK" then
-    local best = ARMOR[c] or 1
-    if best == 4 and (UnitLevel("player") or 1) < 40 and sub == 4 then info[id] = false; return false end
-    if best == 3 and (UnitLevel("player") or 1) < 40 and sub == 3 then info[id] = false; return false end
-    if sub > best then info[id] = false; return false end
-  elseif class == 4 and loc == "INVTYPE_SHIELD" and not (c == "WARRIOR" or c == "PALADIN" or c == "SHAMAN") then info[id] = false; return false
-  elseif class == 2 and not (WEAPON[c] or {})[sub or -1] then info[id] = false; return false end
   local ok2, st = pcall(stats, link)
   local s = {}
   for k, v in pairs(ok2 and type(st) == "table" and st or {}) do if KEY[k] and type(v) == "number" then s[KEY[k]] = (s[KEY[k]] or 0) + v end end
   if loc:find("RANGED") or loc == "INVTYPE_THROWN" then s.rdps, s.dps = s.dps, nil end
-  info[id] = { id = id, name = name, q = q or 1, req = req or 0, loc = loc, slot = slot, s = s }
+  info[id] = { id = id, name = name, q = q or 1, req = req or 0, l = ilvl or 0, loc = loc, slot = slot, s = s, class = class, sub = sub }
   return info[id]
+end
+-- Can this class wear it at this level?
+local function Can(i, c, level)
+  local sub = i.sub or 0
+  if i.class == 4 and sub >= 1 and sub <= 4 and i.loc ~= "INVTYPE_CLOAK" then
+    local best = ARMOR[c] or 1
+    if best >= 3 and level < 40 then best = best - 1 end
+    return sub <= best
+  elseif i.class == 4 and i.loc == "INVTYPE_SHIELD" then return c == "WARRIOR" or c == "PALADIN" or c == "SHAMAN"
+  elseif i.class == 2 then return (WEAPON[c] or {})[i.sub or -1] == true end
+  return true
+end
+-- The same for this character: false when it can't be used.
+local function Info(id)
+  local i = Raw(id)
+  if i == nil then waiting = true end
+  if not i then return i end
+  return Can(i, Class(), UnitLevel("player") or 1) and i or false
 end
 local function Score(i, style)
   local n = 0
   for k, w in pairs(W[style]) do n = n + (i.s[k] or 0) * w end
   return n
 end
-Up._Info, Up._Score = Info, Score
+Up._Info, Up._Score, Up.Raw, Up.Can, Up.Score = Info, Score, Raw, Can, Score
 
 local function Worn(slot) local l = GetInventoryItemLink("player", slot); return l and tonumber(l:match("item:(%d+)")) end
 -- What the item would replace, and what that's worth. nil when the game hasn't sent it yet.
-local function Now(i, style)
+-- For somebody else: Worn(slot) is what they have there, Info(id) what it is.
+local function Now(i, style, Worn, Info)
   local slots = { i.slot[1], i.slot[3] }
   local low
   for _, sl in ipairs(slots) do
@@ -117,12 +134,13 @@ local function Now(i, style)
   end
   return low
 end
+Up.Now = Now
 -- Is this item better than what I'm wearing, and can I use it now?
 function Up.Better(id)
   local i = Info(id)
   if not i or i.req > (UnitLevel("player") or 1) then return false end
   local style = Up.Style()
-  local now = Now(i, style)
+  local now = Now(i, style, Worn, Info)
   local v = Score(i, style)
   return now ~= nil and v > 0 and v > now.v * 1.03
 end
@@ -163,7 +181,7 @@ function Up.List()
     local n = 0
     for _, e in ipairs(l) do
       if n < 3 and e.i.req <= lvl and e.v > 0 then
-        local now = Now(e.i, style)
+        local now = Now(e.i, style, Worn, Info)
         if now and e.v > now.v * 1.03 then
           n = n + 1
           local nxt
@@ -213,5 +231,4 @@ end, function()
 end, 27)
 
 ns.On("GET_ITEM_INFO_RECEIVED", function() if waiting then ns.Debounce("upgrades", 1.5, function() GL.Refresh("upgrades") end) end end)
-ns.On("PLAYER_LEVEL_UP", function() info = {} end)
 function Up.Status() local n = 0 for _, v in pairs(info) do if v then n = n + 1 end end return "as " .. Up.Style() .. ", " .. #Sources() .. " things known, " .. n .. " you can wear" end

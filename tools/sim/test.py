@@ -82,6 +82,60 @@ r = py(g.do('local w, s = 0, 0; for n, r in pairs(A.ns.db.members) do if A.ns.Ro
 check("when the copy is too small for everybody, everybody still gets a turn", r[0] == r[1], r)
 noerr(g, "leavers and copies")
 
+# where to go tonight: what drops where against the gear everybody shares
+import os
+g = world()
+names = py(g.do('local o = {}; for i = 1, 8 do o[i] = G.roster[i].name; G.roster[i].level = 33; G.roster[i].class = i == 3 and "PRIEST" or "MAGE" end return o'))
+me = names[0]
+g.do("""A = G.Player(G.roster[1]); ASKED = 0; SENT = {}
+  -- every item is cloth legs with intellect; what's worn is worth 5, a dungeon's own items what V says; the game sends an item the second time it's asked
+  V = {}; NAMES = {}
+  A.env.C_Item = A.env.C_Item or {}
+  A.env.C_Item.GetItemInfo = function(id) id = tonumber(id) or tonumber(tostring(id):match("item:(%%d+)")); ASKED = ASKED + 1
+    if id == 9445 then return nil end
+    if not SENT[id] then SENT[id] = true; return nil end
+    return NAMES[id] or "Legs " .. id, "item:" .. id, 2, V[id] and 35 or 30, 30, "Armor", "Cloth", 1, "INVTYPE_LEGS", 1, 1, 4, 1 end
+  A.env.C_Item.GetItemStats = function(l) local id = tonumber(l:match("(%%d+)")); return { ITEM_MOD_INTELLECT_SHORT = V[id] or 1 } end
+  OWNED = {}; A.env.C_Item.GetItemCount = function(id) return OWNED[id] or 0 end
+  INVITED = {}; A.env.C_PartyInfo = A.env.C_PartyInfo or {}; A.env.C_PartyInfo.InviteUnit = function(n) INVITED[#INVITED + 1] = n end; SAID = nil; A.env.ChatFrameUtil = { OpenChat = function(t) SAID = t end }
+  local m = {}
+  for i = 2, 8 do G.roster[i].online = false; local r = RECORD(i); r.gear, r.gearInfo = {}, {}; for s = 1, 7 do r.gear[s] = tostring(500000 + s) end; r.roles = i == 3 and { heal = true } or { dps = true }; m[r.name] = r end
+  m[G.roster[5].name].gear = {}                                   -- a sheet without gear says nothing
+  m[G.roster[7].name].gear[7] = "600000:12"                       -- already wears something better
+  m[G.roster[8].name].gearInfo[7] = { n = "Legs 500007 of the Owl", q = 2, l = 40 }      -- a random suffix with a higher item level
+  V[500007] = 5; V[600000] = 90
+  for s = 1, 7 do A.gear[s] = 500000 + s end
+  V[9454] = 20; V[9452] = 12; V[6687] = 9                          -- two in Gnomeregan, one in Razorfen Kraul
+  G.Load(A, "%s", READ, { LastWatchGuildDB = { settings = {}, members = m, account = { chars = { [A.row.name] = "Last Watch" } } } }); G.RosterChanged(); G.Advance(240); G.cur = A
+  function UP() local b = A.env.LastWatchTonightFrame; return b ~= nil and b:IsShown() end""" % ADDON)
+SHOW = 'local o = {}; for i, e in ipairs(A.ns.Tonight.List()) do local n = {}; for k, p in ipairs(e.on) do n[k] = p.name .. ":" .. p.n end; o[i] = e.d.name .. " " .. #e.items .. " [" .. table.concat(n, ",") .. "] " .. e.off end return table.concat(o, "; ")'
+S = lambda: py(g.do('G.cur = A; ' + SHOW))
+check("only dungeons with something for me, most upgrades first when nobody's on", S() == "Gnomeregan 2 [] 6; Razorfen Kraul 1 [] 6", S())
+check("everything has been looked up, and an item the game doesn't know is let go", not py(g.do('return A.ns.Tonight.Waiting()')), py(g.do('return A.ns.Tonight.Status()')))
+n0 = py(g.do('return ASKED')); g.do('A.ns.Tonight.List()')
+check("the second look asks the game nothing", py(g.do('return ASKED')) - n0 <= 2, py(g.do('return ASKED')) - n0)
+check("nothing pops up while nobody's on", not py(g.do('return UP()')), py(g.do('return A.ns.Tonight.Status()')))
+g.do('for _, i in ipairs({ 2, 3, 5, 7, 8 }) do G.roster[i].online = true end; G.RosterChanged(); G.Advance(200); G.cur = A')
+check("guildies log on: healer first, not the ones with no gear, better gear or a better suffix", S().startswith("Gnomeregan 2 [%s:2,%s:2]" % (names[2], names[1])), S())
+check("and the box says so", py(g.do('return UP() and A.env.LastWatchTonightFrame.title._text')) == "Gnomeregan?", py(g.do('return A.ns.Tonight.Status()')))
+if os.environ.get("LW_PIC"): picture(py(g.do('return G.Draw(A.env.LastWatchTonightFrame)')), os.environ["LW_PIC"] + "/tonight-box.png", crop=dict(x=440, y=130, width=490, height=270)); g.do('A.ns.ToggleWindow(); A.ns.GuildLife.Show("tonight"); G.Advance(1); G.cur = A'); picture(py(g.do('return G.Draw(A.env.LastWatchFrame)')), os.environ["LW_PIC"] + "/tonight-page.png")
+g.do('A.ns.Tonight.Invite(A.env.LastWatchTonightFrame.e)')
+check("Invite asks the two who are on", py(g.do('return INVITED')) == [names[2], names[1]], py(g.do('return INVITED')))
+g.do('A.ns.Tonight.Ask(A.ns.Tonight.List()[1])')
+check("Ask only writes it in the chat box", (py(g.do('return SAID')) or "").startswith("/g Anyone up for Gnomeregan?"), py(g.do('return SAID')))
+g.do('A.env.LastWatchTonightFrame:Hide(); G.Advance(2400); G.cur = A')
+check("it doesn't say the same thing twice", not py(g.do('return UP()')) and py(g.do('return A.ns.Tonight.boxes')) == 1, py(g.do('return A.ns.Tonight.Status()')))
+g.do('OWNED[9454] = 1; OWNED[9452] = 1')
+check("a dungeon I've got everything from drops off", S().startswith("Razorfen Kraul 1") and "Gnomeregan" not in S(), S())
+g.do('OWNED = {}; local r = A.ns.db.members[G.roster[2].name]; r.gear = { "500001", "500002", "500003", "500004", "500005", "500006", "600000" }')
+check("somebody who puts on something better drops off", names[1] not in S(), S())
+g.do('A.ns.Tonight.SetOn(false); G.roster[4].online = true; G.RosterChanged(); G.Advance(2400); G.cur = A')
+check("switched off, it stays quiet", not py(g.do('return UP()')))
+g.do('A.ns.Tonight.SetOn(true); G.Advance(130); G.cur = A')
+check("switched back on, somebody new brings the box back", py(g.do('return UP()')))
+g.do('A.ns.Tonight.Test(); G.cur = A')
+noerr(g, "tonight")
+
 # who signed up on the guild calendar
 g = world()
 g.do("""A = JOIN(1, "%s"); G.Advance(60); local e = A.env; WHO = { { name = "Teren Featherbrow", inviteStatus = 3 }, { name = "Some One-Realm", inviteStatus = 6 }, { name = "Third Person", inviteStatus = 6 }, { name = "May Be", inviteStatus = 8 }, { name = "Not Me", inviteStatus = 2 } }
