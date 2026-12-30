@@ -51,6 +51,7 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
   - The 2028 Faire dates, once the game shows them (DATES).
 
 - Left out on purpose: saving the combat log (Dec 24, 2026: it doesn't belong in Last Watch).
+- Left out on purpose: the website's dungeon list in the add-on (Dec 30, 2026, built as test36 and taken out the same night). It only worked with the Last Watch Windows app, and Dave won't ask members to install an exe. Anything like it has to work with the add-on alone.
 - Left out on purpose: a shared herb and ore map (Dec 24, 2026: other add-ons already do that).
 
 ## Ready for a thousand people (Dave, Dec 27, 2026; 1.30.0-test30)
