@@ -2,9 +2,9 @@
 ## Title: |cffd4af37Last Watch Guild|r
 ## Notes: The Last Watch guild add-on: profiles, crafters and the website export.
 ## Author: Last Watch
-## Version: 1.30.0-test35
+## Version: 1.30.0-test36
 ## SavedVariables: LastWatchGuildDB, LastWatchDB, LastWatchGuildErrors
-## OptionalDeps: Stashwise, BetterBags
+## OptionalDeps: Stashwise, BetterBags, LastWatch-Tonight
 ## IconTexture: Interface\AddOns\LastWatch-Guild\Media\Crest.tga
 ## AddonCompartmentFunc: LastWatch_OnAddonCompartmentClick
 
@@ -83,6 +83,7 @@ BankRepair.lua
 Dungeons.lua
 Upgrades.lua
 Camp.lua
+Tonight.lua
 Needs.lua
 Trainer.lua
 Helpers.lua

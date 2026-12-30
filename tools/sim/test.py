@@ -103,6 +103,47 @@ g.do('MUTE = true; G.Advance(900); G.cur = A')
 check("a game that doesn't answer keeps the last list", js.loads(g.do('return (A.ns.Export.Build())'))["calendar"]["events"][0]["guests"]["goingN"] == 4, py(g.do('return A.ns.Calendar.Status()')))
 noerr(g, "calendar sign-ups")
 
+# where to go tonight: the website's dungeon list against who's on
+import subprocess
+def tonight(lines, at="G.base"):
+    q = lambda s: '"' + "".join(c if 32 <= ord(c) < 127 and c not in '"\\' else "\\%03d" % ord(c) for c in s) + '"'
+    return "{ v = 1, at = %s, lines = { %s } }" % (at, ", ".join(q(x) for x in lines))
+g = world()
+names = py(g.do('local o = {}; for i = 1, 8 do o[i] = G.roster[i].name; G.roster[i].level = 33 end return o'))
+me = names[0]
+L = ["D\tGnomeregan\t29\t38", "P\t%s\t33\tDruid\ttank\t4\t101=Robe;102=Hat;103=Belt;104=Ring" % me] + ["P\t%s\t33\tMage\t%s\t%d\t201=Wand;202=Cape" % (names[i], r, n) for i, r, n in ((2, "dps", 3), (3, "heal", 2), (4, "", 5))]
+L += ["D\tRazorfen Kraul\t30\t40", "P\t%s\t33\tDruid\ttank\t6\t111=A;112=B;113=C;114=D;115=E;116=F" % me, "P\t%s\t33\tRogue\tdps\t1\t211=Knife" % names[5]]
+L += ["D\tUldaman\t42\t52", "P\t%s\t45\tRogue\tdps\t1\t211=Knife" % names[5], "junk"]
+g.do("""A = G.Player(G.roster[1]); A.env.LastWatchTonight = %s; OWNED = {}; A.env.C_Item = A.env.C_Item or {}; A.env.C_Item.GetItemCount = function(id) return OWNED[id] or 0 end
+  INVITED = {}; A.env.C_PartyInfo = A.env.C_PartyInfo or {}; A.env.C_PartyInfo.InviteUnit = function(n) INVITED[#INVITED + 1] = n end; SAID = nil; A.env.ChatFrameUtil = { OpenChat = function(t) SAID = t end }
+  for i = 2, 8 do G.roster[i].online = false end
+  G.Load(A, "%s", READ, { LastWatchGuildDB = { settings = {}, account = { chars = { [A.row.name] = "Last Watch" } } } }); G.RosterChanged(); G.Advance(90); G.cur = A; function UP() local b = A.env.LastWatchTonightFrame; return b ~= nil and b:IsShown() end""" % (tonight(L), ADDON))
+SHOW = 'local o = {}; for i, e in ipairs(A.ns.Tonight.List()) do local n = {}; for k, p in ipairs(e.on) do n[k] = p.name end; o[i] = e.d.name .. " " .. #e.items .. " [" .. table.concat(n, ",") .. "] " .. e.off end return table.concat(o, "; ")'
+check("only dungeons with something for me, most upgrades first when nobody's on", py(g.do(SHOW)) == "Razorfen Kraul 6 [] 1; Gnomeregan 4 [] 3", py(g.do(SHOW)))
+check("nothing pops up while nobody's on", not py(g.do('return UP()')), py(g.do('return A.ns.Tonight.Status()')))
+g.do('G.roster[3].online = true; G.roster[4].online = true; G.RosterChanged(); G.Advance(70); G.cur = A')
+check("two guildies log on: the box says Gnomeregan, healer first", py(g.do('return UP() and A.env.LastWatchTonightFrame.title._text')) == "Gnomeregan?" and py(g.do(SHOW)).startswith("Gnomeregan 4 [%s,%s] 1" % (names[3], names[2])), py(g.do(SHOW)))
+import os
+if os.environ.get("LW_PIC"): picture(py(g.do('return G.Draw(A.env.LastWatchTonightFrame)')), os.environ["LW_PIC"] + "/tonight-box.png", crop=dict(x=440, y=130, width=490, height=270)); g.do('A.ns.ToggleWindow(); A.ns.GuildLife.Show("tonight"); G.Advance(1); G.cur = A'); picture(py(g.do('return G.Draw(A.env.LastWatchFrame)')), os.environ["LW_PIC"] + "/tonight-page.png", crop=dict(x=193, y=64, width=980, height=640)); g.do('A.ns.ToggleWindow()')
+g.do('A.ns.Tonight.Invite(A.env.LastWatchTonightFrame.e)')
+check("Invite asks the two who are on", py(g.do('return INVITED')) == [names[3], names[2]], py(g.do('return INVITED')))
+g.do('A.ns.Tonight.Ask(A.ns.Tonight.List()[1])')
+check("Ask only writes it in the chat box", (py(g.do('return SAID')) or "").startswith("/g Anyone up for Gnomeregan?"), py(g.do('return SAID')))
+g.do('A.env.LastWatchTonightFrame:Hide(); G.Advance(1500); G.cur = A')
+check("it doesn't say the same thing twice", not py(g.do('return UP()')) and py(g.do('return A.ns.Tonight.boxes')) == 1, py(g.do('return A.ns.Tonight.Status()')))
+g.do('G.roster[6].online = true; G.RosterChanged(); G.Advance(70); G.cur = A')
+check("somebody new for another dungeon: it says that one", py(g.do('return UP() and A.env.LastWatchTonightFrame.title._text')) == "Razorfen Kraul?")
+g.do('A.env.LastWatchTonightFrame:Hide(); for _, i in ipairs({ 101, 102, 103, 104 }) do OWNED[i] = 1 end')
+check("a dungeon I've got everything from drops off", py(g.do(SHOW)).startswith("Razorfen Kraul") and "Gnomeregan" not in py(g.do(SHOW)), py(g.do(SHOW)))
+g.do('OWNED = {}; A.ns.Tonight.SetOn(false); G.roster[5].online = true; G.RosterChanged(); G.Advance(1500); G.cur = A')
+check("switched off, it stays quiet", not py(g.do('return UP()')))
+check("a line it can't read is skipped and counted", "1 lines couldn't be read" in py(g.do('return A.ns.Tonight.Status()')))
+g.do('A.ns.Tonight.Test(); G.cur = A')
+noerr(g, "tonight")
+g = world(); g.do('B = JOIN(11, "%s"); G.Advance(120); G.cur = B' % ADDON)
+check("without the Last Watch app there's no page and no switch", py(g.do('for _, s in ipairs(B.ns.GuildLife.Sections()) do if s.key == "tonight" then return false end end return not B.ns.Tonight.Has()')))
+g.do('B.ns.ToggleWindow(); B.ns.GuildLife.Show("tonight"); B.ns.GuildLife.Show("settings"); B.ns.QuickMenu.Toggle()'); noerr(g, "no list")
+
 if OLD:
     g = world()
     g.do('A = JOIN(1, "%s"); B = JOIN(11, "%s"); C2 = JOIN(2, "%s"); D = JOIN(12, "%s"); G.Advance(1500)' % (ADDON, OLD, OLD, ADDON))
