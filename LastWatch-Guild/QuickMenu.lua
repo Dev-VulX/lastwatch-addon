@@ -27,7 +27,6 @@ local PARTS = {
     { "Add my target to the Grudge List", function() ns.Help.AddGrudge("target") end, "Click on the Horde player first. This only puts them on the list, it doesn't call for help. Already on it? It counts them again.", wide = true },
   } },
   { "Get a group", items = {
-    { "Where to go tonight", function() ns.GuildLife.Show("tonight") end, "Which dungeon helps you and whoever is on right now.", show = function() return ns.Tonight and ns.Tonight.Has() end, wide = true },
     { "Find me a group", function() ns.Ping.Find() end, "Pick a dungeon and who you need. You see the words before anything is sent." },
     { "Who's near my level", function() Tab(9) end, "Who's on, close to your level, and what they play." },
     { "Runs", function() ns.GuildLife.Show("runs") end, "Sign up for a dungeon or raid, or post one." },

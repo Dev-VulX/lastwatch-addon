@@ -96,7 +96,7 @@ end
 -- 1.30.0: nineteen pages in one long list was a lot to read through, so they're in groups now. Anything new that isn't in one goes
 -- under "More".
 local GROUPS = {
-  { "Find people", { "tonight", "together", "runs", "map", "help", "mentors", "busy" } },
+  { "Find people", { "together", "runs", "map", "help", "mentors", "busy" } },
   { "Get ready", { "dungeons", "upgrades", "camp", "prep", "onyxia", "needs" } },
   { "Player vs player", { "grudge", "kills" } },
   { "For fun", { "contests", "bounty", "milestones", "left" } },
