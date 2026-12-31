@@ -40,6 +40,16 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
   - Tests: own messages survive a new revision, an update and a reload. Debugger: which revision, from whom, and how many are mine.
   - Add-ons can't go online, so nothing is fetched from the website.
 
+- **Calendar reminders say whose clock it is** (Dec 30, 2026, from Dave's screenshot). A reminder said "starts at 8:00 PM, invites going out at
+  7:45 PM" at 8:30 PM Eastern. It wasn't late: `TryCalendar` (Announce.lua) goes by the game's clock, which read 7:30, an hour behind Eastern.
+  The words left out which clock, so it looked like the event had already started.
+  - Say Eastern first: "starts at 9:00 PM Eastern (8:00 PM game time), in 30 minutes. Invites at 8:45 PM Eastern". All three lines: soon, tonight, tomorrow.
+  - Don't hard-code the hour. Work out the gap between the game's clock and Eastern (from `GetServerTime()`, minding daylight saving),
+    and get the day right when the gap crosses midnight.
+  - Check the website and Discord turn the same calendar event into the same Eastern time.
+  - Before posting, tidy known misspellings in the title ("Dunegon" went out as typed on the calendar event).
+  - Debugger: the game's clock, Eastern, the gap, and the event time in both. Tests: gap of 0 and 1 hour, an event near midnight, a daylight saving change.
+
 - **Plain rank names** (Dec 24, 2026): Guild Leader, Captain, Sergeant, Corporal, Raider, Member, Alt, Recruit. The site and Discord already use them.
   - Officer.lua `O.Suggestions`: "Ready for Vanguard" looks for the rank `sentinel`, which is gone, so nobody will ever be suggested. Look for
     `member` instead and call it Raider. Same words in OfficerSuiteUI.lua (the Recruit tooltip and that list) and Officer.lua's digest line.
