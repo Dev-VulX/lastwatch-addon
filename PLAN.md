@@ -38,6 +38,10 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
     **"First in the guild" ones**, like Blizzard's Realm Firsts (first to 60, first to clear a dungeon): one person only, kept for good.
     Somebody who already did it gets it, if the date can be proved.
     **Guild chat announces every one**, as Blizzard did, except what people had already done on the first day.
+    **Its own window in the add-on, laid out like WoW's old achievement window, in our colors** (Dave, Dec 31, 2026: "keep the old layout in my
+    colors"): categories down the left, a row for each achievement with its icon, its points in a shield, the date earned and a progress bar, and
+    a summary page with the newest ones and a bar for each category. Deep blue-purple panels and gold, like the rest of the add-on. Use the game's
+    own icons, draw the frames ourselves. Earning one shows a banner on screen, as it used to.
   - Everything is settled. Don't build until he says so.
 
 - **Guild Bank tab like the game's own bank window** (Dave asked Dec 29, 2026, with a screenshot). Instead of a list going down: small square
