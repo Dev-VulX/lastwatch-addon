@@ -34,9 +34,11 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
     **They show on the website too**, desktop and phone (Dave, Dec 31, 2026), not only in game.
     **Alts aren't added together.** His rule: do what Blizzard's original achievements did. Those (patch 3.0.2, 2008) were per character; Blizzard
     only shared them across a player's characters in patch 5.0.4 (2012). So each character has its own achievements and its own score.
-    **Points are just for bragging**, kept completely apart from raid loot points. They never buy or earn anything.
-  - Still to settle with him: whether there are "first in the guild" ones (and credit for who already did it); whether guild chat announces every
-    one, as Blizzard did, or only the big ones. Don't build until he says so.
+    **Points are just for bragging**, kept completely apart from raid loot points. All they bring is a place on the leaderboard and titles.
+    **"First in the guild" ones**, like Blizzard's Realm Firsts (first to 60, first to clear a dungeon): one person only, kept for good.
+    Somebody who already did it gets it, if the date can be proved.
+    **Guild chat announces every one**, as Blizzard did, except what people had already done on the first day.
+  - Everything is settled. Don't build until he says so.
 
 - **Guild Bank tab like the game's own bank window** (Dave asked Dec 29, 2026, with a screenshot). Instead of a list going down: small square
   item icons side by side in rows of 8, the count in the corner, the border in the item's quality color, empty slots drawn as dark boxes, a Search
