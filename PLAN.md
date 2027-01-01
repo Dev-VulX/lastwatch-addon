@@ -28,7 +28,9 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
   - Not possible: anything that needs the combat log (it's closed to add-ons), such as winning a boss without anybody dying to one thing.
   - Forever's Legacy has 65 challenges (classes, trades, PvP ranks, dungeon tiers, raids). Ours shouldn't repeat those; show them beside ours.
   - What somebody already did counts when this starts, quietly: no flood of chat lines on the first day.
-  - To settle with him: which ones, points or not, and whether the website's badges become part of this.
+  - **Settled (Dave, Dec 31, 2026):** they're part of the website's badges, one system, and they're worth points.
+  - Still to settle with him: one score for each character or one for the player with alts together; whether anything is a race (first in the guild
+    to do it); what points get you; which ones are big enough for guild chat. Don't build until he says so.
 
 - **Guild Bank tab like the game's own bank window** (Dave asked Dec 29, 2026, with a screenshot). Instead of a list going down: small square
   item icons side by side in rows of 8, the count in the corner, the border in the item's quality color, empty slots drawn as dark boxes, a Search
