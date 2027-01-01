@@ -14,7 +14,21 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
   - Build on what's there instead of starting a second system: Milestones.lua (running totals from everyone's stats), the runs the add-ons write
     down (Together.lua), and the website's Hall of Heroes and badges. Game, website and phone app show the same list.
   - Counts for guildies without the add-on as far as the website and the guild roster can tell.
-  - To settle with him: which achievements, whether single members earn them too, and how one is announced.
+  - **Single members earn them too**, and guild chat gets a line so everybody can say congratulations, like it used to be (Dave, Dec 31, 2026).
+    Recreate WoW's own achievements wherever our numbers can prove them.
+  - What there is to count with (looked up Dec 31, 2026):
+    - The game's Statistics: 197 of them, read by GameStats.lua. Blizzard's armory has statistics too (`/achievements/statistics`), so level 10+ members without
+      the add-on count. In there: quests, creatures, critters, fish, flights, hearths, gold, auctions, deaths by kind, food, drinks, potions, emotes,
+      dungeons entered, kills of each dungeon's last boss, honorable kills, duels, skills and recipes known, times camped.
+    - Blizzard: level, gear, professions, reputations, PvP rank, and every finished quest by number (the site keeps only the attunement ones today).
+    - The game's own Legacy challenges, and a hidden "Explore <zone>" for each zone: GetAchievementInfo and GetAchievementCriteriaInfo. Not read
+      yet. Check in game first that add-ons get the criteria.
+    - Only from our add-on: miles, jumps, guild groups (Together.lua), contests, Horde kills on the map, crafting orders, gifts to the bank.
+  - Don't trust: "Most Alliance factions at Exalted" (says 4 for somebody with 4 at Honored) and the "per day" averages. Use the reputations themselves.
+  - Not possible: anything that needs the combat log (it's closed to add-ons), such as winning a boss without anybody dying to one thing.
+  - Forever's Legacy has 65 challenges (classes, trades, PvP ranks, dungeon tiers, raids). Ours shouldn't repeat those; show them beside ours.
+  - What somebody already did counts when this starts, quietly: no flood of chat lines on the first day.
+  - To settle with him: which ones, points or not, and whether the website's badges become part of this.
 
 - **Guild Bank tab like the game's own bank window** (Dave asked Dec 29, 2026, with a screenshot). Instead of a list going down: small square
   item icons side by side in rows of 8, the count in the corner, the border in the item's quality color, empty slots drawn as dark boxes, a Search
