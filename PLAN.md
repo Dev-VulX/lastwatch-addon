@@ -29,6 +29,8 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
   - Forever's Legacy has 65 challenges (classes, trades, PvP ranks, dungeon tiers, raids). Ours shouldn't repeat those; show them beside ours.
   - What somebody already did counts when this starts, quietly: no flood of chat lines on the first day.
   - **Settled (Dave, Dec 31, 2026):** they're part of the website's badges, one system, and they're worth points.
+    The whole list stays, nothing cut, the silly ones included (falling deaths, drownings, hugs, food eaten): leveling, quests, dungeons, exploring,
+    fishing and cooking, reputation, PvP, gold, gear, just for fun, and our own (miles, jumps, guild runs, crafting orders, contests, whole-guild totals).
   - Still to settle with him: one score for each character or one for the player with alts together; whether anything is a race (first in the guild
     to do it); what points get you; which ones are big enough for guild chat. Don't build until he says so.
 
