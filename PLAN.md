@@ -43,7 +43,10 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
     a summary page with the newest ones and a bar for each category. Deep blue-purple panels and gold, like the rest of the add-on.
     Earning one shows a banner on screen, as it used to. **Icons, not paintings, in the add-on** (Dave, Dec 31, 2026: "I just
     want icons"): every achievement gets its own, from the game's own icons. What the website shows beside them isn't settled.
-  - Everything is settled. Don't build until he says so.
+  - **Built Dec 31, 2026** (1.30.0-test48, on his computer only; not on GitHub): Achieve.lua, AchieveList.lua, AchieveUI.lua. The list is the website repo's
+    `tools/achievements/achievements.py`; its make.py writes AchieveList.lua and Media/Achievements.blp. Since then he also said: what only the
+    add-on counts has no points and never shows as a zero, and the window looks like the picture he sent of WoW's own, with a box to choose a character.
+  - Left to do: see it in the real game (exploring from the Legacy page, the icons, the line in guild chat), and his painted shields.
 
 - **Guild Bank tab like the game's own bank window** (Dave asked Dec 29, 2026, with a screenshot). Instead of a list going down: small square
   item icons side by side in rows of 8, the count in the corner, the border in the item's quality color, empty slots drawn as dark boxes, a Search
