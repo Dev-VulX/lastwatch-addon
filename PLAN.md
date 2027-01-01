@@ -40,8 +40,10 @@ Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, a
     **Guild chat announces every one**, as Blizzard did, except what people had already done on the first day.
     **Its own window in the add-on, laid out like WoW's old achievement window, in our colors** (Dave, Dec 31, 2026: "keep the old layout in my
     colors"): categories down the left, a row for each achievement with its icon, its points in a shield, the date earned and a progress bar, and
-    a summary page with the newest ones and a bar for each category. Deep blue-purple panels and gold, like the rest of the add-on. Use the game's
-    own icons, draw the frames ourselves. Earning one shows a banner on screen, as it used to.
+    a summary page with the newest ones and a bar for each category. Deep blue-purple panels and gold, like the rest of the add-on.
+    Earning one shows a banner on screen, as it used to. **With images and everything** (Dave, Dec 31, 2026): our own painted pictures, the same
+    ones in the add-on and on the website, not the game's icons. Not confirmed by him yet: one painting for each family (fishing, dungeons...), its
+    frame changing color as you go up, about 15 to 20 paintings, instead of one for every achievement.
   - Everything is settled. Don't build until he says so.
 
 - **Guild Bank tab like the game's own bank window** (Dave asked Dec 29, 2026, with a screenshot). Instead of a list going down: small square
