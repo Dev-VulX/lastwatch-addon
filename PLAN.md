@@ -9,6 +9,13 @@ profiles, stats and crafting list. Downloads come from this repository's release
 
 Rule (Dec 22, 2026): don't release small changes one at a time. Add them here, and build and release them together.
 
+- **Guild achievements** (Dave asked Dec 31, 2026: put it in the plans). Achievements the guild earns together, like the later games had and Forever
+  doesn't: part of bringing back features WoW added over the years, for Last Watch. Not designed yet: go over it with Dave before building.
+  - Build on what's there instead of starting a second system: Milestones.lua (running totals from everyone's stats), the runs the add-ons write
+    down (Together.lua), and the website's Hall of Heroes and badges. Game, website and phone app show the same list.
+  - Counts for guildies without the add-on as far as the website and the guild roster can tell.
+  - To settle with him: which achievements, whether single members earn them too, and how one is announced.
+
 - **Guild Bank tab like the game's own bank window** (Dave asked Dec 29, 2026, with a screenshot). Instead of a list going down: small square
   item icons side by side in rows of 8, the count in the corner, the border in the item's quality color, empty slots drawn as dark boxes, a Search
   box at the top right and the gold along the bottom right. Hover shows the game's tooltip; clicking asks for the item, as now. It keeps our deep
